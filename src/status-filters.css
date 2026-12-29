@@ -1,0 +1,70 @@
+.campus-tools-active #latest-progress {
+  display: none;
+}
+
+.campus-object-tools {
+  display: flex;
+  min-width: 0;
+}
+
+.campus-object-tools label {
+  min-width: 0;
+  width: clamp(5.25rem, 20vw, 14rem);
+}
+
+.campus-object-tools input,
+.campus-object-tools button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted-strong);
+  min-height: 44px;
+  padding-inline: 0.5rem;
+}
+
+.campus-object-tools input {
+  border-radius: 0.45rem 0 0 0.45rem;
+  font-size: 1rem;
+  width: 100%;
+}
+
+.campus-object-tools input::placeholder {
+  color: var(--muted);
+}
+
+.campus-object-tools button {
+  border-inline-start: 0;
+  border-radius: 0 0.45rem 0.45rem 0;
+  cursor: pointer;
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-width: 44px;
+}
+
+.campus-object-tools :focus-visible {
+  outline-offset: -2px;
+}
+
+.campus-object-tools button:hover,
+.campus-object-tools .has-filters {
+  color: var(--accent);
+}
+
+.campus-filters:popover-open {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 3rem);
+  inset-inline-end: max(
+    0.375rem,
+    1vw,
+    env(safe-area-inset-right, 0px),
+    calc((100vw - 100rem) / 2 + 1rem)
+  );
+}
+
+.campus-filters select {
+  font-size: 0.875rem;
+}
+
+#campus-filter-clear {
+  grid-column: 1 / -1;
+}

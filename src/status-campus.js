@@ -2,21 +2,15 @@ import {
   root,
   element,
   findFocus,
-  returnTo,
   selectionRow,
   boardColumn,
   columnScroll,
 } from "./status-columns.js";
-import {
-  reviewRows,
-  objectProgress,
-  otherLocations,
-  globalRegister,
-  locationOf,
-} from "./status-object.js";
-import { placePages, objectPages, sectionPages } from "./status-object-info.js";
-import { completionIcon, lanes, laneByStatus } from "./status-lanes.js";
-import { openStatusDetail } from "./status-detail.js";
+import { filterCampusObjects } from "./status-filters.js";
+import { reviewRows, globalRegister, locationOf } from "./status-object.js";
+import { objectCard } from "./status-object-card.js";
+import { placePages, sectionPages } from "./status-object-info.js";
+import { lanes, laneByStatus } from "./status-lanes.js";
 
 const unverified = "Unverified";
 const selection = { campus: undefined, building: undefined, floor: undefined };
@@ -213,37 +207,31 @@ function commonCard(common, column) {
   });
 }
 
-function objectCard(object, context = {}) {
-  const { status, lane } = objectProgress(object);
-  const key = `object-${object.id}`;
-  const card = element("button", "task-card compact-card");
-  card.type = "button";
-  card.setAttribute("aria-haspopup", "dialog");
-  card.dataset.campusFocus = key;
-  card.dataset.objectId = object.id;
-  card.append(
-    completionIcon(lane, status),
-    element("span", "card-id", object.category),
-    element("span", "card-title", `${object.title} · ${object.count}`),
+function objectsColumn(campus, floor, common) {
+  const objects = (floor ?? common)?.objects ?? [];
+  const matches = filterCampusObjects(objects, floor);
+  const context = {
+    floor,
+    inventory,
+    location: floor ? locationOf(campus, floor) : globalRegister,
+  };
+  return boardColumn(
+    "objects",
+    "Objects",
+    matches.map((object) => objectCard(object, context)),
+    matches.length,
+    objects.length ? "No matching objects" : "No registered object groups",
   );
-  card.title = object.title;
-  card.addEventListener("click", () => {
-    const locations = otherLocations(inventory, object, context.location);
-    openStatusDetail({
-      kind: "object",
-      title: object.title,
-      pages: objectPages(object, context.location, locations),
-      rows: [
-        ["Status", status],
-        ["Category", object.category],
-        ["Count", object.count + " (" + object.basis + ")"],
-        ["Section", object.section],
-        ["Location", context.location],
-      ],
-      returnTo: returnTo(key),
-    });
-  });
-  return card;
+}
+
+export function refreshCampusObjects() {
+  const column = root().querySelector('[data-campus-column="objects"]');
+  if (!column) return;
+  const campus = inventory.campuses.find(
+    ({ slug }) => slug === selection.campus,
+  );
+  const floor = campus?.floors.find(({ code }) => code === selection.floor);
+  column.replaceWith(objectsColumn(campus, floor, inventory.commons[0]));
 }
 
 function renderBoard({ focus, resetFloors, resetObjects } = {}) {
@@ -275,7 +263,6 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
     resetObjects = true;
   }
   selection.building = floor?.building;
-  const objects = (floor ?? common)?.objects ?? [];
   if (selection.campus) panel.dataset.selectedCampus = selection.campus;
   else delete panel.dataset.selectedCampus;
   if (selection.floor) panel.dataset.selectedFloor = selection.floor;
@@ -320,17 +307,7 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
     buildingFloorCards.length - Number(Boolean(common)),
     "No buildings or floors",
   );
-  const objectColumn = boardColumn(
-    "objects",
-    "Objects",
-    objects.map((object) =>
-      objectCard(object, {
-        location: floor ? locationOf(campus, floor) : globalRegister,
-      }),
-    ),
-    objects.length,
-    "No registered object groups",
-  );
+  const objectColumn = objectsColumn(campus, floor, common);
   board.append(campusColumn, buildingFloorColumn, objectColumn);
   panel.replaceChildren(heading, board);
 

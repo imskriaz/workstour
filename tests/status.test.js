@@ -114,15 +114,19 @@ test("the repository board covers the request registers, roadmap and testing rec
       .map((task) => task.request),
     ids,
   );
+  const [transcript, moved] = history.split(/^## Rows archived/m);
+  const movedIds = numbered(moved);
+  assert.ok(movedIds.length && movedIds.every((id) => retired.includes(id)));
+  assert.equal(new Set(movedIds).size, movedIds.length);
   assert.deepEqual(
-    numbered(history),
+    numbered(transcript),
     Array.from({ length: 92 }, (_, i) => i + 1),
   );
   assert.deepEqual(
     snapshot.tasks
       .filter((task) => task.kind === "archive")
       .map((task) => task.request),
-    numbered(history),
+    numbered(transcript),
   );
   assert.equal(
     new Set(snapshot.tasks.map((task) => task.id)).size,

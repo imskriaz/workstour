@@ -1,4 +1,5 @@
-﻿import assert from "node:assert/strict";
+import { shortCode } from "../src/status-installations.js";
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -93,7 +94,11 @@ async function checkSources(snapshot) {
     "the board uses the canonical source revision",
   );
   const current = requestRows(owner, paths[0], false);
-  const historical = requestRows(archive, paths[1], true);
+  const historical = requestRows(
+    archive.split(/^## Rows archived/m)[0],
+    paths[1],
+    true,
+  );
   assert.equal(historical.length, 92);
   assert.ok(current.length > 0, "the current register is populated");
   // The archive runs 1 to 92 without a gap. The current register keeps the
@@ -278,7 +283,16 @@ async function checkClosedDetail(page, trigger) {
   );
 }
 
-function waitForLatestProgress(page, { check }) {
+async function waitForLatestProgress(page, { check }) {
+  if (await page.locator("#view-campuses").isVisible()) {
+    await page
+      .locator("#latest-progress-title")
+      .filter({ hasText: check })
+      .waitFor({ state: "attached" });
+    assert.ok(await page.locator(latestProgress).isHidden());
+    await page.locator("#campus-object-search").waitFor();
+    return;
+  }
   return page
     .getByRole("button", { name: check })
     .and(page.locator(latestProgress))
@@ -672,16 +686,19 @@ async function checkObjectList(page, entry) {
           node.querySelector(".completion-icon").getAttribute("aria-label"),
         ]),
       ),
-    entry.objects.map(({ id, category, title, count, review, acceptance }) => [
-      id,
-      category,
-      `${title} · ${count}`,
-      acceptance
-        ? "Fully accepted"
-        : review
-          ? "Software checked"
-          : "Unverified",
-    ]),
+    entry.objects.map((object) => {
+      const { id, title, count, review, acceptance } = object;
+      return [
+        id,
+        shortCode(object, entry.code ? entry : undefined),
+        `${title} · ${count}`,
+        acceptance
+          ? "Fully accepted"
+          : review
+            ? "Software checked"
+            : "Unverified",
+      ];
+    }),
   );
 }
 
@@ -1270,19 +1287,25 @@ async function checkLayout(page, latestCheck) {
       await press("#tab-" + tab);
       await checkReleaseFooter(page);
       await waitForLatestProgress(page, latestCheck);
-      await assertTargets(latestProgress);
+      const target =
+        tab === "campuses"
+          ? "#campus-object-search, #campus-filter-toggle"
+          : latestProgress;
+      await assertTargets(target);
       assert.ok(
-        await latest.evaluate((node) => {
-          const { left, right, top, bottom } = node.getBoundingClientRect();
-          const bar = node.closest(".board-bar").getBoundingClientRect();
-          return (
-            left >= bar.left &&
-            right <= bar.right &&
-            top >= bar.top &&
-            bottom <= bar.bottom
-          );
-        }),
-        `latest progress fits the ${tab} bar at ${width}px`,
+        await page.locator(target).evaluateAll((nodes) =>
+          nodes.every((node) => {
+            const { left, right, top, bottom } = node.getBoundingClientRect();
+            const bar = node.closest(".board-bar").getBoundingClientRect();
+            return (
+              left >= bar.left &&
+              right <= bar.right &&
+              top >= bar.top &&
+              bottom <= bar.bottom
+            );
+          }),
+        ),
+        `header tools fit the ${tab} bar at ${width}px`,
       );
       assert.ok(
         await page.evaluate(
@@ -1290,7 +1313,7 @@ async function checkLayout(page, latestCheck) {
         ),
         `${tab} fits at ${width}px`,
       );
-      if (width === 320 || width === 1440) {
+      if (tab !== "campuses" && (width === 320 || width === 1440)) {
         await press(latestProgress);
         await checkProgressDetail(page, latestCheck);
         const beforeScroll = await page.evaluate(() => window.scrollY);

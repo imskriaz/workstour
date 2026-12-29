@@ -15,6 +15,8 @@
     <title>Works Tour — Project status</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/status.css" />
+    <link rel="stylesheet" href="/src/status-viewer.css" />
+    <link rel="stylesheet" href="/src/status-filters.css" />
     <link rel="stylesheet" href="/src/status-overview.css" />
     <link rel="stylesheet" href="/src/info-blocks.css" />
   </head>
@@ -63,6 +65,26 @@
           </button>
         </div>
         <div class="bar-actions">
+          <div id="campus-object-tools" class="campus-object-tools" hidden>
+            <label>
+              <span class="sr-only">Search objects on the selected floor</span>
+              <input
+                id="campus-object-search"
+                type="search"
+                placeholder="Search"
+                autocomplete="off"
+                aria-controls="campus-board-root"
+              />
+            </label>
+            <button
+              id="campus-filter-toggle"
+              type="button"
+              popovertarget="campus-filters"
+              aria-controls="campus-filters"
+            >
+              Filters
+            </button>
+          </div>
           <button
             id="filter-toggle"
             type="button"
@@ -107,6 +129,31 @@
         aria-labelledby="tab-campuses"
         hidden
       >
+        <div class="filters campus-filters" id="campus-filters" popover="auto">
+          <label>
+            Category
+            <select id="campus-category" autofocus>
+              <option value="all">All categories</option>
+              <option value="machine">Machines</option>
+              <option value="equipment">Equipment</option>
+              <option value="role">Roles</option>
+              <option value="record">Records</option>
+            </select>
+          </label>
+          <label>
+            Status
+            <select id="campus-status">
+              <option value="all">All statuses</option>
+              <option value="unverified">Unverified</option>
+              <option value="software">Software checked</option>
+              <option value="completed">Fully accepted</option>
+            </select>
+          </label>
+          <button id="campus-filter-clear" class="filter-clear" type="button">
+            Reset
+          </button>
+        </div>
+        <p class="sr-only" id="campus-filter-result" role="status"></p>
         <div id="campus-board-root">
           <p class="empty-state">Loading campus inventory…</p>
         </div>

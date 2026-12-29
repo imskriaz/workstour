@@ -239,8 +239,14 @@ test("inspection sliders place the parts, veil and speed without drift", (t) => 
     tick(0.4);
     near(machine.state().turn, normal * 3, 1e-6, "twice the teaching rate");
     machine.use("run");
+    const material = shell.children[0].material;
+    const version = material.version;
     set("xray", 0);
+    assert.equal(material.version, version + 1);
     set("xray", 70);
+    assert.equal(material.version, version + 2);
+    set("xray", 75);
+    assert.equal(material.version, version + 2);
     assert.equal(machine.state().running, false);
     for (const percent of [1, 25, 50, 99, 100, 67, 10]) {
       set("apart", percent);

@@ -9,10 +9,13 @@ import { floorObjectsOf } from "../core/floor-objects.js";
 import { lineHallOf } from "../core/line-layout.js";
 import { objectBox, objectKinds } from "../core/object-kinds.js";
 import { STOREY_HEIGHT } from "../core/world.js";
+import { lineCrewPosts } from "../shared/line-crew.js";
 import { pointerRoute } from "../shared/pointer-walk.js";
 import { siteOf } from "../shared/site.js";
+import { blocked } from "../shared/traversal.js";
 import { floorDetail } from "../server/floors.js";
 import { campusWorld } from "../src/campus-world.js";
+import { floorWorkerBox } from "../src/floor-people.js";
 import { createLineFloor } from "../src/line-floor.js";
 import { canvas } from "./kit.js";
 import { floorRoute } from "../tools/floor-route.mjs";
@@ -226,6 +229,31 @@ test("every Buying office prop has a selection approach and a return path to the
   const door = [building.x, building.z + building.shell.hallHalfDepth - 0.9];
   const route = floorRoute(site, floor);
   try {
+    const crew = lineCrewPosts(floorDetail(floor.id)),
+      receptionist = crew.find(({ role }) => role === "Gate receptionist"),
+      escort = crew.find(({ role }) => role === "Visitor escort"),
+      escortX = building.x + escort.x,
+      escortZ = building.z + escort.z,
+      book = work.find(({ code }) => code === "C23F2E231"),
+      stand = route.approach(book)?.stand;
+    assert.ok(stand, `${book.code} has a reading position`);
+    assert.equal(
+      blocked({ x: stand[0], y: 0, z: stand[1] }, [
+        floorWorkerBox(
+          building.x + receptionist.x,
+          0,
+          building.z + receptionist.z,
+          false,
+        ),
+      ]),
+      false,
+      `${book.code} can be read without standing on the receptionist`,
+    );
+    assert.ok(
+      route.path([escortX - 0.8, escortZ], [escortX + 0.8, escortZ])?.length >
+        1,
+      "the walk to the showroom goes around the visitor escort",
+    );
     for (const item of work) {
       const approach = route.approach(item);
       assert.ok(approach, item.code + " approach");

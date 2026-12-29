@@ -1,3 +1,4 @@
+import { openObjectViewer } from "./status-viewer.js";
 export function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -7,7 +8,6 @@ export function element(tag, className, text) {
 
 let detail;
 let restoreFocus;
-
 function detailDialog() {
   const dialog = element("dialog", "status-detail");
   dialog.id = "status-detail";
@@ -36,7 +36,14 @@ function detailDialog() {
     event.preventDefault();
     dismiss();
   });
-  header.append(title, close);
+  const view = element("button", "detail-button detail-view", "View");
+  view.type = "button";
+  view.hidden = true;
+  view.setAttribute("aria-label", "View object");
+  view.setAttribute("aria-haspopup", "dialog");
+  const actions = element("span", "detail-header-actions");
+  actions.append(view, close);
+  header.append(title, actions);
 
   const body = element("div", "status-detail-body");
   dialog.append(header, body);
@@ -55,7 +62,7 @@ function detailDialog() {
       restore?.()?.focus();
   });
   document.body.append(dialog);
-  return { dialog, title, body, close };
+  return { dialog, title, body, close, view };
 }
 
 // Beside its status, what else there is to read of the thing, one tab each.
@@ -122,10 +129,13 @@ export function openStatusDetail({
   rows,
   description,
   action,
+  view,
   returnTo,
 }) {
   detail ??= detailDialog();
   const { dialog, title: heading, body, close } = detail;
+  detail.view.onclick = view ? () => openObjectViewer(view, detail.view) : null;
+  detail.view.hidden = !view;
   restoreFocus = returnTo;
   dialog.dataset.detailKind = kind;
   heading.textContent = title;

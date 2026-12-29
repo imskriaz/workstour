@@ -4,11 +4,56 @@ import { floorObjectsOf, workObjectEntries } from "../core/floor-objects.js";
 import { statusInventory } from "../server/status-inventory.js";
 import { siteOf } from "../shared/site.js";
 import { objectInteractions } from "../src/status-object.js";
+import { installations, shortCode } from "../src/status-installations.js";
 
 test("status derives every work object card and its scene code from the installed work", async () => {
   const { inventory, errors } = await statusInventory(process.cwd());
   assert.deepEqual(errors, []);
   const campus = inventory.campuses.find(({ code }) => code === "C23");
+  const floorFor = (code) =>
+    inventory.campuses.flatMap((c) => c.floors).find((f) => f.code === code);
+  const match = (floor, name) => floor.objects.find((o) => o.title === name);
+  const entrance = floorFor("C23F1");
+  const camera = match(entrance, "CCTV camera");
+  assert.equal(shortCode(camera, entrance), "E107");
+  assert.deepEqual(
+    installations(camera, entrance).map((m) => m.code),
+    Array.from({ length: 6 }, (_, i) => "C23F1E" + (107 + i)),
+  );
+  assert.deepEqual(installations({ ...camera, count: 5 }, entrance), []);
+  assert.deepEqual(installations(camera, floorFor("C23F2")), []);
+  assert.deepEqual(
+    installations(match(entrance, "Security guard"), entrance),
+    [],
+  );
+  for (const [code, seat] of [
+    ["C23F1", "chair"],
+    ["C1F1", "stool"],
+  ]) {
+    const floor = floorFor(code);
+    const desk = floor.objects.find((o) =>
+      o.title.startsWith("Guard desk and"),
+    );
+    assert.deepEqual(
+      installations(desk, floor)[0].pieces.map((p) => p.form),
+      ["desk", seat],
+    );
+  }
+  const sewing = floorFor("C23F3");
+  assert.equal(
+    installations(
+      match(sewing, "Single-needle lockstitch machine, teaching"),
+      sewing,
+    ).length,
+    10,
+  );
+  const unplaced = floorFor("C8F31");
+  assert.deepEqual(
+    installations(match(unplaced, "Overlock, 5-thread"), unplaced),
+    [],
+  );
+  for (const o of inventory.commons[0].objects)
+    assert.deepEqual(installations(o), []);
   const site = siteOf("visitor-centre");
   const counts = new Map([
     ["C23F2", 106],
@@ -43,6 +88,9 @@ test("status derives every work object card and its scene code from the installe
         name,
       );
       assert.match(objectInteractions(object).label, new RegExp(code));
+      const placed = installations(object, floor);
+      assert.equal(placed[0]?.code, code, name);
+      assert.equal(placed.length, new Set(placed.map((row) => row.code)).size);
       assert.equal(
         objectInteractions(object).actions.some((action) =>
           action.includes("practice page"),

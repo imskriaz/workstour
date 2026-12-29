@@ -165,10 +165,15 @@ export function inspectMachine(subject, frames) {
       materials,
     } of opened.parts)
       for (const material of materials) {
-        const clear = transparency > 0 && (cover || veil),
+        const clear = Boolean(transparency > 0 && (cover || veil)),
           on = part === lit,
           moving = motion && transparency && assembled();
-        material.transparent = clear;
+        // Three compiles opaque materials with a fixed output alpha. Rebuild
+        // only on a mode change, not at each stop along the transparency slider.
+        if (material.transparent !== clear) {
+          material.transparent = clear;
+          material.needsUpdate = true;
+        }
         material.depthWrite = !clear;
         material.opacity = clear ? 1 - transparency / 100 : 1;
         material.emissive.set(

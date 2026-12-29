@@ -14,6 +14,11 @@ import { isSewingHead } from "../shared/station-forms.js";
 import { cardFor } from "../core/identity.js";
 import { lineCrewPosts } from "../shared/line-crew.js";
 
+export function floorWorkerBox(x, y, z, seated) {
+  const height = seated ? 1.27 : 1.65;
+  return aabb(x, y + height / 2, z, 0.51, height, 0.46);
+}
+
 // `cards` is the park's colour table, when the server has set its own.
 export function createFloorPeople(
   group,
@@ -298,10 +303,10 @@ export function createFloorPeople(
           at = g.position,
           x = group.position.x + at.x,
           z = group.position.z + at.z;
-        if (Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 4) {
-          const h = g.userData.seated ? 1.27 : 1.65;
-          result.push(aabb(x, group.position.y + h / 2, z, 0.51, h, 0.46));
-        }
+        if (Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 4)
+          result.push(
+            floorWorkerBox(x, group.position.y, z, g.userData.seated),
+          );
       }
       for (const b of furniture) {
         const gx = group.position.x,

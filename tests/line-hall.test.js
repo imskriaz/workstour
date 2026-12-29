@@ -6,6 +6,7 @@ import { footprintOf } from "../core/machine-footprints.js";
 import { equipmentFootprintOf } from "../core/equipment-footprints.js";
 import { layoutLine, LINE_HALL, lineHallOf } from "../core/line-layout.js";
 import { SHELL, WORLD } from "../core/world.js";
+import { BUYING_SURFACES } from "../core/buying-office-objects.js";
 
 const BAY = { halfWidth: SHELL.hallHalfWidth, depth: 2 * SHELL.hallHalfDepth };
 const sections = CAMPUS_PLANS.flatMap((plan) =>
@@ -250,7 +251,7 @@ test("a production hall's crew are the register's, each beside the line", async 
     // No teaching models: the floor's machines are the line's own groups.
     assert.deepEqual(
       f.equipment,
-      d.line.groups.map((g) => g.name),
+      d.line.groups.filter((g) => g.coded !== false).map((g) => g.name),
     );
     assert.equal(
       posts.length,
@@ -436,6 +437,17 @@ test("the buying office and sample room each install their own crew and equipmen
         .map(({ name, count }) => [section.id, name, count, true]),
     ]);
     const meetingRoom = register.find(({ id }) => id === "meeting-rooms");
+    // The supporting furniture is placed separately from coded equipment.
+    const surfaces = level === 0 ? BUYING_SURFACES : [];
+    assert.deepEqual(
+      hall.groups
+        .filter((g) => g.coded === false)
+        .map((g) => g.name)
+        .sort(),
+      surfaces.map((s) => s.name).sort(),
+    );
+    for (const { section, name, positions } of surfaces)
+      floorItems.push([section, name, positions.length, true]);
     for (const { name, count } of meetingRoom?.equipment ?? [])
       if (["Meeting chair", "Whiteboard"].includes(name))
         floorItems.push([meetingRoom.id, name, count, true]);

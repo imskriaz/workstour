@@ -1,6 +1,6 @@
 {
   "name": "tour-factory",
-  "version": "1.2.6",
+  "version": "1.2.9",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,7 @@
     "dev": "node server/start.js --dev",
     "build": "vite build",
     "start": "node server/start.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=2",
     "format": "prettier --write \"{core,src,shared,server,tests,tools}/**/*.{js,mjs,css}\" \"website/*.{html,css,js}\" index.html status.html",
     "format:check": "prettier --check \"{core,src,shared,server,tests,tools}/**/*.{js,mjs,css}\" \"website/*.{html,css,js}\" index.html status.html",
     "website": "node tools/build-website.mjs",

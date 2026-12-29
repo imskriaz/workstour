@@ -108,6 +108,16 @@ export const AUDITS = {
   ],
   panel: ["tools/panel-audit.mjs"],
   "panel-touch": ["tools/panel-audit.mjs", "--finger"],
+  ...Object.fromEntries(
+    ["C23F2", "C23F4", "C23F5", "C23F6"].flatMap((floor) => {
+      const name = `floor-objects-${floor.toLowerCase()}`,
+        command = ["tools/floor-objects-audit.mjs", `--floor=${floor}`];
+      return [
+        [name, command],
+        [`${name}-touch`, [...command, "--finger"]],
+      ];
+    }),
+  ),
   "floor-post": ["tools/floor-post-audit.mjs"],
   "floor-post-touch": ["tools/floor-post-audit.mjs", "--finger"],
   "visitor-post": ["tools/office-audit.mjs", "--visitor-post"],

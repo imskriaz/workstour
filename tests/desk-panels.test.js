@@ -76,8 +76,6 @@ test("E113 has two pale end panels and an upper front apron with a clear knee sp
   );
   for (const { bounds } of parts) assert.ok(!bounds.intersectsBox(knees));
 
-  const plate = targets.find(({ userData }) => userData.dismiss);
-  assert.ok(plate);
   for (const [part, dx, dz] of [
     [left, -1.1, 0],
     [right, 1.1, 0],
@@ -87,8 +85,15 @@ test("E113 has two pale end panels and an upper front apron with a clear knee sp
     const eye = new Vector3(aim.x + dx, 1.61, aim.z + dz);
     const ray = new Raycaster(eye, aim.sub(eye).normalize());
     const [hit] = ray.intersectObjects(targets, false);
-    assert.equal(hit?.object, part.mesh);
-    assert.deepEqual(hit.object.userData.use(), { framing: plate });
+    assert.ok(
+      hit?.object === part.mesh,
+      "The visible desk panel receives the click",
+    );
+    const { subject, framing } = hit.object.userData.use();
+    assert.equal(framing, undefined);
+    assert.equal(subject.code, desk.code);
+    assert.equal(subject.floor, floor.id);
+    assert.equal(subject.use, desk.note);
   }
 });
 

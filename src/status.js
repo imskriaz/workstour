@@ -1,4 +1,5 @@
-import { renderCampusBoards } from "./status-campus.js";
+import { refreshCampusObjects, renderCampusBoards } from "./status-campus.js";
+import { showCampusFilters, watchCampusFilters } from "./status-filters.js";
 import { renderOverview } from "./status-overview.js";
 import { isSnapshot } from "./status-schema.js";
 import {
@@ -129,6 +130,7 @@ function selectTab(selected) {
   )
     byId("task-filters").hidePopover();
   byId("filter-toggle").hidden = selected.id !== "tab-tasks";
+  showCampusFilters(selected.id === "tab-campuses");
   for (const tab of tabs) {
     const active = tab === selected;
     tab.classList.toggle("is-active", active);
@@ -180,6 +182,7 @@ for (const [index, tab] of tabs.entries()) {
 }
 
 search.addEventListener("input", renderTasks);
+watchCampusFilters(refreshCampusObjects);
 filter.addEventListener("change", renderTasks);
 workType.addEventListener("change", renderTasks);
 filterClear?.addEventListener("click", () => {

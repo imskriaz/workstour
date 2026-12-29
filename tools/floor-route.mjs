@@ -2,11 +2,14 @@
 // to stand to select an object on it, so that one check serves every floor.
 import { Raycaster, Scene, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { inside } from "../core/boxes.js";
+import { inside, rayBox } from "../core/boxes.js";
 import { STOREY_HEIGHT } from "../core/world.js";
 import { R } from "../shared/traversal.js";
 import { lineHallOf } from "../core/line-layout.js";
+import { lineCrewPosts } from "../shared/line-crew.js";
+import { floorDetail } from "../server/floors.js";
 import { campusWorld } from "../src/campus-world.js";
+import { floorWorkerBox } from "../src/floor-people.js";
 import { canvas } from "../tests/kit.js";
 
 const EYE = 1.61,
@@ -33,25 +36,55 @@ export function floorRoute(site, floor) {
       solid.push(o);
   });
   const base = floor.level * STOREY_HEIGHT,
-    boxes = world.boxes.filter((b) => b.y0 < base + 1.5 && b.y1 > base + 0.1),
+    d = site.building(floor.division),
+    crew = lineCrewPosts(floorDetail(floor.id)).map(({ x, z }) =>
+      floorWorkerBox(d.x + x, base, d.z + z, false),
+    ),
+    boxes = [
+      ...world.boxes.filter((b) => b.y0 < base + 1.5 && b.y1 > base + 0.1),
+      ...crew,
+    ],
     clear = (x, z, room = BODY) => !boxes.some((b) => inside(x, z, b, room));
 
   // Upstairs nothing solid stands outside, so the walk is kept to the hall.
-  const d = site.building(floor.division),
-    half = lineHallOf(d, floor)?.half ?? d.shell.hallHalfWidth,
+  const hall = lineHallOf(d, floor),
+    half = hall?.half ?? d.shell.hallHalfWidth,
+    front = d.z + d.shell.hallHalfDepth,
+    entry = [d.x, front - 0.9],
     indoors = (x, z) =>
-      Math.abs(x - d.x) < half && z < d.z + d.shell.hallHalfDepth;
+      Math.abs(x - d.x) < half &&
+      z > d.z + (hall?.north ?? -d.shell.hallHalfDepth) &&
+      z < front;
+
+  const targetOf = (item) =>
+    world.targets.find((mesh) => mesh.name === item.code);
+
+  function visiblePoint(item, target, eye) {
+    const [w, h] = item.size;
+    for (const across of [0, -0.3, 0.3])
+      for (const up of [0.62, 0.85, 0.35]) {
+        const point = target.localToWorld(new Vector3(w * across, h * up, 0));
+        const ray = new Raycaster(eye, point.sub(eye).normalize(), 0, 4);
+        const hit = ray.intersectObjects(world.targets)[0];
+        if (hit?.object.userData.use !== target.userData.use) continue;
+        if (
+          crew.some(
+            (box) =>
+              rayBox(eye, ray.ray.direction, box, hit.distance) < hit.distance,
+          )
+        )
+          continue;
+        ray.far = hit.distance + 0.015;
+        if (ray.intersectObjects(solid)[0]?.object === hit.object)
+          return hit.point.toArray();
+      }
+    return null;
+  }
 
   // Where to stand for an object, and the point of it that is in plain view.
   function approach(item) {
-    const target = world.targets.find((mesh) => mesh.name === item.code),
-      centre = target.getWorldPosition(new Vector3()),
-      [w, h] = item.size,
-      points = [0, -0.3, 0.3].flatMap((across) =>
-        [0.62, 0.85].map((up) =>
-          centre.clone().add(new Vector3(w * across, h * up, 0)),
-        ),
-      );
+    const target = targetOf(item),
+      centre = target.getWorldPosition(new Vector3());
     // Open floor first, then the narrower aisles.
     for (const room of [0.5, BODY])
       for (const distance of [1.3, 1.6, 1.9])
@@ -63,19 +96,10 @@ export function floorRoute(site, floor) {
               centre.z + distance * Math.cos(angle),
             );
           if (!clear(eye.x, eye.z, room)) continue;
-          for (const point of points) {
-            const ray = new Raycaster(
-              eye,
-              point.clone().sub(eye).normalize(),
-              0,
-              4,
-            );
-            const hit = ray.intersectObjects(world.targets)[0];
-            if (hit?.object !== target) continue;
-            ray.far = hit.distance + 0.015;
-            if (ray.intersectObjects(solid)[0]?.object === target)
-              return { stand: [eye.x, eye.z], point: hit.point.toArray() };
-          }
+          const point = visiblePoint(item, target, eye);
+          // Staff can leave a visible but unreachable gap behind a desk.
+          const stand = [eye.x, eye.z];
+          if (point && path(entry, stand)) return { stand, point };
         }
     return null;
   }
@@ -158,6 +182,9 @@ export function floorRoute(site, floor) {
   return {
     base,
     approach,
+    pointFrom(item, eye) {
+      return visiblePoint(item, targetOf(item), new Vector3(...eye));
+    },
     path,
     dispose() {
       world.dispose();

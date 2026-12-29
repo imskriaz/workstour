@@ -2,6 +2,18 @@
 
 Request 312, measured from `/api/status` on 26 December 2026. This is a work order. Nothing here is a real-world pass.
 
+## 29 December 2026 - Inventory viewer
+
+The consolidated source displayed text in the viewer. The replacement uses the selected floor, section, category, name and quantity. Paired furniture and torch sets must stay together. A different count, ambiguous group or unplaced role must not borrow a model from another floor. The initial inventory scan matched 6,024 floor groups to scene data out of 13,108. This does not certify rendered quality. The viewer reuses the park geometry and mechanical inspection state. Test moving parts, X-ray, stopped separation, zoom, reassembly and the return to the object dialog. Keep the existing model sources and design values in effect. The preview omits repeated object descriptions and keeps one top-right search field beside the filter button.
+
+Chrome 159 on Windows passed the public status-dialogs audit at 1152 by 720, 390 by 844 and 844 by 390 on 29 December. The first visual check found an opaque cover while X-ray was active. Invalidate the material when switching transparency modes. The repeat check compared stopped frames at 0 and 100 percent, observed motion, and checked that the split lockstitch head could only run after reassembly. Desktop and touch checks covered E107, E108, the E113 and E114 pair, the security supervisor fallback and keyboard focus. Public files matched the local dist folder on 4173. The separate preview on 4175 was subsequently stopped at the request of the owner.
+
+The public repeat also found the secondary code C23F1E108 and matched all three board tabs and the footer to the live feed. The Windows task for the single checkout was disabled and its local configuration and log directory were absent. Restored the task with the same demo mode. It restarts the service while signed in. Session data does not persist across restarts.
+
+## 29 December 2026 - C23F2 approaches
+
+The initial walk missed E231 Visitor register book near the gate receptionist, E239 to E242 Sample hanger units beside the visitor escort and E245 Range presentation record. Include crew collision boxes in the audit and calculate sight lines from the visitor's actual eye position. A first viewing position for E257 Order file folder was cut off. Requiring a path from the entry to the viewing point passed for all 174 placed objects in both directions. This is a software route calculation. Repeat the live mouse, touch and keyboard walks. The Offices worker reached its usage limit during the original walk. The focused baseline is in test-results/offices-focused-baseline.
+
 ## 27 December 2026 · Shared floor-security posts
 
 The first object group is complete in the software and remains open for factory acceptance. `core/floor-post.js` gives each public floor a distinct installation code for the shared post pieces. `src/floor-post-scene.js` draws the added pieces from the shared object registry, includes floor collision and opens the same information panel subject as other objects. Existing Offices posts retain their live reader, register, pen and radio behavior.
