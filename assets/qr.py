@@ -1,6 +1,6 @@
 """Draws src/qr.svg, the code on the flyer, from the address in src/site.json.
 
-    python marketing/qr.py        needs opencv-python
+    python assets/qr.py        needs opencv-python
 
 Run it after changing the address, then render the kit. render.mjs stops when
 the code and the address differ.

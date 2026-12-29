@@ -47,7 +47,7 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["server/**", "tests/**", "tools/**", "marketing/**", "*.js"],
+    files: ["server/**", "tests/**", "tools/**", "assets/**", "*.js"],
     languageOptions: {
       globals: {
         ...globals.node,

@@ -1,9 +1,9 @@
-// Takes the photographs in marketing/photos/ from the running park.
+// Takes the photographs in assets/photos/ from the running park.
 //
-//   node marketing/photos.mjs                 every photo, after a fresh build
-//   node marketing/photos.mjs ring-hall gate  only those named
-//   node marketing/photos.mjs --no-build      reuse the last photo build
-//   node marketing/photos.mjs --scout         quarter-size drafts, to choose a view
+//   node assets/photos.mjs                 every photo, after a fresh build
+//   node assets/photos.mjs ring-hall gate  only those named
+//   node assets/photos.mjs --no-build      reuse the last photo build
+//   node assets/photos.mjs --scout         quarter-size drafts, to choose a view
 //
 // Every picture is one steady frame of the park's own scene at its highest
 // picture settings, drawn at twice the size it is saved at. The server and

@@ -77,7 +77,7 @@ test("every way into the park starts hidden, and the logo is the kit's", async (
   ])
     assert.equal(
       await plain(WEBSITE, site),
-      await plain(WEBSITE, "../marketing/src/logo", kit),
+      await plain(WEBSITE, "../assets/src/logo", kit),
     );
 });
 

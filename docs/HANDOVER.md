@@ -4,7 +4,7 @@ Open [/status](http://127.0.0.1:4173/status) and read the [latest check](STATUS.
 
 ## Where it stands
 
-Use [Status](STATUS.md#checked-today) for release results. The single checkout is C:/Projects/tour on main. The public page and local build match. The existing Works Tour local status task serves dist with in-memory demo storage on loopback port 4173 while signed in. Keep the separate preview on 4175 stopped. The Offices sweep remains open at C23F2, then C23F4 and C23F6.
+Use [Status](STATUS.md#checked-today) for release results. The single checkout is C:/Projects/tour on main. The public page and local build match. The existing Works Tour local status task serves dist with in-memory demo storage on loopback port 4173 while signed in. Keep the separate preview on 4175 stopped. The repository cleanup in v1.2.14 removed disposable generated outputs (`dist-audit/`, `test-results/` and `website-dist/`) and ignores future temporary reports. The tracked promotion source now lives under `assets/`, with website tests and this handover using the renamed path. The v1.2.16 gate passed with 533 tests, 10 skips and no failures. The Offices sweep remains open at C23F2, then C23F4 and C23F6.
 
 Follow the [object work order](evidence/object-completion.md) before closing floors. Check each shared model and each installation separately against the [acceptance procedure](evidence/real-world-checks.md). Physical measurements and phone checks remain open.
 
@@ -29,7 +29,7 @@ PT-001 Offices (visitor-centre) is the only active campus. Resume [D03 restricte
 6. **Production floors and machine lessons.** Restore the four ways to learn on open line halls, including live material flow, controls and isolation. Start with Jute and use the campus registers and real-world comparisons for each subsequent floor. [Building evidence](evidence/building-dimensions.md)
 7. **Accounts, identity and visitor feedback.** Keep personal figures and learning progress with the account, test progress after expiry, finish pass and staff cards, and add feedback with attachments at the right posts. [Roadmap](PLAN.md)
 8. **Shared factory visits.** Add shared doors, lifts and machine state, then guided classes. [Visiting together](PLAN.md#visiting-together--multi-player)
-9. **Campus certificates and share flyers.** Complete the individual campus materials for requests 200 and 201. [Promotion kit](../marketing/README.md)
+9. **Campus certificates and share flyers.** Complete the individual campus materials for requests 200 and 201. [Promotion kit](../assets/README.md)
 10. **Public release checks.** Finish release-host verification and physical-device testing. Confirm the website’s narrower API access, apex domain, contact details and live test accounts with the owner. [Public release plan](PLAN.md#phase-6--public-release)
 
 ## Run it and check it

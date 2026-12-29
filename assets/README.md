@@ -4,16 +4,16 @@ Everything for promoting the park on Facebook and in print. Sources are in `src/
 
 ## Before printing or posting
 
-The park's web address is in [src/site.json](src/site.json). To change it, edit that file, run `python marketing/qr.py` to draw the flyer's code again, then render. The sharing tags in `index.html` carry the address too.
+The park's web address is in [src/site.json](src/site.json). To change it, edit that file, run `python assets/qr.py` to draw the flyer's code again, then render. The sharing tags in `index.html` carry the address too.
 
 ## Make it again
 
 ```powershell
-node marketing/render.mjs             # prices from http://127.0.0.1:4173/api/config
-node marketing/render.mjs --offline   # prices from src/prices.json, site down
-node marketing/photos.mjs             # every photograph, from a server of its own
-node marketing/photos.mjs 03 wide     # only those whose names start so
-node marketing/photos.mjs --scout     # small drafts in test-results/, to choose a view
+node assets/render.mjs             # prices from http://127.0.0.1:4173/api/config
+node assets/render.mjs --offline   # prices from src/prices.json, site down
+node assets/photos.mjs             # every photograph, from a server of its own
+node assets/photos.mjs 03 wide     # only those whose names start so
+node assets/photos.mjs --scout     # small drafts in test-results/, to choose a view
 ```
 
 - Edit the words in `src/*.html` and the colours in `src/brand.css`.

@@ -1,15 +1,15 @@
-// Renders the promotion kit: HTML and SVG sources in marketing/src/ to PNG and
-// PDF in marketing/out/. Run from the repository root:
+// Renders the promotion kit: HTML and SVG sources in assets/src/ to PNG and
+// PDF in assets/out/. Run from the repository root:
 //
-//   node marketing/render.mjs                 prices read from http://127.0.0.1:4173
-//   node marketing/render.mjs --offline       prices from marketing/src/prices.json
-//   node marketing/render.mjs --origin <url>  read prices from another park address
+//   node assets/render.mjs                 prices read from http://127.0.0.1:4173
+//   node assets/render.mjs --offline       prices from assets/src/prices.json
+//   node assets/render.mjs --origin <url>  read prices from another park address
 //
 // Prices are read from /api/config (its access.plans, currency, months and how
 // many sample floors are free). No wallet, phone number or account detail is
-// read into the kit. The values used are saved in marketing/src/prices.json so
+// read into the kit. The values used are saved in assets/src/prices.json so
 // the kit can be rendered again when the site is down. The web address comes
-// from marketing/src/site.json; while it is empty no piece shows one.
+// from assets/src/site.json; while it is empty no piece shows one.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -192,7 +192,7 @@ if (
     `<title>https://${text.address}/</title>`,
   )
 )
-  throw Error(`src/qr.svg is not for ${text.address}: run marketing/qr.py`);
+  throw Error(`src/qr.svg is not for ${text.address}: run assets/qr.py`);
 const browser = await openBrowser();
 
 const results = [];
