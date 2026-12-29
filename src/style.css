@@ -1,0 +1,1169 @@
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #193944;
+  background: #f4f4ee;
+  font-synthesis: none;
+  --ink: #163a46;
+  --line: #c9d1c9;
+  --teal: #25665f;
+  --paper: #f4f4ee;
+  /* The lines on the map, and the same in its key. */
+  --map-you: #123b45;
+  --line-walk: #155b4d;
+  --line-cart: #9b5921;
+  --line-product: #7b3f8c;
+  --line-in: #1960a5;
+  --line-out: #b25021;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #b57f2c;
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+[hidden] {
+  display: none !important;
+}
+.mast,
+.desk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+  width: min(93%, 1570px);
+}
+.mast {
+  height: 86px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 23px;
+  font-weight: 675;
+  letter-spacing: -1.25px;
+}
+.mast-note,
+.desk-foot {
+  font-size: 13px;
+  color: #4d656b;
+}
+.mast-note:before {
+  content: "";
+  display: inline-block;
+  width: 25px;
+  height: 1px;
+  vertical-align: middle;
+  margin: 0 11px;
+  background: #698088;
+}
+.entry-grid {
+  width: min(93%, 1570px);
+  margin: 30px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(300px, 1fr);
+  min-height: min(720px, calc(100svh - 184px));
+}
+.drawing {
+  position: relative;
+  background: #204751;
+  color: #ecf1e4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid #244952;
+}
+.drawing-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #cad8cf;
+  margin: 24px 28px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #688489;
+}
+.drawing-h span:first-child:before {
+  content: "+";
+  margin-right: 9px;
+  color: #edd195;
+}
+.art {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 190px;
+}
+.art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.draw-caption {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 23px;
+  border-top: 1px solid #678289;
+  margin: 0 28px;
+  padding: 22px 0 28px;
+}
+.draw-caption p {
+  margin: 0;
+}
+.draw-caption > div > p {
+  font-size: 13px;
+  color: #e5c38a;
+  margin: 0 0 9px;
+}
+.draw-caption h1 {
+  font:
+    500 clamp(29px, 3.6vw, 62px) / 1.03 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.draw-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  width: 33%;
+  color: #cdd8d0;
+}
+.desk-form {
+  padding: 32px clamp(23px, 4.8vw, 88px);
+  align-self: center;
+}
+.gate-label {
+  color: #45625e;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gate-label i {
+  width: 8px;
+  height: 8px;
+  background: #55796c;
+  border-radius: 50%;
+}
+.gate-label span {
+  color: #96a8a0;
+}
+.desk-form h2 {
+  font:
+    500 clamp(37px, 3.75vw, 66px) / 1.04 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 16px 0 12px;
+}
+.intro {
+  line-height: 1.55;
+  font-size: 16px;
+  color: #50666a;
+  margin: 0 0 27px;
+  max-width: 36ch;
+}
+form {
+  display: grid;
+  gap: 8px;
+}
+label {
+  font-size: 13px;
+  font-weight: 650;
+}
+form label:not(:first-child) {
+  margin-top: 9px;
+}
+input,
+select {
+  border: 1px solid #98ada8;
+  background: #fcfcf7;
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 11px 13px;
+  width: 100%;
+  min-width: 0;
+}
+.pw {
+  position: relative;
+}
+.pw input {
+  padding-right: 57px;
+}
+.pw button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  font-size: 12px;
+  border: 0;
+  color: var(--teal);
+  background: none;
+  font-weight: 650;
+}
+.enter {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #204e51;
+  color: white;
+  border: 0;
+  border-radius: 3px;
+  padding: 14px 17px;
+  font-weight: 650;
+}
+.enter:hover {
+  background: #163e42;
+}
+.enter span {
+  font-size: 20px;
+  line-height: 16px;
+}
+.specimen {
+  margin-top: 16px;
+  border: 1px dashed #a5b4a9;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ticket-mark {
+  font-size: 22px;
+  color: #788d80;
+}
+.specimen strong,
+.specimen small {
+  display: block;
+}
+.specimen strong {
+  font-size: 13px;
+}
+.specimen small {
+  font-size: 11px;
+  color: #5a6d69;
+  margin-top: 2px;
+}
+.specimen button,
+.controls summary {
+  font-size: 12px;
+}
+.specimen button {
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid #72918a;
+  color: #215951;
+  background: none;
+  font-weight: 650;
+}
+.controls {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #4f6866;
+  margin-top: 15px;
+}
+.controls summary {
+  cursor: pointer;
+}
+.controls p {
+  margin: 5px 0;
+}
+.desk-foot {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 20px;
+}
+.desk-foot b {
+  color: #a5b3ac;
+  margin: 0 7px;
+}
+#error {
+  color: #923e36;
+  font-size: 13px;
+  margin: 3px 0;
+}
+#world,
+#world canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#world canvas:focus {
+  outline: none;
+}
+#radar #open-minimap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #8daba0;
+  border-radius: 12px;
+  background: #e8eee3;
+  color: #173f43;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#open-minimap[hidden] {
+  display: none;
+}
+#mini-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+}
+#open-minimap > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 9px;
+  border-top: 1px solid #b9cbbd;
+  background: #f4f3e9;
+  font-size: 12px;
+  font-weight: 700;
+}
+#open-minimap kbd {
+  color: #516a60;
+}
+.map-walking,
+.map-itinerary,
+.map-cart-route,
+.map-regional-route,
+.map-process-in,
+.map-process-out {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-walking {
+  stroke: var(--line-walk);
+  stroke-width: 2.5px;
+}
+.map-regional-route {
+  stroke: #ac622f;
+  stroke-width: 2.5px;
+}
+/* A finger drives with the touch pad, so the buttons are not needed. */
+body[data-touch-walking] #cart-drive {
+  display: none;
+}
+.map-cart-route,
+.map-itinerary {
+  stroke: var(--line-cart);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 3;
+}
+.map-itinerary {
+  stroke: var(--line-product);
+  stroke-width: 3.5px;
+  stroke-dasharray: 2 6;
+}
+.map-pickup,
+.map-cart,
+.map-player,
+.map-floor-marker {
+  stroke: #fff;
+  stroke-linejoin: round;
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+.map-cart {
+  fill: #16816c;
+}
+.map-pickup {
+  fill: #c88734;
+}
+.map-floor-marker {
+  fill: #285952;
+}
+.map-player {
+  fill: var(--map-you);
+  paint-order: stroke fill;
+  stroke-width: 2px;
+}
+.map-process-in {
+  stroke: var(--line-in);
+  stroke-dasharray: 4 2;
+}
+.map-process-out {
+  stroke: var(--line-out);
+}
+.map-arrow-in {
+  fill: var(--line-in);
+}
+.map-arrow-out {
+  fill: var(--line-out);
+}
+.map-process-in,
+.map-process-out {
+  stroke-width: 1.5px;
+}
+kbd {
+  font:
+    600 0.88em "Segoe UI",
+    sans-serif;
+  border: 1px solid #a9b9ae;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+.muted {
+  color: #607370;
+}
+svg text {
+  user-select: none;
+}
+svg .focus-map {
+  paint-order: stroke;
+  stroke: #e7ede2;
+  stroke-width: 0.6;
+}
+html:has(#world:not([hidden])) {
+  overflow: hidden;
+}
+@media (max-width: 930px) {
+  .desk-form {
+    padding: 25px;
+  }
+  .draw-caption {
+    margin: 0 18px;
+  }
+  .draw-desc {
+    display: none;
+  }
+  .mast {
+    height: 70px;
+  }
+}
+@media (max-width: 650px) {
+  .entry-grid {
+    display: flex;
+    flex-direction: column;
+    margin: 15px auto;
+    min-height: auto;
+  }
+  .mast {
+    height: 59px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .mast-note {
+    font-size: 11px;
+  }
+  .mast-note:before {
+    display: none;
+  }
+  .drawing-h {
+    margin: 11px 14px 0;
+    font-size: 10px;
+    padding-bottom: 5px;
+  }
+  .art {
+    min-height: 0;
+    height: 140px;
+    flex: none;
+  }
+  .art svg {
+    height: 100%;
+  }
+  .draw-caption {
+    padding: 7px 0 12px;
+    margin: 0 13px;
+  }
+  .draw-caption > div > p {
+    display: none;
+  }
+  .draw-caption h1 {
+    font-size: 22px;
+  }
+  .draw-caption h1 br {
+    display: none;
+  }
+  .desk-form {
+    width: 100%;
+    padding: 22px 8px 7px;
+  }
+  .desk-form h2 {
+    font-size: 39px;
+  }
+  .intro {
+    margin-bottom: 15px;
+  }
+  .desk-foot {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+#figure-dialog button {
+  padding: 8px 13px;
+  border: 1px solid #245a51;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: #245a51;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+#figure-dialog button:hover {
+  background: #e9efe2;
+}
+
+/* What the card reader answered. */
+#access-dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px 20px;
+  border: 1px solid #8b9f92;
+  border-radius: 6px;
+  background: #f6f4e8;
+  color: #172f38;
+  font:
+    15px/1.45 "Segoe UI",
+    sans-serif;
+  overflow: auto;
+}
+#access-dialog::backdrop {
+  background: rgba(16, 32, 36, 0.62);
+}
+#access-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+#access-dialog p {
+  margin: 0 0 8px;
+}
+#access-status {
+  padding: 8px 10px;
+  border-left: 4px solid #d6402b;
+  background: #f7e3dd;
+  font-weight: 650;
+}
+#access-answer:empty {
+  display: none;
+}
+#access-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+#access-dialog dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+}
+#access-dialog dt {
+  color: #4c5f58;
+}
+#access-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+/* Only dismiss buttons are square. Keep checkout and other actions text-sized. */
+:is(#access-dialog, #practice-pass-dialog, .floor-register)
+  button.dialog-close-icon[aria-label] {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font:
+    400 1.5rem/1 system-ui,
+    sans-serif;
+}
+#access-dialog #access-checkout,
+#access-dialog #access-pay {
+  background: #204e51;
+  color: #fff;
+}
+#access-last:empty {
+  display: none;
+}
+#access-how[hidden] {
+  display: none;
+}
+#access-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+#access-plans {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+#access-plans label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  cursor: pointer;
+}
+#access-plans label:has(input:checked) {
+  border-color: #245a51;
+  background: #dcebdf;
+  box-shadow: inset 0 0 0 1px #245a51;
+}
+#access-plans input {
+  flex: none;
+  width: auto;
+  margin: 0;
+  accent-color: #245a51;
+}
+#access-plans span {
+  flex: 1;
+}
+#access-plans b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#access-plans legend,
+#access-modes legend,
+#access-how > label {
+  display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 650;
+}
+#access-modes label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  cursor: pointer;
+}
+#access-modes label:has(input:checked) {
+  border-color: #245a51;
+  background: #dcebdf;
+  box-shadow: inset 0 0 0 1px #245a51;
+}
+#access-modes input {
+  margin: 0;
+  accent-color: #245a51;
+}
+.access-coupon {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+#access-coupon {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#access-coupon-note {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #4c5f58;
+}
+#access-transaction {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#access-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#access-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+#access-dialog button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #245a51;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: #245a51;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+#access-dialog #access-pay {
+  background: #204e51;
+  color: #fff;
+}
+
+/* Choosing the figure while watching it. */
+#figure-dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #8b9f92;
+  border-radius: 6px;
+  background: #f6f4e8;
+  color: #172f38;
+  font:
+    15px/1.4 "Segoe UI",
+    sans-serif;
+  overflow: auto;
+}
+#figure-dialog::backdrop {
+  background: rgba(16, 32, 36, 0.62);
+}
+/* On a short screen the stage gives up height and the choices scroll, so the
+   figure and the two closing buttons are always in view together. */
+#figure-dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px 20px;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 26px);
+  padding: 18px 20px;
+}
+.figure-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.figure-choices {
+  min-height: 0;
+  overflow-y: auto;
+}
+#figure-dialog h2,
+#figure-dialog footer {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#figure-dialog h2 {
+  font-size: 20px;
+}
+#figure-stage {
+  flex: 1 1 340px;
+  min-height: 110px;
+  border: 1px solid #b9c6b8;
+  border-radius: 4px;
+  background: linear-gradient(#dfe9e4 0 62%, #c3cbbf 62% 100%);
+}
+#figure-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#figure-stage canvas:active {
+  cursor: grabbing;
+}
+.figure-turn {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+#figure-dialog .figure-turn button {
+  font-size: 13.5px;
+}
+#figure-dialog #figure-walk[aria-pressed="true"] {
+  background: #245a51;
+  color: #fff;
+}
+#figure-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #4c5f58;
+}
+.figure-choices fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.figure-choices legend {
+  margin-bottom: 5px;
+  padding: 0;
+  font-weight: 650;
+}
+.figure-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  cursor: pointer;
+}
+.figure-choices label:has(input:checked) {
+  border-color: #245a51;
+  background: #dcebdf;
+  box-shadow: inset 0 0 0 1px #245a51;
+}
+.figure-choices label:has(input:focus-visible) {
+  outline: 2px solid #c0612b;
+  outline-offset: -3px;
+}
+/* The chip itself shows what is chosen; the radio stays for keys and readers. */
+.figure-choices input {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.figure-choices .swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+}
+.figure-card {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #4c5f58;
+}
+#figure-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#figure-dialog #figure-use {
+  background: #204e51;
+  color: #fff;
+}
+#figure-dialog #figure-use:hover {
+  background: #163e42;
+}
+@media (max-width: 600px) {
+  #figure-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding: 14px;
+  }
+  #figure-stage {
+    flex-basis: clamp(110px, 28dvh, 230px);
+  }
+}
+@media (max-width: 360px) {
+  .figure-choices fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A person's ID card: the chip's colour says what they are. */
+.id-chip {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.9em;
+  margin-right: 0.45em;
+  vertical-align: -0.08em;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 2px;
+  background: #888;
+}
+/* What a click where the mouse rests would do. */
+#prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 6;
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(23, 47, 56, 0.92);
+  color: #f1f4df;
+  font-size: 14px;
+  line-height: 1.3;
+  width: max-content;
+  max-width: min(42rem, calc(100vw - 32px));
+  box-sizing: border-box;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* The sign-in form waits in a dialog. */
+#signin-dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 26px 26px 20px;
+  border: 1px solid #8b9f92;
+  border-radius: 6px;
+  background: #f6f4e8;
+  color: var(--ink);
+  overflow: auto;
+}
+#signin-dialog::backdrop {
+  background: rgba(16, 32, 36, 0.62);
+}
+#signin-dialog h2 {
+  font-size: 34px;
+}
+#signin-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #45625e;
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* Buying a pass from the first page. */
+#buy-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 22px 24px 18px;
+  border: 1px solid #8b9f92;
+  border-radius: 6px;
+  background: #f6f4e8;
+  color: #172f38;
+  font:
+    15px/1.45 "Segoe UI",
+    sans-serif;
+  overflow: auto;
+}
+#buy-dialog::backdrop {
+  background: rgba(16, 32, 36, 0.62);
+}
+#buy-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+#buy-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+#buy-dialog p {
+  margin: 0 0 10px;
+}
+#buy-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #45625e;
+  font-size: 26px;
+  line-height: 1;
+}
+#buy-dialog fieldset {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+#buy-dialog legend,
+#buy-form > label,
+#buy-account > label {
+  display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 650;
+}
+.buy-list {
+  display: grid;
+  gap: 6px;
+}
+.buy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.buy-list label,
+.buy-chips label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  font-weight: 500;
+  cursor: pointer;
+}
+.buy-list label:has(input:checked),
+.buy-chips label:has(input:checked) {
+  border-color: #245a51;
+  background: #dcebdf;
+  box-shadow: inset 0 0 0 1px #245a51;
+}
+#buy-dialog input[type="radio"] {
+  flex: none;
+  width: auto;
+  margin: 0;
+  accent-color: #245a51;
+}
+.buy-list span {
+  flex: 1;
+}
+#buy-dialog input:not([type="radio"]),
+#buy-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid #8b9f92;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: inherit;
+  font: inherit;
+}
+#buy-dialog .access-coupon input {
+  margin-bottom: 0;
+}
+#buy-floor-row select {
+  margin-top: 4px;
+  font-weight: 400;
+}
+#buy-price,
+#buy-signed {
+  padding: 8px 10px;
+  border-left: 4px solid #204e51;
+  background: #dcebdf;
+  font-weight: 650;
+}
+.buy-hint {
+  min-height: 1.3em;
+  font-size: 13px;
+  color: #4c5f58;
+}
+#buy-answer:empty {
+  display: none;
+}
+#buy-answer {
+  padding: 8px 10px;
+  border-left: 4px solid #d6402b;
+  background: #f7e3dd;
+}
+#buy-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+#buy-dialog footer button,
+#buy-apply {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #245a51;
+  border-radius: 3px;
+  background: #fcfcf7;
+  color: #245a51;
+  font: inherit;
+  font-weight: 650;
+}
+#buy-dialog #buy-submit,
+#buy-dialog #buy-enter {
+  background: #204e51;
+  color: #fff;
+}
+
+/* The corner tile (request 176): you are an orange arrow edged in white;
+   the trip's two campuses keep their codes, the others are quiet dots, and
+   no names crowd it. */
+#mini-map .map-place-name {
+  display: none;
+}
+#mini-map .map-campus-target:not([data-route-end]) .map-place-code {
+  display: none;
+}
+#mini-map .map-campus-target:not([data-route-end]) .map-place-pin {
+  scale: 0.45;
+  opacity: 0.8;
+}
+#mini-map .map-player {
+  fill: #e4572e;
+  stroke: #fff;
+  stroke-width: 2.5px;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 55%));
+}

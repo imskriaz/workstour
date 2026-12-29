@@ -1,0 +1,702 @@
+{
+  "campus": 21,
+  "slug": "loom-cluster",
+  "name": "Loom cluster: power-loom sheds and household handlooms",
+  "size": "six small power-loom sheds of 8 to 12 looms and a lane of twelve weavers' homes (design values)",
+  "handles": [
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "siteStandard": false,
+  "siteStandardReason": "A cluster of small sheds and homes along one lane, not one factory: it has no single gate, administration block or welfare block. Its shops, sheds and homes stand in for them, and the register lists the cluster's own sections only.",
+  "sections": [
+    {
+      "id": "yarn-market",
+      "name": "Yarn trader's shop and hank store",
+      "kind": "receiving",
+      "in": "Yarn bundles by van from the spinning mills and traders",
+      "out": "Hanks sold by count and bundle to the dye yard and the warpers",
+      "machines": [
+        {
+          "name": "Yarn count balance and wrap reel",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the count of a hank by weight and length"
+        },
+        {
+          "name": "Hand yarn strength tester (lea)",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a lea of yarn by hand to judge its strength"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Hank store rack",
+          "count": 4
+        },
+        {
+          "name": "Yarn bundle",
+          "count": 200
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn trader",
+          "level": "manager",
+          "count": 1,
+          "does": "Buys yarn by count and bundle and sells on credit"
+        },
+        {
+          "role": "Hank store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the yarn book and issues hanks"
+        },
+        {
+          "role": "Bundle carrier",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries bundles from the van to the racks"
+        },
+        {
+          "role": "Shop cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the shop and the lane entrance clear"
+        }
+      ],
+      "records": [
+        "Yarn purchase slip (count, bundle, rate)",
+        "Credit book"
+      ]
+    },
+    {
+      "id": "dye-yard",
+      "name": "Dye yard: vats and drying lines",
+      "kind": "preparation",
+      "in": "Hanks of undyed yarn from the yarn market",
+      "out": "Dyed hanks on drying lines to the winders",
+      "machines": [
+        {
+          "name": "Dye vat with stirrer",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the dye liquor; hanks are turned in it by hand or with a stick"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Drying line",
+          "count": 4
+        },
+        {
+          "name": "Hank drying pole",
+          "count": 40
+        },
+        {
+          "name": "Dye stock drum",
+          "count": 10
+        },
+        {
+          "name": "Water tank (dye yard)",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station (bucket and tap)",
+          "count": 1
+        },
+        {
+          "name": "Spill tray (bund)",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Dye master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Mixes the dye bath and checks the shade by eye"
+        },
+        {
+          "role": "Dyer",
+          "level": "operator",
+          "count": 2,
+          "does": "Dips hanks by hand and times each dip"
+        },
+        {
+          "role": "Dye helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries hanks and stirs the vats"
+        },
+        {
+          "role": "Shade checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Matches the dried hank to the shade card"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears spilt dye from the yard"
+        }
+      ],
+      "records": [
+        "Dye recipe (dye, weight, time)",
+        "Shade card"
+      ]
+    },
+    {
+      "id": "warping-lane",
+      "name": "Charkha winding and street warping",
+      "kind": "preparation",
+      "in": "Dyed hanks from the yard, with the warp order",
+      "out": "Bobbins and a warp stretched down the lane to the sizing brush",
+      "machines": [
+        {
+          "name": "Charkha bobbin winder",
+          "count": 6,
+          "basis": "design",
+          "does": "Winds hanks onto bobbins by hand-turned wheel"
+        },
+        {
+          "name": "Street warping frame",
+          "count": 1,
+          "basis": "design",
+          "does": "Lays the warp ends along the lane between two posts"
+        },
+        {
+          "name": "Size cooking pot",
+          "count": 2,
+          "basis": "design",
+          "does": "Cooks the warp size by heat to the size recipe note"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sizing brush",
+          "count": 4
+        },
+        {
+          "name": "Warp post",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Warping master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the warp length and counts the ends"
+        },
+        {
+          "role": "Warper",
+          "level": "operator",
+          "count": 3,
+          "does": "Stretches the warp down the lane and sizes it by brush"
+        },
+        {
+          "role": "Bobbin winder",
+          "level": "helper",
+          "count": 6,
+          "does": "Winds bobbins on the charkha"
+        },
+        {
+          "role": "Warp checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Counts ends and checks the sizing"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears the lane"
+        }
+      ],
+      "records": [
+        "Warp slip (ends, length, count)",
+        "Size recipe note"
+      ]
+    },
+    {
+      "id": "power-loom-sheds",
+      "name": "Power-loom sheds",
+      "kind": "production",
+      "in": "Warp beams and pirns of weft from the warping lane",
+      "out": "Cloth pieces to inspection",
+      "machines": [
+        {
+          "name": "Plain shuttle power loom",
+          "count": 60,
+          "basis": "design",
+          "does": "Weaves plain cloth with a shuttle, about the pace of an older loom"
+        },
+        {
+          "name": "Line-shaft drive motor",
+          "count": 6,
+          "basis": "design",
+          "does": "Drives each shed's loom shaft through belts"
+        },
+        {
+          "name": "Pirn winding machine (hand-turned)",
+          "count": 6,
+          "basis": "design",
+          "does": "Winds weft onto pirns for the shuttle; one for each shed"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pirn",
+          "count": 500
+        },
+        {
+          "name": "Warp beam",
+          "count": 60
+        },
+        {
+          "name": "Cloth roll",
+          "count": 60
+        }
+      ],
+      "people": [
+        {
+          "role": "Shed master",
+          "level": "supervisor",
+          "count": 6,
+          "does": "Runs one shed, sets the looms and signs the pieces"
+        },
+        {
+          "role": "Power-loom weaver",
+          "level": "operator",
+          "count": 30,
+          "does": "Starts and stops two looms, mends breaks and changes pirns"
+        },
+        {
+          "role": "Pirn winder",
+          "level": "helper",
+          "count": 6,
+          "does": "Winds pirns for the sheds"
+        },
+        {
+          "role": "Loom mechanic",
+          "level": "technician",
+          "count": 3,
+          "does": "Repairs looms, one mechanic for every two sheds"
+        },
+        {
+          "role": "Cloth checker",
+          "level": "quality",
+          "count": 6,
+          "does": "Checks each piece for faults at the loom end"
+        },
+        {
+          "role": "Shed cleaner",
+          "level": "cleaner",
+          "count": 6,
+          "does": "Clears fibre and dust from each shed"
+        }
+      ],
+      "records": [
+        "Shed production sheet (pieces, metres a loom)",
+        "Loom stoppage log"
+      ]
+    },
+    {
+      "id": "handloom-homes",
+      "name": "Household handlooms",
+      "kind": "production",
+      "in": "Warp and weft from the warping lane, with the motif design",
+      "out": "Saree and lungi lengths to the finishing bench",
+      "machines": [
+        {
+          "name": "Handloom (pit or frame)",
+          "count": 12,
+          "basis": "design",
+          "does": "Weaves by hand-thrown or fly shuttle; a dobby or jacquard may form motifs"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Shuttle",
+          "count": 24
+        },
+        {
+          "name": "Motif pattern card",
+          "count": 12
+        },
+        {
+          "name": "Warp beam (handloom)",
+          "count": 12
+        },
+        {
+          "name": "Reed (dent)",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Home master",
+          "level": "supervisor",
+          "count": 4,
+          "does": "Runs three homes, sets the warp and checks the motif"
+        },
+        {
+          "role": "Handloom weaver",
+          "level": "operator",
+          "count": 12,
+          "does": "Weaves each length, one loom per weaver"
+        },
+        {
+          "role": "Motif helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Winds weft and carries warp to the loom"
+        },
+        {
+          "role": "Motif checker",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks the motif against the pattern card"
+        },
+        {
+          "role": "Pattern card maker",
+          "level": "technician",
+          "count": 1,
+          "does": "Punches the motif cards for the dobby or jacquard"
+        }
+      ],
+      "records": [
+        "Home weaving record (pieces, motif)"
+      ]
+    },
+    {
+      "id": "hand-finishing",
+      "name": "Hand calendering, folding and stamping",
+      "kind": "finishing",
+      "in": "Woven pieces from the sheds and the homes",
+      "out": "Folded and stamped pieces to the market stall",
+      "machines": [
+        {
+          "name": "Hand calender",
+          "count": 2,
+          "basis": "design",
+          "does": "Presses cloth by hand with a mallet or a hand roller"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Stamp block",
+          "count": 4
+        },
+        {
+          "name": "Folding table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finishing master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the calendering and signs each piece"
+        },
+        {
+          "role": "Finisher",
+          "level": "operator",
+          "count": 3,
+          "does": "Calenders and stamps each piece by hand"
+        },
+        {
+          "role": "Folder",
+          "level": "helper",
+          "count": 2,
+          "does": "Folds finished pieces to size"
+        },
+        {
+          "role": "Piece checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks the finish and the stamp"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the finishing bench clean"
+        }
+      ],
+      "records": [
+        "Finishing slip (pieces, stamp)"
+      ]
+    },
+    {
+      "id": "cloth-checking",
+      "name": "Cloth checking and fabric weight",
+      "kind": "inspection",
+      "in": "Finished pieces from the sheds, homes and finishing",
+      "out": "Graded pieces to the market, and held pieces back to the shed",
+      "machines": [
+        {
+          "name": "Cloth inspection frame",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the cloth taut over a light so faults can be seen as it is wound"
+        },
+        {
+          "name": "GSM sample cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a sample of cloth and weighs it for grams per square metre"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll rack",
+          "count": 4
+        },
+        {
+          "name": "Mending needle and thread set",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Cloth inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks each piece for faults and length"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Winds pieces onto the frame and off again"
+        },
+        {
+          "role": "Hand mender",
+          "level": "operator",
+          "count": 2,
+          "does": "Mends holes and missed threads by hand before the piece is sold"
+        }
+      ],
+      "records": [
+        "Cloth check slip (faults, length)",
+        "GSM weight record"
+      ]
+    },
+    {
+      "id": "dye-waste-soakpit",
+      "name": "Dye waste soakpit and drain",
+      "kind": "effluent",
+      "in": "Dye liquor and rinse water from the dye yard",
+      "out": "Settled water to the soakpit; sludge to a pit cleared by hand",
+      "machines": [
+        {
+          "name": "Dye waste settling pit pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Lifts settled dye waste to the soakpit"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Settling pit",
+          "count": 1
+        },
+        {
+          "name": "Soakpit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Waste pit attendant",
+          "level": "operator",
+          "count": 1,
+          "does": "Clears the settling pit and runs the pump"
+        },
+        {
+          "role": "Waste helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries sludge to the disposal point"
+        }
+      ],
+      "records": [
+        "Dye waste note (pit cleaning, drain)"
+      ]
+    },
+    {
+      "id": "cluster-power",
+      "name": "Electricity supply and generator",
+      "kind": "utilities",
+      "in": "Mains electricity from the grid meter",
+      "out": "Power to the sheds, homes and dye yard lights",
+      "machines": [
+        {
+          "name": "Distribution board",
+          "count": 1,
+          "basis": "design",
+          "does": "Shares the supply between the sheds, the homes and the lights"
+        },
+        {
+          "name": "Diesel generator",
+          "count": 1,
+          "basis": "design",
+          "does": "Gives power to the sheds during a supply cut"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Electricity meter",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the generator and repairs wiring"
+        },
+        {
+          "role": "Power helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fuels the generator and reads the meter"
+        }
+      ],
+      "records": [
+        "Meter reading log",
+        "Supply cut log"
+      ]
+    },
+    {
+      "id": "loom-repair-bench",
+      "name": "Loom repair bench",
+      "kind": "maintenance",
+      "in": "Broken looms, shuttles and reeds from the sheds and homes",
+      "out": "Repaired parts back to the sheds",
+      "machines": [
+        {
+          "name": "Bench drill",
+          "count": 1,
+          "basis": "design",
+          "does": "Drills and fits small loom parts"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Loom spanner set",
+          "count": 2
+        },
+        {
+          "name": "Shuttle tool",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Loom repairer",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs and sets looms, shuttles and reeds"
+        },
+        {
+          "role": "Repair helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries parts and tools to the sheds"
+        }
+      ],
+      "records": [
+        "Repair log (loom, part, date)"
+      ]
+    },
+    {
+      "id": "cloth-market-stall",
+      "name": "Weekly cloth market stall",
+      "kind": "despatch",
+      "in": "Finished and checked pieces from the cluster",
+      "out": "Pieces sold by the piece to wholesalers and carried away by rickshaw van",
+      "equipment": [
+        {
+          "name": "Market stall",
+          "count": 1
+        },
+        {
+          "name": "Weighing balance",
+          "count": 1
+        },
+        {
+          "name": "Cloth bale",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Market seller",
+          "level": "manager",
+          "count": 1,
+          "does": "Sells by the piece and sets the price"
+        },
+        {
+          "role": "Porter",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads pieces onto the van"
+        },
+        {
+          "role": "Van driver",
+          "level": "driver",
+          "count": 1,
+          "does": "Drives the van to the home market"
+        }
+      ],
+      "records": [
+        "Sale slip (piece, count, price)",
+        "Delivery note"
+      ]
+    },
+    {
+      "id": "yarn-cloth-store",
+      "name": "Yarn and cloth store",
+      "kind": "store",
+      "in": "Yarn bundles and pieces from the market and the sheds",
+      "out": "Stock issued to the warping lane and the market",
+      "equipment": [
+        {
+          "name": "Yarn cone",
+          "count": 50
+        },
+        {
+          "name": "Cloth rack",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the stock book for yarn and cloth"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Stacks and issues stock"
+        }
+      ],
+      "records": [
+        "Stock book (cloth, yarn)"
+      ]
+    }
+  ],
+  "openSite": true,
+  "openSiteReason": "An open lane of small sheds and weavers' homes with no boundary or gate; each shed and home keeps its own door"
+}

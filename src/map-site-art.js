@@ -1,0 +1,137 @@
+import { DIVISIONS } from "../shared/campus.js";
+import { buildingArt, line, rectangle, svgNode } from "./map-art.js";
+import { parkRiver } from "../core/park-region.js";
+const group = (attrs = {}) => svgNode("g", attrs);
+const move = (x, z) => "translate(" + x + " " + z + ")";
+export function selectable(attribute, value, name) {
+  const node = group({
+    ["data-" + attribute]: value,
+    role: "button",
+    tabindex: -1,
+    "aria-label": name,
+    class: "map-target",
+  });
+  node.append(svgNode("title", {}, name));
+  return node;
+}
+export function road(group, d, width, regional = false) {
+  group.append(
+    line(d, regional ? "#bebca6" : "#d9d7c9", width + 2.6, {
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      class: "map-road-edge",
+    }),
+    line(d, regional ? "#7a807a" : "#858781", width, {
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      class: "map-road-surface",
+    }),
+  );
+  group.append(
+    line(d, "#e8dbac", 0.21, {
+      "stroke-dasharray": "3 5",
+      class: "map-lane-marking",
+    }),
+  );
+}
+// The river on the drawn map: its banks, its water and its name, along the
+// same centre line the ride and the 3D map use.
+export function riverArt() {
+  const river = group({ class: "map-river", "aria-hidden": "true" }),
+    d = "M" + parkRiver.centre.map(([x, z]) => x + " " + z).join("L");
+  river.append(
+    line(d, "#b9b48f", parkRiver.width + parkRiver.bank * 2, {
+      "stroke-linejoin": "round",
+      class: "map-river-bank",
+    }),
+    line(d, "#6f9fa3", parkRiver.width, {
+      "stroke-linejoin": "round",
+      class: "map-river-water",
+    }),
+  );
+  const [a, b] = parkRiver.centre.slice(2, 4);
+  river.append(
+    svgNode(
+      "text",
+      {
+        x: (a[0] + b[0]) / 2,
+        y: (a[1] + b[1]) / 2 + 9,
+        "text-anchor": "middle",
+        "font-size": 28,
+        fill: "#e9f2ef",
+        class: "map-river-name",
+      },
+      `${parkRiver.name} · ${parkRiver.bn}`,
+    ),
+  );
+  return river;
+}
+export function siteArt(c, detailed, compact) {
+  const b = c.bounds,
+    base = group({
+      transform: move(c.origin.x, c.origin.z),
+      class: "map-campus-art",
+    });
+  base.append(
+    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#b6c2a6", {
+      stroke: "#879287",
+      "stroke-width": 1.25,
+      class: "map-site-ground",
+    }),
+  );
+  const pavement = group(),
+    buildings = new Map();
+  for (const z of c.roads?.eastWest ?? [])
+    road(pavement, "M" + b.x0 + " " + z + "h" + (b.x1 - b.x0), 10);
+  const south = c.roads?.eastWest.at(-1) ?? b.z1;
+  for (const x of c.roads?.northSouth ?? [])
+    road(pavement, "M" + x + " " + (b.z0 - 3) + "V" + south, 8);
+  base.append(pavement);
+  for (const d of c.buildings
+    .map((id) => DIVISIONS[id - 1])
+    .sort((a, b) => a.z - b.z || a.x - b.x)) {
+    const n = compact
+      ? group()
+      : selectable("building", d.id, d.code + " · " + d.short);
+    n.setAttribute("transform", move(d.x, d.z));
+    const art = group({ class: "map-building-shell" });
+    art.append(...buildingArt(d, detailed));
+    const hit = svgNode("polygon", {
+      class: "map-building-hit",
+      fill: "transparent",
+    });
+    const label = svgNode(
+      "text",
+      { x: 0, y: 3, class: "map-building-label", "text-anchor": "middle" },
+      d.code,
+    );
+    n.append(art, hit, label);
+    base.append(n);
+    buildings.set(d.id, { node: n, art, hit, label, definition: d });
+  }
+  for (const facility of c.facilities ?? [])
+    base.append(
+      rectangle(facility.x - 2, facility.z - 1.5, 4, 3, "#9e967d", {
+        stroke: "#756f5f",
+        "stroke-width": 0.4,
+      }),
+    );
+  if (c.gate) {
+    const gate = group({
+      transform: move(c.gate.x, c.gate.z),
+      class: "map-gate",
+    });
+    gate.append(
+      rectangle(1.6, 1.8, 5.1, 3.4, "#c9bc9c"),
+      line("M-5 4.4H1.2", "#a76348", 0.6),
+      svgNode("text", { x: 8, y: 5 }, "Gate"),
+    );
+    base.append(gate);
+  }
+  const overlay = group({
+    class: "map-live-overlay",
+    "pointer-events": "none",
+  });
+  overlay.setAttribute("transform", move(c.origin.x, c.origin.z));
+  return { base, buildings, overlay, detailed };
+}

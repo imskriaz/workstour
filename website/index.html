@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123a46" />
+    <title>Works Tour: working textile factories in 3D</title>
+    <meta
+      name="description"
+      content="Works Tour makes working 3D models of textile and garment factories that open in a browser, for students, factories and anyone curious."
+    />
+    <link rel="canonical" href="https://www.workstour.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Works Tour" />
+    <meta property="og:url" content="https://www.workstour.com/" />
+    <meta
+      property="og:title"
+      content="Works Tour: working textile factories in 3D"
+    />
+    <meta
+      property="og:description"
+      content="Works Tour makes working 3D models of textile and garment factories that open in a browser, for students, factories and anyone curious."
+    />
+    <meta
+      property="og:image"
+      content="https://www.workstour.com/images/link.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Walk the factory floor: a jacquard loom in the Works Tour app"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Where the park is. Set by WEBSITE_PARK_URL when the site is built. -->
+    <!-- The pages load nothing from elsewhere and speak only to the park. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; form-action 'self'; connect-src https://app.workstour.com"
+    />
+    <meta name="park" content="https://app.workstour.com" />
+    <!-- How to reach the company. Set by WEBSITE_EMAIL and WEBSITE_PHONE; the
+         part of the page about it shows when there is one. -->
+    <meta name="contact-email" content="" />
+    <meta name="contact-phone" content="" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" type="module"></script>
+  </head>
+  <body data-park="checking">
+    <a class="skip" href="#main">Skip to the page</a>
+    <header>
+      <div class="rail">
+        <!-- "#top" is the top of any page; nothing here carries the name. -->
+        <a class="brand" href="#top"
+          ><img src="logo.svg" width="34" height="34" alt="" />Works Tour</a
+        >
+        <nav aria-label="On this page">
+          <a href="#work">What we do</a>
+          <a href="#for">Who it is for</a>
+          <a href="#how">How we work</a>
+          <a href="#contact" data-contact hidden>Contact</a>
+        </nav>
+        <a
+          class="button small"
+          href="https://app.workstour.com/"
+          data-way-in
+          hidden
+          >Open the app</a
+        >
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Factories you can learn by walking through</h1>
+          <p>
+            Works Tour makes working 3D models of textile and garment factories.
+            They open in a browser, so people can see how a factory runs before
+            they stand in one.
+          </p>
+          <div class="actions">
+            <a
+              class="button"
+              href="https://app.workstour.com/"
+              data-way-in
+              hidden
+              >Open the app</a
+            >
+            <a class="button line" href="#work">What we do</a>
+          </div>
+          <p class="state" role="status" data-state></p>
+          <noscript>
+            <p class="state">
+              The app is at
+              <a href="https://app.workstour.com/">app.workstour.com</a>. It
+              needs JavaScript.
+            </p>
+          </noscript>
+        </div>
+        <img
+          class="hero-picture"
+          src="images/loom.jpg"
+          width="1080"
+          height="1200"
+          alt="A jacquard loom in the app, with its warp threads lifted and its control panel in front"
+        />
+      </section>
+
+      <section id="work" class="work">
+        <div class="rail">
+          <div>
+            <h2>What we do</h2>
+            <p>
+              Our product is the Works Tour app: an industrial park of textile
+              factories, each laid out in the order the material moves.
+            </p>
+            <dl>
+              <div>
+                <dt>Whole factories</dt>
+                <dd>
+                  From the opened bale to the packed garment, with the
+                  laboratories, stores and utilities around it.
+                </dd>
+              </div>
+              <div>
+                <dt>Machines that run</dt>
+                <dd>
+                  Each is worked from its own buttons and switches, and refuses
+                  an unsafe order as a real one would.
+                </dd>
+              </div>
+              <div>
+                <dt>People to ask</dt>
+                <dd>
+                  Operators, supervisors and guards explain the work on their
+                  own floor.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <figure>
+            <img
+              src="images/campus.jpg"
+              width="1080"
+              height="810"
+              loading="lazy"
+              alt="Long factory sheds and two taller buildings, seen from the air"
+            />
+            <figcaption>
+              A factory campus in the app. Every picture on this page was taken
+              inside it.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="for" class="for">
+        <div class="rail">
+          <h2>Who it is for</h2>
+          <ul>
+            <li>
+              <img
+                src="images/spin.jpg"
+                width="720"
+                height="720"
+                loading="lazy"
+                alt="In the app, an operator walking between two long ring spinning frames"
+              />
+              <h3>Students and teachers</h3>
+              <p>
+                See a process running, next to the textbook that explains it.
+              </p>
+            </li>
+            <li>
+              <img
+                src="images/sew.jpg"
+                width="720"
+                height="720"
+                loading="lazy"
+                alt="In the app, rows of sewing operators at their machines"
+              />
+              <h3>Factories and trainers</h3>
+              <p>
+                Show new staff the floor, the machines and who does what before
+                their first day.
+              </p>
+            </li>
+            <li>
+              <img
+                src="images/knit.jpg"
+                width="720"
+                height="720"
+                loading="lazy"
+                alt="In the app, two workers beside circular knitting machines fed from cones of yarn"
+              />
+              <h3>Anyone who wears clothes</h3>
+              <p>Find out where they come from, and how many hands it takes.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="how" class="how">
+        <div class="rail">
+          <h2>How we work</h2>
+          <dl>
+            <div>
+              <dt>Real factories first</dt>
+              <dd>
+                Layouts, machines and crews follow published records, machine
+                manuals and photographs, starting with Bangladesh.
+              </dd>
+            </div>
+            <div>
+              <dt>Honest numbers</dt>
+              <dd>
+                A size or a quantity that nobody has measured is marked as a
+                design value.
+              </dd>
+            </div>
+            <div>
+              <dt>Our own factories</dt>
+              <dd>
+                The factories in the app are models of how the work is done.
+                None is a copy of a named company.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="contact" class="contact-us" data-contact hidden>
+        <div class="rail">
+          <h2>Contact</h2>
+          <p>
+            <a id="contact-email" hidden></a>
+            <a id="contact-phone" hidden></a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="rail">
+        <span data-release-version>Works Tour v{{releaseVersion}}</span>
+        <span data-state="short"></span>
+        <span class="ways-in">
+          <a href="https://app.workstour.com/" data-way-in hidden
+            >Open the app</a
+          >
+          <a href="https://app.workstour.com/#signin" data-way-in hidden
+            >Log in</a
+          >
+          <a
+            href="https://app.workstour.com/#join"
+            data-way-in
+            data-feature="signup"
+            hidden
+            >Sign up</a
+          >
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

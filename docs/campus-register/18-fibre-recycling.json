@@ -1,0 +1,349 @@
+{
+  "campus": 18,
+  "slug": "fibre-recycling",
+  "name": "Fibre recycling: sorting, tearing and spinning reclaimed fibre",
+  "size": "one tearing line of six wire cylinders and one open-end spinning set (design)",
+  "handles": ["fibre", "yarn"],
+  "sections": [
+    {
+      "id": "waste-receiving",
+      "name": "Cutting waste receiving and weighing",
+      "kind": "receiving",
+      "in": "Bales of cutting waste by van from garment and knit factories",
+      "out": "Weighed bales with the source recorded, to the bale store",
+      "machines": [
+        { "name": "Bale weighing platform", "count": 1, "basis": "design", "does": "Weighs each bale of cutting waste on receipt" }
+      ],
+      "equipment": [
+        { "name": "Bale tag", "count": 200 },
+        { "name": "Bale hook", "count": 4 }
+      ],
+      "people": [
+        { "role": "Receiving supervisor", "level": "supervisor", "count": 1, "does": "Assigns each van to a bay and signs the receipt" },
+        { "role": "Source grader", "level": "quality", "count": 2, "does": "Reads the source and colour tag on each bale" },
+        { "role": "Bale handler", "level": "helper", "count": 4, "does": "Opens and stacks bales" },
+        { "role": "Yard store keeper", "level": "store", "count": 1, "does": "Keeps the bale ledger by source and colour" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears loose scrap from the yard" }
+      ],
+      "records": ["Waste receipt (bale, source, colour, weight)", "Source and colour tag"]
+    },
+    {
+      "id": "waste-bale-store",
+      "name": "Waste bale store",
+      "kind": "store",
+      "in": "Weighed bales from receiving",
+      "out": "Bales by source and colour to sorting",
+      "equipment": [
+        { "name": "Bale stack position", "count": 200 },
+        { "name": "Clamp truck", "count": 1 }
+      ],
+      "people": [
+        { "role": "Store keeper", "level": "store", "count": 1, "does": "Keeps the stock ledger and issues bales for sorting" },
+        { "role": "Store helper", "level": "helper", "count": 2, "does": "Moves bales with the clamp truck" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the store clear of loose scrap" }
+      ],
+      "records": ["Bale ledger (source, colour, weight)"]
+    },
+    {
+      "id": "waste-inspection",
+      "name": "Incoming waste inspection",
+      "kind": "inspection",
+      "in": "Bales from the store with their source tags",
+      "out": "Accepted bales to sorting; rejected bales returned by van",
+      "machines": [
+        { "name": "Waste sample balance", "count": 1, "basis": "design", "does": "Weighs a sample from each bale to check its content" },
+        { "name": "Metal detector on the waste feed", "count": 1, "basis": "design", "does": "Finds needles, pins and metal trims before the cutter and the tearing line" }
+      ],
+      "equipment": [
+        { "name": "Sample bag", "count": 40 }
+      ],
+      "people": [
+        { "role": "Waste inspector", "level": "quality", "count": 2, "does": "Checks each bale for metal, plastic and wrong fibre" },
+        { "role": "Sample helper", "level": "helper", "count": 1, "does": "Draws and bags the samples" }
+      ],
+      "records": ["Incoming waste inspection report", "Rejected bale note"]
+    },
+    {
+      "id": "sorting-tables",
+      "name": "Sorting by colour and fibre",
+      "kind": "preparation",
+      "in": "Accepted bales from the store",
+      "out": "Sorted waste in colour and fibre groups, to cutting",
+      "machines": [
+        { "name": "Bale opener", "count": 1, "basis": "design", "does": "Opens compressed bales onto the sorting tables" }
+      ],
+      "equipment": [
+        { "name": "Sorting table", "count": 4 },
+        { "name": "Sorting bin", "count": 12 },
+        { "name": "Trim removal bench (buttons, zips, seams)", "count": 4 },
+        { "name": "Trim bin", "count": 6 }
+      ],
+      "people": [
+        { "role": "Sorting supervisor", "level": "supervisor", "count": 1, "does": "Sets the sort groups and signs the sort record" },
+        { "role": "Sorter", "level": "operator", "count": 4, "does": "Sorts pieces by colour and fibre type" },
+        { "role": "Trim remover", "level": "operator", "count": 2, "does": "Cuts out buttons, zips, labels and heavy seams before garnetting" },
+        { "role": "Bale feeder", "level": "helper", "count": 2, "does": "Feeds opened waste to the tables" },
+        { "role": "Sort checker", "level": "quality", "count": 1, "does": "Checks each bin for mixed colours" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears trimmings from the sorting floor" }
+      ],
+      "records": ["Sort record (colour, fibre type, weight)"]
+    },
+    {
+      "id": "rag-cutting",
+      "name": "Rag cutting",
+      "kind": "preparation",
+      "in": "Sorted waste pieces by conveyor",
+      "out": "Small pieces by conveyor to the tearing line",
+      "machines": [
+        { "name": "Rag cutter", "count": 1, "basis": "design", "does": "Cuts large pieces into small pieces with a rotary knife" },
+        { "name": "Feed conveyor", "count": 1, "basis": "design", "does": "Carries sorted waste to the cutter and on to tearing" }
+      ],
+      "equipment": [
+        { "name": "Cutter blade spare", "count": 4 }
+      ],
+      "people": [
+        { "role": "Cutting supervisor", "level": "supervisor", "count": 1, "does": "Sets the batch and watches the knife" },
+        { "role": "Cutter operator", "level": "operator", "count": 1, "does": "Runs the cutter and clears jams" },
+        { "role": "Feed helper", "level": "helper", "count": 2, "does": "Feeds pieces to the conveyor" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears trimmings from the cutter" }
+      ],
+      "records": ["Cut batch sheet"]
+    },
+    {
+      "id": "tearing-line",
+      "name": "Tearing line of wire cylinders",
+      "kind": "production",
+      "in": "Small pieces by conveyor from rag cutting",
+      "out": "Reclaimed fibre by air to the blending bay",
+      "machines": [
+        { "name": "Tearing line (six wire cylinders)", "count": 1, "basis": "design", "does": "Tears the pieces back to fibre between wire-clothed cylinders; the fibre gets shorter at each pass" },
+        { "name": "Dust extraction fan", "count": 1, "basis": "design", "does": "Draws dust and short fibre from the tearing bay" }
+      ],
+      "equipment": [
+        { "name": "Cylinder wire spare", "count": 6 },
+        { "name": "Dust filter bag", "count": 6 }
+      ],
+      "people": [
+        { "role": "Tearing master", "level": "manager", "count": 1, "does": "Runs the tearing line and signs the production" },
+        { "role": "Tearing jobber", "level": "supervisor", "count": 1, "does": "Sets the cylinder speeds and checks the output" },
+        { "role": "Tearing line operator", "level": "operator", "count": 2, "does": "Runs the line and watches the cylinders" },
+        { "role": "Line feeder", "level": "helper", "count": 2, "does": "Feeds pieces to the line" },
+        { "role": "Reclaimed fibre checker", "level": "quality", "count": 1, "does": "Checks the fibre length and cleanliness" },
+        { "role": "Tearing mechanic", "level": "technician", "count": 1, "does": "Changes cylinder wires and checks bearings" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the bay" }
+      ],
+      "records": ["Tearing production report (kg an hour)", "Cylinder change log"]
+    },
+    {
+      "id": "fibre-blending",
+      "name": "Blending reclaimed and virgin fibre",
+      "kind": "preparation",
+      "in": "Reclaimed fibre from the tearing line and virgin fibre bales",
+      "out": "Blended fibre to the card, in set ratio",
+      "machines": [
+        { "name": "Bale press (reclaimed fibre)", "count": 1, "basis": "design", "does": "Presses reclaimed fibre into bales for storage" },
+        { "name": "Blending weigh pan", "count": 2, "basis": "design", "does": "Weighs reclaimed and virgin fibre into the blend" },
+        { "name": "Lubricant spray unit", "count": 1, "basis": "design", "does": "Sprays a light lubricant on the blend so the short fibre runs through the card with less friction and fly" }
+      ],
+      "equipment": [
+        { "name": "Virgin fibre bale", "count": 40 },
+        { "name": "Blend ratio board", "count": 1 }
+      ],
+      "people": [
+        { "role": "Blending supervisor", "level": "supervisor", "count": 1, "does": "Sets the blend ratio and signs the blend sheet" },
+        { "role": "Blending operator", "level": "operator", "count": 2, "does": "Weighs each pan and tips the blend" },
+        { "role": "Bale helper", "level": "helper", "count": 2, "does": "Moves bales to the pans" },
+        { "role": "Blend checker", "level": "quality", "count": 1, "does": "Checks each blend against the ratio card" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the bay" }
+      ],
+      "records": ["Blend ratio sheet", "Bale ticket (blend)"]
+    },
+    {
+      "id": "spinning",
+      "name": "Spinning reclaimed yarn: card, draw and open-end",
+      "kind": "production",
+      "in": "Blended fibre from the blending bay",
+      "out": "Yarn packages to the finished yarn store",
+      "machines": [
+        { "name": "Card", "count": 2, "basis": "design", "does": "Opens the blended fibre into a sliver" },
+        { "name": "Draw frame", "count": 1, "basis": "design", "does": "Draws the sliver to a finer and more even sliver" },
+        { "name": "Open-end spinning machine", "count": 1, "basis": "design", "does": "Spins the sliver into yarn on a rotor" }
+      ],
+      "equipment": [
+        { "name": "Sliver can", "count": 20 },
+        { "name": "Package trolley", "count": 2 }
+      ],
+      "people": [
+        { "role": "Spinning master", "level": "manager", "count": 1, "does": "Runs the spinning and signs the production" },
+        { "role": "Spinning jobber", "level": "supervisor", "count": 1, "does": "Assigns the machines and checks the count" },
+        { "role": "Card tenter", "level": "operator", "count": 2, "does": "Pieces up and changes cans on the cards" },
+        { "role": "Open-end tenter", "level": "operator", "count": 1, "does": "Pieces up and doffs packages on the rotor" },
+        { "role": "Can changer", "level": "helper", "count": 2, "does": "Carries cans and packages" },
+        { "role": "Yarn strength checker", "level": "quality", "count": 1, "does": "Tests yarn strength against virgin yarn" },
+        { "role": "Spinning mechanic", "level": "technician", "count": 1, "does": "Cleans the rotors and sets the card" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the spinning row" }
+      ],
+      "records": ["Spinning production report", "Yarn strength test against virgin yarn"]
+    },
+    {
+      "id": "winding",
+      "name": "Winding reclaimed yarn to cones",
+      "kind": "production",
+      "in": "Yarn packages from the open-end spinning machine",
+      "out": "Cones of reclaimed yarn to the finished yarn store",
+      "machines": [
+        { "name": "Automatic cone winder", "count": 2, "basis": "design", "does": "Winds the yarn from the rotor packages onto cones and cuts out the faults" }
+      ],
+      "equipment": [
+        { "name": "Cone", "count": 200 },
+        { "name": "Cone cart", "count": 2 }
+      ],
+      "people": [
+        { "role": "Winding jobber", "level": "supervisor", "count": 1, "does": "Sets the winders and checks the clearer settings" },
+        { "role": "Winder tenter", "level": "operator", "count": 2, "does": "Watches the winders and splices faults" },
+        { "role": "Cone doffer", "level": "helper", "count": 2, "does": "Doffs full cones and loads the carts" },
+        { "role": "Cone checker", "level": "quality", "count": 1, "does": "Checks cone weight and yarn appearance" },
+        { "role": "Winder fitter", "level": "technician", "count": 1, "does": "Sets the splicer and the clearer" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the winding floor" }
+      ],
+      "records": ["Winding production report (kg, cones)", "Clearer setting log"]
+    },
+    {
+      "id": "recycling-laboratory",
+      "name": "Reclaimed fibre laboratory",
+      "kind": "laboratory",
+      "in": "Samples of reclaimed fibre, blends and yarn",
+      "out": "Test reports and release or hold to the lines",
+      "machines": [
+        { "name": "Yarn strength tester (tensile)", "count": 1, "basis": "design", "does": "Breaks a yarn specimen and reads its strength" },
+        { "name": "Yarn count balance and wrap reel", "count": 1, "basis": "design", "does": "Measures yarn count by length and weight" },
+        { "name": "Fibre length analyser", "count": 1, "basis": "design", "does": "Reads the length distribution of reclaimed fibre" }
+      ],
+      "equipment": [
+        { "name": "Conditioning cabinet (20 C, 65% relative humidity)", "count": 1 }
+      ],
+      "people": [
+        { "role": "Laboratory in-charge", "level": "officer", "count": 1, "does": "Signs the test reports and releases or holds lots" },
+        { "role": "Laboratory technician", "level": "technician", "count": 1, "does": "Runs strength, count and length tests" },
+        { "role": "Lab assistant", "level": "quality", "count": 1, "does": "Prepares specimens" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the lab clean" }
+      ],
+      "records": ["Strength test report (reclaimed against virgin)", "Count test report", "Fibre length report"]
+    },
+    {
+      "id": "in-process-quality",
+      "name": "In-process quality control",
+      "kind": "quality",
+      "in": "Sorted waste, reclaimed fibre, slivers and yarn from each stage",
+      "out": "Stage clearance to the next process, or a hold",
+      "equipment": [
+        { "name": "Sample tray", "count": 8 }
+      ],
+      "people": [
+        { "role": "Quality in-charge", "level": "supervisor", "count": 1, "does": "Signs stage clearances and decides holds" },
+        { "role": "Process quality checker", "level": "quality", "count": 2, "does": "Samples each stage for colour, length and weight" }
+      ],
+      "records": ["In-process quality report", "Stage clearance sheet", "Hold note"]
+    },
+    {
+      "id": "dust-waste-utilities",
+      "name": "Dust extraction and waste handling",
+      "kind": "utilities",
+      "in": "Dust and short fibre from the tearing bay and the spinning row",
+      "out": "Filtered air to the room; waste bales to the press",
+      "machines": [
+        { "name": "Waste extraction fan", "count": 2, "basis": "design", "does": "Draws dust from the tearing and spinning areas to the filter" },
+        { "name": "Dust filter", "count": 1, "basis": "design", "does": "Separates dust from the extraction air" }
+      ],
+      "equipment": [
+        { "name": "Waste bin", "count": 6 },
+        { "name": "Fire extinguisher (water)", "count": 4 },
+        { "name": "Fire blanket", "count": 2 }
+      ],
+      "people": [
+        { "role": "Utilities technician", "level": "technician", "count": 1, "does": "Runs the fans and the filter and changes bags" },
+        { "role": "Waste helper", "level": "helper", "count": 1, "does": "Empties waste bins to the press" }
+      ],
+      "records": ["Dust filter log", "Waste weight log"]
+    },
+    {
+      "id": "finished-yarn-store",
+      "name": "Finished yarn store",
+      "kind": "store",
+      "in": "Cones and packed cartons of reclaimed yarn from winding and packing",
+      "out": "Stock by lot to despatch",
+      "equipment": [
+        { "name": "Carton stacking rack", "count": 10 },
+        { "name": "Pallet", "count": 20 },
+        { "name": "Fire extinguisher (dry powder)", "count": 2 }
+      ],
+      "people": [
+        { "role": "Yarn store keeper", "level": "store", "count": 1, "does": "Records lot in and out and keeps the stock card" },
+        { "role": "Store helper", "level": "helper", "count": 2, "does": "Stacks cartons and loads despatch" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the store floor clear" }
+      ],
+      "records": ["Finished yarn stock card (lot, cartons, count)"]
+    },
+    {
+      "id": "packing-despatch",
+      "name": "Packing and despatch of recycled yarn",
+      "kind": "despatch",
+      "in": "Yarn packages from the spinning section",
+      "out": "Packed yarn on the van to the knit and sweater campuses, with a challan",
+      "machines": [
+        { "name": "Pallet strapper", "count": 1, "basis": "design", "does": "Straps cartons onto pallets for despatch" }
+      ],
+      "equipment": [
+        { "name": "Carton", "count": 40 },
+        { "name": "Pallet", "count": 20 }
+      ],
+      "people": [
+        { "role": "Despatch in-charge", "level": "supervisor", "count": 1, "does": "Matches each lot to its order" },
+        { "role": "Despatch loader", "level": "helper", "count": 2, "does": "Loads cartons and pallets" },
+        { "role": "Despatch clerk", "level": "store", "count": 1, "does": "Writes the challan and gate pass" },
+        { "role": "Despatch checker", "level": "quality", "count": 1, "does": "Counts cartons against the packing list" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the bay" }
+      ],
+      "records": ["Delivery challan", "Lot label"]
+    },
+    {
+      "id": "production-planning-office",
+      "name": "Production planning office",
+      "kind": "planning",
+      "in": "Orders from the buying office and the plant manager",
+      "out": "Daily production plan and lot allocation to each section",
+      "equipment": [
+        { "name": "Planning board", "count": 1 },
+        { "name": "Computer terminal", "count": 1 }
+      ],
+      "people": [
+        { "role": "Production officer", "level": "officer", "count": 1, "does": "Plans each lot and the blend ratio for the day" },
+        { "role": "Shift in-charge", "level": "supervisor", "count": 2, "does": "Runs the floor for one shift, hands over to the next and reports stoppages and output" },
+        { "role": "Tally clerk", "level": "admin", "count": 2, "does": "Counts the shift's bales, lots and cones from each section's reports" },
+        { "role": "Planning clerk", "level": "admin", "count": 1, "does": "Keeps the production schedule" }
+      ],
+      "records": ["Daily production plan", "Lot allocation sheet"]
+    },
+    {
+      "id": "department-maintenance",
+      "name": "Recycling department maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive maintenance cards from each section",
+      "out": "Repaired machines back to the section, with a log",
+      "machines": [
+        { "name": "Bench drill and grinder", "count": 1, "basis": "design", "does": "Sharpens cutter knives and makes small parts" }
+      ],
+      "equipment": [
+        { "name": "Spanner set", "count": 4 }
+      ],
+      "people": [
+        { "role": "Maintenance in-charge", "level": "supervisor", "count": 1, "does": "Assigns breakdown calls and signs the log" },
+        { "role": "Mechanical fitter", "level": "technician", "count": 2, "does": "Repairs cylinders, bearings and the cutter" },
+        { "role": "Electrical fitter", "level": "technician", "count": 1, "does": "Repairs motors and controls" },
+        { "role": "Maintenance helper", "level": "helper", "count": 1, "does": "Carries parts and tools" },
+        { "role": "Machine oiler", "level": "helper", "count": 1, "does": "Oils the cylinder bearings, the drives and the open-end rotors" }
+      ],
+      "records": ["Breakdown log", "Preventive maintenance card"]
+    }
+  ]
+}

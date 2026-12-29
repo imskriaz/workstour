@@ -1,0 +1,1458 @@
+{
+  "campus": 11,
+  "slug": "intimates-socks",
+  "name": "Intimates and socks",
+  "size": "lingerie: three sewing lines of about 12 machines and a fit room; socks: 10 sock knitting machines and 10 toe-closing units; tights: 4 knitting machines, 2 linking units and 2 boarding units (design values, not sourced); counts per shift",
+  "handles": [
+    "yarn",
+    "fabric",
+    "garments"
+  ],
+  "sections": [
+    {
+      "id": "fabric-receiving-inspection",
+      "name": "Lingerie fabric receiving and inspection",
+      "kind": "inspection",
+      "in": "Fabric and lace rolls by van",
+      "out": "Approved rolls to the fabric store with a four-point and GSM record",
+      "machines": [
+        {
+          "name": "Fabric inspection machine, lingerie",
+          "count": 1,
+          "basis": "design",
+          "does": "Unrolls fabric over a lit table and reads faults and length"
+        },
+        {
+          "name": "Fabric weight (GSM) cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a fixed area and weighs it to read grams per square metre"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Roll tag printer",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Lingerie fabric inspection supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the grading and the approve or hold decision"
+        },
+        {
+          "role": "Fabric inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Scores faults by the four-point system"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Loads and doffs rolls"
+        }
+      ],
+      "records": [
+        "Incoming fabric inspection report",
+        "GSM test record",
+        "Roll tag"
+      ]
+    },
+    {
+      "id": "fabric-foam-trims-store",
+      "name": "Fabric, foam and trims store",
+      "kind": "store",
+      "in": "Approved fabric, foam, elastic and trims",
+      "out": "Materials issued to cutting and to the lines",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Fabric rack",
+          "count": 20
+        },
+        {
+          "name": "Foam rack",
+          "count": 8
+        },
+        {
+          "name": "Trims rack",
+          "count": 16
+        },
+        {
+          "name": "Trims inspection table",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Lingerie store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps fabric, foam and trims by style and colour"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves rolls and cartons"
+        },
+        {
+          "role": "Trims inspector",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks elastic, cups and hooks against the sample"
+        }
+      ],
+      "records": [
+        "Fabric stock ledger",
+        "Trims receipt and inspection record",
+        "Material issue note"
+      ]
+    },
+    {
+      "id": "lay-and-die-cutting",
+      "name": "Lay and die cutting",
+      "kind": "preparation",
+      "in": "Fabric lays and foam sheets",
+      "out": "Cut small parts in trays",
+      "machines": [
+        {
+          "name": "Die cutting press",
+          "count": 1,
+          "basis": "design",
+          "does": "Stamps cup, strap and gusset parts from a die"
+        },
+        {
+          "name": "Laser cutter, fabric and foam",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts lace and foam parts without a die"
+        },
+        {
+          "name": "Straight knife cutter",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts fabric lays along a marker"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cutting table",
+          "count": 2
+        },
+        {
+          "name": "Part tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Lingerie cutting supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs each cut plan and checks the nesting"
+        },
+        {
+          "role": "Lingerie cutter",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the presses, laser and knife"
+        },
+        {
+          "role": "Cutting helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Lays fabric and nests small parts"
+        },
+        {
+          "role": "Marker man",
+          "level": "operator",
+          "count": 1,
+          "does": "Lays the nested marker on each fabric lay"
+        }
+      ],
+      "records": [
+        "Cut plan",
+        "Cutting report (plies, parts, waste)",
+        "Die change log"
+      ]
+    },
+    {
+      "id": "cup-moulding",
+      "name": "Cup moulding",
+      "kind": "production",
+      "in": "Foam and fabric parts in trays",
+      "out": "Moulded cups to bonding",
+      "machines": [
+        {
+          "name": "Cup moulding press, heated mould",
+          "count": 2,
+          "basis": "design",
+          "does": "Closes a heated mould on foam and fabric to set the cup shape"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Mould set",
+          "count": 4
+        },
+        {
+          "name": "Part tray",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Moulding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets time and temperature for each mould"
+        },
+        {
+          "role": "Moulding operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads moulds and unloads cups"
+        },
+        {
+          "role": "Moulding helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries trays"
+        }
+      ],
+      "records": [
+        "Moulding set record (time, temperature)",
+        "Cup check sheet"
+      ]
+    },
+    {
+      "id": "bonding-lamination",
+      "name": "Bonding and lamination",
+      "kind": "production",
+      "in": "Moulded parts and tape",
+      "out": "Bonded parts to ultrasonic or sewing",
+      "machines": [
+        {
+          "name": "Bonding press, heated",
+          "count": 2,
+          "basis": "design",
+          "does": "Bonds parts with a heated head; the three settings are temperature, time and pressure"
+        },
+        {
+          "name": "Lamination press",
+          "count": 1,
+          "basis": "design",
+          "does": "Laminates fabric and foam in one pass"
+        },
+        {
+          "name": "Bonding tape applicator",
+          "count": 1,
+          "basis": "design",
+          "does": "Feeds and cuts bonding tape"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Part tray",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Bonding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the three settings for each adhesive"
+        },
+        {
+          "role": "Bonding operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the presses and watches each cycle"
+        },
+        {
+          "role": "Bonding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Feeds parts and carries trays"
+        }
+      ],
+      "records": [
+        "Bond setting record (temperature, time, pressure)",
+        "Peel test record"
+      ]
+    },
+    {
+      "id": "ultrasonic-laser-seam",
+      "name": "Ultrasonic and laser seam sealing",
+      "kind": "production",
+      "in": "Bonded parts",
+      "out": "Sealed seams to sewing",
+      "machines": [
+        {
+          "name": "Ultrasonic seam sealer",
+          "count": 2,
+          "basis": "design",
+          "does": "Welds seams without thread by ultrasonic vibration"
+        },
+        {
+          "name": "Laser seam sealer",
+          "count": 1,
+          "basis": "design",
+          "does": "Welds or cuts seams with a laser beam"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Part tray",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Ultrasonic supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets amplitude and time for each seam"
+        },
+        {
+          "role": "Ultrasonic operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the sealers and checks the seam"
+        },
+        {
+          "role": "Sealing helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries trays"
+        }
+      ],
+      "records": [
+        "Seal setting record",
+        "Seal check sheet"
+      ]
+    },
+    {
+      "id": "lingerie-sewing",
+      "name": "Lingerie sewing lines (three lines)",
+      "kind": "production",
+      "in": "Trays of cut and sealed parts",
+      "out": "Sewn garments to the fit room",
+      "machines": [
+        {
+          "name": "Zigzag machine",
+          "count": 12,
+          "basis": "design",
+          "does": "Sews cup and side seams with a zigzag stitch"
+        },
+        {
+          "name": "Elastic attach machine",
+          "count": 6,
+          "basis": "design",
+          "does": "Attaches elastic to the leg and waist edges"
+        },
+        {
+          "name": "Bartack machine",
+          "count": 3,
+          "basis": "design",
+          "does": "Tacks strap and stress points"
+        },
+        {
+          "name": "Overlock, 3-thread",
+          "count": 3,
+          "basis": "design",
+          "does": "Overedges seams"
+        },
+        {
+          "name": "Flatlock machine",
+          "count": 3,
+          "basis": "design",
+          "does": "Joins seams flat for comfort"
+        },
+        {
+          "name": "Single-needle lockstitch machine",
+          "count": 6,
+          "basis": "design",
+          "does": "Sews straps, labels and closures"
+        },
+        {
+          "name": "Buttonhole machine",
+          "count": 3,
+          "basis": "design",
+          "does": "Makes buttonholes on closures"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sewing centre table",
+          "count": 3
+        },
+        {
+          "name": "Thread stand",
+          "count": 36
+        },
+        {
+          "name": "Operation work aid set",
+          "count": 12
+        },
+        {
+          "name": "Line trolley",
+          "count": 3
+        }
+      ],
+      "people": [
+        {
+          "role": "Line chief",
+          "level": "supervisor",
+          "count": 3,
+          "does": "Runs one line, balances operators and watches efficiency"
+        },
+        {
+          "role": "Lingerie sewing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Covers the three lines and signs output"
+        },
+        {
+          "role": "Lingerie sewing operator",
+          "level": "operator",
+          "count": 36,
+          "does": "Sews one operation to standard minute value"
+        },
+        {
+          "role": "Sewing helper",
+          "level": "helper",
+          "count": 9,
+          "does": "Feeds trays and carries work"
+        }
+      ],
+      "records": [
+        "Hourly production board",
+        "Daily production report",
+        "Line efficiency report (SMV)"
+      ]
+    },
+    {
+      "id": "wire-hook-attach",
+      "name": "Underwire and hook-and-eye attach",
+      "kind": "production",
+      "in": "Sewn cups and bands",
+      "out": "Garments with wires and fasteners",
+      "machines": [
+        {
+          "name": "Underwire insertion machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Inserts and stitches underwire into cup casings"
+        },
+        {
+          "name": "Hook-and-eye attach machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Attaches hooks and eyes to bands"
+        },
+        {
+          "name": "Wire casing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Sews the fabric casing around the underwire"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Part tray",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Wire attach supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks wire placement and fastener spacing"
+        },
+        {
+          "role": "Wire attach operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs the wire and fastener machines"
+        },
+        {
+          "role": "Wire attach helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Feeds wires and carries trays"
+        }
+      ],
+      "records": [
+        "Wire insertion record",
+        "Fastener check sheet"
+      ]
+    },
+    {
+      "id": "fit-room",
+      "name": "Fit room and stretch check",
+      "kind": "quality",
+      "in": "Sewn garments from the lines",
+      "out": "Pass garments, or hold with a fit note",
+      "machines": [
+        {
+          "name": "Stretch tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Stretches elastic and fabric to a set force and reads recovery"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fit form, bust",
+          "count": 4
+        },
+        {
+          "name": "Shade light box (garment)",
+          "count": 1
+        },
+        {
+          "name": "Hold tag",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Fit supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the fit decision for each style"
+        },
+        {
+          "role": "Fit technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Fits garments on forms and checks sizes"
+        },
+        {
+          "role": "Fit checker",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks each garment and marks holds"
+        },
+        {
+          "role": "Lingerie quality auditor",
+          "level": "quality",
+          "count": 1,
+          "does": "Audits the fit decisions and the hold tags"
+        }
+      ],
+      "records": [
+        "Fit report",
+        "Stretch report",
+        "Pass or hold tag"
+      ]
+    },
+    {
+      "id": "lingerie-finishing-packing",
+      "name": "Lingerie finishing and packing",
+      "kind": "finishing",
+      "in": "Garments from the fit room",
+      "out": "Packed cartons to the store",
+      "machines": [
+        {
+          "name": "Steam form press",
+          "count": 2,
+          "basis": "design",
+          "does": "Presses and sets garments on a form with steam"
+        },
+        {
+          "name": "Metal detector (conveyor)",
+          "count": 1,
+          "basis": "design",
+          "does": "Detects needles in garments and rejects the piece"
+        },
+        {
+          "name": "Poly-bag sealer",
+          "count": 1,
+          "basis": "design",
+          "does": "Seals garments in bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 4
+        },
+        {
+          "name": "Reject bin",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Lingerie finishing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the packing list and signs the ratio"
+        },
+        {
+          "role": "Presser",
+          "level": "operator",
+          "count": 2,
+          "does": "Presses and sets garments on forms"
+        },
+        {
+          "role": "Metal detector operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the detector and logs rejects"
+        },
+        {
+          "role": "Packer",
+          "level": "helper",
+          "count": 4,
+          "does": "Packs garments by ratio"
+        }
+      ],
+      "records": [
+        "Packing list",
+        "Metal detection log",
+        "Ratio pack record"
+      ]
+    },
+    {
+      "id": "lingerie-needle-store",
+      "name": "Lingerie needle store",
+      "kind": "store",
+      "in": "Needles from the supplier",
+      "out": "Needles issued to machines, broken needles logged",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Sewing needle cabinet",
+          "count": 2
+        },
+        {
+          "name": "Broken-needle control box",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Needle store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues needles and collects broken ones"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Counts used needles"
+        }
+      ],
+      "records": [
+        "Needle issue register",
+        "Broken-needle log"
+      ]
+    },
+    {
+      "id": "lingerie-maintenance",
+      "name": "Lingerie sewing mechanics",
+      "kind": "maintenance",
+      "in": "Machines reported with a fault",
+      "out": "Machines back on the line",
+      "machines": [
+        {
+          "name": "Sewing machine repair bench",
+          "count": 2,
+          "basis": "design",
+          "does": "Overhauls heads, timing and feed"
+        },
+        {
+          "name": "Test stitch station",
+          "count": 1,
+          "basis": "design",
+          "does": "Sets and tests stitch length and tension"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Machine parts tray",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Sewing mechanic",
+          "level": "technician",
+          "count": 3,
+          "does": "Repairs machines, one per line"
+        },
+        {
+          "role": "Lingerie electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs drives, heaters and panels in the lingerie building"
+        },
+        {
+          "role": "Mechanic helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fetches parts"
+        }
+      ],
+      "records": [
+        "Machine breakdown ticket",
+        "Preventive maintenance log"
+      ]
+    },
+    {
+      "id": "lingerie-sample-room",
+      "name": "Lingerie sample room",
+      "kind": "sample",
+      "in": "Approved style, tech pack and pattern",
+      "out": "Sample garments for approval",
+      "machines": [
+        {
+          "name": "Sample lockstitch machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Sews sample garments"
+        },
+        {
+          "name": "Sample zigzag machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Sews sample cup seams"
+        },
+        {
+          "name": "Sample die press",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts sample parts"
+        },
+        {
+          "name": "CAD pattern workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Drafts and grades patterns"
+        },
+        {
+          "name": "Pattern plotter (A0)",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints full-size pattern pieces"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample cutting table",
+          "count": 1
+        },
+        {
+          "name": "Pattern storage cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the sample room and signs each sample"
+        },
+        {
+          "role": "Pattern master",
+          "level": "officer",
+          "count": 1,
+          "does": "Drafts and grades patterns"
+        },
+        {
+          "role": "Sample machinist",
+          "level": "operator",
+          "count": 3,
+          "does": "Sews samples"
+        },
+        {
+          "role": "CAD technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the pattern software"
+        },
+        {
+          "role": "Sample helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Cuts and fits samples"
+        }
+      ],
+      "records": [
+        "Sample request",
+        "Sample approval record",
+        "Pattern card",
+        "Tech pack"
+      ]
+    },
+    {
+      "id": "lingerie-finished-store",
+      "name": "Lingerie finished goods store",
+      "kind": "store",
+      "in": "Packed cartons from packing",
+      "out": "Cartons on pallets to despatch",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Pallet rack",
+          "count": 16
+        },
+        {
+          "name": "Pallet truck",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished goods store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps cartons by order and lot"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves pallets"
+        }
+      ],
+      "records": [
+        "Finished goods stock ledger",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "merchandising-planning",
+      "name": "Merchandising, planning and work study",
+      "kind": "planning",
+      "in": "Buyer orders and tech packs for both buildings",
+      "out": "Approved orders, line loading and SMV bulletins",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Buyer order file",
+          "count": 4
+        },
+        {
+          "name": "Planning board",
+          "count": 2
+        },
+        {
+          "name": "Stopwatch timing device",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Unit manager",
+          "level": "manager",
+          "count": 2,
+          "does": "Runs the lingerie building and the socks building"
+        },
+        {
+          "role": "Merchandiser",
+          "level": "officer",
+          "count": 3,
+          "does": "Holds each buyer's order, shipment dates and approvals"
+        },
+        {
+          "role": "Production planning officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Loads lines and sets daily targets"
+        },
+        {
+          "role": "Industrial engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Sets line layouts and standard minute values"
+        }
+      ],
+      "records": [
+        "Buyer purchase order record",
+        "Production plan",
+        "SMV bulletin",
+        "Operation breakdown"
+      ]
+    },
+    {
+      "id": "socks-yarn-testing",
+      "name": "Socks yarn testing",
+      "kind": "laboratory",
+      "in": "Yarn samples from each lot",
+      "out": "Test report that releases or holds the lot",
+      "machines": [
+        {
+          "name": "Yarn count balance (wrap reel)",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds a set length and weighs it to read the count"
+        },
+        {
+          "name": "Yarn strength tester (tensile)",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a yarn length to read strength and elongation"
+        },
+        {
+          "name": "Conditioning cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds samples at 20 °C and 65% RH before testing (ISO 139)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Lot sample bin",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Sock yarn lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the count and strength tests"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Prepares and labels samples"
+        }
+      ],
+      "records": [
+        "Yarn test report (count, strength)",
+        "Lot approval slip"
+      ]
+    },
+    {
+      "id": "socks-yarn-winding",
+      "name": "Socks yarn store and winding",
+      "kind": "preparation",
+      "in": "Yarn lots released by testing",
+      "out": "Cones to the sock knitting creels",
+      "machines": [
+        {
+          "name": "Cone winder",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds yarn from hank or cone onto knitting cones"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 12
+        },
+        {
+          "name": "Cone trolley",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Winding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns lots and checks cone weight"
+        },
+        {
+          "role": "Winder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs and watches the winders"
+        },
+        {
+          "role": "Winding helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves cones"
+        }
+      ],
+      "records": [
+        "Cone lot tag",
+        "Winding report"
+      ]
+    },
+    {
+      "id": "sock-knitting",
+      "name": "Sock knitting",
+      "kind": "production",
+      "in": "Cones on the creels",
+      "out": "Sock tubes in bins",
+      "machines": [
+        {
+          "name": "Sock knitting machine, cylinder (96 to 168 needles)",
+          "count": 10,
+          "basis": "design",
+          "does": "Knits sock tubes on a cylinder; a common model runs 250 rpm with 96 to 168 needles (CAMPUSES 4.11, source 31)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cone creel",
+          "count": 10
+        },
+        {
+          "name": "Sock tube bin",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Sock knitting supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the pattern and signs output"
+        },
+        {
+          "role": "Sock knitting operator",
+          "level": "operator",
+          "count": 10,
+          "does": "Watches each machine and changes cones"
+        },
+        {
+          "role": "Sock knitting helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries tubes and cones"
+        }
+      ],
+      "records": [
+        "Sock production report",
+        "Pattern card",
+        "Machine stop log"
+      ]
+    },
+    {
+      "id": "toe-closing",
+      "name": "Toe closing",
+      "kind": "production",
+      "in": "Sock tubes",
+      "out": "Closed socks",
+      "machines": [
+        {
+          "name": "Toe-closing unit (linking)",
+          "count": 10,
+          "basis": "design",
+          "does": "Links the open toe of each sock tube by loops"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sock tube trolley",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Toe-closing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs output and checks the toe"
+        },
+        {
+          "role": "Toe-closing operator",
+          "level": "operator",
+          "count": 5,
+          "does": "Feeds two toe-closing units each"
+        },
+        {
+          "role": "Toe-closing helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves tubes"
+        }
+      ],
+      "records": [
+        "Toe-closing count"
+      ]
+    },
+    {
+      "id": "sock-turning-inspection",
+      "name": "Sock turning and inspection on forms",
+      "kind": "inspection",
+      "in": "Closed socks",
+      "out": "Turned socks passed or held",
+      "machines": [
+        {
+          "name": "Sock turning station",
+          "count": 2,
+          "basis": "design",
+          "does": "Turns the sock right side out"
+        },
+        {
+          "name": "Sock inspection station",
+          "count": 2,
+          "basis": "design",
+          "does": "Lays each sock on a form under light and checks it"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sock form",
+          "count": 200
+        },
+        {
+          "name": "Sock tray",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Sock inspection supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the grading"
+        },
+        {
+          "role": "Sock inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Checks each sock on its form for holes, runs and length"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Turns and loads socks onto forms"
+        }
+      ],
+      "records": [
+        "Sock inspection report",
+        "Hold tag"
+      ]
+    },
+    {
+      "id": "sock-boarding",
+      "name": "Sock boarding",
+      "kind": "finishing",
+      "in": "Inspected socks on forms",
+      "out": "Boarded socks to pairing",
+      "machines": [
+        {
+          "name": "Steam boarding machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Steams socks on forms to set the shape"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Board form trolley",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Finishing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs boarding and signs output"
+        },
+        {
+          "role": "Boarding operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads forms and runs the steam cycle"
+        },
+        {
+          "role": "Boarding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves forms"
+        }
+      ],
+      "records": [
+        "Boarding record"
+      ]
+    },
+    {
+      "id": "sock-pairing-banding",
+      "name": "Sock pairing, banding and packing",
+      "kind": "finishing",
+      "in": "Boarded socks",
+      "out": "Banded, paired and cartoned socks",
+      "machines": [
+        {
+          "name": "Sock banding machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Bands socks in sets of pairs with a paper or plastic band"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pairing table",
+          "count": 4
+        },
+        {
+          "name": "Carton stack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Pairing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the pair count and the size mix"
+        },
+        {
+          "role": "Pairer",
+          "level": "operator",
+          "count": 4,
+          "does": "Pairs socks by size"
+        },
+        {
+          "role": "Banding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Bands and packs socks into cartons"
+        }
+      ],
+      "records": [
+        "Pairing count",
+        "Banding record",
+        "Carton packing list"
+      ]
+    },
+    {
+      "id": "tights-knitting",
+      "name": "Tights knitting and linking",
+      "kind": "production",
+      "in": "Yarn cones on creels",
+      "out": "Knitted tights and linked gussets",
+      "machines": [
+        {
+          "name": "Tights knitting machine, footed",
+          "count": 4,
+          "basis": "design",
+          "does": "Knits footed tights on a circular hosiery head; design value, not sourced"
+        },
+        {
+          "name": "Tights linking machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Links the gusset and toe by loops; design value, not sourced"
+        },
+        {
+          "name": "Tights boarding and heat-setting unit",
+          "count": 2,
+          "basis": "design",
+          "does": "Sets the leg and gusset shape on a board with heat; design value, not sourced"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cone creel",
+          "count": 4
+        },
+        {
+          "name": "Tights board form",
+          "count": 40
+        }
+      ],
+      "people": [
+        {
+          "role": "Tights supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the tights floor and signs output"
+        },
+        {
+          "role": "Tights operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs the knitting machines and changes cones"
+        },
+        {
+          "role": "Tights helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries cones and tights"
+        },
+        {
+          "role": "Tights inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks each tight for holes, runs, gusset seams and length"
+        }
+      ],
+      "records": [
+        "Tights production report",
+        "Programme record",
+        "Tights boarding record"
+      ]
+    },
+    {
+      "id": "socks-needle-store",
+      "name": "Sock needle store",
+      "kind": "store",
+      "in": "Sock needles from the supplier",
+      "out": "Needles issued to sock and tights machines, broken needles logged",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Needle and sinker cabinet",
+          "count": 3
+        },
+        {
+          "name": "Broken-needle control box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Needle store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues needles and collects broken ones"
+        }
+      ],
+      "records": [
+        "Needle issue slip",
+        "Broken-needle log"
+      ]
+    },
+    {
+      "id": "socks-maintenance",
+      "name": "Sock machine maintenance",
+      "kind": "maintenance",
+      "in": "Machines reported with a fault",
+      "out": "Machines back on the floor",
+      "machines": [
+        {
+          "name": "Sock machine service bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs sock cylinders, cams and toe-closing heads"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts cabinet",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Sock mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs sock and toe-closing machines"
+        },
+        {
+          "role": "Socks electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs drives, heaters and panels in the socks building"
+        },
+        {
+          "role": "Mechanic helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fetches parts"
+        }
+      ],
+      "records": [
+        "Knitting breakdown log",
+        "Preventive maintenance schedule"
+      ]
+    },
+    {
+      "id": "socks-finished-store",
+      "name": "Sock finished goods store",
+      "kind": "store",
+      "in": "Packed sock cartons",
+      "out": "Cartons on pallets to despatch",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Pallet rack",
+          "count": 12
+        },
+        {
+          "name": "Pallet truck",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Sock finished goods store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps cartons by order and lot"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves pallets"
+        }
+      ],
+      "records": [
+        "Finished goods stock ledger",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "loading-bay",
+      "name": "Loading bay for intimates and socks",
+      "kind": "despatch",
+      "in": "Pallets from both finished stores",
+      "out": "Covered vans with export cartons",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Loading ramp",
+          "count": 2
+        },
+        {
+          "name": "Van lashing kit",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the loading and the challan"
+        },
+        {
+          "role": "Despatch clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Writes the challan and the export carton count"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 3,
+          "does": "Loads pallets onto vans"
+        }
+      ],
+      "records": [
+        "Challan",
+        "Export carton count sheet"
+      ]
+    }
+  ]
+}

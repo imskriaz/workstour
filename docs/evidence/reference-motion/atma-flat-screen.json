@@ -1,0 +1,15 @@
+{
+  "source": "https://www.sunstargraphics.com/assets/films/atma-m.mp4",
+  "duration": 30.0,
+  "frames": [
+    1.5,
+    6.0,
+    10.5,
+    15.0,
+    19.5,
+    23.400000000000002,
+    26.4,
+    29.099999999999998
+  ],
+  "decoder": "ffmpeg"
+}

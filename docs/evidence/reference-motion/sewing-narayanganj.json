@@ -1,0 +1,40 @@
+{
+  "source": "https://collectivestudioltd.com/assets/video/sewing-floor-narayanganj.mp4",
+  "duration": 19.066667,
+  "width": 1080,
+  "height": 1943,
+  "frames": [
+    {
+      "requested": 0.95333335,
+      "decoded": 0.9744
+    },
+    {
+      "requested": 3.8133334,
+      "decoded": 3.8368
+    },
+    {
+      "requested": 6.6733334499999994,
+      "decoded": 6.6914
+    },
+    {
+      "requested": 9.5333335,
+      "decoded": 9.5439
+    },
+    {
+      "requested": 12.39333355,
+      "decoded": 12.417
+    },
+    {
+      "requested": 14.87200026,
+      "decoded": 14.8759
+    },
+    {
+      "requested": 16.77866696,
+      "decoded": 16.8043
+    },
+    {
+      "requested": 18.49466699,
+      "decoded": 18.5178
+    }
+  ]
+}

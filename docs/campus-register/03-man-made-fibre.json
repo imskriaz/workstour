@@ -1,0 +1,472 @@
+{
+  "campus": 3,
+  "slug": "man-made-fibre",
+  "name": "Man-made fibre: melt-spun and wet-spun",
+  "size": "one filament spinning line and one draw-texturing machine of 288 positions in use (design); one viscose and one acrylic wet-spinning line (design)",
+  "handles": ["fibre", "yarn", "chemicals"],
+  "sections": [
+    {
+      "id": "chip-receipt",
+      "name": "Polymer chip receipt and weighing",
+      "kind": "receiving",
+      "in": "Polyester chip lots by pneumatic tanker or sacks",
+      "out": "Weighed chip lots into the silos, with a lot record",
+      "machines": [
+        { "name": "Chip weigh hopper", "count": 1, "basis": "design", "does": "Weighs each chip charge before it goes to the silo" },
+        { "name": "Pneumatic chip conveyor", "count": 1, "basis": "design", "does": "Blows chips from the tanker into the silo" }
+      ],
+      "equipment": [
+        { "name": "Chip silo", "count": 2 },
+        { "name": "Chip sample bottle", "count": 10 }
+      ],
+      "people": [
+        { "role": "Chip store supervisor", "level": "supervisor", "count": 1, "does": "Signs each lot into the silo and holds any doubtful lot" },
+        { "role": "Chip receiver", "level": "operator", "count": 1, "does": "Connects the tanker and runs the conveyor" },
+        { "role": "Chip sampler", "level": "quality", "count": 1, "does": "Takes a sample from each lot for moisture and viscosity" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the chip floor clear of spilt chips" }
+      ],
+      "records": ["Chip lot receipt (lot, weight, supplier)", "Chip sample label"]
+    },
+    {
+      "id": "chip-inspection",
+      "name": "Incoming chip inspection",
+      "kind": "inspection",
+      "in": "Weighed chip lots from the silos, with their sample",
+      "out": "Released lots to drying; held lots to the quarantine store",
+      "machines": [
+        { "name": "Chip moisture analyser", "count": 1, "basis": "design", "does": "Reads the moisture of a chip sample before drying" },
+        { "name": "Chip viscosity tester", "count": 1, "basis": "design", "does": "Reads the intrinsic viscosity of a chip sample" }
+      ],
+      "equipment": [
+        { "name": "Chip sample bottle (inspection)", "count": 20 }
+      ],
+      "people": [
+        { "role": "Chip inspector", "level": "quality", "count": 2, "does": "Runs the moisture and viscosity tests and writes the lot report" },
+        { "role": "Inspection helper", "level": "helper", "count": 1, "does": "Draws and labels samples" }
+      ],
+      "records": ["Chip inspection report (moisture, viscosity)", "Lot hold tag"]
+    },
+    {
+      "id": "chip-drying",
+      "name": "Chip drying and feeding",
+      "kind": "preparation",
+      "in": "Chips from the silos by conveyor",
+      "out": "Dried chips to the extruder hopper",
+      "machines": [
+        { "name": "Chip crystalliser", "count": 1, "basis": "design", "does": "Crystallises the chips before drying" },
+        { "name": "Chip dryer (hopper dryer)", "count": 1, "basis": "design", "does": "Dries chips with hot dry air at about 165 C for several hours before melting" }
+      ],
+      "equipment": [
+        { "name": "Dry chip hopper", "count": 1 },
+        { "name": "Dew point gauge", "count": 1 }
+      ],
+      "people": [
+        { "role": "Chip dryer supervisor", "level": "supervisor", "count": 1, "does": "Sets the drying time and temperature for each lot" },
+        { "role": "Chip dryer operator", "level": "operator", "count": 2, "does": "Loads the dryer and starts the feed to the extruder" },
+        { "role": "Chip helper", "level": "helper", "count": 1, "does": "Clears chip spills from the feed" },
+        { "role": "Moisture checker", "level": "quality", "count": 1, "does": "Tests chip moisture before the extruder" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears dust from the dryer area" }
+      ],
+      "records": ["Dryer log (temperature, time, dew point)", "Moisture test per lot"]
+    },
+    {
+      "id": "melt-spinning",
+      "name": "Melt spinning",
+      "kind": "production",
+      "in": "Dried chip by the hopper and the extruder",
+      "out": "Filaments falling to take-up, with the finish oil applied",
+      "machines": [
+        { "name": "Extruder", "count": 1, "basis": "design", "does": "Melts the chip and pushes the polymer through the spin pack" },
+        { "name": "Spin beam with metering pumps", "count": 1, "basis": "design", "does": "Holds the spin pack; the pumps give each position an equal flow" },
+        { "name": "Quench chamber", "count": 1, "basis": "design", "does": "Cools the filaments with controlled cross-flow air below the spinneret" },
+        { "name": "Take-up godets", "count": 1, "basis": "design", "does": "Pull the filaments at spinning speed, about 2,800 to 4,200 m a minute for partly oriented yarn" },
+        { "name": "Spin finish applicator (kiss roll)", "count": 2, "basis": "design", "does": "Puts spin finish on the filaments below the quench to give static and friction protection" }
+      ],
+      "equipment": [
+        { "name": "Spin pack (spare)", "count": 2 },
+        { "name": "Spinneret cleaning tool", "count": 4 },
+        { "name": "Spin finish tank with dosing pump", "count": 2 }
+      ],
+      "people": [
+        { "role": "Spinning master", "level": "manager", "count": 1, "does": "Runs the melt-spin line and signs the production" },
+        { "role": "Spin line supervisor", "level": "supervisor", "count": 1, "does": "Watches the melt pressure and the filament count" },
+        { "role": "Melt-spin operator", "level": "operator", "count": 3, "does": "Starts spin packs and reads melt pressure at each position" },
+        { "role": "Spin doffer", "level": "helper", "count": 2, "does": "Doffs packages at the take-up" },
+        { "role": "Spin quality checker", "level": "quality", "count": 2, "does": "Reads denier and finish on each package" },
+        { "role": "Spin line technician", "level": "technician", "count": 2, "does": "Changes spin packs and filters" },
+        { "role": "Cleaner", "level": "cleaner", "count": 2, "does": "Keeps the spin beam and floor clear" }
+      ],
+      "records": ["Melt pressure log", "Spin pack change record", "Package tag (lot, denier, position)"]
+    },
+    {
+      "id": "take-up-winding",
+      "name": "Take-up winding",
+      "kind": "production",
+      "in": "Filaments from the godets",
+      "out": "Yarn packages on the doff trolley to ageing",
+      "machines": [
+        { "name": "Winder bank", "count": 6, "basis": "design", "does": "Winds filament onto packages on a turret, one winder per position group" }
+      ],
+      "equipment": [
+        { "name": "Doff trolley", "count": 6 },
+        { "name": "Package", "count": 40 }
+      ],
+      "people": [
+        { "role": "Winder supervisor", "level": "supervisor", "count": 1, "does": "Sets the winder speed and the package weight" },
+        { "role": "Winder operator", "level": "operator", "count": 3, "does": "Watches the winders and starts each package" },
+        { "role": "Doffer", "level": "helper", "count": 3, "does": "Doffs packages and loads the trolleys" },
+        { "role": "Package checker", "level": "quality", "count": 1, "does": "Checks package weight and build" },
+        { "role": "Winder fitter", "level": "technician", "count": 1, "does": "Repairs the winder traverse and the turret" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears oil and fibre from the take-up floor" }
+      ],
+      "records": ["Winder production report (kg, packages)"]
+    },
+    {
+      "id": "quarantine-ageing",
+      "name": "Quarantine and ageing store",
+      "kind": "store",
+      "in": "Packages from the winders, tagged by lot",
+      "out": "Released lots to texturing; held lots stay until tested",
+      "equipment": [
+        { "name": "Ageing rack", "count": 20 },
+        { "name": "Lot hold tag", "count": 500 }
+      ],
+      "people": [
+        { "role": "Quarantine store keeper", "level": "store", "count": 1, "does": "Keeps the lot register and issues released lots" },
+        { "role": "Ageing helper", "level": "helper", "count": 1, "does": "Places and retrieves packages from the racks" },
+        { "role": "Release checker", "level": "quality", "count": 1, "does": "Releases lots after the tests are signed" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the store floor clear" }
+      ],
+      "records": ["Quarantine register (hold and release tags)"]
+    },
+    {
+      "id": "draw-texturing",
+      "name": "Draw-texturing",
+      "kind": "production",
+      "in": "Filament packages on the creel",
+      "out": "Textured packages to grading and packing",
+      "machines": [
+        { "name": "Draw-texturing machine (eAFK type, 288 positions in use)", "count": 1, "basis": "design", "does": "Draws and false-twists the yarn through a heater, a disc unit and a winder; one machine of 288 positions" }
+      ],
+      "equipment": [
+        { "name": "Creel position", "count": 288 },
+        { "name": "Creel section", "count": 6 }
+      ],
+      "people": [
+        { "role": "Texturing master", "level": "manager", "count": 1, "does": "Runs the texturing hall and signs the production" },
+        { "role": "Texturing supervisor", "level": "supervisor", "count": 1, "does": "Sets the speed, heater and draw ratio for each lot" },
+        { "role": "Texturing operator", "level": "operator", "count": 6, "does": "Threads up positions and watches each section; one per 48 positions" },
+        { "role": "Package changer", "level": "helper", "count": 4, "does": "Changes empty packages on the creel" },
+        { "role": "Texture checker", "level": "quality", "count": 2, "does": "Checks crimp, shrinkage and denier on each lot" },
+        { "role": "Texturing mechanic", "level": "technician", "count": 2, "does": "Changes heater and disc units" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fluff from the creel aisle" }
+      ],
+      "records": ["Texturing production report (kg, positions)", "Shrinkage and crimp check"]
+    },
+    {
+      "id": "grading-packing",
+      "name": "Grading and packing",
+      "kind": "finishing",
+      "in": "Textured packages from the winders",
+      "out": "Graded, labelled cartons to the finished yarn store",
+      "machines": [
+        { "name": "Knit-and-dye test machine", "count": 1, "basis": "design", "does": "Knits a sample of the yarn to check for dye faults" },
+        { "name": "Carton sealer", "count": 1, "basis": "design", "does": "Seals filled cartons" }
+      ],
+      "equipment": [
+        { "name": "Inspection lamp", "count": 4 },
+        { "name": "Packing carton", "count": 200 }
+      ],
+      "people": [
+        { "role": "Grading supervisor", "level": "supervisor", "count": 1, "does": "Signs the grade of each lot" },
+        { "role": "Grader", "level": "operator", "count": 2, "does": "Examines packages under the lamp and sorts them by grade" },
+        { "role": "Yarn grader", "level": "quality", "count": 2, "does": "Grades packages for appearance and dye test" },
+        { "role": "Packer", "level": "helper", "count": 3, "does": "Packs graded packages into cartons" },
+        { "role": "Packing store keeper", "level": "store", "count": 1, "does": "Issues cartons and matches lot labels" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the packing floor" }
+      ],
+      "records": ["Grading report (grade, lot)", "Carton label (lot, grade, weight)"]
+    },
+    {
+      "id": "viscose-wet-spinning",
+      "name": "Viscose wet-spinning line",
+      "kind": "production",
+      "in": "Pulp sheets, caustic soda, carbon disulphide and sulphuric acid by pipe and drum",
+      "out": "Viscose staple in bales to the cutter store, with spent bath to recovery",
+      "machines": [
+        { "name": "Steeping press", "count": 1, "basis": "design", "does": "Steeps pulp in caustic soda and presses it to alkali cellulose" },
+        { "name": "Ageing vessel", "count": 2, "basis": "design", "does": "Ages alkali cellulose to set the degree of polymerisation" },
+        { "name": "Xanthation vessel", "count": 1, "basis": "design", "does": "Reacts alkali cellulose with carbon disulphide to form xanthate" },
+        { "name": "Dissolver", "count": 1, "basis": "design", "does": "Dissolves xanthate in dilute caustic to viscose" },
+        { "name": "Viscose filter press", "count": 1, "basis": "design", "does": "Filters undissolved matter from the viscose" },
+        { "name": "Spin bath with godets", "count": 1, "basis": "design", "does": "Forms filaments in the acid bath and draws them through" },
+        { "name": "Cutter", "count": 1, "basis": "design", "does": "Cuts the tow into staple" },
+        { "name": "Extraction fan (carbon disulphide)", "count": 4, "basis": "design", "does": "Draws vapour from vessels and the bath into the scrubber" },
+        { "name": "Carbon disulphide scrubber", "count": 1, "basis": "design", "does": "Washes the extracted vapour before it leaves the plant" },
+        { "name": "Tow washing and desulphurising bath", "count": 3, "basis": "design", "does": "Washes the viscose tow and removes sulphur from the fibre" },
+        { "name": "Stuffer-box crimper (viscose)", "count": 1, "basis": "design", "does": "Crimps the washed tow to give the staple a wool-like crimp before drying" },
+        { "name": "Tow dryer (viscose)", "count": 1, "basis": "design", "does": "Dries the crimped tow before it is cut" },
+        { "name": "Staple finish applicator (viscose)", "count": 1, "basis": "design", "does": "Puts finish on the staple before baling" },
+        { "name": "Staple bale press (viscose)", "count": 1, "basis": "design", "does": "Presses the cut staple into bales for the cutter store" }
+      ],
+      "equipment": [
+        { "name": "Carbon disulphide leak detector", "count": 4 },
+        { "name": "Sulphuric acid tank", "count": 2 },
+        { "name": "Caustic soda tank", "count": 2 },
+        { "name": "Eye-wash station", "count": 2 },
+        { "name": "Spill containment bund", "count": 2 }
+      ],
+      "people": [
+        { "role": "Viscose plant manager", "level": "manager", "count": 1, "does": "Runs the viscose line and signs the batch sheets" },
+        { "role": "Viscose line supervisor", "level": "supervisor", "count": 1, "does": "Sets the ripeness and bath strength for each batch" },
+        { "role": "Viscose operator", "level": "operator", "count": 4, "does": "Runs steeping, xanthation and the spin bath" },
+        { "role": "Chemical handler", "level": "helper", "count": 3, "does": "Weighs and carries chemicals under the supervisor" },
+        { "role": "Viscose quality checker", "level": "quality", "count": 2, "does": "Measures viscose ripeness and bath strength" },
+        { "role": "Chemical technician", "level": "technician", "count": 1, "does": "Titrates caustic, acid and carbon disulphide" },
+        { "role": "Viscose line mechanic", "level": "technician", "count": 2, "does": "Repairs pumps, filters and the godets" },
+        { "role": "Chemical store keeper", "level": "store", "count": 1, "does": "Issues chemicals against the requisition" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears spills from the walkways" }
+      ],
+      "records": ["Viscose batch sheet (ripeness, bath strength)", "Carbon disulphide log", "Chemical issue slip"]
+    },
+    {
+      "id": "acrylic-wet-spinning",
+      "name": "Acrylic wet-spinning line",
+      "kind": "production",
+      "in": "Acrylic polymer in solvent, and washing water by pipe",
+      "out": "Acrylic tow cut to staple and dried, to the grading store",
+      "machines": [
+        { "name": "Solution preparation vessel", "count": 1, "basis": "design", "does": "Dissolves the acrylic polymer in solvent to the spinning solution" },
+        { "name": "Coagulation bath", "count": 1, "basis": "design", "does": "Forms filaments from the solution in a solvent bath" },
+        { "name": "Wet stretch bath", "count": 3, "basis": "design", "does": "Stretches the tow in hot water, 2 to 8 times in total" },
+        { "name": "Washing bath", "count": 2, "basis": "design", "does": "Washes out the solvent from the tow" },
+        { "name": "Tow dryer", "count": 1, "basis": "design", "does": "Dries the washed tow" },
+        { "name": "Tow crimper and cutter", "count": 1, "basis": "design", "does": "Crimps and cuts the tow to staple" },
+        { "name": "Staple finish applicator (acrylic)", "count": 1, "basis": "design", "does": "Puts finish on the tow before crimping" },
+        { "name": "Staple bale press (acrylic)", "count": 1, "basis": "design", "does": "Presses the cut staple into bales for the grading store" },
+        { "name": "Solvent vapour extraction", "count": 2, "basis": "design", "does": "Draws solvent vapour from the baths to the recovery plant" }
+      ],
+      "equipment": [
+        { "name": "Solvent tank (acrylic solvent)", "count": 2 },
+        { "name": "Eye-wash station", "count": 1 },
+        { "name": "Spill containment bund", "count": 2 }
+      ],
+      "people": [
+        { "role": "Acrylic line supervisor", "level": "supervisor", "count": 1, "does": "Sets the stretch and the bath temperature" },
+        { "role": "Acrylic operator", "level": "operator", "count": 3, "does": "Runs the baths and watches the tow" },
+        { "role": "Tow handler", "level": "helper", "count": 2, "does": "Threads the tow through the baths" },
+        { "role": "Acrylic quality checker", "level": "quality", "count": 1, "does": "Tests tow denier and stretch" },
+        { "role": "Acrylic technician", "level": "technician", "count": 1, "does": "Maintains the baths, pumps and the extraction" },
+        { "role": "Chemical store keeper", "level": "store", "count": 1, "does": "Issues solvent against the requisition" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears spilt solution from the floor" }
+      ],
+      "records": ["Stretch and bath log", "Solvent recovery log"]
+    },
+    {
+      "id": "viscose-solvent-store",
+      "name": "Caustic, acid, carbon disulphide and solvent store (hazardous, apart from the central store)",
+      "kind": "store",
+      "in": "Caustic soda, acids, carbon disulphide, solvent and detergents from suppliers",
+      "out": "Issued chemicals to the viscose, acrylic and dye sections",
+      "equipment": [
+        { "name": "Chemical drum", "count": 40 },
+        { "name": "Chemical store rack", "count": 20 },
+        { "name": "Eye-wash station (store)", "count": 1 },
+        { "name": "Spill tray (store)", "count": 4 },
+        { "name": "Foam fire extinguisher", "count": 2 }
+      ],
+      "people": [
+        { "role": "Chemical store keeper", "level": "store", "count": 1, "does": "Keeps the stock and the safety data sheets, and issues against requisition" },
+        { "role": "Store helper", "level": "helper", "count": 1, "does": "Moves drums with the trolley" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the store clean and dry" }
+      ],
+      "records": ["Chemical stock register (name, lot, hazard data sheet)", "Requisition slip"]
+    },
+    {
+      "id": "solvent-recovery-effluent",
+      "name": "Solvent, carbon disulphide and acid recovery, and effluent treatment",
+      "kind": "effluent",
+      "in": "Spent spin bath, washing water and vapour from the viscose and acrylic lines",
+      "out": "Recovered acid and solvent back to the lines; treated water to drain; sludge to bed",
+      "machines": [
+        { "name": "Acid recovery evaporator", "count": 1, "basis": "design", "does": "Concentrates spent spin bath acid for reuse" },
+        { "name": "Carbon disulphide recovery condenser", "count": 1, "basis": "design", "does": "Condenses and recovers carbon disulphide from vapour" },
+        { "name": "Solvent recovery column", "count": 1, "basis": "design", "does": "Separates acrylic solvent from water for reuse" },
+        { "name": "Effluent neutralising tank", "count": 1, "basis": "design", "does": "Adjusts acidity of the water before biological treatment" },
+        { "name": "Biological aeration tank", "count": 1, "basis": "design", "does": "Breaks down the remaining organic load" }
+      ],
+      "equipment": [
+        { "name": "Sludge drying bed", "count": 2 },
+        { "name": "Spill sump", "count": 2 }
+      ],
+      "people": [
+        { "role": "Effluent in-charge", "level": "supervisor", "count": 1, "does": "Signs the discharge log and decides on holds" },
+        { "role": "Recovery operator", "level": "operator", "count": 2, "does": "Runs the evaporator, condenser and column" },
+        { "role": "Effluent technician", "level": "technician", "count": 1, "does": "Reads pH, COD and carbon disulphide level before discharge" },
+        { "role": "Effluent helper", "level": "helper", "count": 2, "does": "Clears screens and sludge" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the plant clear of spills" }
+      ],
+      "records": ["Effluent log (pH, temperature, flow)", "Recovery yield sheet", "Sludge disposal record"]
+    },
+    {
+      "id": "quench-cooling-utilities",
+      "name": "Quench air and cooling plant",
+      "kind": "utilities",
+      "in": "Filtered air and cooling water from the plant room",
+      "out": "Conditioned quench air to the melt-spin quench chamber; cooling water to the spin beam",
+      "machines": [
+        { "name": "Quench air conditioner", "count": 1, "basis": "design", "does": "Sets quench air temperature and humidity at the spin beam" },
+        { "name": "Cooling tower", "count": 1, "basis": "design", "does": "Cools water for the spin beam and the dryers" }
+      ],
+      "equipment": [
+        { "name": "Quench air sensor", "count": 2 }
+      ],
+      "people": [
+        { "role": "Utilities technician", "level": "technician", "count": 1, "does": "Runs the air conditioner and the cooling tower" },
+        { "role": "Utilities helper", "level": "helper", "count": 1, "does": "Cleans the filters and tower basin" }
+      ],
+      "records": ["Quench air log (temperature, humidity)", "Cooling water log"]
+    },
+    {
+      "id": "fibre-laboratory",
+      "name": "Fibre and yarn laboratory",
+      "kind": "laboratory",
+      "in": "Lot samples from chip, package and texturing",
+      "out": "Test reports and release or hold to the lines",
+      "machines": [
+        { "name": "Denier and tenacity tester", "count": 1, "basis": "design", "does": "Reads denier and strength of a filament or yarn sample" },
+        { "name": "Yarn count balance and wrap reel", "count": 1, "basis": "design", "does": "Measures yarn count by length and weight" },
+        { "name": "Yarn strength tester (tensile)", "count": 1, "basis": "design", "does": "Breaks a yarn specimen and reads its strength" },
+        { "name": "Shrinkage oven", "count": 1, "basis": "design", "does": "Measures shrinkage of textured yarn under heat" },
+        { "name": "Melt flow index tester", "count": 1, "basis": "design", "does": "Reads the melt flow of a chip lot" }
+      ],
+      "equipment": [
+        { "name": "Conditioning room (20 C, 65% relative humidity)", "count": 1 }
+      ],
+      "people": [
+        { "role": "Laboratory in-charge", "level": "officer", "count": 1, "does": "Signs test reports and releases or holds lots" },
+        { "role": "Laboratory technician", "level": "technician", "count": 2, "does": "Runs denier, strength, shrinkage and melt tests" },
+        { "role": "Lab assistant", "level": "quality", "count": 1, "does": "Prepares specimens" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the lab clean" }
+      ],
+      "records": ["Denier and tenacity report", "Melt flow index report", "Shrinkage report"]
+    },
+    {
+      "id": "pilot-sample-spinning",
+      "name": "Pilot and sample spinning",
+      "kind": "sample",
+      "in": "New polymer and recipe trials from the planning office",
+      "out": "Sample packages and trial reports",
+      "machines": [
+        { "name": "Pilot melt spinner", "count": 1, "basis": "design", "does": "Spins a small trial lot on the melt line's principle" }
+      ],
+      "equipment": [
+        { "name": "Sample package", "count": 100 }
+      ],
+      "people": [
+        { "role": "Pilot operator", "level": "operator", "count": 1, "does": "Runs the trial spin and records each setting" },
+        { "role": "Sample checker", "level": "quality", "count": 1, "does": "Tests each trial package" }
+      ],
+      "records": ["Pilot trial report", "Sample dispatch register"]
+    },
+    {
+      "id": "in-process-quality",
+      "name": "In-process quality control",
+      "kind": "quality",
+      "in": "Chips, filaments, packages and staple from each stage",
+      "out": "Stage clearance to the next process, or a hold",
+      "equipment": [
+        { "name": "Sample tray", "count": 10 },
+        { "name": "Package test rack", "count": 4 }
+      ],
+      "people": [
+        { "role": "Quality in-charge", "level": "supervisor", "count": 1, "does": "Signs stage clearances and decides holds" },
+        { "role": "Process quality checker", "level": "quality", "count": 2, "does": "Samples each stage for denier, moisture and finish" }
+      ],
+      "records": ["In-process quality report", "Stage clearance sheet", "Hold note"]
+    },
+    {
+      "id": "production-planning-office",
+      "name": "Production planning office",
+      "kind": "planning",
+      "in": "Orders from the buying office and the plant manager",
+      "out": "Daily production plan and lot allocation to each line",
+      "equipment": [
+        { "name": "Planning board", "count": 1 },
+        { "name": "Computer terminal", "count": 2 }
+      ],
+      "people": [
+        { "role": "Production officer", "level": "officer", "count": 1, "does": "Plans each lot and sets the daily target for each line" },
+        { "role": "Shift in-charge", "level": "supervisor", "count": 3, "does": "Runs the floor for one shift, hands over to the next and reports stoppages and output" },
+        { "role": "Tally clerk", "level": "admin", "count": 3, "does": "Counts the shift's packages and lots from each line's reports" },
+        { "role": "Planning clerk", "level": "admin", "count": 1, "does": "Keeps the production schedule" }
+      ],
+      "records": ["Daily production plan", "Lot allocation sheet"]
+    },
+    {
+      "id": "spin-pack-room",
+      "name": "Spin pack assembly and cleaning room",
+      "kind": "maintenance",
+      "in": "Used spin packs and spinnerets from the spin beam",
+      "out": "Cleaned, checked spin packs back to the spin beam, with the spin pack history card",
+      "machines": [
+        { "name": "Spin pack cleaning furnace", "count": 1, "basis": "design", "does": "Burns polymer off the spin pack parts at high temperature" },
+        { "name": "Spinneret inspection microscope", "count": 1, "basis": "design", "does": "Checks each spinneret hole for blockage before reuse" }
+      ],
+      "equipment": [
+        { "name": "Spin pack tray", "count": 20 },
+        { "name": "Spin pack rack", "count": 8 },
+        { "name": "Fire extinguisher (dry powder)", "count": 2 }
+      ],
+      "people": [
+        { "role": "Spin pack technician", "level": "technician", "count": 2, "does": "Strips, cleans and reassembles the spin packs" },
+        { "role": "Spin pack helper", "level": "helper", "count": 1, "does": "Carries packs and trays between the spin beam and the room" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the room and the drains clear of polymer" }
+      ],
+      "records": ["Spin pack history card (uses, hours, cleaning)", "Spinneret inspection record"]
+    },
+    {
+      "id": "department-maintenance",
+      "name": "Man-made fibre department maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive maintenance cards from each line",
+      "out": "Repaired equipment back to the line, with a log",
+      "machines": [
+        { "name": "Bench drill and grinder", "count": 2, "basis": "design", "does": "Makes and dresses small parts" }
+      ],
+      "equipment": [
+        { "name": "Spanner set", "count": 4 },
+        { "name": "Pump seal kit", "count": 4 }
+      ],
+      "people": [
+        { "role": "Maintenance in-charge", "level": "supervisor", "count": 1, "does": "Assigns breakdown calls and signs the log" },
+        { "role": "Mechanical fitter", "level": "technician", "count": 2, "does": "Repairs pumps, winders and turrets" },
+        { "role": "Electrical fitter", "level": "technician", "count": 1, "does": "Repairs heaters, drives and controls" },
+        { "role": "Maintenance helper", "level": "helper", "count": 2, "does": "Carries parts and tools" },
+        { "role": "Line oiler", "level": "helper", "count": 2, "does": "Oils pumps, winder bearings and the godet drives on each line" }
+      ],
+      "records": ["Breakdown log", "Preventive maintenance card", "Spinneret cleaning log"]
+    },
+    {
+      "id": "packing-despatch",
+      "name": "Packing and despatch bay for yarn",
+      "kind": "despatch",
+      "in": "Cartons and pallets from the finished yarn store",
+      "out": "Loaded covered vans with a delivery challan",
+      "machines": [
+        { "name": "Pallet strapper", "count": 1, "basis": "design", "does": "Straps cartons onto pallets for despatch" }
+      ],
+      "equipment": [
+        { "name": "Pallet", "count": 40 }
+      ],
+      "people": [
+        { "role": "Despatch in-charge", "level": "supervisor", "count": 1, "does": "Matches each van to its lot" },
+        { "role": "Despatch loader", "level": "helper", "count": 3, "does": "Loads cartons and pallets" },
+        { "role": "Despatch clerk", "level": "store", "count": 1, "does": "Writes the challan and gate pass" },
+        { "role": "Despatch checker", "level": "quality", "count": 1, "does": "Counts cartons against the packing list" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the bay" }
+      ],
+      "records": ["Delivery challan", "Shipment label"]
+    }
+  ]
+}

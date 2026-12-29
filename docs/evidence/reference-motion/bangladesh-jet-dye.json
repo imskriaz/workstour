@@ -1,0 +1,15 @@
+{
+  "source": "https://collectivestudioltd.com/assets/video/web/sc-fabric-dyeing.mp4",
+  "duration": 25.0,
+  "frames": [
+    1.25,
+    5.0,
+    8.75,
+    12.5,
+    16.25,
+    19.5,
+    22.0,
+    24.25
+  ],
+  "decoder": "ffmpeg"
+}

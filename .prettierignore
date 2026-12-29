@@ -1,0 +1,7 @@
+dist/
+docs/
+public/
+test-results/
+node_modules/
+package-lock.json
+dist-audit

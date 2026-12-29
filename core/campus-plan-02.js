@@ -1,0 +1,227 @@
+export default {
+  slug: "jute-mill",
+  name: "Jute mill",
+  campus: 2,
+  size: "1,040 spindles and 100 looms (from one historical mill; design sizes for the other counts)",
+  sections: [
+    {
+      name: "Raw jute grading and moisture check",
+      id: "raw-jute-grading",
+      equipment: [["Grading table", 2]],
+      kind: "receiving",
+      machines: [["Jute bale moisture meter", 2]],
+    },
+    {
+      name: "Raw jute godown",
+      id: "raw-jute-godown",
+      equipment: [["Dunnage platform", 200]],
+      kind: "store",
+    },
+    {
+      name: "Batching and selection floor",
+      id: "batching-selection",
+      equipment: [["Morah (jute bundle)", 60]],
+      kind: "preparation",
+      machines: [["Batch weighing scale", 2]],
+    },
+    {
+      name: "Emulsion plant",
+      id: "emulsion-plant",
+      equipment: [
+        ["Mineral oil drum", 20],
+        ["Emulsifier drum", 10],
+        ["Spill tray (bund)", 2],
+      ],
+      kind: "preparation",
+      machines: [
+        ["Emulsion mixing tank", 2],
+        ["Emulsion dosing pump", 2],
+      ],
+    },
+    {
+      name: "Jute softener",
+      id: "jute-softener",
+      equipment: [["Pile trolley", 4]],
+      kind: "preparation",
+      machines: [["Fluted roller softener with spray", 2]],
+    },
+    {
+      name: "Conditioning piles",
+      id: "conditioning-piles",
+      equipment: [["Conditioning bin", 24]],
+      kind: "store",
+    },
+    {
+      name: "Jute carding: breaker and finisher",
+      id: "jute-carding",
+      equipment: [
+        ["Sliver can (jute)", 30],
+        ["Can trolley (jute)", 8],
+      ],
+      kind: "production",
+      machines: [
+        ["Breaker card (hand-fed)", 4],
+        ["Finisher card", 4],
+      ],
+    },
+    {
+      name: "Jute drawing: screw-gill, three passes",
+      id: "jute-drawing",
+      equipment: [
+        ["Sliver can (drawing)", 60],
+        ["Can trolley (drawing)", 9],
+      ],
+      kind: "production",
+      machines: [["Screw-gill drawing frame", 9]],
+    },
+    {
+      name: "Flyer spinning",
+      id: "flyer-spinning",
+      equipment: [["Can (spinning)", 40]],
+      kind: "production",
+      machines: [["Flyer spinning frame (apron draft)", 52]],
+    },
+    {
+      name: "Spool and cop winding",
+      id: "spool-cop-winding",
+      kind: "production",
+      machines: [
+        ["Spool winding machine (warp)", 4],
+        ["Cop winding machine (weft)", 4],
+      ],
+    },
+    {
+      name: "Dressing and beaming",
+      id: "dressing-beaming",
+      equipment: [
+        ["Starch box", 2],
+        ["Beam truck", 4],
+      ],
+      kind: "preparation",
+      machines: [
+        ["Dressing and beaming machine", 2],
+        ["Starch cooking kettle", 2],
+      ],
+    },
+    {
+      name: "Hessian and sacking weaving shed",
+      id: "hessian-sacking-weaving",
+      equipment: [
+        ["Beam truck (loom)", 10],
+        ["Cloth roll trolley", 10],
+        ["Spare shuttle box", 4],
+      ],
+      kind: "production",
+      machines: [
+        ["Hessian loom", 60],
+        ["Sacking loom", 40],
+      ],
+    },
+    {
+      name: "Cloth inspection and fabric weight",
+      id: "cloth-inspection-weight",
+      equipment: [["Cloth roll trolley (inspection)", 4]],
+      kind: "inspection",
+      machines: [
+        ["Fabric inspection machine (lit table)", 2],
+        ["GSM sample cutter and balance", 1],
+      ],
+    },
+    {
+      name: "Damping, calendering, cutting and lapping",
+      id: "damping-calender-cutting",
+      equipment: [["Lapping roll", 20]],
+      kind: "finishing",
+      machines: [
+        ["Damping unit", 1],
+        ["Calender", 1],
+        ["Cutting and lapping machine", 1],
+      ],
+    },
+    {
+      name: "Sack and bag sewing",
+      id: "sack-sewing",
+      equipment: [["Sacking bundle", 40]],
+      kind: "production",
+      machines: [["Sack sewing machine", 6]],
+    },
+    {
+      name: "Jute twine and cord winding",
+      id: "twine-winding",
+      kind: "production",
+      machines: [["Twine winding machine", 2]],
+    },
+    {
+      name: "Effluent and emulsion wash water",
+      id: "effluent-and-wash-water",
+      kind: "effluent",
+      machines: [
+        ["Effluent settling tank", 1],
+        ["Effluent pump", 1],
+      ],
+    },
+    {
+      name: "Water and spray supply for softening",
+      id: "utility-water-spray",
+      equipment: [["Water tank", 2]],
+      kind: "utilities",
+      machines: [["Softening water pump", 2]],
+    },
+    {
+      name: "Jute waste baling, dust extraction and spinning-room humidity",
+      id: "jute-waste-dust-humidity",
+      equipment: [["Waste bin", 10]],
+      kind: "utilities",
+      machines: [
+        ["Jute waste baler", 1],
+        ["Dust extraction fan", 4],
+        ["Cyclone dust separator", 2],
+        ["Room humidifier (spinning and weaving)", 2],
+      ],
+    },
+    {
+      name: "Jute quality laboratory",
+      id: "jute-laboratory",
+      kind: "laboratory",
+      machines: [
+        ["Moisture meter (lab)", 2],
+        ["Yarn count balance and wrap reel", 1],
+        ["Yarn strength tester (tensile)", 1],
+        ["Fabric strength tester", 1],
+      ],
+    },
+    {
+      name: "Sample loom and buyer approval",
+      id: "sample-section",
+      kind: "sample",
+      machines: [["Sample loom", 1]],
+    },
+    {
+      name: "In-process quality control",
+      id: "in-process-quality",
+      equipment: [["Quality control trolley", 4]],
+      kind: "quality",
+    },
+    {
+      name: "Jute bale press and despatch",
+      id: "jute-bale-press-despatch",
+      equipment: [["Pallet", 40]],
+      kind: "despatch",
+      machines: [["Jute bale press", 1]],
+    },
+    {
+      name: "Production planning office",
+      id: "production-planning-office",
+      kind: "planning",
+    },
+    {
+      name: "Jute mill department maintenance",
+      id: "department-maintenance",
+      kind: "maintenance",
+      machines: [
+        ["Bench drill and grinder", 2],
+        ["Welding set", 1],
+      ],
+    },
+  ],
+};

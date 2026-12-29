@@ -1,0 +1,15 @@
+{
+  "source": "https://collectivestudioltd.com/assets/video/web/sc-dye-plant.mp4",
+  "duration": 11.1,
+  "frames": [
+    0.555,
+    2.22,
+    3.885,
+    5.55,
+    7.215,
+    8.658,
+    9.767999999999999,
+    10.767
+  ],
+  "decoder": "ffmpeg"
+}

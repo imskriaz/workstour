@@ -1,0 +1,78 @@
+import { createFloorEntryRegister } from "../core/floor-entry-register.js";
+import { createVisitorCentreJourney } from "../core/visitor-centre-journey.js";
+import { WORLD } from "../core/world.js";
+import { siteOf } from "../shared/site.js";
+import { createFloorRegisterDialog } from "./floor-register-dialog.js";
+import { api } from "./park-api.js";
+
+const HOST_REPLY_TIMEOUT_MS = 10000;
+
+// A trip can replace the scene without ending this visitor's check-in.
+export function startVisitorCheckin(
+  visitor,
+  { site = siteOf(WORLD.arrival.slug), rest, notices },
+) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const floors = site.floors.filter(
+    (f) =>
+      site.building(f.division)?.line?.visitor &&
+      f.doorPost?.fixtures?.some(({ form }) => form === "register"),
+  );
+  const register = createFloorEntryRegister({ floors, visitor, signal });
+  let dialog,
+    off = [];
+  function detach() {
+    for (const stop of off) stop();
+    off = [];
+    dialog?.close();
+  }
+  const journey = createVisitorCentreJourney({
+    visitor,
+    signal,
+    async askHost() {
+      const { decision } = await api(
+        "visitor-checkin/host",
+        undefined,
+        AbortSignal.any([signal, AbortSignal.timeout(HOST_REPLY_TIMEOUT_MS)]),
+      );
+      return decision;
+    },
+  });
+  return {
+    journey,
+    floorRegister: {
+      has: register.has,
+      rows: register.rows,
+      presentation: register.presentation,
+      listen: register.listen,
+      open(floor, marks) {
+        if (!register.has(floor)) return;
+        dialog ??= createFloorRegisterDialog(register, rest, notices);
+        dialog.open(floor, marks);
+      },
+    },
+    attach(park, pass) {
+      if (signal.aborted) return;
+      detach();
+      pass.update(journey.state());
+      off = [
+        park.on("door:crossed", register.crossed),
+        park.on("door:interrupted", register.interrupted),
+        park.on("visitor:journey", () => {
+          const progress = journey.state();
+          pass.update(progress, {
+            readBriefing: progress.records.at(-1)?.id === "briefing",
+          });
+        }),
+      ];
+    },
+    detach,
+    end() {
+      detach();
+      dialog?.dispose();
+      dialog = undefined;
+      controller.abort();
+    },
+  };
+}

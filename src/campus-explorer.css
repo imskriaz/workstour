@@ -1,0 +1,211 @@
+.campus-explorer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container: park-map / inline-size;
+  width: 100%;
+  color: var(--map-ink);
+  background: #b1bc96;
+  font:
+    14px/1.42 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+.campus-explorer *,
+.campus-explorer {
+  box-sizing: border-box;
+}
+.campus-explorer > [data-map-drawing] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.campus-explorer > [data-map-aerial] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.park-drawing .map-building-hit,
+.park-drawing[data-aerial]
+  :is(
+    .map-terrain,
+    .map-river,
+    .map-regional-roads,
+    .map-campus-art > :not([data-building]),
+    .map-building-shell,
+    .map-floor-cutaway
+  ) {
+  display: none;
+}
+.park-drawing[data-aerial] .map-near-target > .map-building-hit {
+  display: initial;
+}
+.park-drawing[data-aerial]
+  .map-near-target:is(:hover, :focus-visible)
+  > .map-building-hit {
+  fill: #efde8e32;
+  stroke: #f2df94;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.campus-explorer > [data-map-drawing]:active {
+  cursor: grabbing;
+}
+.park-drawing .map-target {
+  cursor: pointer;
+}
+.park-drawing [data-behind-camera] {
+  display: none;
+}
+.park-drawing .map-place-name {
+  fill: #19352a;
+  font:
+    650 12px "Segoe UI",
+    system-ui,
+    sans-serif;
+  stroke: #fbfbea;
+  stroke-width: 3.25px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.park-drawing .map-place-label {
+  pointer-events: all;
+}
+.park-drawing .map-building-label,
+.park-drawing .map-gate text {
+  fill: #20382e;
+  stroke: #f4f6e9;
+  stroke-width: calc(var(--map-code, 3.9px) * 0.22);
+  paint-order: stroke;
+  text-anchor: middle;
+  font:
+    700 var(--map-code, 3.9px) "Segoe UI",
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+.park-drawing .map-gate text {
+  font-size: 3px;
+  stroke-width: 0.85;
+  text-anchor: start;
+}
+.park-drawing .map-target:is(:hover, :focus-visible) > .map-campus-hit {
+  fill: #f2dab347;
+  stroke: #244d39;
+  stroke-width: 1.8px;
+  vector-effect: non-scaling-stroke;
+}
+.park-drawing .map-target:is(:hover, :focus-visible) .map-place-name {
+  fill: #162218;
+  stroke-width: 4.5px;
+}
+.park-drawing .map-target.is-selected .map-building-label {
+  fill: #71521f;
+}
+.park-drawing .map-target:focus-visible {
+  outline: 2px solid #845f24;
+}
+.park-drawing[data-map-detail="region"]
+  :is(.map-window-detail, .map-gate, .map-lane-marking),
+.park-drawing .map-building-label:not(.is-named),
+.park-drawing[data-mode="3d"] .map-building-plan,
+.park-drawing[data-mode="layout"]
+  :is(.map-building-aerial, .map-furrows, .map-tree-belts) {
+  display: none;
+}
+.park-drawing[data-mode="layout"] .map-fields {
+  opacity: 0.18;
+}
+.park-drawing[data-mode="layout"] .map-earth {
+  fill: #e7ecdc;
+}
+.park-drawing[data-mode="layout"] .map-road-surface {
+  stroke: #faf8ef;
+}
+.park-drawing[data-mode="layout"] .map-regional-roads .map-road-edge {
+  stroke: #a9a58c;
+}
+.park-drawing[data-mode="layout"] .map-river-water {
+  stroke: #a9c9cb;
+}
+.park-drawing[data-mode="layout"] .map-site-ground {
+  fill: #d5dfcd;
+}
+/* Campus markers: a coded pin coloured by the campus's place in the movement
+   of material, its name below, and the lot outlined in the same colour. */
+.park-drawing [data-stage] {
+  --stage: #4c5862;
+}
+.park-drawing [data-stage="fibre"] {
+  --stage: #9a5d12;
+}
+.park-drawing [data-stage="fabric"] {
+  --stage: #22687a;
+}
+.park-drawing [data-stage="garment"] {
+  --stage: #8e3b68;
+}
+.park-drawing .map-campus-target > .map-campus-hit {
+  fill: color-mix(in srgb, var(--stage) 7%, transparent);
+  stroke: color-mix(in srgb, var(--stage) 55%, transparent);
+  stroke-width: 1.2px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.park-drawing[data-aerial] .map-campus-target > .map-campus-hit {
+  fill: transparent;
+  stroke: #fffbe9aa;
+}
+.park-drawing .map-campus-target:is(:hover, :focus-visible) > .map-campus-hit {
+  fill: color-mix(in srgb, var(--stage) 16%, transparent);
+  stroke: var(--stage);
+  stroke-dasharray: none;
+}
+.park-drawing .map-place-pin circle {
+  fill: var(--stage);
+  stroke: #fffdf2;
+  stroke-width: 2.2px;
+  filter: drop-shadow(0 1px 1.5px #1c2a2266);
+}
+.park-drawing .map-place-code {
+  fill: #fff;
+  font:
+    750 10px "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.park-drawing .map-place-label {
+  transition: none;
+}
+.park-drawing .map-campus-target:is(:hover, :focus-visible) .map-place-pin {
+  scale: 1.18;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .park-drawing .map-campus-target {
+    transition: opacity 0.3s ease;
+  }
+  .park-drawing .map-place-pin {
+    transition: scale 0.18s cubic-bezier(0.2, 0.7, 0.3, 1.4);
+    animation: map-pin-in 0.4s cubic-bezier(0.2, 0.7, 0.3, 1.3) both;
+  }
+  .park-drawing .map-campus-target > .map-campus-hit {
+    transition:
+      fill 0.2s ease,
+      stroke 0.2s ease;
+  }
+}
+@keyframes map-pin-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}

@@ -1,0 +1,223 @@
+// A register group, a candidate model and an accepted installation are
+// separate facts. Only the selected row supplies installation evidence.
+import { noteFor } from "../core/notes/index.js";
+import { objectKinds, basisText } from "../core/object-kinds.js";
+import { PRACTICE_MARK } from "../core/record-pages.js";
+import { tabsOf } from "../core/object-tabs.js";
+import { drawBlocks, node } from "./info-blocks.js";
+import { globalRegister, objectInteractions } from "./status-object.js";
+
+const heading = (title) => node("h3", title);
+const list = (items, style) =>
+  node(
+    "ul",
+    items.map((item) => node("li", item)),
+    style,
+  );
+const details = (rows) =>
+  node(
+    "dl",
+    rows
+      .filter(([, v]) => v != null)
+      .flatMap(([name, value]) => [node("dt", name), node("dd", value)]),
+  );
+const page = (title, draw) => ({ title, draw });
+
+export function sectionPages(objects) {
+  return [
+    page("Sections", () =>
+      [...Map.groupBy(objects, (o) => o.section)].map(([name, rows]) =>
+        node("details", [
+          node("summary", name + " · " + rows.length),
+          details(rows.map((o) => [o.category, o.title + " × " + o.count])),
+        ]),
+      ),
+    ),
+    page("Notes", () => review(objects)),
+  ];
+}
+
+function review(objects) {
+  const pending = objects.filter((o) => !o.acceptance),
+    checked = objects.filter((o) => o.review);
+  return [
+    heading("Next check"),
+    node(
+      "p",
+      pending.length
+        ? pending.length +
+            (pending.length === 1
+              ? " group still needs"
+              : " groups still need") +
+            " a factory comparison. Start with " +
+            pending[0].title +
+            " in " +
+            pending[0].section +
+            "."
+        : "Repeat comparisons after any change to the installation.",
+    ),
+    ...checked.map((o) =>
+      node("details", [
+        node("summary", o.floorCode ? o.floorCode + " · " + o.title : o.title),
+        node("p", o.review.software),
+        node("p", o.acceptance?.finding ?? o.review.comparison),
+      ]),
+    ),
+  ];
+}
+
+export function placePages(floors, tasks) {
+  // A campus can have the same section and job on several floors.
+  const objects = floors.flatMap((floor) =>
+    floors.length === 1
+      ? floor.objects
+      : floor.objects.map((row) => ({
+          ...row,
+          section: floor.code + " · " + row.section,
+          floorCode: floor.code,
+        })),
+  );
+  return [
+    ...(floors.length > 1
+      ? [
+          page("Floors", () => [
+            details(
+              floors.map((f) => [
+                f.code,
+                f.title + " · " + f.objects.length + " groups",
+              ]),
+            ),
+          ]),
+        ]
+      : []),
+    ...sectionPages(objects).slice(0, 1),
+    page("Notes", () => [
+      ...review(objects),
+      ...tasks
+        .filter(Boolean)
+        .flatMap((t) => [
+          heading(t.reference + " · " + t.title),
+          node("p", t.description || "Route review pending."),
+        ]),
+    ]),
+  ];
+}
+
+function modelNotes(object) {
+  const candidates = objectKinds
+    .all()
+    .filter(
+      (k) =>
+        k.category === object.category && k.registeredAs.includes(object.title),
+    );
+  if (!candidates.length) return [];
+  return [
+    heading("Library references"),
+    node(
+      "p",
+      "These models share the register name. Confirm the variant and its location on site.",
+    ),
+    ...candidates.map((k) => {
+      const source = node(
+        "span",
+        basisText(k) === "design" ? "Design dimensions" : basisText(k),
+      );
+      if (k.basis.citation) {
+        const link = node("a", source.textContent);
+        link.href = k.basis.citation;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        source.replaceChildren(link);
+      }
+      return node("details", [
+        node("summary", k.name + " · " + k.size.join(" × ") + " m"),
+        node("p", "Width × height × depth"),
+        node("p", k.use),
+        source,
+        ...(k.page
+          ? [
+              heading(PRACTICE_MARK),
+              node("p", k.page.heading),
+              ...k.page.lines.map((line) => node("p", line)),
+            ]
+          : []),
+      ]);
+    }),
+  ];
+}
+
+export function objectPages(object, location, locations) {
+  const { review, acceptance } = object;
+  return [
+    page("Actions", () => {
+      const { label, actions } = objectInteractions(object);
+      return [node("p", label), list(actions, "status-interactions")];
+    }),
+    page("Notes", () => [
+      node("p", object.detail),
+      ...(review
+        ? [heading("Software check"), node("p", review.software)]
+        : []),
+      heading(acceptance ? "Factory finding" : "Next check"),
+      node(
+        "p",
+        acceptance?.finding ??
+          review?.comparison ??
+          "Confirm the count, location and use of " +
+            object.title +
+            " in " +
+            object.section +
+            " against a named factory reference.",
+      ),
+      details([
+        ["Object", object.id],
+        ["Evidence", review?.evidence],
+        ["Sign-off", acceptance?.source],
+      ]),
+      ...modelNotes(object),
+    ]),
+    page("Locations", () => {
+      // otherLocations already deduplicates sections on the same floor.
+      const commons =
+        location === globalRegister || locations.includes(globalRegister);
+      const floors = locations.length + 1 - Number(commons);
+      return [
+        heading(
+          floors +
+            (floors === 1 ? " floor" : " floors") +
+            (commons ? " + Commons" : ""),
+        ),
+        node(
+          "p",
+          "Same name and category. Check the model and installation at each site.",
+        ),
+        heading("Selected"),
+        node("p", location),
+        ...(locations.length
+          ? [heading("Other locations"), list(locations)]
+          : []),
+      ];
+    }),
+    ...teachingPages(object),
+  ];
+}
+
+function teachingPages(object) {
+  const note = noteFor(object.title);
+  if (!note) return [];
+  const subject = {
+      note,
+      facts: {
+        code: object.objectCode,
+        name: object.title,
+        count: object.count,
+        section: object.section,
+        does: object.detail,
+      },
+    },
+    tabs = tabsOf(subject);
+  return tabs.map((tab, index) => ({
+    title: tab.title,
+    draw: () => drawBlocks(tab, subject, index === 0),
+  }));
+}

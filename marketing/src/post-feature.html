@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<!-- Facebook post (b), 1080 x 1080 px: the spinning mill in process order. The
+     step names are section names in docs/campus-register/. -->
+<head>
+  <meta charset="utf-8" />
+  <title>Works Tour: bale to yarn post</title>
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    body { width: 1080px; height: 1080px; background: var(--paper); }
+    .photo { left: 0; top: 0; width: 500px; height: 1080px; background-image: url("../assets/tall-ring-hall.jpg"); background-size: auto 1260px; background-position: 48% 100%; clip-path: polygon(0 0, 100% 0, 420px 100%, 0 100%); }
+    .edge { position: absolute; left: 0; top: 0; width: 520px; height: 1080px; background: var(--gold); clip-path: polygon(500px 0, 512px 0, 432px 100%, 420px 100%); }
+    .words { position: absolute; left: 548px; right: 56px; top: 60px; bottom: 56px; display: flex; flex-direction: column; }
+    h1 { font-size: 78px; color: var(--teal); }
+    .bn { margin-top: 16px; font-size: 33px; color: var(--rust); }
+    ol { list-style: none; counter-reset: n; margin-top: 28px; }
+    li { counter-increment: n; display: grid; grid-template-columns: 58px 1fr; align-items: center; height: 69px; font-size: 32px; font-weight: 600; border-top: 2px solid #d3d6cd; }
+    li:last-child { border-bottom: 2px solid #d3d6cd; }
+    li::before { content: counter(n); font-family: var(--display); font-weight: 700; font-size: 36px; color: var(--rust); }
+    li.here { background: var(--teal); color: var(--cream); margin: 0 -56px 0 -24px; padding-left: 24px; border-color: var(--teal); }
+    li.here::before { color: var(--gold); }
+    .foot { margin-top: auto; }
+    .lockup { font-size: 40px; color: var(--teal); }
+    .foot b { display: block; margin-top: 18px; font-size: 32px; color: var(--rust); }
+  </style>
+</head>
+<body>
+  <div class="photo"></div><div class="edge"></div>
+  <div class="words">
+    <h1>From bale<br />to yarn.</h1>
+    <p class="bn">তুলার বেল থেকে সুতা</p>
+    <ol>
+      <li>Bale receiving</li><li>Blow room</li><li>Carding</li><li>Drawing</li><li>Roving</li>
+      <li class="here">Ring spinning</li><li>Automatic winding</li><li>Conditioning, packing</li>
+    </ol>
+    <div class="foot">
+      <div class="lockup"><img src="logo/mark.svg" alt="" /><span>Works Tour</span></div>
+      <b data-address></b>
+    </div>
+  </div>
+</body>
+</html>

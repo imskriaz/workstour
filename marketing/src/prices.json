@@ -1,0 +1,21 @@
+{
+  "source": "http://127.0.0.1:4173/api/config",
+  "readAt": "2026-12-11T14:22:21.824Z",
+  "currency": "BDT",
+  "months": 1,
+  "freeFloors": 23,
+  "plans": [
+    {
+      "id": "floor",
+      "price": 20
+    },
+    {
+      "id": "campus",
+      "price": 100
+    },
+    {
+      "id": "all",
+      "price": 500
+    }
+  ]
+}

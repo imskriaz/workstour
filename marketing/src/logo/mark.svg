@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Works Tour">
+  <!-- Three warp threads, cut at the top like the north-light roof of a mill,
+       and two weft threads woven over and under them. The gaps are cut clear,
+       so the weave still reads at favicon size. -->
+  <rect width="512" height="512" rx="112" fill="#123a46"/>
+  <g fill="#f7efd6">
+    <path d="M104 152 188 92V180H104ZM104 272H188V424H104Z"/>
+    <path d="M214 152 298 92V296H214ZM214 388H298V424H214Z"/>
+    <path d="M324 152 408 92V180H324ZM324 272H408V424H324Z"/>
+  </g>
+  <g fill="#f2b45f">
+    <path d="M56 194H200V258H56ZM312 194H456V258H312Z"/>
+    <path d="M56 310H90V374H56ZM202 310H310V374H202ZM422 310H456V374H422Z"/>
+  </g>
+</svg>

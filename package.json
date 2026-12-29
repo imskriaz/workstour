@@ -1,0 +1,45 @@
+{
+  "name": "tour-factory",
+  "version": "1.2.6",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node server/start.js --dev",
+    "build": "vite build",
+    "start": "node server/start.js",
+    "test": "node --test",
+    "format": "prettier --write \"{core,src,shared,server,tests,tools}/**/*.{js,mjs,css}\" \"website/*.{html,css,js}\" index.html status.html",
+    "format:check": "prettier --check \"{core,src,shared,server,tests,tools}/**/*.{js,mjs,css}\" \"website/*.{html,css,js}\" index.html status.html",
+    "website": "node tools/build-website.mjs",
+    "website:serve": "node tools/serve-website.mjs",
+    "check": "node tools/check-progress.mjs && npm run format:check && npm run lint && npm test && npm run build",
+    "sweep": "node tools/traffic-sweep.mjs 12",
+    "account": "node server/account.js",
+    "payments": "node server/verify.js",
+    "move-data": "node server/move-data.js",
+    "audit:browser": "node tools/browser-audit.mjs",
+    "audit:operators": "node tools/browser-audit.mjs --operators",
+    "audit:circulation": "node tools/circulation-audit.mjs",
+    "audit:touch": "node tools/touch-audit.mjs",
+    "audit:status": "node tools/status-audit.mjs",
+    "lint": "eslint .",
+    "audits": "node tools/run-audits.mjs",
+    "register": "node tools/check-register.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "meshoptimizer": "1.3.0",
+    "playwright": "1.58.2",
+    "prettier": "3.6.2",
+    "vite": "7.3.1"
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<!-- Facebook page cover, 1640 x 624 px, shown at 820 x 312. A phone shows it at
+     16:9 and cuts the sides, leaving the middle 1109 px (x 266 to 1374); a
+     desktop lays the profile picture over the lower left. So every word stands
+     between x 290 and 790, above y 520. #campus, #knitting choose the picture. -->
+<head>
+  <meta charset="utf-8" />
+  <title>Works Tour: page cover</title>
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    body { width: 1640px; height: 624px; background: var(--teal); color: var(--cream); }
+    .photo { left: 700px; top: 0; width: 940px; height: 624px; clip-path: polygon(150px 0, 100% 0, 100% 100%, 0 100%); background-image: url("../assets/wide-sewing.jpg"); background-size: 1640px auto; background-position: 44% 50%; }
+    .campus .photo { background-image: url("../assets/wide-campus.jpg"); background-position: 48% 50%; }
+    .knitting .photo { background-image: url("../assets/wide-knitting.jpg"); background-size: 1660px auto; background-position: 9% 60%; }
+    .edge { position: absolute; left: 680px; top: 0; width: 180px; height: 624px; background: var(--gold); clip-path: polygon(156px 0, 171px 0, 21px 100%, 6px 100%); }
+    /* A desktop shows the far left, a phone does not: a quiet mark fills it. */
+    .ground { position: absolute; left: -330px; top: 70px; width: 590px; opacity: 0.1; }
+    .words { position: absolute; left: 290px; top: 64px; width: 520px; }
+    .lockup { font-size: 46px; }
+    h1 { margin-top: 44px; font-size: 84px; line-height: 0.98; }
+    .bn { margin-top: 26px; font-size: 33px; color: var(--gold); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <img class="ground" src="logo/mark-open.svg" alt="" />
+  <div class="photo"></div><div class="edge"></div>
+  <div class="words">
+    <div class="lockup"><img src="logo/mark-open.svg" alt="" style="height:1.265em" /><span>Works Tour</span></div>
+    <h1 data-h>Walk the<br />factory<br />floor.</h1>
+    <p class="bn" data-b>ঘরে বসে টেক্সটাইল<br />কারখানা ঘুরে দেখুন</p>
+  </div>
+  <script>
+    const which = location.hash.slice(1);
+    if (which) document.body.className = which;
+    if (which === "campus") {
+      document.querySelector("[data-h]").innerHTML = "22 factory<br />campuses,<br />one park.";
+      document.querySelector("[data-b]").innerHTML = "২২টি ক্যাম্পাস,<br />একটি কারখানা পার্ক";
+    }
+    if (which === "knitting") {
+      document.querySelector("[data-h]").innerHTML = "From yarn<br />to finished<br />garment.";
+      document.querySelector("[data-b]").innerHTML = "সুতা থেকে তৈরি পোশাক,<br />ধাপে ধাপে দেখুন";
+    }
+  </script>
+</body>
+</html>

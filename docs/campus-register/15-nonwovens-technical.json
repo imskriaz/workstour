@@ -1,0 +1,2121 @@
+{
+  "campus": 15,
+  "slug": "nonwovens-technical",
+  "name": "Nonwovens and technical textiles",
+  "size": "one line of each bonding method at about 3.2 m working width, with ropes, nets and tarpaulin bays (CAMPUSES 4.15 design size); counts are per shift for this size",
+  "handles": [
+    "fibre",
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "sections": [
+    {
+      "id": "fibre-receiving",
+      "name": "Fibre receiving and incoming inspection",
+      "kind": "receiving",
+      "in": "Fibre bales of polyester, polypropylene and recycled fibre by covered truck, with the bale ticket",
+      "out": "Weighed and checked bales to the fibre store",
+      "equipment": [
+        {
+          "name": "Bale weighing scale",
+          "count": 1
+        },
+        {
+          "name": "Pallet truck",
+          "count": 3
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Fibre receiving in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Accepts or holds each lot against the purchase order"
+        },
+        {
+          "role": "Fibre checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Opens sample bales and checks fibre length, denier and colour"
+        },
+        {
+          "role": "Receiving helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Unloads trucks and weighs bales"
+        }
+      ],
+      "records": [
+        "Fibre receiving note",
+        "Bale ticket with lot and denier",
+        "Incoming fibre inspection report"
+      ]
+    },
+    {
+      "id": "fibre-store",
+      "name": "Fibre store",
+      "kind": "store",
+      "in": "Accepted fibre bales from receiving",
+      "out": "Bales issued by lot to fibre opening and blending",
+      "equipment": [
+        {
+          "name": "Bale rack",
+          "count": 20
+        },
+        {
+          "name": "Pallet",
+          "count": 40
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Fibre store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps lot stock and issues bales against requisition"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves bales to the opener"
+        },
+        {
+          "role": "Store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store clean and dry"
+        }
+      ],
+      "records": [
+        "Fibre stock register by lot",
+        "Issue requisition",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "fibre-opening-blending",
+      "name": "Fibre opening and blending",
+      "kind": "preparation",
+      "in": "Fibre bales by clamp truck from the store",
+      "out": "Opened, blended and cleaned fibre in a web-ready feed by duct to carding",
+      "machines": [
+        {
+          "name": "Bale opener",
+          "count": 1,
+          "basis": "design",
+          "does": "Tears bales into tufts by a spiked roller"
+        },
+        {
+          "name": "Weigh-pan blender",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs each fibre type onto a pan and tips it to set the blend ratio"
+        },
+        {
+          "name": "Fine opener and cleaner",
+          "count": 1,
+          "basis": "design",
+          "does": "Opens tufts finer and removes dust and trash"
+        },
+        {
+          "name": "Feed duct and conveyor",
+          "count": 1,
+          "basis": "design",
+          "does": "Carries the blended fibre by air duct to the card feed"
+        },
+        {
+          "name": "Chute feeder",
+          "count": 1,
+          "basis": "design",
+          "does": "Feeds opened fibre from the blender to the card by a chute"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Blend recipe board",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Opening and blending in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the blend ratio for each order"
+        },
+        {
+          "role": "Blending operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the opener and blender and reads the blend"
+        },
+        {
+          "role": "Blending helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads bales on the feed and clears waste"
+        },
+        {
+          "role": "Blending quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks blend ratio and cleanliness"
+        },
+        {
+          "role": "Blending mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains openers, rollers and duct fans"
+        },
+        {
+          "role": "Blending cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans waste and dust from the bay"
+        }
+      ],
+      "records": [
+        "Blend recipe sheet",
+        "Opening and blending log",
+        "Waste record"
+      ]
+    },
+    {
+      "id": "carding-crosslapping",
+      "name": "Carding and crosslapping",
+      "kind": "production",
+      "in": "Blended tufts from opening and blending",
+      "out": "Carded webs laid in a crosslapped batt to the bonding lines",
+      "machines": [
+        {
+          "name": "Card",
+          "count": 2,
+          "basis": "design",
+          "does": "Combs tufts into a thin fibre web"
+        },
+        {
+          "name": "Crosslapper",
+          "count": 1,
+          "basis": "design",
+          "does": "Lays the web back and forth to build a batt of set weight"
+        },
+        {
+          "name": "Web drafter",
+          "count": 1,
+          "basis": "design",
+          "does": "Stretches and aligns the crosslapped batt to set width and weight before needling"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Web roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Carding in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets web weight and speed for each order"
+        },
+        {
+          "role": "Card operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the cards and reads web weight"
+        },
+        {
+          "role": "Crosslapper operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Sets lap width and batt weight"
+        },
+        {
+          "role": "Carding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Feeds the card and changes web rolls"
+        },
+        {
+          "role": "Carding quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks web weight in grams per square metre"
+        },
+        {
+          "role": "Carding mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains card clothing, cylinders and drives"
+        },
+        {
+          "role": "Carding cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans fly and waste from the cards"
+        }
+      ],
+      "records": [
+        "Carding production log",
+        "Web weight record",
+        "Batt roll tag"
+      ]
+    },
+    {
+      "id": "needle-punch",
+      "name": "Needle-punch bonding",
+      "kind": "production",
+      "in": "Crosslapped batts from carding",
+      "out": "Needled felt in rolls to coating, slitting or conversion",
+      "machines": [
+        {
+          "name": "Needle loom, pre-needling and main needling",
+          "count": 2,
+          "basis": "design",
+          "does": "Drives barbed needles up and down through the batt to bond the fibres; output to about 50 m/min by maker"
+        },
+        {
+          "name": "Needle board change bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds and changes worn needle boards"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Needle board stock rack",
+          "count": 4
+        },
+        {
+          "name": "Felt roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Needle-punch in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets needle depth and speed for each order"
+        },
+        {
+          "role": "Needle loom operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the needle looms and reads stroke and depth"
+        },
+        {
+          "role": "Needle helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Feeds batts and changes felt rolls"
+        },
+        {
+          "role": "Needle quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks felt thickness, weight and needle marks"
+        },
+        {
+          "role": "Needle mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Changes needle boards and maintains the drive"
+        },
+        {
+          "role": "Needle cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans fibre dust and waste"
+        }
+      ],
+      "records": [
+        "Needle-punch production log",
+        "Needle board change record",
+        "Felt weight record"
+      ]
+    },
+    {
+      "id": "spunbond",
+      "name": "Spunbond line",
+      "kind": "production",
+      "in": "Polymer chips by pipe from the chip silo",
+      "out": "Spunbond web rolls to bonding, coating or conversion",
+      "machines": [
+        {
+          "name": "Chip dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries polymer chips before melting"
+        },
+        {
+          "name": "Extruder",
+          "count": 1,
+          "basis": "design",
+          "does": "Melts chips and pushes melt through the spinneret"
+        },
+        {
+          "name": "Spinneret and quench",
+          "count": 1,
+          "basis": "design",
+          "does": "Forms filaments that are cooled by air as they fall"
+        },
+        {
+          "name": "Web forming belt with thermal bonder",
+          "count": 1,
+          "basis": "design",
+          "does": "Lays the filaments on a belt and bonds the web; belt to 1,200 m/min maker maximum"
+        },
+        {
+          "name": "Spunbond winder",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds finished web to roll; 1,400 m/min maker maximum"
+        },
+        {
+          "name": "Chemical finishing applicator",
+          "count": 1,
+          "basis": "design",
+          "does": "Applies a finish or binder to the web by kiss roll"
+        },
+        {
+          "name": "Web dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries the web after finishing"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Chip silo",
+          "count": 1
+        },
+        {
+          "name": "Roll trolley",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Spunbond in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets melt temperature, throughput and belt speed"
+        },
+        {
+          "role": "Spunbond operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the extruder, spinneret, belt and winder"
+        },
+        {
+          "role": "Spunbond helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads chips and changes rolls"
+        },
+        {
+          "role": "Spunbond quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks web weight and bond strength"
+        },
+        {
+          "role": "Spunbond technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Maintains spinneret, extruder and drives"
+        },
+        {
+          "role": "Spunbond cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the bay"
+        }
+      ],
+      "records": [
+        "Spunbond run sheet (melt pressure, temperature, speed)",
+        "Web weight record",
+        "Roll tag",
+        "Spinneret change log"
+      ]
+    },
+    {
+      "id": "meltblown",
+      "name": "Meltblown line",
+      "kind": "production",
+      "in": "Polymer chips by pipe from the chip silo",
+      "out": "Ultrafine meltblown web rolls to laminating for filter and protective goods",
+      "machines": [
+        {
+          "name": "Meltblown beam",
+          "count": 1,
+          "basis": "design",
+          "does": "Blows molten polymer into ultrafine fibres with hot air; 70 kg/h per metre maximum by maker"
+        },
+        {
+          "name": "Hot air heater",
+          "count": 1,
+          "basis": "design",
+          "does": "Heats the draw air for the beam"
+        },
+        {
+          "name": "Collector drum",
+          "count": 1,
+          "basis": "design",
+          "does": "Collects the web on a moving belt at set distance"
+        },
+        {
+          "name": "Meltblown extruder",
+          "count": 1,
+          "basis": "design",
+          "does": "Melts and meters the chips to the beam"
+        },
+        {
+          "name": "Meltblown winder",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds finished meltblown web to roll"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Meltblown in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets collector distance, air and melt for each grade"
+        },
+        {
+          "role": "Meltblown operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the beam, extruder and collector"
+        },
+        {
+          "role": "Meltblown helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Loads chips and changes rolls"
+        },
+        {
+          "role": "Meltblown quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks web weight and filtration on samples"
+        },
+        {
+          "role": "Meltblown technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains beam, die and heater"
+        }
+      ],
+      "records": [
+        "Meltblown run sheet",
+        "Web weight and filtration record",
+        "Roll tag"
+      ]
+    },
+    {
+      "id": "spunlace",
+      "name": "Spunlace line with water filtration",
+      "kind": "production",
+      "in": "Carded or crosslapped web and filtered process water",
+      "out": "Water-bonded, dried roll to coating, conversion or despatch",
+      "machines": [
+        {
+          "name": "Spunlace water-jet bonding line",
+          "count": 1,
+          "basis": "design",
+          "does": "Bonds the web with fine water jets; up to 400 m/min by maker"
+        },
+        {
+          "name": "Suction drum",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes water from the bonded web"
+        },
+        {
+          "name": "Spunlace dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries the bonded web"
+        },
+        {
+          "name": "Water filtration unit for spunlace",
+          "count": 1,
+          "basis": "design",
+          "does": "Filters and recirculates jet water so the jets do not block"
+        },
+        {
+          "name": "Water pump set for jets",
+          "count": 2,
+          "basis": "design",
+          "does": "Pumps filtered water at high pressure to the jet manifold"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Wet roll trolley",
+          "count": 3
+        },
+        {
+          "name": "Water level sensor",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Spunlace in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets jet pressure and speed, and checks the water filtration"
+        },
+        {
+          "role": "Spunlace operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the bonding line and reads jet pressure"
+        },
+        {
+          "role": "Water treatment operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the filtration unit and checks water clarity"
+        },
+        {
+          "role": "Spunlace helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Feeds webs and changes rolls"
+        },
+        {
+          "role": "Spunlace quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks bond strength and weight"
+        },
+        {
+          "role": "Spunlace technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains jets, pumps and dryer"
+        },
+        {
+          "role": "Spunlace cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the wet bay and trench"
+        }
+      ],
+      "records": [
+        "Spunlace run sheet (jet pressure, speed)",
+        "Water filtration log",
+        "Bond strength record"
+      ]
+    },
+    {
+      "id": "thermal-bonding",
+      "name": "Thermal bonding line",
+      "kind": "production",
+      "in": "Web from carding or spunbond with bicomponent fibre",
+      "out": "Thermally bonded roll to coating or conversion",
+      "machines": [
+        {
+          "name": "Through-air thermal bonder",
+          "count": 1,
+          "basis": "design",
+          "does": "Blows hot air through the web to melt the binder fibre and bond it"
+        },
+        {
+          "name": "Calender bonder",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses the web between heated rollers to bond it"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Thermal bonding in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets oven and roller temperature for each grade"
+        },
+        {
+          "role": "Thermal bonding operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the oven and calender"
+        },
+        {
+          "role": "Thermal bonding helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Feeds webs and changes rolls"
+        },
+        {
+          "role": "Thermal bonding quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks bond strength and thickness"
+        },
+        {
+          "role": "Thermal bonding technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains oven, air and calender"
+        }
+      ],
+      "records": [
+        "Thermal bonding run sheet",
+        "Bond strength record"
+      ]
+    },
+    {
+      "id": "coating-laminating",
+      "name": "Coating and laminating",
+      "kind": "production",
+      "in": "Bonded fabric and film, and coating and adhesive from the coating paste kitchen",
+      "out": "Coated or laminated roll to slitting and winding",
+      "machines": [
+        {
+          "name": "Coater (knife or roller)",
+          "count": 1,
+          "basis": "design",
+          "does": "Applies a set coat weight to the fabric by knife or roller"
+        },
+        {
+          "name": "Laminator",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses a film to the fabric with adhesive"
+        },
+        {
+          "name": "Drying and curing oven",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries and cures the coating"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Coating paste drum",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Coating in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets coat weight and oven temperature"
+        },
+        {
+          "role": "Coating operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the coater, laminator and oven"
+        },
+        {
+          "role": "Coating helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads rolls and mixes paste"
+        },
+        {
+          "role": "Coating quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks coat weight and adhesion"
+        },
+        {
+          "role": "Coating technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains coater knife, rollers and oven"
+        },
+        {
+          "role": "Coating cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans spills and the coating bay"
+        }
+      ],
+      "records": [
+        "Coating run sheet",
+        "Coat weight record",
+        "Laminate adhesion record"
+      ]
+    },
+    {
+      "id": "tarpaulin-coating",
+      "name": "Tarpaulin coating",
+      "kind": "finishing",
+      "in": "Woven base cloth on rolls and PVC or PE coating paste",
+      "out": "Coated tarpaulin cloth in rolls to slitting and conversion",
+      "machines": [
+        {
+          "name": "Tarpaulin coating line",
+          "count": 1,
+          "basis": "design",
+          "does": "Spreads coating on woven base cloth and runs it through an oven"
+        },
+        {
+          "name": "Tarpaulin calender",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses the coated cloth to set thickness and surface"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Base cloth roll stand",
+          "count": 2
+        },
+        {
+          "name": "Coating paste drum",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Tarpaulin coating in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets coat weight and oven temperature"
+        },
+        {
+          "role": "Tarpaulin coating operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the coating line and calender"
+        },
+        {
+          "role": "Tarpaulin helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads base cloth and mixes paste"
+        },
+        {
+          "role": "Tarpaulin quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks coat weight and water resistance"
+        },
+        {
+          "role": "Tarpaulin technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains coater and oven"
+        },
+        {
+          "role": "Tarpaulin cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans spills"
+        }
+      ],
+      "records": [
+        "Tarpaulin coating run sheet",
+        "Coat weight record",
+        "Water resistance test record"
+      ]
+    },
+    {
+      "id": "slitting-winding",
+      "name": "Slitting and winding",
+      "kind": "finishing",
+      "in": "Bonded, coated and laminated rolls from the bonding lines",
+      "out": "Slit and rewound rolls of set width and length to conversion or despatch",
+      "machines": [
+        {
+          "name": "Slitter",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts a wide roll into narrower rolls with rotary knives"
+        },
+        {
+          "name": "Rewinder",
+          "count": 2,
+          "basis": "design",
+          "does": "Rewinds slit rolls to a set length and tension"
+        },
+        {
+          "name": "Edge trimmer",
+          "count": 1,
+          "basis": "design",
+          "does": "Trims the edges of the web before slitting"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 6
+        },
+        {
+          "name": "Core stock",
+          "count": 60
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Slitting in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets width and length for each order"
+        },
+        {
+          "role": "Slitter operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs slitters and rewinders"
+        },
+        {
+          "role": "Slitting helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads rolls and changes cores"
+        },
+        {
+          "role": "Slitting quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks width, length and tension"
+        },
+        {
+          "role": "Slitting technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains knives and drives"
+        },
+        {
+          "role": "Slitting cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans fibre dust and trim waste"
+        }
+      ],
+      "records": [
+        "Slitting run sheet",
+        "Width and length check record",
+        "Roll tag"
+      ]
+    },
+    {
+      "id": "warp-knitting-net",
+      "name": "Warp knitting for mosquito net",
+      "kind": "production",
+      "in": "Monofilament and polyester yarn on warp beams from the yarn store",
+      "out": "Knitted net fabric in rolls to slitting and conversion",
+      "machines": [
+        {
+          "name": "Two-bar warp knitting machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Knits net fabric from two guide bars; 180-inch width and gauge E28 or E18 by maker"
+        },
+        {
+          "name": "Warp beam creel",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds warp beams and feeds yarn to the guide bars"
+        },
+        {
+          "name": "Take-down roller",
+          "count": 2,
+          "basis": "design",
+          "does": "Pulls the knitted net off the needles at set rate"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Warp beam trolley",
+          "count": 4
+        },
+        {
+          "name": "Net roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Warp knitting in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets gauge, pattern and take-down for each order"
+        },
+        {
+          "role": "Warp knitting operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the knitting machines and reads guide bar movement"
+        },
+        {
+          "role": "Warp knitting helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Changes warp beams and rolls"
+        },
+        {
+          "role": "Warp knitting quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks mesh size, width and holes"
+        },
+        {
+          "role": "Warp knitting technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains needle bars, guide bars and drives"
+        },
+        {
+          "role": "Warp knitting cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans lint from the knitting bay"
+        }
+      ],
+      "records": [
+        "Knitting pattern and gauge sheet",
+        "Mesh size check record",
+        "Roll tag"
+      ]
+    },
+    {
+      "id": "rope-net-making",
+      "name": "Rope and net making",
+      "kind": "production",
+      "in": "Yarn packages from the yarn store, and netting twine",
+      "out": "Twisted rope, braided cord and knotless net in rolls to conversion and despatch",
+      "machines": [
+        {
+          "name": "Three and four strand rope twisting machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Twists yarn into strands and lays strands into rope at 25 to 50 m/min by supplier listing"
+        },
+        {
+          "name": "Braider",
+          "count": 1,
+          "basis": "design",
+          "does": "Braids strands into a cord; braider carriers travel round the machine"
+        },
+        {
+          "name": "Knotless netting machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes knotless net from twine; 25 m by 2.5 m by 2.2 m by supplier listing"
+        },
+        {
+          "name": "Twine winder",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds netting twine onto cones for the knotless netting machine"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Yarn package creel",
+          "count": 4
+        },
+        {
+          "name": "Rope roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Rope and net in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets lay, twist and mesh for each order"
+        },
+        {
+          "role": "Rope operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs twisting and braiding and follows a strand"
+        },
+        {
+          "role": "Netting operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the knotless netting machine"
+        },
+        {
+          "role": "Rope helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads packages and carries rope rolls"
+        },
+        {
+          "role": "Rope quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks rope diameter, breaking strength and mesh size"
+        },
+        {
+          "role": "Rope technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains twisters, braider and netting head"
+        },
+        {
+          "role": "Rope cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the bay"
+        }
+      ],
+      "records": [
+        "Rope lay and twist sheet",
+        "Net mesh record",
+        "Breaking strength record"
+      ]
+    },
+    {
+      "id": "conversion-sewing",
+      "name": "Conversion and sewing: gowns, filters and bags",
+      "kind": "production",
+      "in": "Slit rolls of nonwoven, coated and laminated fabric, with cutting patterns",
+      "out": "Sewn and sealed gowns, filter elements and bags to packing",
+      "machines": [
+        {
+          "name": "Slitter knife for conversion",
+          "count": 2,
+          "basis": "design",
+          "does": "Slits rolls to the width of a made-up item"
+        },
+        {
+          "name": "Lockstitch sewing machine",
+          "count": 8,
+          "basis": "design",
+          "does": "Sews seams on gowns and bags"
+        },
+        {
+          "name": "Ultrasonic sealer",
+          "count": 2,
+          "basis": "design",
+          "does": "Seals seams on filter and laminate goods without thread"
+        },
+        {
+          "name": "Cutting press",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts laminate and nonwoven pieces to pattern"
+        },
+        {
+          "name": "Folding machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Folds finished gowns and bags to pack size"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cutting table",
+          "count": 2
+        },
+        {
+          "name": "Bundle trolley",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Conversion in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Balances the line and checks size against the order"
+        },
+        {
+          "role": "Cutter",
+          "level": "operator",
+          "count": 1,
+          "does": "Cuts pieces to pattern"
+        },
+        {
+          "role": "Sewing operator",
+          "level": "operator",
+          "count": 8,
+          "does": "Sews seams on gowns and bags"
+        },
+        {
+          "role": "Sealing operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs ultrasonic sealers and checks seal strength"
+        },
+        {
+          "role": "Conversion helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves bundles and trims threads"
+        },
+        {
+          "role": "Conversion quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks seams, seals and size"
+        },
+        {
+          "role": "Conversion technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains sewing heads and sealers"
+        },
+        {
+          "role": "Conversion cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans fibre and thread waste"
+        }
+      ],
+      "records": [
+        "Cutting ticket",
+        "Bundle ticket",
+        "Seal strength record",
+        "Sewing production record"
+      ]
+    },
+    {
+      "id": "coating-paste-kitchen",
+      "name": "Coating paste kitchen",
+      "kind": "preparation",
+      "in": "Binders, resins, PVC paste and additives from the chemical store",
+      "out": "Mixed coating and adhesive paste by pipe or drum to coating and tarpaulin lines",
+      "machines": [
+        {
+          "name": "Paste mixer",
+          "count": 2,
+          "basis": "design",
+          "does": "Mixes resin, filler and additive to recipe"
+        },
+        {
+          "name": "Dosing pump",
+          "count": 3,
+          "basis": "design",
+          "does": "Meters each component to the mixer"
+        },
+        {
+          "name": "Viscosity meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads paste viscosity before use"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Recipe card holder",
+          "count": 3
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Paste kitchen in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves each paste recipe before mixing"
+        },
+        {
+          "role": "Paste mixer operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Weighs and mixes paste to recipe"
+        },
+        {
+          "role": "Paste kitchen helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries drums and cleans containers"
+        },
+        {
+          "role": "Paste kitchen technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains mixers and pumps"
+        }
+      ],
+      "records": [
+        "Paste recipe sheet",
+        "Paste batch record",
+        "Viscosity record"
+      ]
+    },
+    {
+      "id": "chemical-store",
+      "name": "Chemical store with drum handling",
+      "kind": "store",
+      "in": "Binders, resins, solvents, surfactants and PVC paste by drum or bag",
+      "out": "Issued chemicals to the paste kitchen and the spunlace line against requisition",
+      "machines": [
+        {
+          "name": "Drum tipper",
+          "count": 1,
+          "basis": "design",
+          "does": "Tips a drum to pour chemical into a dosing tank"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Drum trolley",
+          "count": 4
+        },
+        {
+          "name": "Chemical storage rack",
+          "count": 12
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 2
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 2
+        },
+        {
+          "name": "Safety shower",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store in-charge",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the stock register and safety data sheets on site"
+        },
+        {
+          "role": "Chemical store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves drums and bags"
+        },
+        {
+          "role": "Chemical store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans spills and keeps the bund dry"
+        }
+      ],
+      "records": [
+        "Chemical stock register",
+        "Safety data sheet file",
+        "Chemical issue requisition",
+        "Drum receipt and spill record"
+      ]
+    },
+    {
+      "id": "effluent-plant",
+      "name": "Effluent treatment plant",
+      "kind": "effluent",
+      "in": "Spunlace water, coating wash and paste rinse effluent by drain and pipe",
+      "out": "Treated water to discharge after test; sludge to the drying bed",
+      "machines": [
+        {
+          "name": "Bar screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Takes out fibre, lint and solids at the inlet"
+        },
+        {
+          "name": "Equalisation tank with mixer",
+          "count": 1,
+          "basis": "design",
+          "does": "Evens out flow and strength of effluent"
+        },
+        {
+          "name": "Dosing pumps for acid, alkali and coagulant",
+          "count": 3,
+          "basis": "design",
+          "does": "Doses chemicals to set pH and coagulation"
+        },
+        {
+          "name": "Flocculation and clarifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Coagulates solids and lets them settle"
+        },
+        {
+          "name": "Aeration tank with blower",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies air to bacteria that break down organic load"
+        },
+        {
+          "name": "Filter press for sludge",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses sludge to a cake for disposal"
+        },
+        {
+          "name": "Flow and pH meter at discharge",
+          "count": 1,
+          "basis": "design",
+          "does": "Logs flow and pH of water leaving the plant"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sludge drying bed",
+          "count": 1
+        },
+        {
+          "name": "Chemical dosing drum",
+          "count": 8
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "ETP in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the plant and signs the discharge record"
+        },
+        {
+          "role": "ETP operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs pumps, blowers, dosing and the filter press"
+        },
+        {
+          "role": "ETP helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Clears screens, handles sludge and carries drums"
+        },
+        {
+          "role": "ETP mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains pumps, blowers and meters"
+        },
+        {
+          "role": "ETP cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans tanks edges and the plant floor"
+        }
+      ],
+      "records": [
+        "ETP log sheet (flow, pH, dosing)",
+        "Sludge register and disposal record",
+        "Discharge test record"
+      ]
+    },
+    {
+      "id": "quality-lab",
+      "name": "Technical textile laboratory",
+      "kind": "laboratory",
+      "in": "Test specimens from fibre, web, bonded, coated, net and rope goods",
+      "out": "Test reports and lot approval to inspection, despatch and the buyer",
+      "machines": [
+        {
+          "name": "GSM cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a fixed area and weighs it to read grams per square metre"
+        },
+        {
+          "name": "Fabric tensile tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls a strip to break and reads force and elongation"
+        },
+        {
+          "name": "Yarn tensile tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a yarn or rope specimen and reads breaking force"
+        },
+        {
+          "name": "Wrap reel and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures yarn count by reeling a known length and weighing it"
+        },
+        {
+          "name": "Air permeability tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures air flow through a web at set pressure"
+        },
+        {
+          "name": "Filtration efficiency tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads particle filtration of meltblown and laminate samples"
+        },
+        {
+          "name": "Hydrostatic head tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads water resistance of coated and laminated fabric"
+        },
+        {
+          "name": "Thickness gauge",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads web and felt thickness under set pressure"
+        },
+        {
+          "name": "Abrasion tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Rubs specimens to read abrasion resistance"
+        },
+        {
+          "name": "Flammability chamber",
+          "count": 1,
+          "basis": "design",
+          "does": "Burns a specimen to read burn time for protective goods"
+        },
+        {
+          "name": "pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH of extracts and of the water in the spunlace loop"
+        },
+        {
+          "name": "Puncture force tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads puncture force for geotextile and protective samples"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Conditioning room at 20 C and 65 percent relative humidity",
+          "count": 1
+        },
+        {
+          "name": "Specimen rack",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Quality control in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves test reports and releases lots"
+        },
+        {
+          "role": "Lab technician",
+          "level": "technician",
+          "count": 3,
+          "does": "Runs the physical, filtration and safety tests"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 2,
+          "does": "Cuts specimens and clears the bench"
+        },
+        {
+          "role": "Lab cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the lab and conditioning room clean"
+        }
+      ],
+      "records": [
+        "Test request log",
+        "GSM and thickness report",
+        "Tensile and tear reports",
+        "Filtration and air permeability reports",
+        "Hydrostatic head report",
+        "Flammability report",
+        "Lot release note"
+      ]
+    },
+    {
+      "id": "finished-inspection",
+      "name": "Finished roll inspection",
+      "kind": "inspection",
+      "in": "Slit and rewound rolls from finishing",
+      "out": "Graded rolls to packing and the roll store",
+      "machines": [
+        {
+          "name": "Fabric inspection machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Unrolls the web or fabric over a lit board at set speed and marks faults and holes"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 4
+        },
+        {
+          "name": "Inspection table",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished inspection in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns rolls and signs the grade"
+        },
+        {
+          "role": "Fabric inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Scores faults and measures width and length"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads and doffs rolls and records lengths"
+        },
+        {
+          "role": "Inspection technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains the inspection machines"
+        },
+        {
+          "role": "Inspection cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the inspection area clean"
+        }
+      ],
+      "records": [
+        "Finished roll inspection report",
+        "Roll tag with grade"
+      ]
+    },
+    {
+      "id": "packing-despatch-prep",
+      "name": "Rolling, packing and cartoning",
+      "kind": "finishing",
+      "in": "Graded rolls, net and rope from inspection and conversion",
+      "out": "Wrapped, labelled and cartoned goods to the roll store",
+      "machines": [
+        {
+          "name": "Cloth rolling machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Rolls web or fabric onto a core at set tension"
+        },
+        {
+          "name": "Roll wrapping and sealing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Wraps each roll in polythene and seals it"
+        },
+        {
+          "name": "Label printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints roll and carton labels with lot and grade"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 3
+        },
+        {
+          "name": "Roll core",
+          "count": 100
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans packing by order and checks labels against the roll tag"
+        },
+        {
+          "role": "Rolling operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the rolling machine and sets length and tension"
+        },
+        {
+          "role": "Packer",
+          "level": "helper",
+          "count": 3,
+          "does": "Wraps rolls and fits labels"
+        },
+        {
+          "role": "Packing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains rolling machine and wrapper"
+        },
+        {
+          "role": "Packing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the packing area"
+        }
+      ],
+      "records": [
+        "Packing list per order",
+        "Roll label",
+        "Carton label"
+      ]
+    },
+    {
+      "id": "roll-store",
+      "name": "Finished roll store",
+      "kind": "store",
+      "in": "Packed rolls, net, rope and tarpaulin goods",
+      "out": "Goods issued to despatch by order and lot",
+      "equipment": [
+        {
+          "name": "Roll rack",
+          "count": 20
+        },
+        {
+          "name": "Pallet",
+          "count": 40
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished goods store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps stock by order and lot and issues to despatch"
+        },
+        {
+          "role": "Roll store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Stacks and moves rolls on pallets"
+        },
+        {
+          "role": "Roll store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store clean and dry"
+        }
+      ],
+      "records": [
+        "Finished goods stock register",
+        "Store location card",
+        "Issue to despatch slip"
+      ]
+    },
+    {
+      "id": "despatch",
+      "name": "Despatch and delivery documents",
+      "kind": "despatch",
+      "in": "Goods issued from the roll store against an order",
+      "out": "Goods on a covered van or truck with a delivery challan to the buyer, garment campus or depot",
+      "equipment": [
+        {
+          "name": "Platform scale",
+          "count": 1
+        },
+        {
+          "name": "Pallet truck",
+          "count": 3
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Matches each lot to the order and signs the challan"
+        },
+        {
+          "role": "Despatch helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads rolls and cartons"
+        },
+        {
+          "role": "Despatch driver",
+          "level": "driver",
+          "count": 1,
+          "does": "Drives the company truck to the buyer or the depot"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads rolls and cartons on the truck and straps the pallets"
+        }
+      ],
+      "records": [
+        "Delivery challan",
+        "Roll-wise packing list",
+        "Despatch register"
+      ]
+    },
+    {
+      "id": "effluent-lab",
+      "name": "Effluent laboratory",
+      "kind": "laboratory",
+      "in": "Samples from each ETP stage and the discharge point",
+      "out": "Test results to the ETP in-charge and the discharge record",
+      "machines": [
+        {
+          "name": "COD analyser",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads chemical oxygen demand of samples"
+        },
+        {
+          "name": "Turbidity meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads cloudiness of treated water"
+        },
+        {
+          "name": "pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH at each stage"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample bottle set",
+          "count": 30
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemist",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs COD and turbidity tests and approves discharge"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Collects and labels samples from each stage"
+        }
+      ],
+      "records": [
+        "Effluent test report by stage",
+        "Discharge compliance record",
+        "Sample chain of custody"
+      ]
+    },
+    {
+      "id": "quality-office",
+      "name": "Quality assurance office",
+      "kind": "quality",
+      "in": "Inspection, test and lab reports from every line",
+      "out": "Quality decisions, holds and corrective actions to production and the buyer",
+      "equipment": [
+        {
+          "name": "Quality file cabinet",
+          "count": 3
+        },
+        {
+          "name": "Quality noticeboard",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Quality manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the quality system, sampling plan and buyer complaints"
+        },
+        {
+          "role": "Quality officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Checks reports, opens corrective actions and tracks holds"
+        },
+        {
+          "role": "Quality clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Files reports and keeps the nonconformity log"
+        }
+      ],
+      "records": [
+        "Quality hold register",
+        "Corrective action report",
+        "Buyer complaint log"
+      ]
+    },
+    {
+      "id": "production-planning",
+      "name": "Production planning",
+      "kind": "planning",
+      "in": "Buyer orders, fibre and chemical stock, and line status from every section",
+      "out": "Daily and weekly production plans to each line and the buyer",
+      "equipment": [
+        {
+          "name": "Planning board",
+          "count": 1
+        },
+        {
+          "name": "Planning computer terminal",
+          "count": 3
+        }
+      ],
+      "people": [
+        {
+          "role": "Production manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the plan, delivery dates and line capacity"
+        },
+        {
+          "role": "Production planning officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Schedules bonding, coating and conversion against orders"
+        },
+        {
+          "role": "Planning clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Enters orders, stock and daily output"
+        },
+        {
+          "role": "Planning helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries plans and tags to the lines"
+        }
+      ],
+      "records": [
+        "Order plan",
+        "Daily production report",
+        "Line efficiency report"
+      ]
+    },
+    {
+      "id": "department-maintenance",
+      "name": "Department maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive schedules from every line",
+      "out": "Repaired machines back to their lines; spare parts issued from the store",
+      "machines": [
+        {
+          "name": "Welding set",
+          "count": 1,
+          "basis": "design",
+          "does": "Welds frames and guards for repair"
+        },
+        {
+          "name": "Lathe",
+          "count": 1,
+          "basis": "design",
+          "does": "Turns shafts and rollers to size"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts bin",
+          "count": 40
+        },
+        {
+          "name": "Tool cabinet",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Maintenance in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans preventive work and assigns breakdown calls"
+        },
+        {
+          "role": "Mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs machine gears, bearings and drives"
+        },
+        {
+          "role": "Electrician",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs drives, heaters, panels and wiring"
+        },
+        {
+          "role": "Maintenance helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fetches parts and holds components"
+        },
+        {
+          "role": "Maintenance cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the workshop"
+        },
+        {
+          "role": "Fitter",
+          "level": "technician",
+          "count": 1,
+          "does": "Fits and aligns rollers, guards and drives"
+        }
+      ],
+      "records": [
+        "Breakdown log",
+        "Preventive maintenance card per machine",
+        "Spare parts issue slip"
+      ]
+    }
+  ]
+}

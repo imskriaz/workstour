@@ -1,0 +1,1372 @@
+{
+  "campus": 13,
+  "slug": "buying-office",
+  "name": "Buying office",
+  "size": "about 90 staff across the ground buying office and upper sample room (design counts per working day)",
+  "handles": [],
+  "siteStandard": false,
+  "siteStandardReason": "The buying office has no bulk production, central boiler or effluent plant. The ground office receives visitors and coordinates sourcing and dispatch. The upper sample room prepares patterns, cuts and sews trial garments, and checks colour and fit. Both floors have guarded entrances and share the building services. The two-floor arrangement and headcounts are design values.",
+  "sections": [
+    {
+      "id": "office-gate-and-security",
+      "name": "Security gate: office entrance and security",
+      "kind": "gate",
+      "in": "Visiting buyers, suppliers, couriers and staff at the entrance",
+      "out": "Visitors signed in with a pass; staff admitted by card",
+      "machines": [
+        {
+          "name": "CCTV camera",
+          "count": 4,
+          "basis": "design",
+          "does": "Records the entrance, the lift lobby and the document room door"
+        },
+        {
+          "name": "Access card reader",
+          "count": 3,
+          "basis": "design",
+          "does": "Opens the office floor, the sample room and the document room to authorised staff"
+        },
+        {
+          "name": "Turnstile with pass reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Lets one person through for each valid pass"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Visitor register book",
+          "count": 2
+        },
+        {
+          "name": "Visitor pass",
+          "count": 30
+        },
+        {
+          "name": "Security desk",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks visitors and couriers and keeps the visitor register"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Courier log",
+        "Access card log",
+        "CCTV retention log"
+      ]
+    },
+    {
+      "id": "gate-reception",
+      "name": "Gate reception",
+      "kind": "gate",
+      "in": "Visitors, drivers, job seekers and couriers arriving at the gate",
+      "out": "Visitors with a pass and safety items, met by the person they came to see; parcels signed for",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a dated pass with the visitor's name, host and the areas allowed"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the host department to confirm and collect the visitor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting bench",
+          "count": 2
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 1
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 12
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Receives visitors, checks the appointment, issues the pass and safety kit, and gives the safety briefing for the office"
+        },
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 1,
+          "does": "Walks visitors to the host and back to the gate"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Courier and parcel register",
+        "Induction sign-off"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and stool at the floor entrance",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "reception-and-showroom",
+      "name": "Reception and showroom sample wall",
+      "kind": "office",
+      "in": "Visiting buyers and suppliers; new season range samples",
+      "out": "Visitors shown the range and taken to a merchandiser; samples racked on the wall",
+      "machines": [
+        {
+          "name": "Telephone exchange",
+          "count": 1,
+          "basis": "design",
+          "does": "Routes calls to the desks"
+        },
+        {
+          "name": "Display screen, range presentation",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the season range and the buyer's style list"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception desk",
+          "count": 1
+        },
+        {
+          "name": "Sample wall, hanging rail",
+          "count": 1
+        },
+        {
+          "name": "Sample hanger",
+          "count": 60
+        },
+        {
+          "name": "Visitor badge holder",
+          "count": 20
+        },
+        {
+          "name": "Waiting sofa",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Greets buyers and calls the merchandiser to the showroom"
+        },
+        {
+          "role": "Showroom coordinator",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the sample wall in season order and removes old samples"
+        }
+      ],
+      "records": [
+        "Visitor appointment book",
+        "Showroom sample list",
+        "Range presentation record"
+      ]
+    },
+    {
+      "id": "country-management",
+      "name": "Country management and office management",
+      "kind": "office",
+      "in": "Buyer relationships, business plans and office requests",
+      "out": "Business decisions, staff direction and the monthly management report",
+      "machines": [
+        {
+          "name": "Office computer",
+          "count": 3,
+          "basis": "design",
+          "does": "Runs the management reports, email and the order dashboard"
+        },
+        {
+          "name": "Printer and scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints and scans contracts and approvals"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Meeting table",
+          "count": 1
+        },
+        {
+          "name": "Filing cabinet",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Country manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the office in the country, the buyer accounts and the business plan"
+        },
+        {
+          "role": "Office manager",
+          "level": "admin",
+          "count": 1,
+          "does": "Runs the office services, the rota and the supplies"
+        }
+      ],
+      "records": [
+        "Monthly management report",
+        "Buyer account plan",
+        "Meeting minutes",
+        "Correspondence file"
+      ]
+    },
+    {
+      "id": "merchandising",
+      "name": "Merchandising desks and time-and-action boards",
+      "kind": "design",
+      "in": "Tech packs, buyer orders and approvals from the buyer; factory capacity from the suppliers",
+      "out": "Costed orders, the time-and-action calendar and the production and shipping plan",
+      "machines": [
+        {
+          "name": "Merchandising desk computer",
+          "count": 18,
+          "basis": "design",
+          "does": "Runs the order sheet, the calendar and the buyer's portal"
+        },
+        {
+          "name": "Plotter, A0",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints tech packs, size charts and line plans"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Time-and-action board",
+          "count": 4
+        },
+        {
+          "name": "Order file folder",
+          "count": 120
+        },
+        {
+          "name": "Production calendar wall chart",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Merchandising manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Approves the calendar, the costing sign-off and the risk plan for each order"
+        },
+        {
+          "role": "Senior merchandiser",
+          "level": "officer",
+          "count": 4,
+          "does": "Runs the big buyer accounts, chases late approvals and signs the shipping date"
+        },
+        {
+          "role": "Merchandiser",
+          "level": "officer",
+          "count": 10,
+          "does": "Follows each style from sample to shipment and updates the calendar"
+        },
+        {
+          "role": "Assistant merchandiser",
+          "level": "admin",
+          "count": 3,
+          "does": "Keeps the order sheets, the purchase order copies and the approval log"
+        },
+        {
+          "role": "Factory liaison officer",
+          "level": "officer",
+          "count": 4,
+          "does": "Visits the factories each week and reports on production, delays and quality",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Tech pack",
+        "Purchase order copy",
+        "Time-and-action calendar",
+        "Order sheet",
+        "Approval log",
+        "Shipment plan",
+        "Late approval chase record",
+        "Time-and-action plan, per order",
+        "Sample request form",
+        "Production status report, weekly"
+      ]
+    },
+    {
+      "id": "costing-and-sourcing",
+      "name": "Costing and factory sourcing",
+      "kind": "office",
+      "in": "Tech packs, fabric and trim prices, factory capacity and labour minutes",
+      "out": "Cost sheets, factory quotes and the approved factory list",
+      "machines": [
+        {
+          "name": "Costing workstation",
+          "count": 3,
+          "basis": "design",
+          "does": "Builds the cost sheet from fabric, trim, labour and overhead lines"
+        },
+        {
+          "name": "Factory audit tablet",
+          "count": 2,
+          "basis": "design",
+          "does": "Records the factory visit and the capacity check"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Price list binder",
+          "count": 4
+        },
+        {
+          "name": "Factory file cabinet",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Sourcing manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Chooses the factories for each order and negotiates the price"
+        },
+        {
+          "role": "Costing officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Builds the cost sheet and checks the labour minutes and the material use"
+        },
+        {
+          "role": "Sourcing officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Visits and rates factories, requests quotes and tracks the capacity"
+        }
+      ],
+      "records": [
+        "Cost sheet",
+        "Factory quote comparison",
+        "Approved factory list",
+        "Factory capacity record",
+        "Labour minute standard record"
+      ]
+    },
+    {
+      "id": "fabric-and-trims-sourcing",
+      "name": "Fabric and trims sourcing",
+      "kind": "office",
+      "in": "Fabric and trim requests from the style; supplier swatches and quotes",
+      "out": "Approved fabric and trim references sent to the factory and the lab-dip room",
+      "machines": [
+        {
+          "name": "Swatch scanner",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans the swatch card and attaches the reference to the style"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fabric swatch book",
+          "count": 40
+        },
+        {
+          "name": "Trim card, buttons and zips",
+          "count": 200
+        },
+        {
+          "name": "Supplier sample bag",
+          "count": 100
+        }
+      ],
+      "people": [
+        {
+          "role": "Fabric and trims sourcing officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Finds fabric and trims from suppliers, sends swatches for approval and records the price"
+        }
+      ],
+      "records": [
+        "Fabric approval record",
+        "Trim approval record",
+        "Supplier swatch log",
+        "Fabric and trim price quote"
+      ]
+    },
+    {
+      "id": "quality-assurance",
+      "name": "Quality assurance and inspection",
+      "kind": "quality",
+      "in": "Lot data and factory inspection results for each order",
+      "out": "Inspection reports and the release or hold of each lot",
+      "machines": [
+        {
+          "name": "Inspection light table",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the garment colour and the seams under a set light"
+        },
+        {
+          "name": "Measuring board, garment",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures garment dimensions against the size chart"
+        },
+        {
+          "name": "QA workstation",
+          "count": 3,
+          "basis": "design",
+          "does": "Enters the inspection data and prints the report"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Inspection desk",
+          "count": 6
+        },
+        {
+          "name": "AQL sampling chart",
+          "count": 2
+        },
+        {
+          "name": "Defect code card",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "QA manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Sets the sampling plan and signs the lot decision"
+        },
+        {
+          "role": "Inspector",
+          "level": "quality",
+          "count": 6,
+          "does": "Inspects the lot to the sampling plan and records each defect"
+        }
+      ],
+      "records": [
+        "Inspection report, AQL",
+        "Defect record by code",
+        "Corrective action request",
+        "Lot decision record",
+        "Sampling plan record",
+        "Inspection report, pre-shipment",
+        "Defect analysis report"
+      ]
+    },
+    {
+      "id": "compliance-and-audit",
+      "name": "Compliance and social audit",
+      "kind": "safety",
+      "in": "Audit reports from the factories and the buyers' audit standards",
+      "out": "Audit files, corrective action plans and the approved factory status",
+      "machines": [
+        {
+          "name": "Audit workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the audit file and the corrective action plan"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Audit file cabinet",
+          "count": 2
+        },
+        {
+          "name": "Factory compliance notice board",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Compliance manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Keeps the factory approval standard and the audit calendar"
+        },
+        {
+          "role": "Social compliance auditor",
+          "level": "quality",
+          "count": 2,
+          "does": "Visits factories and audits against the social standard checklist"
+        },
+        {
+          "role": "Compliance officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Reads the audit findings and follows up the corrective action plan"
+        }
+      ],
+      "records": [
+        "Audit file",
+        "Factory corrective action plan",
+        "Approved factory status record",
+        "Social audit checklist",
+        "Audit calendar",
+        "Corrective action plan, factory",
+        "Compliance certificates file, per factory"
+      ]
+    },
+    {
+      "id": "logistics-and-documentation",
+      "name": "Logistics, shipping and export documents",
+      "kind": "despatch",
+      "in": "Invoices, packing lists, bookings and the shipping set from the factory",
+      "out": "Shipping sets, bookings and the documents to the bank and the buyer",
+      "machines": [
+        {
+          "name": "Document scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans the signed shipping set to the buyer and the bank"
+        },
+        {
+          "name": "Document workstation, shipping",
+          "count": 3,
+          "basis": "design",
+          "does": "Prepares the shipping documents and tracks the booking"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Document shelf",
+          "count": 3
+        },
+        {
+          "name": "Shipping set folder",
+          "count": 80
+        },
+        {
+          "name": "Sample despatch box",
+          "count": 40,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Logistics manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Books the shipment and signs the shipping set"
+        },
+        {
+          "role": "Documentation officer",
+          "level": "officer",
+          "count": 3,
+          "does": "Assembles the invoice, packing list, certificate of origin and the bill of lading copy"
+        },
+        {
+          "role": "Shipping clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Tracks the booking, the cut-off and the sailing date"
+        },
+        {
+          "role": "Sample courier",
+          "level": "driver",
+          "count": 2,
+          "does": "Carries samples between the office, the factories and the buyers",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Commercial invoice copy",
+        "Packing list copy",
+        "Certificate of origin copy",
+        "Shipping booking",
+        "Bill of lading copy",
+        "Shipping set checklist",
+        "Courier and sample despatch log"
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "Finance and accounts",
+      "kind": "office",
+      "in": "Supplier and factory invoices, buyer payments and expense claims",
+      "out": "Payments to factories and suppliers, receipts from buyers, and monthly accounts",
+      "machines": [
+        {
+          "name": "Accounting software workstation",
+          "count": 3,
+          "basis": "design",
+          "does": "Posts the invoices, payments and receipts"
+        },
+        {
+          "name": "Bank payment terminal",
+          "count": 1,
+          "basis": "design",
+          "does": "Sends the bank transfer file"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fireproof safe",
+          "count": 1
+        },
+        {
+          "name": "Cheque register",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finance manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Approves payments and closes the monthly accounts"
+        },
+        {
+          "role": "Accounts officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Posts the invoices and reconciles the bank and the factory ledger"
+        },
+        {
+          "role": "Cashier",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the petty cash and the expense claims"
+        }
+      ],
+      "records": [
+        "Payment voucher",
+        "Receipt voucher",
+        "Factory ledger",
+        "Bank reconciliation",
+        "Monthly accounts",
+        "Expense claim"
+      ]
+    },
+    {
+      "id": "administration-and-human-resources",
+      "name": "Administration and human resources",
+      "kind": "office",
+      "in": "Joining and leaving papers, leave requests and office supplies requests",
+      "out": "Staff records, leave, payroll input and office supplies",
+      "machines": [
+        {
+          "name": "Office computer, HR",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds the staff register and the leave record"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Personnel file cabinet",
+          "count": 3
+        },
+        {
+          "name": "Stationery store cupboard",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "HR officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Processes joining, leave and separation papers and keeps the files"
+        },
+        {
+          "role": "Administrative officer",
+          "level": "admin",
+          "count": 1,
+          "does": "Orders office supplies and keeps the admin register"
+        },
+        {
+          "role": "HR and admin manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs staff, leave, visas and the office's statutory registers",
+          "basis": "design"
+        },
+        {
+          "role": "Travel and visa coordinator",
+          "level": "admin",
+          "count": 1,
+          "does": "Books factory audit trips and travel documents",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Staff register",
+        "Leave record",
+        "Personal file",
+        "Office supplies register",
+        "Staff leave register",
+        "Travel and audit trip log"
+      ]
+    },
+    {
+      "id": "information-technology",
+      "name": "Information technology and network",
+      "kind": "office",
+      "in": "Requests for hardware, accounts and network access",
+      "out": "Working systems, backups and access records",
+      "machines": [
+        {
+          "name": "Office server",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds the shared drive, the mail and the order system"
+        },
+        {
+          "name": "Network switch",
+          "count": 2,
+          "basis": "design",
+          "does": "Links the desks, the printers and the sample room"
+        },
+        {
+          "name": "Uninterruptible power supply",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps the server up through a short mains break"
+        },
+        {
+          "name": "Network backup unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Takes the nightly backup of the server"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Network cable tray",
+          "count": 4
+        },
+        {
+          "name": "Spare PC",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "IT technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the server, the network and the desks working and adds the accounts"
+        },
+        {
+          "role": "IT officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Owns the systems plan and the user rights",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Access rights register",
+        "Backup log",
+        "Help desk ticket",
+        "Asset register"
+      ]
+    },
+    {
+      "id": "buying-office-cleaning-and-welfare",
+      "name": "Office cleaning, drinking water and first aid",
+      "kind": "welfare",
+      "in": "Waste and dust from the office floor and the pantry",
+      "out": "A clean office floor; drinking water; first aid at hand",
+      "machines": [
+        {
+          "name": "Drinking water cooler",
+          "count": 2,
+          "basis": "design",
+          "does": "Gives drinking water to the office"
+        },
+        {
+          "name": "Water boiler, pantry",
+          "count": 2,
+          "basis": "design",
+          "does": "Heats water for tea and coffee at the pantry"
+        },
+        {
+          "name": "Refrigerator, pantry",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps staff food and milk cold"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "First-aid box",
+          "count": 1
+        },
+        {
+          "name": "Waste bin, office",
+          "count": 12
+        },
+        {
+          "name": "Pantry cupboard",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Office cleaner",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Cleans the desks, the floor, the washrooms and empties the bins"
+        },
+        {
+          "role": "First aider",
+          "level": "medical",
+          "count": 1,
+          "does": "Treats minor injuries and keeps the first-aid box stocked",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Cleaning schedule",
+        "First-aid box check record"
+      ]
+    },
+    {
+      "id": "artwork-and-print-approval",
+      "name": "Artwork and print approval",
+      "kind": "design",
+      "in": "Prints and graphics from the buyer, for approval against the tech pack",
+      "out": "Approved print and artwork versions on file",
+      "machines": [
+        {
+          "name": "Digital proof printer, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a colour proof for the buyer's approval"
+        },
+        {
+          "name": "Artwork workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Edits the artwork and the print layout"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Artwork version file",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Print approval sheet",
+          "count": 200,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Artwork and print designer",
+          "level": "officer",
+          "count": 2,
+          "does": "Makes the print and checks it against the approved lab dip",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Print approval sheet",
+        "Artwork version file"
+      ]
+    },
+    {
+      "id": "meeting-rooms",
+      "name": "Meeting rooms",
+      "kind": "office",
+      "in": "Buyer and factory meetings, and internal reviews",
+      "out": "Meetings held and minuted",
+      "machines": [
+        {
+          "name": "Video conference unit",
+          "count": 2,
+          "basis": "design",
+          "does": "Joins a buyer or factory meeting from overseas"
+        },
+        {
+          "name": "Projector and screen",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the order status and the sample set"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Meeting table",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Meeting chair",
+          "count": 24,
+          "basis": "design"
+        },
+        {
+          "name": "Whiteboard",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Meeting room coordinator",
+          "level": "admin",
+          "count": 1,
+          "does": "Books the rooms and sets up the equipment",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Meeting record"
+      ]
+    },
+    {
+      "id": "prayer-room",
+      "name": "Prayer room and ablution area",
+      "kind": "welfare",
+      "in": "Staff at prayer time",
+      "out": "A clean, quiet room with mats",
+      "machines": [
+        {
+          "name": "Ablution water pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies the ablution taps"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Prayer mat",
+          "count": 30,
+          "basis": "design"
+        },
+        {
+          "name": "Shoe rack",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Ablution tap",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Prayer room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the room and the ablution area",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Prayer room cleaning record"
+      ]
+    },
+    {
+      "id": "swatch-and-trim-library",
+      "name": "Swatch and trim library",
+      "kind": "store",
+      "in": "Approved swatches and trim cards from the sourcing desks",
+      "out": "Approved references pulled for a style, a sample or a factory",
+      "machines": [
+        {
+          "name": "Barcode scanner, library",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the reference label at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Library shelf unit",
+          "count": 12
+        },
+        {
+          "name": "Swatch card index drawer",
+          "count": 20
+        },
+        {
+          "name": "Trim card rack",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Librarian",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the references in order and issues them against a request"
+        }
+      ],
+      "records": [
+        "Swatch register",
+        "Trim library register",
+        "Reference issue record"
+      ]
+    },
+    {
+      "id": "colour-lab-and-lab-dip",
+      "name": "Colour room and lab-dip approval",
+      "kind": "laboratory",
+      "in": "Lab dips from the dye house; standard colour references from the buyer",
+      "out": "Approved or rejected lab dips, with the colour difference and the illuminant",
+      "machines": [
+        {
+          "name": "Light box, daylight D65",
+          "count": 1,
+          "basis": "design",
+          "does": "Views the lab dip under daylight"
+        },
+        {
+          "name": "Light box, store lamp TL84",
+          "count": 1,
+          "basis": "design",
+          "does": "Views the lab dip under the store lamp"
+        },
+        {
+          "name": "Spectrophotometer, colour",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the colour difference from the standard"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Lab-dip card",
+          "count": 500
+        },
+        {
+          "name": "Shielded bench, grey walls",
+          "count": 2
+        },
+        {
+          "name": "Standard colour reference tile",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Colour technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Measures the lab dips and records the approval"
+        }
+      ],
+      "records": [
+        "Lab-dip approval record",
+        "Colour difference report, delta E",
+        "Colour standard log"
+      ]
+    },
+    {
+      "id": "pattern-room",
+      "name": "Pattern room",
+      "kind": "design",
+      "in": "Tech packs and the style sketch from the design or the buyer",
+      "out": "Paper and digital patterns, graded to the size range",
+      "machines": [
+        {
+          "name": "Pattern plotter, CAD",
+          "count": 1,
+          "basis": "design",
+          "does": "Plots the graded pattern pieces to full size"
+        },
+        {
+          "name": "Digitiser",
+          "count": 1,
+          "basis": "design",
+          "does": "Digitises a paper pattern into the CAD system"
+        },
+        {
+          "name": "CAD pattern workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Drafts, grades and marks the pattern"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pattern table",
+          "count": 2
+        },
+        {
+          "name": "Pattern paper roll",
+          "count": 6
+        },
+        {
+          "name": "Pattern ruler set",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Pattern maker",
+          "level": "operator",
+          "count": 2,
+          "does": "Drafts the block, makes the first pattern and grades it"
+        }
+      ],
+      "records": [
+        "Pattern file",
+        "Grading record",
+        "Pattern revision log"
+      ]
+    },
+    {
+      "id": "sample-room",
+      "name": "Sample room: proto, fit, size set and pre-production samples",
+      "kind": "sample",
+      "in": "Approved sample fabric and trims, the tech pack, and the paper or digital pattern",
+      "out": "Tagged proto, fit, size-set and pre-production samples for technical fit review, then buyer review or dispatch downstairs",
+      "machines": [
+        {
+          "name": "Single-needle lockstitch sewing head",
+          "count": 5,
+          "basis": "design",
+          "does": "Sews the seams of the sample"
+        },
+        {
+          "name": "Overlock machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Finishes the seam edges"
+        },
+        {
+          "name": "Button attaching machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Attaches buttons and snaps"
+        },
+        {
+          "name": "Sample cutting machine, band knife",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts the sample pieces from the fabric lay"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample rack",
+          "count": 6
+        },
+        {
+          "name": "Cutting table",
+          "count": 2
+        },
+        {
+          "name": "Pressing iron, steam",
+          "count": 4
+        },
+        {
+          "name": "Sample tag",
+          "count": 300
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample room supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns the samples, checks the sample against the spec and signs the dispatch"
+        },
+        {
+          "role": "Sample machinist",
+          "level": "operator",
+          "count": 6,
+          "does": "Sews the sample to the spec and the pattern"
+        },
+        {
+          "role": "Sample cutter",
+          "level": "operator",
+          "count": 1,
+          "does": "Cuts the fabric lay and the pieces for the sample"
+        },
+        {
+          "role": "Sample room helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Presses, tags and racks the samples"
+        }
+      ],
+      "records": [
+        "Sample request",
+        "Sample tracking sheet",
+        "Sample dispatch note",
+        "Sample approval record",
+        "Sample tag"
+      ]
+    },
+    {
+      "id": "technical-and-fit",
+      "name": "Technical and fit department",
+      "kind": "design",
+      "in": "Tech packs and fit samples from the sample room or the supplier factory",
+      "out": "Fit comments, spec sheets and an approved size set",
+      "machines": [
+        {
+          "name": "Digital measurement tablet",
+          "count": 2,
+          "basis": "design",
+          "does": "Records the measurements of each fit sample against the size chart"
+        },
+        {
+          "name": "Fit sample scanner",
+          "count": 1,
+          "basis": "design",
+          "does": "Captures a photograph of the fit sample for the comment sheet"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fit mannequin, size set",
+          "count": 5
+        },
+        {
+          "name": "Measuring tape",
+          "count": 20
+        },
+        {
+          "name": "Size chart display",
+          "count": 2
+        },
+        {
+          "name": "Fit comment board",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Technical manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Signs the technical specification and the fit approval"
+        },
+        {
+          "role": "Technical designer",
+          "level": "officer",
+          "count": 2,
+          "does": "Writes the spec sheet and the fit comments and checks the size set"
+        },
+        {
+          "role": "Fit technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Puts the fit samples on the mannequin and measures them against the spec"
+        }
+      ],
+      "records": [
+        "Spec sheet",
+        "Fit comment sheet",
+        "Measurement chart",
+        "Fit approval record",
+        "Size set record"
+      ]
+    }
+  ]
+}

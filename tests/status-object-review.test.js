@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { statusInventory } from "../server/status-inventory.js";
+import { statusSnapshot } from "../server/status.js";
+import { isSnapshot } from "../src/status-schema.js";
+import { groupSignoff } from "../server/status-acceptance.js";
+import { objectProgress, reviewRows } from "../src/status-object.js";
+
+test("a sign-off covers a single installed group only after every comparison passes", () => {
+  const group = { id: "C23F1-fixture", basis: "measured", review: {} };
+  const subject = "post/equipment/Test fixture x 1";
+  const row = (Subject, Check) => ({
+    fields: {
+      Subject,
+      Check,
+      Configuration: group.id,
+      Observed: "Checked fixture",
+      Result: "pass",
+    },
+    source: { line: 10 },
+  });
+  const rows = ["count", "size", "form", "placement"].map((check) =>
+    row(subject, check),
+  );
+  const sign = (items, item = group) =>
+    groupSignoff(items, item, subject, "equipment", "test.md");
+  assert.equal(sign(rows), undefined);
+  rows.push(row(group.id, "whole-group"));
+  assert.equal(sign(rows.slice(1)), undefined);
+  assert.equal(sign(rows, { ...group, basis: "design" }), undefined);
+  assert.equal(sign(rows, { ...group, id: "C23F2-fixture" }), undefined);
+  const acceptance = sign(rows);
+  assert.equal(acceptance.source, "test.md#L10");
+  assert.equal(objectProgress(group).lane, "software");
+  const accepted = { ...group, acceptance };
+  assert.equal(objectProgress(accepted).lane, "completed");
+  assert.deepEqual(reviewRows([accepted, group, {}]), [
+    ["Software checked", "2 of 3 object groups"],
+    ["Fully accepted", "1 of 3 object groups"],
+  ]);
+  rows[0].fields.Result = "open";
+  assert.equal(sign(rows), undefined);
+});
+
+test("the board rejects broken review details and accepts groups without evidence", async () => {
+  const snapshot = await statusSnapshot();
+  const group = reviewedObjects(snapshot)[0];
+  const valid = group.review;
+  assert.ok(isSnapshot(snapshot));
+  group.acceptance = { finding: "", source: "missing" };
+  assert.ok(!isSnapshot(snapshot));
+  delete group.acceptance;
+  for (const review of [
+    null,
+    {},
+    { ...valid, software: " " },
+    { ...valid, comparison: 0 },
+    { ...valid, evidence: "docs/evidence/../private.md#one" },
+  ]) {
+    group.review = review;
+    assert.ok(!isSnapshot(snapshot));
+  }
+  delete group.review;
+  assert.ok(isSnapshot(snapshot));
+});
+
+const project = fileURLToPath(new URL("../", import.meta.url));
+const registerPath = "docs/campus-register/23-visitor-centre.json";
+const visitorEvidence =
+  "docs/evidence/real-world/campus-visitor-centre-route.md";
+const radioEvidence = "docs/evidence/office-guard-post.md";
+const reviewIds = [
+  "C23F1-floor-security-equipment-floor-entry-register",
+  "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
+  "C23F1-floor-security-machine-door-access-card-reader",
+  "C23F1-floor-security-machine-two-way-radio-handset",
+  "C23F1-floor-security-record-floor-entry-and-exit-log",
+  "C23F1-floor-security-role-floor-security-guard",
+];
+
+function reviewedObjects({ inventory }) {
+  return [...inventory.commons, ...inventory.campuses.flatMap((c) => c.floors)]
+    .flatMap(({ objects }) => objects)
+    .filter(({ review }) => review)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), "tour-status-object-review-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const registers = "docs/campus-register";
+  await Promise.all([
+    cp(join(project, registers), join(root, registers), { recursive: true }),
+    mkdir(join(root, dirname(visitorEvidence)), { recursive: true }),
+  ]);
+  await Promise.all(
+    [visitorEvidence, radioEvidence].map((path) =>
+      cp(join(project, path), join(root, path)),
+    ),
+  );
+  return root;
+}
+
+test("only the six audited D01 groups carry software evidence and outstanding comparisons", async () => {
+  const snapshot = await statusInventory(project);
+  assert.deepEqual(snapshot.errors, []);
+  const reviewed = reviewedObjects(snapshot);
+  assert.deepEqual(
+    reviewed.map(({ id }) => id),
+    reviewIds,
+  );
+  for (const object of reviewed) {
+    const { review } = object;
+    assert.deepEqual(Object.keys(review).sort(), [
+      "comparison",
+      "evidence",
+      "software",
+    ]);
+    assert.match(review.software, /\S/);
+    assert.match(review.comparison, /\S/);
+    assert.match(review.evidence, /^docs\/evidence\/.+\.md#[a-z0-9-]+$/);
+    assert.equal(object.status, undefined);
+    assert.equal(object.accepted, undefined);
+  }
+  assert.match(reviewed[1].review.evidence, /#d01-guard-chair-/);
+  assert.match(
+    reviewed[3].review.evidence,
+    /office-guard-post\.md#d01-training-call/,
+  );
+  assert.match(reviewed[3].review.software, /simulated reply/);
+  assert.match(reviewed[4].review.software, /automatic practice row/);
+});
+
+test("missing evidence and anchors withdraw reviews and change the inventory revision", async (t) => {
+  const root = await fixture(t);
+  const baseline = await statusInventory(root);
+  const path = join(root, radioEvidence);
+  const before = await readFile(path, "utf8");
+  await writeFile(
+    path,
+    before.replace("## D01 training call,", "## Renamed call,"),
+  );
+  const missingAnchor = await statusInventory(root);
+  assert.deepEqual(missingAnchor.errors, []);
+  assert.notEqual(missingAnchor.revision, baseline.revision);
+  assert.deepEqual(
+    reviewedObjects(missingAnchor).map(({ id }) => id),
+    reviewIds.filter((id) => !id.endsWith("two-way-radio-handset")),
+  );
+  await rm(join(root, visitorEvidence));
+  const missingFiles = await statusInventory(root);
+  assert.notEqual(missingFiles.revision, missingAnchor.revision);
+  assert.deepEqual(reviewedObjects(missingFiles), []);
+  await Promise.all(
+    [visitorEvidence, radioEvidence].map((path) =>
+      cp(join(project, path), join(root, path)),
+    ),
+  );
+  assert.equal((await statusInventory(root)).revision, baseline.revision);
+});
+
+test("missing, renamed, resized and ambiguous register groups cannot inherit D01 evidence", async (t) => {
+  const root = await fixture(t);
+  const path = join(root, registerPath);
+  const register = JSON.parse(await readFile(path, "utf8"));
+  const post = register.sections.find(({ id }) => id === "floor-security");
+  post.records = post.records.filter(
+    (name) => name !== "Floor entry and exit log",
+  );
+  post.people.find(({ role }) => role === "Floor security guard").count = 2;
+  post.equipment.find(({ name }) => name === "Floor entry register").name +=
+    "!";
+  const reader = post.machines.find(
+    ({ name }) => name === "Door access card reader",
+  );
+  post.machines.push({ ...reader });
+  await writeFile(path, JSON.stringify(register));
+  const changed = await statusInventory(root);
+  assert.deepEqual(
+    reviewedObjects(changed).map(({ id }) => id),
+    [reviewIds[1], reviewIds[3]],
+  );
+  register.sections.push(post);
+  await writeFile(path, JSON.stringify(register));
+  const duplicate = await statusInventory(root);
+  assert.ok(
+    duplicate.errors.some((error) => error.includes("duplicate section IDs")),
+  );
+  assert.deepEqual(reviewedObjects(duplicate), []);
+  await rm(path);
+  assert.deepEqual(reviewedObjects(await statusInventory(root)), []);
+});

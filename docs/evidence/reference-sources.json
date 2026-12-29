@@ -1,0 +1,278 @@
+{
+  "works": [
+    {
+      "id": "bale-opener",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation/bale-opener-unifloc-a-12",
+      "image": "https://www.rieter.com/fileadmin/_processed_/0/c/csm_a-12-unifloc-working-rieter-86166_65af4012aa.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "opener-mast",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation/bale-opener-unifloc-a-12",
+      "image": "https://www.rieter.com/fileadmin/_processed_/6/1/csm_a-12-unifloc-operator-rieter-86168_b7f169e9c9.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "card",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation",
+      "image": "https://www.rieter.com/fileadmin/_processed_/8/c/csm_cards-c-80-with-cgc-at-nipas-tekstil-102478_8940916d96.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "mixer",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation",
+      "image": "https://www.rieter.com/fileadmin/_processed_/c/6/csm_rieter-precicion-blender-uniblend-a-81-70319_81c9d6f6c3.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "ring-frame",
+      "source": "https://www.rieter.com/products/systems/ring-spinning-machines",
+      "image": "https://www.rieter.com/fileadmin/_processed_/a/3/csm_rieter-g-37-ring-spinning-machine-89576_3763d4c9aa.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "winder",
+      "source": "https://www.rieter.com/products/systems/winding-machines",
+      "image": "https://www.rieter.com/fileadmin/user_upload/events-news-success-stories/success-stories/ac-x6-alc/autoconer-x6-with-preci-fx-at-alc-101533.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "cotton-bale",
+      "source": "https://en.wikipedia.org/wiki/Cotton_bale",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Bale_of_cotton_at_LA_State_Cotton_Museum_IMG_7387.JPG/330px-Bale_of_cotton_at_LA_State_Cotton_Museum_IMG_7387.JPG",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "draw-frame",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation/bale-opener-unifloc-a-12",
+      "image": "https://www.rieter.com/fileadmin/_processed_/7/7/csm_rsb-d-45-draw-frame-73191-rieter_a7a809faaa.jpg",
+      "type": "image/jpeg"
+    }
+  ],
+  "site": [
+    {
+      "id": "PV-roof",
+      "source": "https://en.wikipedia.org/wiki/Photovoltaic_system",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Adam_Hall_Firmengeb%C3%A4ude_mit_6.500_m2_Photovoltaik_%26_Nahw%C3%A4rmeversorgung.JPG/120px-Adam_Hall_Firmengeb%C3%A4ude_mit_6.500_m2_Photovoltaik_%26_Nahw%C3%A4rmeversorgung.JPG",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "boiler",
+      "source": "https://en.wikipedia.org/wiki/Fire-tube_boiler",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Kewanee_Fire-Tube_Package_Boiler.jpg/250px-Kewanee_Fire-Tube_Package_Boiler.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "clarifier",
+      "source": "https://en.wikipedia.org/wiki/Clarifier",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Wastewater_Clarifiers.jpg/250px-Wastewater_Clarifiers.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "aeration",
+      "source": "https://en.wikipedia.org/wiki/Wastewater_treatment",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Belebungsbecken_-_aeration_tank_%2812359229313%29.jpg/250px-Belebungsbecken_-_aeration_tank_%2812359229313%29.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "transformer",
+      "source": "https://en.wikipedia.org/wiki/Distribution_transformer",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/%C3%96lgek%C3%BChlter_Transformator_ohne_Geh%C3%A4use.jpg/250px-%C3%96lgek%C3%BChlter_Transformator_ohne_Geh%C3%A4use.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "generator",
+      "source": "https://en.wikipedia.org/wiki/Diesel_generator",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Cumminspower.jpg/250px-Cumminspower.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "bioretention",
+      "source": "https://en.wikipedia.org/wiki/Rain_garden",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Parkdale%2C_Calgary_LID_rain_garden.jpg/250px-Parkdale%2C_Calgary_LID_rain_garden.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "forklift",
+      "source": "https://en.wikipedia.org/wiki/Forklift",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Toyota_L%26F_Geneo_005.JPG/250px-Toyota_L%26F_Geneo_005.JPG",
+      "type": "image/jpeg"
+    }
+  ],
+  "people": [
+    {
+      "id": "walk-cycle",
+      "source": "https://en.wikipedia.org/wiki/Walking",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Muybridge_human_male_walking_animated.gif/250px-Muybridge_human_male_walking_animated.gif",
+      "type": "image/gif"
+    },
+    {
+      "id": "gait-events",
+      "source": "https://en.wikipedia.org/wiki/Walking",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Walking_gait_cycle.png/250px-Walking_gait_cycle.png",
+      "type": "image/png"
+    },
+    {
+      "id": "walk-clothing",
+      "source": "https://en.wikipedia.org/wiki/Walking",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Women_walking_in_Hyderabad_street.jpg/250px-Women_walking_in_Hyderabad_street.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "run-cycle",
+      "source": "https://en.wikipedia.org/wiki/Running",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Muybridge_runner.jpg/250px-Muybridge_runner.jpg",
+      "type": "image/jpeg"
+    }
+  ],
+  "textile": [
+    {
+      "id": "knit-cylinder",
+      "source": "https://en.wikipedia.org/wiki/Knitting_machine",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Rundstrickmaschine_Zungennadeln.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "creel",
+      "source": "https://en.wikipedia.org/wiki/Knitting_machine",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Knitting_machine_yarn_bobbins_Nov-2106-Second-Skin-024.jpg/120px-Knitting_machine_yarn_bobbins_Nov-2106-Second-Skin-024.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "overlock",
+      "source": "https://en.wikipedia.org/wiki/Sewing_machine",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Overlockerindustrial.jpg/250px-Overlockerindustrial.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "sewing-table",
+      "source": "https://en.wikipedia.org/wiki/Sewing_machine",
+      "image": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d5/Industrialvdomesticsewing.jpeg/250px-Industrialvdomesticsewing.jpeg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "lockstitch-motion",
+      "source": "https://en.wikipedia.org/wiki/Sewing_machine",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Lockstitch.gif/250px-Lockstitch.gif",
+      "type": "image/gif"
+    },
+    {
+      "id": "card-envelope",
+      "source": "https://www.rieter.com/products/systems/fiber-preparation",
+      "image": "https://www.rieter.com/fileadmin/_processed_/e/f/csm_card-c-81-rieter-95602-modified_cb24de2c3d.jpg",
+      "type": "image/jpeg"
+    }
+  ],
+  "bangladesh": [
+    {
+      "id": "BD spinning I",
+      "source": "https://www.viyellatexgroup.com/sister-concern/viyellatex-spinning-ltd/",
+      "image": "https://www.viyellatexgroup.com/wp-content/uploads/2022/05/VSL-Slider-1-scaled.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD spinning II",
+      "source": "https://www.viyellatexgroup.com/sister-concern/viyellatex-spinning-ltd/",
+      "image": "https://www.viyellatexgroup.com/wp-content/uploads/2022/05/VSL-Slider-3.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD cutting",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/cutting_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD sewing",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/sewing_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD finishing",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/finishing_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD fabric",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/fabric_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD dyeing",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/dyeing_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD print",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/print_banner_006.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD embroidery",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/slider/emblishments_banner_002.jpg",
+      "type": "image/jpeg"
+    }
+  ],
+  "bangladeshSite": [
+    {
+      "id": "BD ETP",
+      "source": "https://apexknitting.com/our_sustainability",
+      "image": "https://apexknitting.com/img/banner/etp_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD energy",
+      "source": "https://apexknitting.com/our_sustainability",
+      "image": "https://apexknitting.com/img/banner/energy_banner_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD clinic",
+      "source": "https://apexknitting.com/our_sustainability",
+      "image": "https://apexknitting.com/img/csr/medical_center.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD canteen",
+      "source": "https://apexknitting.com/our_sustainability",
+      "image": "https://apexknitting.com/img/csr/canteen.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD childcare",
+      "source": "https://apexknitting.com/our_sustainability",
+      "image": "https://apexknitting.com/img/csr/day_care.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD laboratory",
+      "source": "https://apexknitting.com/our_strength",
+      "image": "https://apexknitting.com/img/banner/testing_laboratory_001.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD worker station",
+      "source": "https://www.ilo.org/regions-and-countries/asia-and-pacific/bangladesh",
+      "image": "https://www.ilo.org/sites/default/files/styles/multilink_card_desktop/public/2024-04/Specialized%20garment%20worker%20at%20clothing%20factory%20in%20Bangladesh.jpg.webp",
+      "type": "image/webp"
+    },
+    {
+      "id": "BD garment hall",
+      "source": "https://www.ilo.org/regions-and-countries/asia-and-pacific/bangladesh",
+      "image": "https://www.ilo.org/sites/default/files/styles/hero_basic_desktop/public/2024-04/Bangladeshi%20women%20in%20a%20garment%20factory.jpg.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "BD grounds",
+      "source": "https://en.wikipedia.org/wiki/Textile_industry_in_Bangladesh",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Remi_Holdings_LEED_certified_factories_in_Bangladesh.jpg/250px-Remi_Holdings_LEED_certified_factories_in_Bangladesh.jpg",
+      "type": "image/jpeg"
+    }
+  ]
+}

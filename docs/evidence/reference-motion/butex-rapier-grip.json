@@ -1,0 +1,15 @@
+{
+  "source": "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0338603.s004",
+  "duration": 22.93,
+  "frames": [
+    1.1465,
+    4.586,
+    8.0255,
+    11.465,
+    14.9045,
+    17.8854,
+    20.1784,
+    22.2421
+  ],
+  "decoder": "ffmpeg"
+}

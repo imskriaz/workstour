@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Works Tour">
+  <!-- The mark for 32 px and below, with every edge on a whole pixel. The
+       gaps round each crossing are left out: at this size they only blur. -->
+  <rect width="16" height="16" rx="3.5" fill="#123a46"/>
+  <path fill="#f7efd6" d="M4 5 6 3V14H4ZM7 5 9 3V14H7ZM10 5 12 3V14H10Z"/>
+  <path fill="#f2b45f" d="M2 6H7V8H2ZM9 6H14V8H9ZM2 10H4V12H2ZM6 10H10V12H6ZM12 10H14V12H12Z"/>
+</svg>

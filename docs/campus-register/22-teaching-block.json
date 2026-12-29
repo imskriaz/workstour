@@ -1,0 +1,1627 @@
+{
+  "campus": 22,
+  "slug": "teaching-block",
+  "name": "Teaching block",
+  "size": "fourteen rooms for about 60 students in one session (design counts per session)",
+  "handles": [
+    "fibre",
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "siteStandard": false,
+  "siteStandardReason": "A teaching block is a building for learning, not a factory. It has its own gate, reception, office, store, cleaning, first aid and effluent for its chemistry room, all listed here. Its fire and electrical supply come from the campus it sits beside, and only its own rooms are listed.",
+  "sections": [
+    {
+      "id": "block-gate-and-security",
+      "name": "Security gate: block entrance and security",
+      "kind": "gate",
+      "in": "Students, staff, visitors and deliveries at the block entrance",
+      "out": "Students and staff admitted; visitors signed in with a pass",
+      "machines": [
+        {
+          "name": "CCTV camera",
+          "count": 4,
+          "basis": "design",
+          "does": "Records the entrance, the stair and the chemistry room door"
+        },
+        {
+          "name": "Access card reader",
+          "count": 2,
+          "basis": "design",
+          "does": "Opens the chemistry room and the store to authorised staff"
+        },
+        {
+          "name": "Turnstile with pass reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Lets one person through for each valid pass"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor pass",
+          "count": 20
+        },
+        {
+          "name": "Security desk",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Security guard",
+          "level": "security",
+          "count": 2,
+          "does": "Checks students and visitors in and out and keeps the register"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Access card log",
+        "CCTV retention log"
+      ]
+    },
+    {
+      "id": "gate-reception",
+      "name": "Gate reception",
+      "kind": "gate",
+      "in": "Visitors, drivers, job seekers and couriers arriving at the gate",
+      "out": "Visitors with a pass and safety items, met by the person they came to see; parcels signed for",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a dated pass with the visitor's name, host and the areas allowed"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the host department to confirm and collect the visitor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting bench",
+          "count": 2
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 1
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 12
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Receives visitors, checks the appointment, issues the pass and safety kit, and gives the safety briefing for the teaching block"
+        },
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 1,
+          "does": "Walks visitors to the host and back to the gate"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Courier and parcel register",
+        "Induction sign-off"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and stool at the floor entrance",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "block-reception",
+      "name": "Block reception and enquiries",
+      "kind": "office",
+      "in": "Students, visitors and calls about rooms and timetables",
+      "out": "Visitors guided to a room; timetable and room booking answers",
+      "machines": [
+        {
+          "name": "Telephone extension",
+          "count": 2,
+          "basis": "design",
+          "does": "Takes calls about rooms and timetables"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception desk",
+          "count": 1
+        },
+        {
+          "name": "Notice board",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Greets visitors, gives room directions and takes messages"
+        }
+      ],
+      "records": [
+        "Visitor appointment book",
+        "Message book"
+      ]
+    },
+    {
+      "id": "block-office",
+      "name": "Block office and room booking",
+      "kind": "office",
+      "in": "Timetables, room bookings and the equipment booking requests from every room",
+      "out": "Timetables, bookings and the block's management report",
+      "machines": [
+        {
+          "name": "Office computer",
+          "count": 3,
+          "basis": "design",
+          "does": "Runs the timetable, the room bookings and the equipment booking"
+        },
+        {
+          "name": "Printer, A4",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints timetables and room notices"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Filing cabinet",
+          "count": 4
+        },
+        {
+          "name": "Timetable board",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Block coordinator",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the block, the timetable and the safety of the rooms"
+        },
+        {
+          "role": "Administrative officer",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the room bookings, the equipment log and the records"
+        },
+        {
+          "role": "Head of department, textile",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the teaching plan and the staff for the block",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Timetable",
+        "Room booking log",
+        "Equipment booking log",
+        "Block incident report"
+      ]
+    },
+    {
+      "id": "fibre-and-microscopy-lab",
+      "name": "Fibre and microscopy lab",
+      "kind": "teaching",
+      "in": "Fibre samples from the library and the campuses: cotton, wool, silk and man-made fibres",
+      "out": "Fibre identified and its structure and moisture recorded in the student's practical sheet",
+      "machines": [
+        {
+          "name": "Polarised microscope, student station",
+          "count": 12,
+          "basis": "design",
+          "does": "Identifies a fibre by its optical properties at each student bench"
+        },
+        {
+          "name": "Projection microscope",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows a fibre image to the whole class"
+        },
+        {
+          "name": "Single-fibre tensile tester, teaching",
+          "count": 2,
+          "basis": "design",
+          "does": "Breaks a single fibre to show its strength and modulus"
+        },
+        {
+          "name": "Moisture balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Dries a fibre sample and reads its moisture regain"
+        },
+        {
+          "name": "Sample weighing balance",
+          "count": 4,
+          "basis": "design",
+          "does": "Weighs the fibre sample before and after drying"
+        },
+        {
+          "name": "Fibre length tester, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the length distribution of a fibre sample"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Density column",
+          "count": 2
+        },
+        {
+          "name": "Fibre reference slide set",
+          "count": 2
+        },
+        {
+          "name": "Fibre sample library drawer",
+          "count": 6
+        },
+        {
+          "name": "Microscope camera",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Fibre lab instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Gives the lesson, sets the practical and marks the fibre sheet"
+        },
+        {
+          "role": "Fibre lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Prepares the samples, the microscopes and the balances"
+        }
+      ],
+      "records": [
+        "Student practical sheet, fibre identification",
+        "Fibre moisture practical record",
+        "Lab attendance",
+        "Equipment booking log"
+      ]
+    },
+    {
+      "id": "physics-and-colour-lab",
+      "name": "Physics and colour lab",
+      "kind": "teaching",
+      "in": "Yarn and fabric specimens; colour standards; physics bench sets",
+      "out": "Friction, tension, strength, colour and fabric weight results in the practical sheet",
+      "machines": [
+        {
+          "name": "Friction tester, yarn",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures the friction of a yarn over a guide"
+        },
+        {
+          "name": "Tension meter, yarn",
+          "count": 2,
+          "basis": "design",
+          "does": "Reads the tension in a running yarn"
+        },
+        {
+          "name": "Spectrophotometer, colour teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the reflectance of a colour sample"
+        },
+        {
+          "name": "Light booth, D65 and TL84",
+          "count": 1,
+          "basis": "design",
+          "does": "Views a colour sample under standard light"
+        },
+        {
+          "name": "Yarn tensile tester, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a yarn to show its breaking force and elongation"
+        },
+        {
+          "name": "Yarn count wrap reel",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds a set length of yarn to count it"
+        },
+        {
+          "name": "Fabric inspection frame",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows a fabric length over a light board for a defect practical"
+        },
+        {
+          "name": "Fabric weight (GSM) cutter",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a set area of fabric for the mass per square metre practical"
+        },
+        {
+          "name": "Fabric weight balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs the fabric specimen to give grams per square metre"
+        },
+        {
+          "name": "Trash analyser, cotton",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the trash and the short fibres in a cotton sample"
+        },
+        {
+          "name": "Lea strength tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a lea of yarn and reports the lea strength"
+        },
+        {
+          "name": "Digital twist tester",
+          "count": 2,
+          "basis": "design",
+          "does": "Counts the twist of a yarn sample"
+        },
+        {
+          "name": "Moisture regain tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Finds the regain of a fibre or yarn sample"
+        },
+        {
+          "name": "Beesley's balance, yarn count",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs a yarn length to find the count"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Physics bench set",
+          "count": 4
+        },
+        {
+          "name": "Colour tile set, teaching",
+          "count": 2
+        },
+        {
+          "name": "Light tube, reference",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 1
+        },
+        {
+          "name": "Hygrometer, wet and dry bulb",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Physics instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Gives the physics lesson and sets the bench practical"
+        },
+        {
+          "role": "Colour instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Gives the colour lesson and checks the colour practical"
+        },
+        {
+          "role": "Physics lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets up the benches and the test specimens"
+        }
+      ],
+      "records": [
+        "Student practical sheet, physics",
+        "Colour practical record",
+        "Fabric weight practical record",
+        "Equipment booking log",
+        "Yarn test sheet, per practical"
+      ]
+    },
+    {
+      "id": "fabric-testing-teaching",
+      "name": "Fabric testing teaching room",
+      "kind": "teaching",
+      "in": "Fabric samples from the drawing and weaving rooms",
+      "out": "Measured fabric values on the student sheet",
+      "machines": [
+        {
+          "name": "Martindale abrasion tester, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows how a fabric wears under a set rub"
+        },
+        {
+          "name": "Pilling tester, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows how a fabric pills after a set rub"
+        },
+        {
+          "name": "Fabric thickness gauge",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures the thickness of a fabric under a set load"
+        },
+        {
+          "name": "Drape meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures how a fabric hangs"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Standard abradant and backing fabric",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Standard pill-test fabric",
+          "count": 10,
+          "basis": "design"
+        },
+        {
+          "name": "Fabric specimen cutter template",
+          "count": 10,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Fabric testing instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches the fabric tests and marks the student sheets",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Fabric test sheet, per practical"
+      ]
+    },
+    {
+      "id": "wet-processing-teaching",
+      "name": "Wet processing and dyeing teaching room",
+      "kind": "teaching",
+      "in": "Undyed fabric and yarn samples and dye recipes from the students",
+      "out": "Dyed and finished samples with the recipe and the fastness record",
+      "machines": [
+        {
+          "name": "Laboratory dyeing machine, infrared",
+          "count": 1,
+          "basis": "design",
+          "does": "Dyes small samples at the set time and temperature"
+        },
+        {
+          "name": "Sample dyeing machine, laboratory",
+          "count": 1,
+          "basis": "design",
+          "does": "Dyes small samples in a set liquor ratio"
+        },
+        {
+          "name": "Laboratory steamer",
+          "count": 1,
+          "basis": "design",
+          "does": "Fixes the dyes and the prints on the sample"
+        },
+        {
+          "name": "Colour matching cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Compares the dyed sample with the standard under the set light"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dye beaker and sample bottle",
+          "count": 30,
+          "basis": "design"
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Spill containment tray",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Recipe card, dye",
+          "count": 40,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Wet processing instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches dyeing and finishing and checks each recipe",
+          "basis": "design"
+        },
+        {
+          "role": "Dye room technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Prepares the dye liquor and keeps the dye store",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Dye recipe sheet",
+        "Dye safety log"
+      ]
+    },
+    {
+      "id": "yarn-spinning-teaching",
+      "name": "Spinning teaching room",
+      "kind": "teaching",
+      "in": "Fibre from the bale and the sliver from the card",
+      "out": "Yarn on the bobbin, weighed and tested in the physics room",
+      "machines": [
+        {
+          "name": "Carding machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Opens and aligns the fibres into a sliver"
+        },
+        {
+          "name": "Draw frame, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Doubles and levels the sliver"
+        },
+        {
+          "name": "Ring spinning frame, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Spins the roving into yarn on bobbins"
+        },
+        {
+          "name": "Winder, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds the yarn onto cones for the tests"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bobbin, teaching",
+          "count": 40,
+          "basis": "design"
+        },
+        {
+          "name": "Cone, teaching",
+          "count": 40,
+          "basis": "design"
+        },
+        {
+          "name": "Fibre bale, sample",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Spinning instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches each spinning machine and its setting",
+          "basis": "design"
+        },
+        {
+          "role": "Spinning room technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the machines running and the spinning settings logged",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Spinning practical record",
+        "Machine setting sheet"
+      ]
+    },
+    {
+      "id": "weaving-and-knitting-teaching",
+      "name": "Weaving and knitting teaching room",
+      "kind": "teaching",
+      "in": "Yarn on cones and warp beams",
+      "out": "Woven and knitted samples on the student cards",
+      "machines": [
+        {
+          "name": "Table loom, teaching",
+          "count": 2,
+          "basis": "design",
+          "does": "Weaves a sample cloth on a small loom to show the weave"
+        },
+        {
+          "name": "Flat knitting machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Knits a flat sample to show the stitch"
+        },
+        {
+          "name": "Circular knitting machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Knits a tube sample to show the structure"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Warp beam, teaching",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Shuttle and heald set",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Needle bed set, teaching",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Weaving and knitting instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches the loom, the knitting machines and the structures",
+          "basis": "design"
+        },
+        {
+          "role": "Loom room technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets up and maintains the teaching looms and knitting machines",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Weave and knit sample card",
+        "Machine setting sheet"
+      ]
+    },
+    {
+      "id": "garment-sewing-teaching",
+      "name": "Garment and sewing teaching room",
+      "kind": "teaching",
+      "in": "Cut parts from the design studio",
+      "out": "Sewn garments and seam samples on the student sheet",
+      "machines": [
+        {
+          "name": "Single-needle lockstitch machine, teaching",
+          "count": 10,
+          "basis": "design",
+          "does": "Sews the seams of a sample garment"
+        },
+        {
+          "name": "Overlock machine, teaching",
+          "count": 4,
+          "basis": "design",
+          "does": "Finishes the edges of the seams"
+        },
+        {
+          "name": "Flatlock machine, teaching",
+          "count": 2,
+          "basis": "design",
+          "does": "Sews the flat seams of knit garments"
+        },
+        {
+          "name": "Button attaching machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Sews a button to a garment"
+        },
+        {
+          "name": "Buttonhole machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes a buttonhole on a garment"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pressing iron, steam",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Sewing table",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Dress form, teaching",
+          "count": 8,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Garment teaching instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches sewing, seam types and the garment sequence",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Sewing practical sheet"
+      ]
+    },
+    {
+      "id": "block-fire-and-safety",
+      "name": "Block fire and safety",
+      "kind": "safety",
+      "in": "Alarms from the detectors and call points in the block",
+      "out": "Clear exits; drills logged",
+      "machines": [
+        {
+          "name": "Smoke detector, block",
+          "count": 20,
+          "basis": "design",
+          "does": "Detects smoke in the rooms; the block's fire panel is in the campus that the block sits beside"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Exit sign, illuminated",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Assembly point sign",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Fire blanket",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Block safety officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Owns the fire plan and the lab safety for the block",
+          "basis": "design"
+        },
+        {
+          "role": "Fire warden, block",
+          "level": "supervisor",
+          "count": 2,
+          "does": "Checks the rooms and leads the evacuation of the block",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Fire drill record",
+        "Lab safety induction record"
+      ]
+    },
+    {
+      "id": "library-and-resource-room",
+      "name": "Library and resource room",
+      "kind": "teaching",
+      "in": "Books, standards and sample libraries borrowed by students",
+      "out": "Loans recorded; returns checked",
+      "machines": [
+        {
+          "name": "Photocopier, A4",
+          "count": 1,
+          "basis": "design",
+          "does": "Copies the pages of the standards and the books"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bookshelf",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Reading table",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Standards file, current",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Sample library drawer, fabric",
+          "count": 10,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Librarian",
+          "level": "admin",
+          "count": 1,
+          "does": "Runs the loan register and orders the standards",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Loan register",
+        "Sample library register"
+      ]
+    },
+    {
+      "id": "staff-room",
+      "name": "Teachers' room",
+      "kind": "office",
+      "in": "Instructors preparing classes and marking",
+      "out": "Marked sheets and timetables",
+      "machines": [
+        {
+          "name": "Office computer, teaching staff",
+          "count": 6,
+          "basis": "design",
+          "does": "Used to prepare classes and enter marks"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Staff desk",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Filing cabinet",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Marking tray",
+          "count": 6,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Teaching assistant",
+          "level": "admin",
+          "count": 1,
+          "does": "Prepares practicals and the instructors' materials, and keeps the marks file",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Timetable",
+        "Marks register"
+      ]
+    },
+    {
+      "id": "student-rest-and-prayer-room",
+      "name": "Student rest and prayer room",
+      "kind": "welfare",
+      "in": "Students at break or at prayer time",
+      "out": "A rested student body; a clean, quiet room",
+      "machines": [
+        {
+          "name": "Drinking water cooler, student",
+          "count": 2,
+          "basis": "design",
+          "does": "Gives drinking water at the rest room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Rest bench",
+          "count": 30,
+          "basis": "design"
+        },
+        {
+          "name": "Prayer mat",
+          "count": 30,
+          "basis": "design"
+        },
+        {
+          "name": "Shoe rack",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Rest room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the room and the mats",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Rest room use log"
+      ]
+    },
+    {
+      "id": "chemistry-lab",
+      "name": "Chemistry lab",
+      "kind": "teaching",
+      "in": "Reagents and dye samples from the store; glassware; water from the purification unit",
+      "out": "Titration and dye results in the practical sheet; spent chemicals to the chemical waste point",
+      "machines": [
+        {
+          "name": "Analytical balance, teaching",
+          "count": 4,
+          "basis": "design",
+          "does": "Weighs chemical samples to a set mass"
+        },
+        {
+          "name": "Hot plate stirrer",
+          "count": 6,
+          "basis": "design",
+          "does": "Heats and stirs solutions at each bench"
+        },
+        {
+          "name": "pH meter, teaching",
+          "count": 4,
+          "basis": "design",
+          "does": "Reads the pH of the solution at each bench"
+        },
+        {
+          "name": "Fume hood",
+          "count": 2,
+          "basis": "design",
+          "does": "Draws the vapours away from the students during practicals"
+        },
+        {
+          "name": "Drying oven, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries the glassware and the samples"
+        },
+        {
+          "name": "Ultra-pure water purification unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Gives the reagent water for the practicals"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sliding room door with staff card reader",
+          "count": 2,
+          "basis": "Design count, one for each side of the central aisle"
+        },
+        {
+          "name": "Glassware set, titration",
+          "count": 8
+        },
+        {
+          "name": "Burette and stand",
+          "count": 8
+        },
+        {
+          "name": "Reagent store cabinet",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Spill containment tray",
+          "count": 2
+        },
+        {
+          "name": "Chemical-resistant apron",
+          "count": 12
+        },
+        {
+          "name": "Safety shower",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemistry instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Gives the chemistry lesson, the safety briefing and marks the titration"
+        },
+        {
+          "role": "Chemistry lab technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Prepares reagents and glassware and checks the fume hoods"
+        }
+      ],
+      "records": [
+        "Student practical log, titration",
+        "Safety data sheet file",
+        "Reagent register",
+        "Chemical incident record",
+        "Fume hood check record"
+      ],
+      "access": "staff-card",
+      "accessNote": "Authorised teaching staff only. Present the staff card at the room boundary before handling reagents."
+    },
+    {
+      "id": "statistics-and-quality-room",
+      "name": "Statistics and quality room",
+      "kind": "teaching",
+      "in": "Data from the campuses and the test laboratory; lot samples for sampling practice",
+      "out": "Control charts, sampling plans and variation analysis in the student's report",
+      "machines": [
+        {
+          "name": "Computer workstation, statistics",
+          "count": 25,
+          "basis": "design",
+          "does": "Runs the statistics software on the campus test data"
+        },
+        {
+          "name": "Projector and screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the chart and the lesson to the class"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample lot set",
+          "count": 4
+        },
+        {
+          "name": "Control chart board",
+          "count": 1
+        },
+        {
+          "name": "Dice and sampling kit",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Statistics instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Gives the lesson on variation, control charts and sampling, and marks the exercise"
+        }
+      ],
+      "records": [
+        "Student data file",
+        "Control chart exercise record",
+        "Sampling plan exercise record"
+      ]
+    },
+    {
+      "id": "drawing-office-and-workshop",
+      "name": "Drawing office and workshop",
+      "kind": "teaching",
+      "in": "Machine drawings, hand tools and small metal and wood stock",
+      "out": "Drawing sheets, fitted parts and the workshop practical record",
+      "machines": [
+        {
+          "name": "Pillar drilling machine, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Drills holes in the practical metal part"
+        },
+        {
+          "name": "Bench grinder, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Sharpens the student's tools"
+        },
+        {
+          "name": "Mini centre lathe, teaching",
+          "count": 1,
+          "basis": "design",
+          "does": "Turns a small shaft to the drawing"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Drawing table",
+          "count": 20
+        },
+        {
+          "name": "Bench vice",
+          "count": 10
+        },
+        {
+          "name": "Hand tool set, fitting",
+          "count": 10
+        },
+        {
+          "name": "Machine drawing sheet set",
+          "count": 20
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Drawing instructor",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches orthographic drawing and reading a machine drawing beside the machine"
+        },
+        {
+          "role": "Workshop instructor",
+          "level": "technician",
+          "count": 1,
+          "does": "Teaches fitting and machining safely and runs the workshop"
+        }
+      ],
+      "records": [
+        "Drawing sheet, graded",
+        "Fitting practical record",
+        "Workshop safety induction record",
+        "Machine booking log"
+      ]
+    },
+    {
+      "id": "design-studio-and-computer-room",
+      "name": "Design studio and computer room",
+      "kind": "teaching",
+      "in": "Design briefs, fabric samples and pattern drafts from the students",
+      "out": "Illustrations, pattern drafts, weave drafts and CAD files",
+      "machines": [
+        {
+          "name": "CAD workstation, pattern and weave",
+          "count": 25,
+          "basis": "design",
+          "does": "Drafts the pattern, the weave and the surface design"
+        },
+        {
+          "name": "Printer, A3 colour",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints the drafts and the illustrations"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Drawing table, studio",
+          "count": 10
+        },
+        {
+          "name": "Pattern table",
+          "count": 2
+        },
+        {
+          "name": "Dress form",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Design instructor",
+          "level": "officer",
+          "count": 2,
+          "does": "Teaches illustration, pattern and CAD and marks the design project"
+        },
+        {
+          "role": "Computer lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the workstations, the software and the file storage running"
+        }
+      ],
+      "records": [
+        "Design project file",
+        "Weave draft file",
+        "CAD file log",
+        "Computer room booking log"
+      ]
+    },
+    {
+      "id": "engineering-room",
+      "name": "Engineering room: mechanics, drives, steam, air and electrics",
+      "kind": "teaching",
+      "in": "Cut-away models, training rigs and circuit boards",
+      "out": "Experiment reports on drives, steam and air, motors and circuits",
+      "machines": [
+        {
+          "name": "Cut-away motor model",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the rotor, stator and the windings of a motor"
+        },
+        {
+          "name": "Gear and cam mechanism kit",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the drive ratio, the cam profile and the motion"
+        },
+        {
+          "name": "Steam and air demonstration rig",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows steam and air flow, pressure and temperature"
+        },
+        {
+          "name": "Circuit board training set",
+          "count": 6,
+          "basis": "design",
+          "does": "Builds and tests a simple electric circuit"
+        },
+        {
+          "name": "Pump training rig",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows pump head, flow and power"
+        },
+        {
+          "name": "Motor starter training panel",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows a direct-on-line and a star-delta starter"
+        },
+        {
+          "name": "Beam bending rig",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the deflection of a beam under load"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Multimeter, training",
+          "count": 10
+        },
+        {
+          "name": "Thermometer set",
+          "count": 4
+        },
+        {
+          "name": "Pressure gauge, training",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Engineering instructor",
+          "level": "officer",
+          "count": 2,
+          "does": "Teaches mechanics, drives, steam and electrics on the rigs"
+        },
+        {
+          "role": "Engineering room technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets up the rigs and checks the electrical training panels"
+        }
+      ],
+      "records": [
+        "Experiment report",
+        "Circuit test record",
+        "Rig booking log",
+        "Electrical training panel check record"
+      ]
+    },
+    {
+      "id": "seminar-room",
+      "name": "Seminar and induction room",
+      "kind": "teaching",
+      "in": "Students for induction, the briefing before a visit, and the questions after it",
+      "out": "Induction record, briefing and the question log",
+      "machines": [
+        {
+          "name": "Projector and screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the induction and visit briefings"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Seat",
+          "count": 60
+        },
+        {
+          "name": "PPE store shelf",
+          "count": 1
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Seminar coordinator",
+          "level": "admin",
+          "count": 1,
+          "does": "Books the room, runs the induction and keeps the attendance"
+        }
+      ],
+      "records": [
+        "Induction attendance record",
+        "Visit briefing record",
+        "Question log",
+        "PPE issue register"
+      ]
+    },
+    {
+      "id": "block-store",
+      "name": "Block store: teaching materials and student kit",
+      "kind": "store",
+      "in": "Teaching materials, student kits and consumables from the supplier",
+      "out": "Materials issued to the rooms against a request",
+      "machines": [
+        {
+          "name": "Barcode scanner, store",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the item label at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sliding room door with staff card reader",
+          "count": 2,
+          "basis": "Design count, one for each side of the central aisle"
+        },
+        {
+          "name": "Storage shelf unit",
+          "count": 20
+        },
+        {
+          "name": "Student kit tray",
+          "count": 100
+        },
+        {
+          "name": "Storage cage",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Storekeeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives, stores and issues the materials against each room request"
+        }
+      ],
+      "records": [
+        "Goods received note",
+        "Store issue slip",
+        "Stock count sheet",
+        "Minimum stock list",
+        "Consumables issue register"
+      ],
+      "access": "staff-card",
+      "accessNote": "Authorised store staff only. Present the staff card before taking teaching materials or student kits."
+    },
+    {
+      "id": "chemical-waste-and-effluent",
+      "name": "Chemistry waste and neutralisation",
+      "kind": "effluent",
+      "in": "Spent solutions and rinse water from the chemistry lab",
+      "out": "Neutralised water within the limit to drain; solids and solvents in labelled drums",
+      "machines": [
+        {
+          "name": "Neutralisation tank with dosing pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Neutralises acid and alkali waste before drain"
+        },
+        {
+          "name": "pH probe and controller",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the pH and doses the neutraliser"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Waste drum, labelled",
+          "count": 4
+        },
+        {
+          "name": "Spill containment bund, waste",
+          "count": 1
+        },
+        {
+          "name": "Waste collection bin",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Waste technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Checks the pH before drain and fills the waste log"
+        },
+        {
+          "role": "Waste helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves the drums and clears the bins"
+        }
+      ],
+      "records": [
+        "Chemistry waste log",
+        "Neutralisation log",
+        "Drain discharge record",
+        "Waste collection manifest"
+      ]
+    },
+    {
+      "id": "block-cleaning-and-welfare",
+      "name": "Block cleaning, first aid and drinking water",
+      "kind": "welfare",
+      "in": "Dust, waste and spills from the rooms and the stair",
+      "out": "Clean rooms and stair; first aid at hand; drinking water on each floor",
+      "machines": [
+        {
+          "name": "Industrial vacuum cleaner",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans the dust from the benches and the floor"
+        },
+        {
+          "name": "Drinking water cooler",
+          "count": 2,
+          "basis": "design",
+          "does": "Gives drinking water to students and staff"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "First-aid box",
+          "count": 2
+        },
+        {
+          "name": "Cleaning trolley",
+          "count": 2
+        },
+        {
+          "name": "Washroom, student and staff",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Cleans the rooms, the stair and the washrooms, and empties the bins"
+        },
+        {
+          "role": "First aider",
+          "level": "medical",
+          "count": 1,
+          "does": "Trained in first aid; treats minor injuries and calls for help"
+        }
+      ],
+      "records": [
+        "Cleaning schedule",
+        "First-aid box check record",
+        "Accident and injury book"
+      ]
+    }
+  ]
+}

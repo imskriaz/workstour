@@ -1,0 +1,551 @@
+{
+  "campus": 2,
+  "slug": "jute-mill",
+  "name": "Jute mill",
+  "size": "1,040 spindles and 100 looms (from one historical mill; design sizes for the other counts)",
+  "handles": ["fibre", "yarn", "fabric", "chemicals"],
+  "sections": [
+    {
+      "id": "raw-jute-grading",
+      "name": "Raw jute grading and moisture check",
+      "kind": "receiving",
+      "in": "Raw jute bales by truck from the purchase depot, after the weighbridge at the gate",
+      "out": "Graded and moisture-tested bales to the godown",
+      "machines": [
+        { "name": "Jute bale moisture meter", "count": 2, "basis": "design", "does": "Reads the moisture of each bale at several points" }
+      ],
+      "equipment": [
+        { "name": "Grading table", "count": 2 },
+        { "name": "Bale hook", "count": 6 }
+      ],
+      "people": [
+        { "role": "Godown supervisor", "level": "supervisor", "count": 1, "does": "Assigns bales to grade stacks and signs the grading sheet" },
+        { "role": "Jute grader", "level": "quality", "count": 2, "does": "Grades raw jute by colour, length and strength against the purchase sample" },
+        { "role": "Bale loader", "level": "helper", "count": 4, "does": "Opens bales on the table and restacks graded jute" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Sweeps loose fibre from the grading floor" }
+      ],
+      "records": ["Purchase grade note", "Moisture test entry", "Grading sheet by stack"]
+    },
+    {
+      "id": "raw-jute-godown",
+      "name": "Raw jute godown",
+      "kind": "store",
+      "in": "Graded bales from the grading table",
+      "out": "Bales by grade to the batching floor",
+      "equipment": [
+        { "name": "Dunnage platform", "count": 200 },
+        { "name": "Fire extinguisher (water)", "count": 4 }
+      ],
+      "people": [
+        { "role": "Godown store keeper", "level": "store", "count": 1, "does": "Keeps the bale ledger by grade and issues bales for each batch" },
+        { "role": "Godown helper", "level": "helper", "count": 4, "does": "Stacks bales and moves them to batching" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the godown floor and aisles clear" }
+      ],
+      "records": ["Godown stock ledger (grade, bale count)", "Bale issue slip"]
+    },
+    {
+      "id": "batching-selection",
+      "name": "Batching and selection floor",
+      "kind": "preparation",
+      "in": "Bales by grade from the godown, with the batch card",
+      "out": "Mixed batches in piles to conditioning",
+      "machines": [
+        { "name": "Batch weighing scale", "count": 2, "basis": "design", "does": "Weighs each morah and the batch total" }
+      ],
+      "equipment": [
+        { "name": "Morah (jute bundle)", "count": 60 },
+        { "name": "Batch card holder", "count": 4 }
+      ],
+      "people": [
+        { "role": "Batching supervisor", "level": "supervisor", "count": 1, "does": "Mixes grades to the batch card and signs each batch" },
+        { "role": "Batching operator", "level": "operator", "count": 4, "does": "Lays jute grades into the pile in batch order" },
+        { "role": "Batch helper", "level": "helper", "count": 6, "does": "Carries morahs from the godown to the pile" },
+        { "role": "Batch quality checker", "level": "quality", "count": 1, "does": "Checks moisture and the grade mix of each batch" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the batching floor" }
+      ],
+      "records": ["Batch card (grades, weights, time)", "Batch weight record"]
+    },
+    {
+      "id": "emulsion-plant",
+      "name": "Emulsion plant",
+      "kind": "preparation",
+      "in": "Mineral oil, emulsifier and water from the chemical store",
+      "out": "Batching emulsion by pipe to the softener spray",
+      "machines": [
+        { "name": "Emulsion mixing tank", "count": 2, "basis": "design", "does": "Mixes mineral oil, water and emulsifier to the recipe" },
+        { "name": "Emulsion dosing pump", "count": 2, "basis": "design", "does": "Pumps emulsion to the softener spray at set rate" }
+      ],
+      "equipment": [
+        { "name": "Mineral oil drum", "count": 20 },
+        { "name": "Emulsifier drum", "count": 10 },
+        { "name": "Eye-wash station", "count": 1 },
+        { "name": "Spill tray (bund)", "count": 2 }
+      ],
+      "people": [
+        { "role": "Emulsion operator", "level": "operator", "count": 1, "does": "Mixes each emulsion batch and reads the strength" },
+        { "role": "Emulsion helper", "level": "helper", "count": 1, "does": "Handles drums and loads the mixing tank" },
+        { "role": "Emulsion technician", "level": "technician", "count": 1, "does": "Checks emulsion strength and the dosing pump" },
+        { "role": "Emulsion supervisor", "level": "supervisor", "count": 1, "does": "Signs the emulsion record against the recipe" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears spills and keeps the drum store tidy" }
+      ],
+      "records": ["Emulsion mixing record (recipe, strength)", "Chemical issue slip"]
+    },
+    {
+      "id": "jute-softener",
+      "name": "Jute softener",
+      "kind": "preparation",
+      "in": "Batch piles of jute with emulsion",
+      "out": "Softened jute in piles, ready for conditioning and carding",
+      "machines": [
+        { "name": "Fluted roller softener with spray", "count": 2, "basis": "design", "does": "Passes jute through fluted rollers while emulsion is sprayed on" }
+      ],
+      "equipment": [
+        { "name": "Pile trolley", "count": 4 }
+      ],
+      "people": [
+        { "role": "Softening jobber", "level": "supervisor", "count": 1, "does": "Sets the emulsion rate and watches the rollers" },
+        { "role": "Softener operator", "level": "operator", "count": 2, "does": "Feeds the softener and checks the spray" },
+        { "role": "Morah feeder", "level": "helper", "count": 4, "does": "Carries morahs to the softener feed" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute waste from the softener" }
+      ],
+      "records": ["Softening log (pile weight, emulsion added)"]
+    },
+    {
+      "id": "conditioning-piles",
+      "name": "Conditioning piles",
+      "kind": "store",
+      "in": "Softened jute from the softener",
+      "out": "Rested jute to the breaker cards after 24 to 48 hours",
+      "equipment": [
+        { "name": "Conditioning bin", "count": 24 },
+        { "name": "Pile time card", "count": 24 }
+      ],
+      "people": [
+        { "role": "Pile store keeper", "level": "store", "count": 1, "does": "Keeps the pile times and releases piles in order" },
+        { "role": "Pile helper", "level": "helper", "count": 2, "does": "Moves piles to and from the bins" }
+      ],
+      "records": ["Pile time card (start, release)"]
+    },
+    {
+      "id": "jute-carding",
+      "name": "Jute carding: breaker and finisher",
+      "kind": "production",
+      "in": "Rested piles of jute, and breaker slivers",
+      "out": "Finer finisher sliver in cans to drawing",
+      "machines": [
+        { "name": "Breaker card (hand-fed)", "count": 4, "basis": "design", "does": "Opens the pile to a sliver; delivery about 600 kg an hour in the reference" },
+        { "name": "Finisher card", "count": 4, "basis": "design", "does": "Makes a finer sliver from breaker slivers; about 400 to 450 kg an hour in the reference" }
+      ],
+      "equipment": [
+        { "name": "Sliver can (jute)", "count": 30 },
+        { "name": "Can trolley (jute)", "count": 8 }
+      ],
+      "people": [
+        { "role": "Carding master", "level": "manager", "count": 1, "does": "Runs the card room and signs the production" },
+        { "role": "Card jobber", "level": "supervisor", "count": 2, "does": "Assigns cards and watches sliver weight" },
+        { "role": "Breaker card feeder", "level": "operator", "count": 4, "does": "Feeds piles by hand and cuts out roots" },
+        { "role": "Finisher card tenter", "level": "operator", "count": 4, "does": "Changes cans and pieces up the sliver" },
+        { "role": "Can changer", "level": "helper", "count": 4, "does": "Carries full cans to drawing" },
+        { "role": "Sliver checker", "level": "quality", "count": 2, "does": "Weighs sliver and checks evenness" },
+        { "role": "Card fitter", "level": "technician", "count": 1, "does": "Sets the flats and repairs the card" },
+        { "role": "Cleaner", "level": "cleaner", "count": 2, "does": "Clears jute waste from the card room" }
+      ],
+      "records": ["Card production report (kg, stoppages)", "Sliver weight check"]
+    },
+    {
+      "id": "jute-drawing",
+      "name": "Jute drawing: screw-gill, three passes",
+      "kind": "production",
+      "in": "Cans of finisher sliver",
+      "out": "Cans of drawn sliver to spinning",
+      "machines": [
+        { "name": "Screw-gill drawing frame", "count": 9, "basis": "design", "does": "Draws sliver through faller bars in three passes for each of three sets" }
+      ],
+      "equipment": [
+        { "name": "Sliver can (drawing)", "count": 60 },
+        { "name": "Can trolley (drawing)", "count": 9 }
+      ],
+      "people": [
+        { "role": "Drawing jobber", "level": "supervisor", "count": 1, "does": "Sets the draft and checks the faller bars" },
+        { "role": "Drawing tenter", "level": "operator", "count": 3, "does": "Pieces up and changes cans on the frames" },
+        { "role": "Can changer", "level": "helper", "count": 4, "does": "Changes cans and carries them to the spinning frames" },
+        { "role": "Drawing checker", "level": "quality", "count": 1, "does": "Checks sliver evenness and the gill setting" },
+        { "role": "Gill fitter", "level": "technician", "count": 1, "does": "Sets the fallers and the front roller" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute waste from the drawing row" }
+      ],
+      "records": ["Drawing production record", "Gill setting card"]
+    },
+    {
+      "id": "flyer-spinning",
+      "name": "Flyer spinning",
+      "kind": "production",
+      "in": "Cans of drawn sliver",
+      "out": "Jute yarn bobbins to winding",
+      "machines": [
+        { "name": "Flyer spinning frame (apron draft)", "count": 52, "basis": "design", "does": "Draws and twists sliver to yarn on flyers at about 3,500 to 4,750 rpm; 20 spindles a frame is a design value" }
+      ],
+      "equipment": [
+        { "name": "Bobbin (flyer)", "count": 400 },
+        { "name": "Can (spinning)", "count": 40 }
+      ],
+      "people": [
+        { "role": "Spinning master", "level": "manager", "count": 1, "does": "Runs the spinning frames and signs the production" },
+        { "role": "Spinning jobber", "level": "supervisor", "count": 1, "does": "Assigns frames and checks the count" },
+        { "role": "Flyer frame tenter", "level": "operator", "count": 9, "does": "Pieces up ends and shifts bobbins; one per six frames" },
+        { "role": "Bobbin doffer", "level": "helper", "count": 9, "does": "Doffs full bobbins onto trolleys" },
+        { "role": "Count checker", "level": "quality", "count": 2, "does": "Checks pounds per spindle and twist" },
+        { "role": "Flyer frame fitter", "level": "technician", "count": 1, "does": "Sets the flyers and the drafting rollers" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute fly from the spinning row" }
+      ],
+      "records": ["Spinning production report (lb per spindle, bobbins)", "Count check sheet"]
+    },
+    {
+      "id": "spool-cop-winding",
+      "name": "Spool and cop winding",
+      "kind": "production",
+      "in": "Spinning bobbins",
+      "out": "Spools for warp and cops for weft to beaming and weaving",
+      "machines": [
+        { "name": "Spool winding machine (warp)", "count": 4, "basis": "design", "does": "Winds bobbins onto spools for warp" },
+        { "name": "Cop winding machine (weft)", "count": 4, "basis": "design", "does": "Winds bobbins onto cops for weft" }
+      ],
+      "equipment": [
+        { "name": "Spool", "count": 200 },
+        { "name": "Cop", "count": 200 }
+      ],
+      "people": [
+        { "role": "Winding jobber", "level": "supervisor", "count": 1, "does": "Assigns winders and checks the count" },
+        { "role": "Winder", "level": "operator", "count": 4, "does": "Runs the winders and changes bobbins" },
+        { "role": "Bobbin carrier", "level": "helper", "count": 3, "does": "Carries bobbins from spinning to winding" },
+        { "role": "Winding checker", "level": "quality", "count": 1, "does": "Checks spools and cops for count and faults" },
+        { "role": "Winding mechanic", "level": "technician", "count": 1, "does": "Sets the traverse and repairs the winders" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the winding floor" }
+      ],
+      "records": ["Winding report (spools and cops by count)"]
+    },
+    {
+      "id": "dressing-beaming",
+      "name": "Dressing and beaming",
+      "kind": "preparation",
+      "in": "Warp spools and starch from the starch box",
+      "out": "Dressed warp beams on trucks to the weaving shed",
+      "machines": [
+        { "name": "Dressing and beaming machine", "count": 2, "basis": "design", "does": "Lays warp ends from spools onto the beam and coats them with starch" },
+        { "name": "Starch cooking kettle", "count": 2, "basis": "design", "does": "Cooks the starch paste to the recipe before it goes to the starch box" }
+      ],
+      "equipment": [
+        { "name": "Starch box", "count": 2 },
+        { "name": "Beam truck", "count": 4 }
+      ],
+      "people": [
+        { "role": "Beaming jobber", "level": "supervisor", "count": 1, "does": "Sets the starch and the beam tension" },
+        { "role": "Beamer", "level": "operator", "count": 2, "does": "Runs the beaming machine and ties in ends" },
+        { "role": "Starch cook", "level": "operator", "count": 1, "does": "Cooks the starch paste and records the recipe" },
+        { "role": "Beam carrier", "level": "helper", "count": 2, "does": "Moves beams onto trucks" },
+        { "role": "Warp checker", "level": "quality", "count": 1, "does": "Checks end count and beam tension" },
+        { "role": "Beaming fitter", "level": "technician", "count": 1, "does": "Sets the starch box and the beam drive" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Cleans starch from the beaming floor" }
+      ],
+      "records": ["Beam card (ends, length, count, beam number)", "Starch recipe sheet"]
+    },
+    {
+      "id": "hessian-sacking-weaving",
+      "name": "Hessian and sacking weaving shed",
+      "kind": "production",
+      "in": "Dressed warp beams and weft cops",
+      "out": "Hessian and sacking cloth rolls to the finishing line",
+      "machines": [
+        { "name": "Hessian loom", "count": 60, "basis": "design", "does": "Weaves hessian cloth; shuttle and beat-up form the cloth" },
+        { "name": "Sacking loom", "count": 40, "basis": "design", "does": "Weaves sacking cloth on a heavier setting" }
+      ],
+      "equipment": [
+        { "name": "Beam truck (loom)", "count": 10 },
+        { "name": "Cloth roll trolley", "count": 10 },
+        { "name": "Spare shuttle box", "count": 4 }
+      ],
+      "people": [
+        { "role": "Weaving master", "level": "manager", "count": 1, "does": "Runs the shed and signs the loom output" },
+        { "role": "Weaving jobber", "level": "supervisor", "count": 2, "does": "Assigns looms and checks each loom's efficiency" },
+        { "role": "Weaver", "level": "operator", "count": 50, "does": "Watches two looms, mends breaks and changes weft cops" },
+        { "role": "Weft carrier", "level": "helper", "count": 10, "does": "Carries cops from winding to the looms" },
+        { "role": "Cloth inspector", "level": "quality", "count": 2, "does": "Checks picks, width and faults on the loom" },
+        { "role": "Loom fitter", "level": "technician", "count": 4, "does": "Repairs looms, sets the shuttle and the beat-up" },
+        { "role": "Cleaner", "level": "cleaner", "count": 4, "does": "Clears jute fibre from the looms and the aisles" }
+      ],
+      "records": ["Loom production report (metres, stoppages)", "Loom efficiency sheet", "Beam tag"]
+    },
+    {
+      "id": "cloth-inspection-weight",
+      "name": "Cloth inspection and fabric weight",
+      "kind": "inspection",
+      "in": "Hessian and sacking cloth rolls from the looms",
+      "out": "Graded rolls to damping and cutting, and held rolls to the hold bay",
+      "machines": [
+        { "name": "Fabric inspection machine (lit table)", "count": 2, "basis": "design", "does": "Unrolls cloth over a lit table and reads faults on each roll" },
+        { "name": "GSM sample cutter and balance", "count": 1, "basis": "design", "does": "Cuts a set area of cloth and weighs it for grams per square metre" }
+      ],
+      "equipment": [
+        { "name": "Cloth roll trolley (inspection)", "count": 4 }
+      ],
+      "people": [
+        { "role": "Inspection jobber", "level": "supervisor", "count": 1, "does": "Assigns rolls and signs the inspection grade" },
+        { "role": "Cloth inspector", "level": "quality", "count": 2, "does": "Reads the faults and grades each roll" },
+        { "role": "Roll handler", "level": "helper", "count": 2, "does": "Loads and doffs rolls onto the lit table" }
+      ],
+      "records": ["Cloth inspection report (faults per roll)", "GSM weight record"]
+    },
+    {
+      "id": "damping-calender-cutting",
+      "name": "Damping, calendering, cutting and lapping",
+      "kind": "finishing",
+      "in": "Graded cloth rolls",
+      "out": "Calendered, measured and lapped cloth for bagging or sale",
+      "machines": [
+        { "name": "Damping unit", "count": 1, "basis": "design", "does": "Damps the cloth to set moisture before calendering" },
+        { "name": "Calender", "count": 1, "basis": "design", "does": "Presses the cloth between heated bowls" },
+        { "name": "Cutting and lapping machine", "count": 1, "basis": "design", "does": "Cuts cloth to length and laps it into rolls" }
+      ],
+      "equipment": [
+        { "name": "Lapping roll", "count": 20 }
+      ],
+      "people": [
+        { "role": "Finishing jobber", "level": "supervisor", "count": 1, "does": "Sets the damping rate and the calender pressure" },
+        { "role": "Calender operator", "level": "operator", "count": 2, "does": "Runs the calender and reads the bowl temperature" },
+        { "role": "Cutting operator", "level": "operator", "count": 2, "does": "Sets the cut length and runs the cutter" },
+        { "role": "Roll carrier", "level": "helper", "count": 4, "does": "Carries rolls between the machines" },
+        { "role": "Finished cut checker", "level": "quality", "count": 1, "does": "Measures cut lengths and checks the lapping" },
+        { "role": "Finishing mechanic", "level": "technician", "count": 1, "does": "Sets the calender bowls and the cutter knife" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute waste from the finishing floor" }
+      ],
+      "records": ["Finishing report (metres cut, lapping)", "Calender setting log"]
+    },
+    {
+      "id": "sack-sewing",
+      "name": "Sack and bag sewing",
+      "kind": "production",
+      "in": "Cut cloth from the cutting machine",
+      "out": "Sewn sacks in bundles to the press",
+      "machines": [
+        { "name": "Sack sewing machine", "count": 6, "basis": "design", "does": "Sews the hem and seam of each sack" }
+      ],
+      "equipment": [
+        { "name": "Sacking bundle", "count": 40 },
+        { "name": "Sewing needle box", "count": 6 }
+      ],
+      "people": [
+        { "role": "Sack sewing jobber", "level": "supervisor", "count": 1, "does": "Sets the sewing lines and counts sacks" },
+        { "role": "Sack sewer", "level": "operator", "count": 6, "does": "Sews hems and seams on each sack" },
+        { "role": "Bundle carrier", "level": "helper", "count": 2, "does": "Carries cut cloth and bundles of sacks" },
+        { "role": "Sack checker", "level": "quality", "count": 1, "does": "Checks the seam and the count" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears threads from the sewing floor" }
+      ],
+      "records": ["Sack count sheet"]
+    },
+    {
+      "id": "twine-winding",
+      "name": "Jute twine and cord winding",
+      "kind": "production",
+      "in": "Jute yarn bobbins from spinning, with the twine order",
+      "out": "Twine and cord on cones or reels to packing and despatch",
+      "machines": [
+        { "name": "Twine winding machine", "count": 2, "basis": "design", "does": "Winds and plies jute yarn into twine on cones" }
+      ],
+      "equipment": [
+        { "name": "Twine cone", "count": 40 },
+        { "name": "Twine reel", "count": 10 }
+      ],
+      "people": [
+        { "role": "Twine jobber", "level": "supervisor", "count": 1, "does": "Sets the ply and the twist for each order" },
+        { "role": "Twine operator", "level": "operator", "count": 2, "does": "Runs the winders and changes bobbins" },
+        { "role": "Twine helper", "level": "helper", "count": 1, "does": "Carries bobbins and full cones" },
+        { "role": "Twine checker", "level": "quality", "count": 1, "does": "Checks the ply, the twist and the strength of each cone" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute fibre from the winding area" }
+      ],
+      "records": ["Twine production log (kg, ply)", "Twine strength check"]
+    },
+    {
+      "id": "effluent-and-wash-water",
+      "name": "Effluent and emulsion wash water",
+      "kind": "effluent",
+      "in": "Emulsion drain, floor washings and softener spray water",
+      "out": "Settled water to the drain; sludge to a pit",
+      "machines": [
+        { "name": "Effluent settling tank", "count": 1, "basis": "design", "does": "Lets oil and fibre settle out of the wash water" },
+        { "name": "Effluent pump", "count": 1, "basis": "design", "does": "Lifts settled water to the drain" }
+      ],
+      "equipment": [
+        { "name": "Sludge pit", "count": 1 }
+      ],
+      "people": [
+        { "role": "Effluent operator", "level": "operator", "count": 1, "does": "Clears the settling tank and runs the pump" },
+        { "role": "Effluent technician", "level": "technician", "count": 1, "does": "Reads oil and pH before the drain" },
+        { "role": "Effluent helper", "level": "helper", "count": 1, "does": "Skims oil and carries sludge" }
+      ],
+      "records": ["Effluent log (pH, oil content)"]
+    },
+    {
+      "id": "utility-water-spray",
+      "name": "Water and spray supply for softening",
+      "kind": "utilities",
+      "in": "Water from the tank and the supply pipe",
+      "out": "Water to the emulsion plant and the softener spray",
+      "machines": [
+        { "name": "Softening water pump", "count": 2, "basis": "design", "does": "Pumps water to the emulsion plant and the softener spray" }
+      ],
+      "equipment": [
+        { "name": "Water tank", "count": 2 }
+      ],
+      "people": [
+        { "role": "Utilities technician", "level": "technician", "count": 1, "does": "Runs the pumps and reads the tank levels" },
+        { "role": "Utilities helper", "level": "helper", "count": 1, "does": "Cleans the strainers and the tank" }
+      ],
+      "records": ["Water and spray log"]
+    },
+    {
+      "id": "jute-waste-dust-humidity",
+      "name": "Jute waste baling, dust extraction and spinning-room humidity",
+      "kind": "utilities",
+      "in": "Jute waste and dust from the card, drawing, spinning and weaving rooms; room air",
+      "out": "Waste bales to the buyer; filtered air to the rooms; humidified air to the spinning and weaving rooms",
+      "machines": [
+        { "name": "Jute waste baler", "count": 1, "basis": "design", "does": "Presses card and loom waste into bales for sale" },
+        { "name": "Dust extraction fan", "count": 4, "basis": "design", "does": "Draws jute dust from the card and drawing rooms to the cyclone" },
+        { "name": "Cyclone dust separator", "count": 2, "basis": "design", "does": "Separates the dust from the extraction air" },
+        { "name": "Room humidifier (spinning and weaving)", "count": 2, "basis": "design", "does": "Holds the room humidity so jute yarn does not dry and break" }
+      ],
+      "equipment": [
+        { "name": "Waste bin", "count": 10 },
+        { "name": "Fire extinguisher (water)", "count": 4 },
+        { "name": "Humidity and temperature sensor", "count": 8 }
+      ],
+      "people": [
+        { "role": "Utilities operator", "level": "operator", "count": 2, "does": "Runs the fans, the cyclones and the humidifiers and reads the room sensors" },
+        { "role": "Waste baler operator", "level": "operator", "count": 1, "does": "Feeds the baler and ties the waste bales" },
+        { "role": "Waste helper", "level": "helper", "count": 2, "does": "Empties bins and collects card waste" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute dust from the vents and the waste bay" }
+      ],
+      "records": ["Waste baling log (bales, weight)", "Dust filter and cyclone log", "Room humidity log"]
+    },
+    {
+      "id": "jute-laboratory",
+      "name": "Jute quality laboratory",
+      "kind": "laboratory",
+      "in": "Samples from the godown, the batch piles, the spinning frames and the loom sheds",
+      "out": "Test reports and release or hold to production",
+      "machines": [
+        { "name": "Moisture meter (lab)", "count": 2, "basis": "design", "does": "Reads moisture of jute samples" },
+        { "name": "Yarn count balance and wrap reel", "count": 1, "basis": "design", "does": "Measures the count of jute yarn by length and weight" },
+        { "name": "Yarn strength tester (tensile)", "count": 1, "basis": "design", "does": "Breaks a yarn specimen and reads its strength" },
+        { "name": "Fabric strength tester", "count": 1, "basis": "design", "does": "Breaks a strip of hessian or sacking to read its strength" }
+      ],
+      "equipment": [
+        { "name": "Sample scale", "count": 2 }
+      ],
+      "people": [
+        { "role": "Laboratory in-charge", "level": "officer", "count": 1, "does": "Signs the reports and releases or holds lots" },
+        { "role": "Laboratory technician", "level": "technician", "count": 2, "does": "Runs the moisture, count and strength tests" },
+        { "role": "Lab assistant", "level": "quality", "count": 1, "does": "Prepares samples and records quality ratio" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the lab clean" }
+      ],
+      "records": ["Moisture and grade record", "Count and strength report", "Quality ratio sheet"]
+    },
+    {
+      "id": "sample-section",
+      "name": "Sample loom and buyer approval",
+      "kind": "sample",
+      "in": "Buyer's sample request and approved specification",
+      "out": "Sample cloth for the buyer and the approval file",
+      "machines": [
+        { "name": "Sample loom", "count": 1, "basis": "design", "does": "Weaves a short sample of hessian or sacking to a buyer's specification" }
+      ],
+      "equipment": [
+        { "name": "Sample card", "count": 50 }
+      ],
+      "people": [
+        { "role": "Sample weaver", "level": "operator", "count": 1, "does": "Weaves the sample on the sample loom" },
+        { "role": "Sample checker", "level": "quality", "count": 1, "does": "Checks the sample against the buyer's specification" }
+      ],
+      "records": ["Sample register", "Buyer approval note"]
+    },
+    {
+      "id": "in-process-quality",
+      "name": "In-process quality control",
+      "kind": "quality",
+      "in": "Batches, sliver, yarn and cloth from each stage",
+      "out": "Stage clearance to the next process, or a hold",
+      "equipment": [
+        { "name": "Sample tray", "count": 10 },
+        { "name": "Quality control trolley", "count": 4 }
+      ],
+      "people": [
+        { "role": "Quality in-charge", "level": "supervisor", "count": 1, "does": "Signs stage clearances and decides holds" },
+        { "role": "Process quality checker", "level": "quality", "count": 3, "does": "Samples each stage for grade, weight and count" }
+      ],
+      "records": ["In-process quality report", "Stage clearance sheet", "Hold note"]
+    },
+    {
+      "id": "jute-bale-press-despatch",
+      "name": "Jute bale press and despatch",
+      "kind": "despatch",
+      "in": "Cloth rolls, sacks and yarn from the finishing and winding sections",
+      "out": "Pressed, marked bales on the truck to the container depot",
+      "machines": [
+        { "name": "Jute bale press", "count": 1, "basis": "design", "does": "Presses cloth, sacks or yarn into a bale for despatch" }
+      ],
+      "equipment": [
+        { "name": "Bale mark stencil", "count": 2 },
+        { "name": "Pallet", "count": 40 }
+      ],
+      "people": [
+        { "role": "Despatch in-charge", "level": "supervisor", "count": 1, "does": "Matches each bale to the order and signs the gate pass" },
+        { "role": "Press operator", "level": "operator", "count": 2, "does": "Runs the press and reads the bale weight" },
+        { "role": "Bale loader", "level": "helper", "count": 4, "does": "Loads bales onto the truck" },
+        { "role": "Despatch store keeper", "level": "store", "count": 1, "does": "Keeps the bale register and the challan" },
+        { "role": "Bale checker", "level": "quality", "count": 1, "does": "Checks bale weight and mark" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears jute waste from the press floor" }
+      ],
+      "records": ["Bale mark register", "Delivery challan", "Gate pass"]
+    },
+    {
+      "id": "production-planning-office",
+      "name": "Production planning office",
+      "kind": "planning",
+      "in": "Orders from the buying office and the mill manager",
+      "out": "Daily production plan and batch allocation to each section",
+      "equipment": [
+        { "name": "Planning board", "count": 1 },
+        { "name": "Computer terminal", "count": 2 }
+      ],
+      "people": [
+        { "role": "Production officer", "level": "officer", "count": 1, "does": "Plans each batch, loads the looms and sets the daily target" },
+        { "role": "Shift in-charge", "level": "supervisor", "count": 3, "does": "Runs the floor for one shift, hands over to the next and reports stoppages and output" },
+        { "role": "Tally clerk", "level": "admin", "count": 3, "does": "Counts the shift's bales, batches and loom pieces from each section's reports" },
+        { "role": "Planning clerk", "level": "admin", "count": 1, "does": "Keeps the production schedule and the batch plan" }
+      ],
+      "records": ["Daily production plan", "Batch plan"]
+    },
+    {
+      "id": "department-maintenance",
+      "name": "Jute mill department maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive maintenance cards from every section",
+      "out": "Repaired machines back to the section, with a log",
+      "machines": [
+        { "name": "Bench drill and grinder", "count": 2, "basis": "design", "does": "Makes and sharpens small parts for the frames and looms" },
+        { "name": "Welding set", "count": 1, "basis": "design", "does": "Repairs frames and loom parts" }
+      ],
+      "equipment": [
+        { "name": "Spanner set", "count": 4 },
+        { "name": "Gear puller", "count": 2 }
+      ],
+      "people": [
+        { "role": "Maintenance in-charge", "level": "supervisor", "count": 1, "does": "Assigns breakdown calls and signs the log" },
+        { "role": "Mechanical fitter", "level": "technician", "count": 2, "does": "Repairs gears, rollers, bearings and loom parts" },
+        { "role": "Electrical fitter", "level": "technician", "count": 1, "does": "Repairs motors, drives and controls" },
+        { "role": "Maintenance helper", "level": "helper", "count": 2, "does": "Carries parts and tools" },
+        { "role": "Frame oiler", "level": "helper", "count": 2, "does": "Oils the flyers, gears and loom shafts on each shift" }
+      ],
+      "records": ["Breakdown log", "Preventive maintenance card"]
+    }
+  ]
+}

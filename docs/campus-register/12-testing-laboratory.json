@@ -1,0 +1,2381 @@
+{
+  "campus": 12,
+  "slug": "testing-laboratory",
+  "name": "Testing laboratory",
+  "size": "about 65 staff on the day shift; every instrument for the tests named in the evidence sheets (design counts)",
+  "handles": [
+    "fibre",
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "siteStandard": false,
+  "siteStandardReason": "A fictional, independent testing laboratory is not a factory. It has its own gate, reception, sample login, stores, office and cleaning, listed in this file. It does not take the factory's gate, welfare or utilities sections; its own conditioning, water and gas plant are listed here.",
+  "sections": [
+    {
+      "id": "lab-gate-and-security",
+      "name": "Security gate: laboratory gate and security desk",
+      "kind": "gate",
+      "in": "Clients, couriers and staff at the laboratory entrance",
+      "out": "Admitted visitors with a pass; sample couriers sent to the login desk",
+      "machines": [
+        {
+          "name": "CCTV camera",
+          "count": 6,
+          "basis": "design",
+          "does": "Records the entrance, the sample courier bay and the chemical store door"
+        },
+        {
+          "name": "Access card reader",
+          "count": 4,
+          "basis": "design",
+          "does": "Opens the laboratory, the conditioning room and the chemical store to authorised staff only"
+        },
+        {
+          "name": "Turnstile with pass reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Lets one person through for each valid pass"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Visitor register book",
+          "count": 2
+        },
+        {
+          "name": "Visitor pass",
+          "count": 40
+        },
+        {
+          "name": "Security desk",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 3
+        }
+      ],
+      "people": [
+        {
+          "role": "Security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks visitors and couriers in and out and keeps the card log"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Courier arrival log",
+        "Access card log",
+        "CCTV retention log"
+      ]
+    },
+    {
+      "id": "gate-reception",
+      "name": "Gate reception",
+      "kind": "gate",
+      "in": "Visitors, drivers, job seekers and couriers arriving at the gate",
+      "out": "Visitors with a pass and safety items, met by the person they came to see; parcels signed for",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a dated pass with the visitor's name, host and the areas allowed"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the host department to confirm and collect the visitor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting bench",
+          "count": 2
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 1
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 12
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Receives visitors, checks the appointment, issues the pass and safety kit, and gives the safety briefing for the laboratory"
+        },
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 1,
+          "does": "Walks visitors to the host and back to the gate"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Courier and parcel register",
+        "Induction sign-off"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and stool at the floor entrance",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "sample-login-and-receipt",
+      "name": "Sample login, receipt and chain of custody",
+      "kind": "receiving",
+      "in": "Sample bags with request forms from clients and couriers",
+      "out": "Logged samples with unique labels, moved to the conditioning room or the bench",
+      "machines": [
+        {
+          "name": "Sample label printer",
+          "count": 2,
+          "basis": "design",
+          "does": "Prints the unique sample label with a barcode"
+        },
+        {
+          "name": "Barcode scanner",
+          "count": 3,
+          "basis": "design",
+          "does": "Reads sample labels at receipt, movement and release"
+        },
+        {
+          "name": "Login workstation with laboratory information system",
+          "count": 3,
+          "basis": "design",
+          "does": "Records the request, the test list and the chain of custody"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample bag, sealed",
+          "count": 500
+        },
+        {
+          "name": "Sample tray",
+          "count": 20
+        },
+        {
+          "name": "Chain of custody seal tape",
+          "count": 50
+        },
+        {
+          "name": "Request form holder",
+          "count": 10
+        },
+        {
+          "name": "Van, sample collection",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Cool box, sample transport",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample receiver",
+          "level": "admin",
+          "count": 2,
+          "does": "Checks the sample against the request form, labels it and records its condition"
+        },
+        {
+          "role": "Sample collection driver",
+          "level": "driver",
+          "count": 2,
+          "does": "Collects samples from client sites and returns them under chain of custody",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Sample request form",
+        "Chain of custody record",
+        "Sample label",
+        "Sample condition note",
+        "Sample receipt log",
+        "Sample collection and courier log"
+      ]
+    },
+    {
+      "id": "customer-service",
+      "name": "Customer service and test orders",
+      "kind": "office",
+      "in": "Enquiries, test requests and complaints from clients and buying offices",
+      "out": "Quotations, test orders, progress updates and the final report to the client",
+      "machines": [
+        {
+          "name": "Customer service workstation",
+          "count": 3,
+          "basis": "design",
+          "does": "Raises quotations and test orders and tracks their progress"
+        },
+        {
+          "name": "Telephone and fax line",
+          "count": 2,
+          "basis": "design",
+          "does": "Takes calls and sends signed reports to clients"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Price list binder",
+          "count": 1
+        },
+        {
+          "name": "Client file cabinet",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Customer service officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Quotes the tests, takes orders and answers client questions on the status of a sample"
+        }
+      ],
+      "records": [
+        "Quotation",
+        "Test order",
+        "Client complaint log",
+        "Progress update",
+        "Client file"
+      ]
+    },
+    {
+      "id": "laboratory-management-office",
+      "name": "Laboratory management and administration office",
+      "kind": "office",
+      "in": "Test orders, staff records, instrument calibration plans and client complaints",
+      "out": "Staffing decisions, accreditation records, accounts and the monthly management report",
+      "machines": [
+        {
+          "name": "Office computer",
+          "count": 4,
+          "basis": "design",
+          "does": "Runs the staff roster, the accounts and the management reports"
+        },
+        {
+          "name": "Printer and scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints and scans the controlled documents"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Controlled document binder",
+          "count": 20
+        },
+        {
+          "name": "Filing cabinet",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Laboratory manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the laboratory, the staff and the client promises on time"
+        },
+        {
+          "role": "Technical manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Signs the technical approval of the methods, the staff competence and the results"
+        },
+        {
+          "role": "Quality manager",
+          "level": "quality",
+          "count": 1,
+          "does": "Keeps the quality system, the audits and the corrective action records"
+        },
+        {
+          "role": "Administrative officer",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the staff records, the accounts and the stationery"
+        },
+        {
+          "role": "Health and safety officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Owns the laboratory safety plan, chemical exposure records and drills",
+          "basis": "design"
+        },
+        {
+          "role": "Internal auditor",
+          "level": "quality",
+          "count": 2,
+          "does": "Audits the methods and records against the quality manual each year",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Management review minutes",
+        "Staff competence record",
+        "Accreditation file",
+        "Corrective action record",
+        "Monthly management report",
+        "Controlled document register",
+        "Staff competence and training record",
+        "Method validation record"
+      ]
+    },
+    {
+      "id": "conditioning-room",
+      "name": "Conditioning room at 20 degC and 65 per cent relative humidity",
+      "kind": "utilities",
+      "in": "Outside air, mains power, chilled water and water for the humidifier",
+      "out": "Air held at the standard atmosphere for conditioning and testing, ISO 139",
+      "machines": [
+        {
+          "name": "Air-conditioning unit, conditioning room",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the room temperature at 20 degC"
+        },
+        {
+          "name": "Humidifier, steam",
+          "count": 2,
+          "basis": "design",
+          "does": "Adds moisture to reach 65 per cent relative humidity"
+        },
+        {
+          "name": "Dehumidifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes moisture in humid weather"
+        },
+        {
+          "name": "Temperature and humidity data logger",
+          "count": 6,
+          "basis": "design",
+          "does": "Records the temperature and humidity at each rack level"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Conditioning rack",
+          "count": 12
+        },
+        {
+          "name": "Conditioning trolley",
+          "count": 4
+        },
+        {
+          "name": "Calibrated reference hygrometer",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Conditioning room technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Reads and records the room, sets the plant and conditions the samples"
+        },
+        {
+          "role": "Plant technician, conditioning",
+          "level": "technician",
+          "count": 1,
+          "does": "Services the humidifier, the dehumidifier and the air-conditioning"
+        }
+      ],
+      "records": [
+        "Conditioning room log",
+        "Hygrometer calibration record",
+        "Conditioning time record",
+        "Out-of-range alarm record"
+      ]
+    },
+    {
+      "id": "sample-preparation",
+      "name": "Sample preparation, cutting and weighing",
+      "kind": "sample",
+      "in": "Logged samples: yarn skeins, fibre lots, fabric pieces, garments and chemical extracts",
+      "out": "Specimens cut, marked and weighed to the test standard, ready for each bench",
+      "machines": [
+        {
+          "name": "Specimen cutting press",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts specimens in a set size with a die"
+        },
+        {
+          "name": "Circular fabric cutter",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts round fabric specimens for the abrasion and pilling tests"
+        },
+        {
+          "name": "Precision balance, 0.01 g",
+          "count": 4,
+          "basis": "design",
+          "does": "Weighs specimens and fibre lots to two decimal places"
+        },
+        {
+          "name": "Analytical balance, 0.0001 g",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs chemical standards and extracts"
+        },
+        {
+          "name": "Fibre sample divider",
+          "count": 1,
+          "basis": "design",
+          "does": "Divides a fibre lot into a representative sample"
+        },
+        {
+          "name": "Specimen marking press",
+          "count": 1,
+          "basis": "design",
+          "does": "Marks the specimen with a location mark"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Specimen template, standard sizes",
+          "count": 30
+        },
+        {
+          "name": "Sample tray",
+          "count": 40
+        },
+        {
+          "name": "Sample scissors and blade set",
+          "count": 10
+        },
+        {
+          "name": "Glass petri dish",
+          "count": 40
+        },
+        {
+          "name": "Gloves, nitrile box",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample preparation supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the sample preparation plan, checks the cut against the template"
+        },
+        {
+          "role": "Sample preparation technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Cuts, marks and weighs the specimens and records the mass"
+        },
+        {
+          "role": "Sample preparation helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Brings samples from the login desk and clears the bench"
+        }
+      ],
+      "records": [
+        "Specimen record",
+        "Sample preparation log",
+        "Balance calibration record",
+        "Sample divider log"
+      ]
+    },
+    {
+      "id": "yarn-testing",
+      "name": "Yarn testing: count, twist, strength and evenness",
+      "kind": "laboratory",
+      "in": "Conditioned yarn packages, skeins and cones",
+      "out": "Yarn count, twist, breaking force, elongation and evenness reports",
+      "machines": [
+        {
+          "name": "Yarn count wrap reel",
+          "count": 4,
+          "basis": "design",
+          "does": "Winds a set length of yarn to count it in the standard way"
+        },
+        {
+          "name": "Yarn count balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs a measured length to give the count"
+        },
+        {
+          "name": "Twist tester, direct counting",
+          "count": 2,
+          "basis": "design",
+          "does": "Untwists and counts the turns in a set length of yarn"
+        },
+        {
+          "name": "Yarn tensile tester, CRE",
+          "count": 2,
+          "basis": "design",
+          "does": "Pulls a single yarn to break at a set rate and records force and elongation"
+        },
+        {
+          "name": "Yarn evenness tester, capacitance",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the mass variation and the imperfections of the yarn"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Yarn specimen board",
+          "count": 10
+        },
+        {
+          "name": "Bobbin holder",
+          "count": 12
+        },
+        {
+          "name": "Yarn conditioning rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn test supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the yarn results and the calibration status of the instruments"
+        },
+        {
+          "role": "Yarn test technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Runs the count, twist, strength and evenness tests and writes the report"
+        }
+      ],
+      "records": [
+        "Yarn count test report",
+        "Yarn twist test report",
+        "Yarn strength test report with coefficient of variation",
+        "Yarn evenness report, CV and imperfections",
+        "Test specimen record",
+        "Proficiency test participation record"
+      ]
+    },
+    {
+      "id": "fibre-testing",
+      "name": "Fibre testing: length, fineness, moisture and identification",
+      "kind": "laboratory",
+      "in": "Fibre lots from the buyers and the factory, conditioned",
+      "out": "Fibre length, fineness, moisture, identification and composition reports",
+      "machines": [
+        {
+          "name": "Fibre length tester, fibrograph",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the length distribution of a fibre sample by the array method"
+        },
+        {
+          "name": "HVI cotton fibre tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures length, strength, micronaire, colour and trash of cotton lots"
+        },
+        {
+          "name": "Fibre fineness tester, micronaire",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures the air flow through a fibre plug to give fineness"
+        },
+        {
+          "name": "Moisture balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Dries a fibre sample and reads its moisture regain"
+        },
+        {
+          "name": "Moisture oven, fibre",
+          "count": 2,
+          "basis": "design",
+          "does": "Dries fibre samples to constant mass for the oven-dry method"
+        },
+        {
+          "name": "Polarised microscope",
+          "count": 2,
+          "basis": "design",
+          "does": "Identifies fibres by their optical properties"
+        },
+        {
+          "name": "Projection microscope",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows a fibre image to a class or a group at the same time"
+        },
+        {
+          "name": "Microscope camera",
+          "count": 2,
+          "basis": "design",
+          "does": "Captures fibre images for the report"
+        },
+        {
+          "name": "Fibre dissolution bath",
+          "count": 4,
+          "basis": "design",
+          "does": "Dissolves a fibre in a solvent to find its composition"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fibre sample tray",
+          "count": 10
+        },
+        {
+          "name": "Fibre sample comb",
+          "count": 4
+        },
+        {
+          "name": "Fibre reference slide set",
+          "count": 2
+        },
+        {
+          "name": "Fume hood, dissolution",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Fibre analyst",
+          "level": "technician",
+          "count": 2,
+          "does": "Tests fibre length, fineness and moisture and identifies the fibre under the microscope"
+        }
+      ],
+      "records": [
+        "Fibre length report, span length and uniformity",
+        "Micronaire report",
+        "Moisture regain record",
+        "Fibre identification report with micrograph",
+        "Fibre composition report"
+      ]
+    },
+    {
+      "id": "fabric-physical-testing",
+      "name": "Fabric physical testing: weight, tensile, tear, bursting, seams, abrasion, pilling and handle",
+      "kind": "laboratory",
+      "in": "Conditioned fabric specimens from the sample preparation bench",
+      "out": "Mass per square metre, strength, tear, bursting, seam, abrasion, pilling, handle and permeability reports",
+      "machines": [
+        {
+          "name": "Fabric weight (GSM) cutter",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts a set area of fabric for the mass per square metre test"
+        },
+        {
+          "name": "Fabric weight balance, GSM",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs the fabric specimen to give grams per square metre"
+        },
+        {
+          "name": "Fabric thickness gauge",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures the thickness of a fabric under a set pressure"
+        },
+        {
+          "name": "Fabric tensile tester, strip and grab",
+          "count": 2,
+          "basis": "design",
+          "does": "Pulls a fabric strip or grab specimen to break"
+        },
+        {
+          "name": "Fabric tear tester, trouser and tongue",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the force to tear a fabric by the trouser, wing or tongue method"
+        },
+        {
+          "name": "Fabric bursting tester, diaphragm",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the pressure that bursts a fabric under a rubber diaphragm"
+        },
+        {
+          "name": "Seam strength tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls a seamed specimen to measure seam slippage and seam strength"
+        },
+        {
+          "name": "Martindale abrasion tester",
+          "count": 2,
+          "basis": "design",
+          "does": "Rubs the fabric with a set pressure and figure-of-eight path to find the wear end point"
+        },
+        {
+          "name": "Pilling tester, box and tumbler",
+          "count": 2,
+          "basis": "design",
+          "does": "Tumbles or rubs the fabric to make the pills, then rated on a scale"
+        },
+        {
+          "name": "Snag tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Rubs a fabric against a set pin to measure snagging"
+        },
+        {
+          "name": "Stiffness tester, bending length",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the bending length of a fabric strip"
+        },
+        {
+          "name": "Drape meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures how a circular fabric specimen falls over a disc"
+        },
+        {
+          "name": "Air permeability tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the air flow through a fabric at a set pressure"
+        },
+        {
+          "name": "Water repellency spray tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Sprays water on a fabric and rates the wetting pattern"
+        },
+        {
+          "name": "Hydrostatic head tester, water resistance",
+          "count": 1,
+          "basis": "design",
+          "does": "Raises a column of water on a fabric until it leaks"
+        },
+        {
+          "name": "Fabric inspection machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Unrolls fabric over a light board, marks each fault and scores it on the four-point system"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Specimen cutter template, fabric",
+          "count": 20
+        },
+        {
+          "name": "Standard abradant and backing fabric",
+          "count": 40
+        },
+        {
+          "name": "Standard pill-test fabric",
+          "count": 20
+        },
+        {
+          "name": "Light board for fabric inspection",
+          "count": 2
+        },
+        {
+          "name": "Dial gauge, thickness",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Physical test supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the physical test plan and the reports before they go to review"
+        },
+        {
+          "role": "Fabric test technician",
+          "level": "technician",
+          "count": 4,
+          "does": "Runs the physical tests, reads the instruments and writes the test sheet"
+        },
+        {
+          "role": "Fabric test helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Loads the machines, cleans them and fetches the specimens"
+        }
+      ],
+      "records": [
+        "Fabric weight test report, GSM",
+        "Fabric tensile report, strip and grab",
+        "Fabric tear report",
+        "Bursting report",
+        "Seam slippage report",
+        "Abrasion end point report",
+        "Pilling grade report",
+        "Four-point fabric inspection report",
+        "Air permeability and water resistance report",
+        "Measurement uncertainty budget"
+      ]
+    },
+    {
+      "id": "wet-and-dimensional-testing",
+      "name": "Washing, drying and dimensional stability",
+      "kind": "laboratory",
+      "in": "Marked fabric and garment specimens with gauge marks",
+      "out": "Dimensional change after washing and drying, spirality and wash-stability reports",
+      "machines": [
+        {
+          "name": "Test washing machine, domestic",
+          "count": 2,
+          "basis": "design",
+          "does": "Washes specimens to the domestic washing procedure of ISO 6330"
+        },
+        {
+          "name": "Test tumble dryer",
+          "count": 2,
+          "basis": "design",
+          "does": "Dries specimens after washing to the drying procedure"
+        },
+        {
+          "name": "Spirality test board",
+          "count": 1,
+          "basis": "design",
+          "does": "Lays knit specimens flat on a board after washing to read the spirality"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Shrinkage measuring table",
+          "count": 2
+        },
+        {
+          "name": "Gauge mark template",
+          "count": 10
+        },
+        {
+          "name": "Washing bag, mesh",
+          "count": 40
+        }
+      ],
+      "people": [
+        {
+          "role": "Wet test technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Marks, washes, dries and measures each specimen against its gauge marks"
+        }
+      ],
+      "records": [
+        "Dimensional change report after washing and drying",
+        "Spirality report",
+        "Wash procedure record",
+        "Gauge mark record"
+      ]
+    },
+    {
+      "id": "colourfastness-wet",
+      "name": "Colourfastness: washing, water, sea water, chlorine, perspiration and dry cleaning",
+      "kind": "laboratory",
+      "in": "Dyed specimens with a multi-fibre adjacent fabric",
+      "out": "Staining and colour change, rated on the grey scales",
+      "machines": [
+        {
+          "name": "Washing fastness tester, launder-ometer",
+          "count": 2,
+          "basis": "design",
+          "does": "Washes specimens in steel canisters at a set temperature and time"
+        },
+        {
+          "name": "Water fastness tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Soaks a dyed specimen in water at a set temperature"
+        },
+        {
+          "name": "Sea water fastness tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Soaks a dyed specimen in synthetic sea water"
+        },
+        {
+          "name": "Chlorinated water fastness bath",
+          "count": 1,
+          "basis": "design",
+          "does": "Treats a dyed specimen in chlorinated water at a set level"
+        },
+        {
+          "name": "Perspiration fastness tester",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds a wetted specimen under a set load in an oven"
+        },
+        {
+          "name": "Test dry cleaning machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Dry cleans a specimen in a solvent drum"
+        },
+        {
+          "name": "Sublimation fastness heat press",
+          "count": 1,
+          "basis": "design",
+          "does": "Heats a specimen under pressure to test sublimation"
+        },
+        {
+          "name": "Light assessment cabinet, D65",
+          "count": 2,
+          "basis": "design",
+          "does": "Views specimens under standard daylight to rate them"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Grey scale for staining",
+          "count": 4
+        },
+        {
+          "name": "Grey scale for colour change",
+          "count": 4
+        },
+        {
+          "name": "Multi-fibre adjacent fabric",
+          "count": 60
+        },
+        {
+          "name": "Stainless steel canister",
+          "count": 24
+        },
+        {
+          "name": "Synthetic perspiration solution",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Colourfastness technician, wet",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the wet fastness tests and rates each specimen against the grey scale"
+        }
+      ],
+      "records": [
+        "Colourfastness to washing report",
+        "Colourfastness to water report",
+        "Colourfastness to sea water report",
+        "Colourfastness to chlorine report",
+        "Colourfastness to perspiration report",
+        "Dry cleaning fastness report",
+        "Sublimation fastness report"
+      ]
+    },
+    {
+      "id": "colourfastness-dry-and-light",
+      "name": "Colourfastness: rubbing and light",
+      "kind": "laboratory",
+      "in": "Dyed specimens with crock cloths and blue wool standards",
+      "out": "Crocking rating and light fastness rating",
+      "machines": [
+        {
+          "name": "Crockmeter, rubbing fastness",
+          "count": 2,
+          "basis": "design",
+          "does": "Rubs a dry and a wet crock cloth over the specimen with a set load"
+        },
+        {
+          "name": "Xenon arc light fastness cabinet",
+          "count": 2,
+          "basis": "design",
+          "does": "Exposes specimens to a xenon arc with the daylight spectrum"
+        },
+        {
+          "name": "Carbon-arc light fastness cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Exposes specimens to a carbon arc for the older standard"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Crock cloth, dry and wet",
+          "count": 200
+        },
+        {
+          "name": "Blue wool reference set",
+          "count": 2
+        },
+        {
+          "name": "Grey scale for staining, rubbing",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Colourfastness technician, dry and light",
+          "level": "technician",
+          "count": 2,
+          "does": "Runs the rubbing and light tests and rates the specimens"
+        }
+      ],
+      "records": [
+        "Colourfastness to rubbing report, dry and wet",
+        "Colourfastness to light report with blue wool rating",
+        "Light exposure log"
+      ]
+    },
+    {
+      "id": "colour-measurement",
+      "name": "Colour measurement and matching",
+      "kind": "laboratory",
+      "in": "Standard and sample specimens for a colour difference test",
+      "out": "Colour difference values and a colour approval report",
+      "machines": [
+        {
+          "name": "Spectrophotometer, colour measurement",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the reflectance of a specimen across the visible spectrum"
+        },
+        {
+          "name": "Colour matching light booth, D65 and TL84",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the specimen under standard light sources for a visual check"
+        },
+        {
+          "name": "Colour matching workstation",
+          "count": 1,
+          "basis": "design",
+          "does": "Calculates the colour difference and the recipe match"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Standard colour tile set",
+          "count": 2
+        },
+        {
+          "name": "White calibration tile",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Colourist",
+          "level": "technician",
+          "count": 1,
+          "does": "Measures and matches the colour and writes the approval result"
+        }
+      ],
+      "records": [
+        "Colour difference report, delta E",
+        "Colour approval record",
+        "Instrument calibration record for the spectrophotometer"
+      ]
+    },
+    {
+      "id": "chemical-testing",
+      "name": "Chemical testing: pH, formaldehyde, banned amines, heavy metals and phthalates",
+      "kind": "laboratory",
+      "in": "Extracts from specimens, digested samples and reagents",
+      "out": "Chemical results against the limit: pH, formaldehyde, amines, metals and phthalates",
+      "machines": [
+        {
+          "name": "Gas chromatograph with mass detector",
+          "count": 1,
+          "basis": "design",
+          "does": "Separates and identifies volatile compounds such as banned amines and phthalates"
+        },
+        {
+          "name": "Liquid chromatograph with mass detector",
+          "count": 1,
+          "basis": "design",
+          "does": "Separates and identifies non-volatile dyes and compounds"
+        },
+        {
+          "name": "ICP optical emission spectrometer, heavy metals",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures heavy metals in a digested solution"
+        },
+        {
+          "name": "Atomic absorption spectrometer",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures a single metal in a digested solution"
+        },
+        {
+          "name": "Digestion unit, hot block",
+          "count": 1,
+          "basis": "design",
+          "does": "Digests the sample in acid for metal testing"
+        },
+        {
+          "name": "UV-visible spectrophotometer, formaldehyde",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the colour of the formaldehyde extract"
+        },
+        {
+          "name": "Shaking water bath, extraction",
+          "count": 2,
+          "basis": "design",
+          "does": "Extracts the chemicals from the specimen at a set temperature"
+        },
+        {
+          "name": "pH meter",
+          "count": 3,
+          "basis": "design",
+          "does": "Reads the pH of the specimen extract and the effluent"
+        },
+        {
+          "name": "Drying oven",
+          "count": 2,
+          "basis": "design",
+          "does": "Dries specimens and glassware to constant mass"
+        },
+        {
+          "name": "Muffle furnace",
+          "count": 1,
+          "basis": "design",
+          "does": "Burns off the organic matter for ash tests"
+        },
+        {
+          "name": "Analytical balance, chemistry",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs standards and reagents"
+        },
+        {
+          "name": "Fume hood",
+          "count": 4,
+          "basis": "design",
+          "does": "Draws the vapours away from the chemist during extraction and digestion"
+        },
+        {
+          "name": "Ultra-pure water purification unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Gives the reagent water for the chemical tests"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Glassware set, volumetric",
+          "count": 4
+        },
+        {
+          "name": "Pipette set",
+          "count": 6
+        },
+        {
+          "name": "Reagent bottle rack",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 2
+        },
+        {
+          "name": "Spill containment tray",
+          "count": 4
+        },
+        {
+          "name": "Chemical-resistant apron",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemistry supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the chemical methods, the standards and the reagent log"
+        },
+        {
+          "role": "Chemist",
+          "level": "technician",
+          "count": 2,
+          "does": "Prepares extracts, runs the chromatographs and the spectrometers and calculates results"
+        }
+      ],
+      "records": [
+        "Chemical test report, pH",
+        "Formaldehyde test report",
+        "Banned amine test report",
+        "Heavy metal test report",
+        "Phthalate test report",
+        "Method validation record",
+        "Reagent log",
+        "Extract log"
+      ]
+    },
+    {
+      "id": "flammability-room",
+      "name": "Flammability room",
+      "kind": "laboratory",
+      "in": "Conditioned fabric and garment specimens",
+      "out": "Burn time, char length and afterglow, with the flammability decision",
+      "machines": [
+        {
+          "name": "Flammability chamber, vertical",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds the specimen vertically in a draught-free chamber and times the flame"
+        },
+        {
+          "name": "Horizontal flammability tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Burns a specimen horizontally and measures the rate of burning"
+        },
+        {
+          "name": "Burn timer",
+          "count": 2,
+          "basis": "design",
+          "does": "Times the burn and the afterglow"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Specimen holder, flammability",
+          "count": 6
+        },
+        {
+          "name": "Flame source, gas burner",
+          "count": 2
+        },
+        {
+          "name": "Enclosed extraction hood",
+          "count": 1
+        },
+        {
+          "name": "Fire blanket",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Flammability test technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the burn tests inside the enclosed room and records the times"
+        }
+      ],
+      "records": [
+        "Flammability report, burn time and char length",
+        "Flame source log",
+        "Enclosed room access record"
+      ]
+    },
+    {
+      "id": "microbiology-room",
+      "name": "Microbiology room for antimicrobial tests",
+      "kind": "laboratory",
+      "in": "Fabric specimens treated and inoculated with test organisms",
+      "out": "Plate counts and inhibition zones; autoclaved waste",
+      "machines": [
+        {
+          "name": "Biological safety cabinet, class II",
+          "count": 1,
+          "basis": "design",
+          "does": "Gives the operator and the specimen protection during inoculation"
+        },
+        {
+          "name": "Incubator, 37 degC",
+          "count": 2,
+          "basis": "design",
+          "does": "Grows the test organisms for the set time"
+        },
+        {
+          "name": "Autoclave, laboratory",
+          "count": 1,
+          "basis": "design",
+          "does": "Sterilises media, tools and contaminated waste"
+        },
+        {
+          "name": "Colony counter",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts the colonies on each plate"
+        },
+        {
+          "name": "Shaking incubator",
+          "count": 1,
+          "basis": "design",
+          "does": "Shakes the flasks during the test"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Petri dish, sterile",
+          "count": 200,
+          "basis": "design"
+        },
+        {
+          "name": "Sterile swab and specimen bag",
+          "count": 500,
+          "basis": "design"
+        },
+        {
+          "name": "Autoclave indicator strip",
+          "count": 100,
+          "basis": "design"
+        },
+        {
+          "name": "Autoclave waste bag",
+          "count": 100,
+          "basis": "design"
+        },
+        {
+          "name": "Microbial waste bin, lidded",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Microbiology technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Prepares media, inoculates specimens, counts colonies and reads the zones",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Antimicrobial test record",
+        "Autoclave indicator log",
+        "Microbiology waste record"
+      ]
+    },
+    {
+      "id": "thermal-and-moisture-testing",
+      "name": "Thermal comfort and moisture testing",
+      "kind": "laboratory",
+      "in": "Conditioned fabric specimens for heat, water vapour and moisture transfer",
+      "out": "Thermal resistance and moisture management values",
+      "machines": [
+        {
+          "name": "Sweating guarded hot plate",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the thermal and water vapour resistance of a fabric"
+        },
+        {
+          "name": "Moisture management tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the liquid moisture transfer of a fabric in both directions"
+        },
+        {
+          "name": "Water vapour permeability cup set",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures water vapour through a fabric by the cup method"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Test cup, water vapour",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Specimen clamp, thermal plate",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Reference fabric, thermal",
+          "count": 10,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Thermal comfort technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets up the hot plate and runs the moisture tests",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Thermal resistance report",
+        "Moisture management report"
+      ]
+    },
+    {
+      "id": "garment-and-seam-testing",
+      "name": "Garment and seam testing",
+      "kind": "laboratory",
+      "in": "Finished garments and seam samples from the factories",
+      "out": "Seam slippage, seam strength and garment measurement reports",
+      "machines": [
+        {
+          "name": "Seam slippage tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures how far a seam opens under load"
+        },
+        {
+          "name": "Garment measuring table",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures finished garment dimensions against the size chart"
+        },
+        {
+          "name": "Seam strength tester, garment",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls a seam apart to the set load"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dress form, size set",
+          "count": 3,
+          "basis": "design"
+        },
+        {
+          "name": "Seam allowance gauge",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Garment label, test sample",
+          "count": 500,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Garment test technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Measures garments and runs the seam tests",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Garment test report",
+        "Seam test record"
+      ]
+    },
+    {
+      "id": "laboratory-it-and-server-room",
+      "name": "Laboratory IT and server room",
+      "kind": "office",
+      "in": "Test orders, results and instrument data from every bench",
+      "out": "Stored results with an audit trail; backups",
+      "machines": [
+        {
+          "name": "Server rack, laboratory information system",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the database and the application server; one spare"
+        },
+        {
+          "name": "Backup storage unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps a nightly copy of the database"
+        },
+        {
+          "name": "Network switch, managed",
+          "count": 2,
+          "basis": "design",
+          "does": "Connects the benches, the instruments and the printers"
+        },
+        {
+          "name": "Air-conditioning unit, server room",
+          "count": 2,
+          "basis": "design",
+          "does": "Keeps the server room cool"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cable tray",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Spare workstation",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "LIMS administrator",
+          "level": "technician",
+          "count": 1,
+          "does": "Owns the laboratory information system, user rights and the audit trail",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "LIMS audit trail review",
+        "Backup restore test record",
+        "Access rights review record"
+      ]
+    },
+    {
+      "id": "client-waiting-room",
+      "name": "Client waiting and meeting room",
+      "kind": "office",
+      "in": "Clients and buyers waiting for a test result or a meeting",
+      "out": "Visitor register closed at exit; no client enters the test rooms",
+      "machines": [
+        {
+          "name": "Projector and screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows test results and method options in a client meeting"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Waiting seat",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Meeting table",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor badge holder",
+          "count": 15,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Client receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Greets the client and books the meeting",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Client visit register"
+      ]
+    },
+    {
+      "id": "reference-material-store",
+      "name": "Reference material store",
+      "kind": "store",
+      "in": "Standard reference fabrics, abradants and colour tiles from the supplier",
+      "out": "Reference materials issued to the test benches; certificates kept",
+      "machines": [
+        {
+          "name": "Barcode scanner, reference material",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads each reference batch at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reference material cabinet, dry",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Reference batch label",
+          "count": 300,
+          "basis": "design"
+        },
+        {
+          "name": "Reference certificate file",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Reference material keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives, issues and checks the expiry of reference materials",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Reference material certificate file",
+        "Reference expiry register"
+      ]
+    },
+    {
+      "id": "staff-rest-room",
+      "name": "Staff rest room",
+      "kind": "welfare",
+      "in": "Staff at their break from the benches",
+      "out": "Rested staff; food kept in the cabinets",
+      "machines": [
+        {
+          "name": "Microwave oven, staff",
+          "count": 2,
+          "basis": "design",
+          "does": "Heats staff food at break time"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Rest table",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Rest chair",
+          "count": 24,
+          "basis": "design"
+        },
+        {
+          "name": "Staff food cabinet",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Drinking water cooler, staff",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Staff rest room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the rest room and the microwaves",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Rest room cleaning record"
+      ]
+    },
+    {
+      "id": "laboratory-fire-and-safety",
+      "name": "Laboratory fire and safety",
+      "kind": "safety",
+      "in": "Alarms from the detectors and the call points; people leaving by the exits",
+      "out": "Clear exits; drills and eye-wash tests logged; exposure records kept",
+      "machines": [
+        {
+          "name": "Fire alarm control panel, laboratory",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the zone of each detector and call point"
+        },
+        {
+          "name": "Smoke detector, laboratory",
+          "count": 60,
+          "basis": "design",
+          "does": "Detects smoke in each room and in the stores"
+        },
+        {
+          "name": "Fixed gas detector, laboratory",
+          "count": 6,
+          "basis": "design",
+          "does": "Alarms on a gas leak in the chemistry and gas rooms"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Safety shower",
+          "count": 3,
+          "basis": "design"
+        },
+        {
+          "name": "Eye-wash station, laboratory",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 10,
+          "basis": "design"
+        },
+        {
+          "name": "Fire blanket",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Exit sign, illuminated",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Assembly point sign",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Fire warden, laboratory",
+          "level": "supervisor",
+          "count": 3,
+          "does": "Checks the rooms at the end of each shift and leads the evacuation",
+          "basis": "design"
+        },
+        {
+          "role": "Health and safety officer, laboratory",
+          "level": "officer",
+          "count": 1,
+          "does": "Owns the fire plan and the chemical exposure record",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Fire drill record",
+        "Eye-wash and shower test log",
+        "Chemical exposure register",
+        "Safety data sheet register"
+      ]
+    },
+    {
+      "id": "laboratory-utilities",
+      "name": "Laboratory utilities: gas supply, vacuum and water",
+      "kind": "utilities",
+      "in": "Mains power, mains water and bulk cylinders of gas",
+      "out": "Carrier gas, vacuum and reagent water to the instruments",
+      "machines": [
+        {
+          "name": "Nitrogen gas generator",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes nitrogen on site for the mass spectrometers and the evaporator"
+        },
+        {
+          "name": "Hydrogen gas generator",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes hydrogen for the gas chromatograph carrier"
+        },
+        {
+          "name": "Vacuum pump, rotary",
+          "count": 2,
+          "basis": "design",
+          "does": "Draws the vacuum for the mass spectrometers"
+        },
+        {
+          "name": "Gas manifold panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Distributes gas to each instrument with a pressure regulator"
+        },
+        {
+          "name": "Fume extraction fan, lab",
+          "count": 4,
+          "basis": "design",
+          "does": "Pulls air from the fume hoods and the flammability room to the outlet"
+        },
+        {
+          "name": "Air compressor, laboratory",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies clean dry air to the gas chromatographs and the bench lines"
+        },
+        {
+          "name": "Distilled water still",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes distilled water for reagents and rinsing"
+        },
+        {
+          "name": "Glassware washer and dryer",
+          "count": 2,
+          "basis": "design",
+          "does": "Cleans and dries the glassware between tests"
+        },
+        {
+          "name": "Uninterruptible power supply, lab instruments",
+          "count": 2,
+          "basis": "design",
+          "does": "Keeps the instruments and data safe through a mains dip"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Gas leak detector, fixed",
+          "count": 4
+        },
+        {
+          "name": "Pressure regulator",
+          "count": 8
+        },
+        {
+          "name": "Water storage tank, reagent",
+          "count": 1
+        },
+        {
+          "name": "Fume hood exhaust duct",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Nitrogen and air line, bench outlet",
+          "count": 24,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Laboratory utilities technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the gas, vacuum and water plant running and checks the leak detectors"
+        },
+        {
+          "role": "Glassware washer",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads, runs and unloads the glassware washers and stacks the clean glass",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Gas supply log",
+        "Water quality log, conductivity",
+        "Vacuum pump service record",
+        "Gas leak test record",
+        "Fume hood face-velocity test record",
+        "UPS test record"
+      ]
+    },
+    {
+      "id": "gas-store",
+      "name": "Gas cylinder store",
+      "kind": "store",
+      "in": "Cylinders of carrier gas and calibration gas from the supplier",
+      "out": "Cylinders issued to the instruments on a cylinder card",
+      "machines": [
+        {
+          "name": "Fixed gas detector, store",
+          "count": 2,
+          "basis": "design",
+          "does": "Alarms on a gas leak in the store"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Gas cylinder, helium",
+          "count": 6
+        },
+        {
+          "name": "Gas cylinder, nitrogen",
+          "count": 4
+        },
+        {
+          "name": "Gas cylinder cage",
+          "count": 2
+        },
+        {
+          "name": "Gas cylinder trolley",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Gas store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives, stores and issues cylinders and checks the valves"
+        }
+      ],
+      "records": [
+        "Gas cylinder register",
+        "Cylinder issue card",
+        "Gas store safety check"
+      ]
+    },
+    {
+      "id": "chemical-and-reagent-store",
+      "name": "Chemical and reagent store",
+      "kind": "store",
+      "in": "Reagents, dyes, solvents and test standards from suppliers",
+      "out": "Reagents issued to the chemists on a dangerous goods record",
+      "machines": [
+        {
+          "name": "Reagent refrigerator",
+          "count": 2,
+          "basis": "design",
+          "does": "Keeps standards and enzymes at a set temperature"
+        },
+        {
+          "name": "Barcode scanner, reagents",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads reagent labels at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Flammable storage cabinet",
+          "count": 2
+        },
+        {
+          "name": "Acid and alkali storage cabinet",
+          "count": 1
+        },
+        {
+          "name": "Spill containment bund",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Spill kit",
+          "count": 2
+        },
+        {
+          "name": "Safety data sheet file",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the reagents, checks the expiry dates and issues the reagents"
+        }
+      ],
+      "records": [
+        "Reagent register",
+        "Dangerous goods register",
+        "Safety data sheet file",
+        "Spill log",
+        "Expiry date check"
+      ]
+    },
+    {
+      "id": "chemical-waste-and-effluent",
+      "name": "Chemical waste and effluent neutralisation",
+      "kind": "effluent",
+      "in": "Spent extracts, rinse water and solvent waste from the chemical and colourfastness tests",
+      "out": "Neutralised water within the limit to drain; solvent and metal waste in labelled drums for removal",
+      "machines": [
+        {
+          "name": "Neutralisation tank with dosing pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Neutralises acid and alkali waste before drain"
+        },
+        {
+          "name": "pH probe and controller",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the pH of the waste tank and doses the neutraliser"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Waste drum, labelled",
+          "count": 8
+        },
+        {
+          "name": "Spill containment bund, waste",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station, waste",
+          "count": 1
+        },
+        {
+          "name": "Waste collection bin",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Waste technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Checks the pH before drain, fills the waste log and orders the drum collection"
+        },
+        {
+          "role": "Waste helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves the drums and clears the bins"
+        }
+      ],
+      "records": [
+        "Chemical waste log",
+        "Neutralisation log",
+        "Waste collector manifest",
+        "Drain discharge record"
+      ]
+    },
+    {
+      "id": "calibration-and-instrument-maintenance",
+      "name": "Calibration and instrument maintenance",
+      "kind": "maintenance",
+      "in": "Instruments due for calibration or repair; reference standards",
+      "out": "Calibrated, serviced instruments with certificates and a service card",
+      "machines": [
+        {
+          "name": "Force calibration frame",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks the load cells of the tensile testers against a reference force"
+        },
+        {
+          "name": "Temperature calibrator",
+          "count": 2,
+          "basis": "design",
+          "does": "Checks the temperature of ovens, washers and chambers"
+        },
+        {
+          "name": "Balance calibration checker",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks the balances with reference masses"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reference mass set, class F1",
+          "count": 2
+        },
+        {
+          "name": "Length gauge set",
+          "count": 2
+        },
+        {
+          "name": "Reference thermometer, calibrated",
+          "count": 4
+        },
+        {
+          "name": "Instrument service card",
+          "count": 40
+        }
+      ],
+      "people": [
+        {
+          "role": "Calibration engineer",
+          "level": "technician",
+          "count": 1,
+          "does": "Calibrates each instrument on its due date and issues the certificate"
+        }
+      ],
+      "records": [
+        "Calibration certificate",
+        "Instrument calibration schedule",
+        "Instrument service record",
+        "Out-of-service tag"
+      ]
+    },
+    {
+      "id": "sample-retention-store",
+      "name": "Sample retention store",
+      "kind": "store",
+      "in": "Tested specimens and retained samples after the report is released",
+      "out": "Samples kept for the retention period, then disposed of on a record",
+      "machines": [
+        {
+          "name": "Retention cabinet, climate controlled",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps retained samples at a stable temperature and humidity"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Retention shelf unit",
+          "count": 12
+        },
+        {
+          "name": "Sealed sample box",
+          "count": 200
+        },
+        {
+          "name": "Retention label",
+          "count": 400
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Stores, retrieves and disposes of retained samples"
+        }
+      ],
+      "records": [
+        "Sample retention log",
+        "Sample disposal record",
+        "Retrieval request",
+        "Retention period and disposal record"
+      ]
+    },
+    {
+      "id": "report-review-and-release",
+      "name": "Report review, release and hold",
+      "kind": "quality",
+      "in": "Test results from the bench, with the instrument data and the worksheet",
+      "out": "Signed reports released to the client, or held with the reason",
+      "machines": [
+        {
+          "name": "Report workstation with laboratory information system",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the results, the limits and the instrument data for the review"
+        },
+        {
+          "name": "Report printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints the signed test report"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Review desk",
+          "count": 2
+        },
+        {
+          "name": "Hold tray",
+          "count": 2
+        },
+        {
+          "name": "Release stamp, signed",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Report reviewer",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks each result against its method, its limit and its instrument calibration"
+        },
+        {
+          "role": "Release officer",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs the report for release or holds it with the reason"
+        },
+        {
+          "role": "Report courier",
+          "level": "driver",
+          "count": 1,
+          "does": "Takes signed reports to the client's office or to the post",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Test report, signed",
+        "Hold record with reason",
+        "Release record",
+        "Correction log",
+        "Review checklist",
+        "Nonconformance register",
+        "Complaint register",
+        "Internal audit record",
+        "Report despatch record"
+      ]
+    },
+    {
+      "id": "laboratory-accounts-and-admin",
+      "name": "Laboratory accounts and billing",
+      "kind": "office",
+      "in": "Test orders, invoices and payments from clients",
+      "out": "Invoices, receipts and the monthly account to each client",
+      "machines": [
+        {
+          "name": "Accounting software workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Raises the invoices and posts the receipts"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Invoice book",
+          "count": 4
+        },
+        {
+          "name": "Filing cabinet, accounts",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Accounts clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Raises invoices and records payments from clients"
+        }
+      ],
+      "records": [
+        "Invoice",
+        "Receipt",
+        "Client account statement"
+      ]
+    },
+    {
+      "id": "laboratory-cleaning-and-welfare",
+      "name": "Laboratory cleaning, first aid and welfare",
+      "kind": "welfare",
+      "in": "Dust, spills, waste and the used gloves from every room",
+      "out": "Clean rooms and benches; first aid at hand; drinking water on every floor",
+      "machines": [
+        {
+          "name": "Industrial vacuum cleaner, HEPA",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans fibre dust from the benches and floors without blowing it back into the air"
+        },
+        {
+          "name": "Drinking water cooler",
+          "count": 2,
+          "basis": "design",
+          "does": "Gives drinking water to staff in the lab and the office"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "First-aid box",
+          "count": 2
+        },
+        {
+          "name": "Cleaning trolley",
+          "count": 2
+        },
+        {
+          "name": "Washroom soap and paper dispenser",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station, corridor",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Cleans the rooms and the washrooms and empties the non-chemical waste"
+        },
+        {
+          "role": "First aider",
+          "level": "medical",
+          "count": 1,
+          "does": "Trained in first aid; treats minor injuries and calls for help"
+        },
+        {
+          "role": "Laboratory helper, stores",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves stock, empties the waste bins and carries samples between rooms",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Cleaning schedule",
+        "First-aid box check record",
+        "Accident and injury book",
+        "Cleaning schedule, per room"
+      ]
+    }
+  ]
+}

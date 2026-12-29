@@ -1,0 +1,1433 @@
+{
+  "campus": 14,
+  "slug": "container-depot",
+  "name": "Container depot",
+  "size": "one shed with four docks, a stuffing bay, a warehouse and an open yard for about 60 containers a day (design counts per shift)",
+  "handles": [],
+  "siteStandard": false,
+  "siteStandardReason": "A private container depot is a cargo facility, not a factory. It has its own gate, weighbridge, shed, yard, office, customs and clearing-agent space, maintenance and welfare, all listed here. Its fire and safety, and its electrical supply, are listed here because the depot runs them itself.",
+  "sections": [
+    {
+      "id": "depot-gate-and-security",
+      "name": "Security gate: depot gate, security post and gate office",
+      "kind": "gate",
+      "in": "Covered vans, trailers, container trucks, drivers and clearing agents' staff at the entrance",
+      "out": "Vehicles admitted with a gate-in record; released with a gate-out record and a seal number",
+      "machines": [
+        {
+          "name": "Boom barrier, lane in",
+          "count": 1,
+          "basis": "design",
+          "does": "Raises for vehicles entering the depot"
+        },
+        {
+          "name": "Boom barrier, lane out",
+          "count": 1,
+          "basis": "design",
+          "does": "Raises for vehicles leaving the depot"
+        },
+        {
+          "name": "CCTV camera, gate and yard",
+          "count": 12,
+          "basis": "design",
+          "does": "Records each container number and seal at the gate and in the yard"
+        },
+        {
+          "name": "Number plate reader",
+          "count": 2,
+          "basis": "design",
+          "does": "Reads the truck number plate at each lane and matches it to the booking"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Gate office cabin",
+          "count": 1
+        },
+        {
+          "name": "Visitor register book",
+          "count": 2
+        },
+        {
+          "name": "Gate pass book",
+          "count": 4
+        },
+        {
+          "name": "Under-vehicle inspection mirror",
+          "count": 2
+        },
+        {
+          "name": "Torch",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        },
+        {
+          "name": "CCTV monitor wall, 2 screens",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks each gate-in and gate-out record and handles disputes at the lane"
+        },
+        {
+          "role": "Gate officer",
+          "level": "admin",
+          "count": 2,
+          "does": "Takes the booking, checks the container number and the seal, and prints the gate receipt"
+        },
+        {
+          "role": "Security guard, gate",
+          "level": "security",
+          "count": 2,
+          "does": "Controls the boom barrier and checks the driver's pass"
+        },
+        {
+          "role": "Security guard, yard",
+          "level": "security",
+          "count": 2,
+          "does": "Patrols the yard and the perimeter fence"
+        },
+        {
+          "role": "CCTV operator",
+          "level": "security",
+          "count": 2,
+          "does": "Watches the gate and yard cameras and logs each incident",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Gate-in record",
+        "Gate-out record",
+        "Gate pass",
+        "Driver and vehicle log",
+        "Seal number log",
+        "Visitor register",
+        "CCTV retention log",
+        "CCTV recording log"
+      ]
+    },
+    {
+      "id": "gate-reception",
+      "name": "Gate reception",
+      "kind": "gate",
+      "in": "Visitors, drivers, job seekers and couriers arriving at the gate",
+      "out": "Visitors with a pass and safety items, met by the person they came to see; parcels signed for",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a dated pass with the visitor's name, host and the areas allowed"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the host department to confirm and collect the visitor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting bench",
+          "count": 2
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 1
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 12
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Receives visitors, checks the appointment, issues the pass and safety kit, and gives the safety briefing for the depot"
+        },
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 1,
+          "does": "Walks visitors to the host and back to the gate"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Courier and parcel register",
+        "Induction sign-off"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and stool at the floor entrance",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "weighbridge",
+      "name": "Weighbridge and verified gross mass",
+      "kind": "receiving",
+      "in": "Loaded trucks and containers from the gate, for the weighing before stuffing or the export gross mass",
+      "out": "Weighed truck or container with a weighment slip; verified gross mass for the shipping line",
+      "machines": [
+        {
+          "name": "Weighbridge platform, 60 t",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs a loaded container truck at grade, long enough for a 40 ft chassis"
+        },
+        {
+          "name": "Weighbridge indicator and printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the gross, tare and net weight and prints the slip"
+        },
+        {
+          "name": "Weighbridge, in-motion lane",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs a truck moving at walking pace; the reference depot runs two in-motion lanes (design count, one here)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Calibration weights set",
+          "count": 1
+        },
+        {
+          "name": "Wheel chock",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Weighbridge operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Weighs each vehicle and records the weights on the slip"
+        }
+      ],
+      "records": [
+        "Weighment slip, gross, tare and net",
+        "Verified gross mass record",
+        "Weighbridge daily log",
+        "Calibration certificate"
+      ]
+    },
+    {
+      "id": "receiving-docks",
+      "name": "Receiving docks and cargo count",
+      "kind": "receiving",
+      "in": "Covered vans carrying cartons from the factories, with the packing list and the challan",
+      "out": "Cartons counted in against the packing list and placed in the shed by lot",
+      "machines": [
+        {
+          "name": "Dock leveller",
+          "count": 4,
+          "basis": "design",
+          "does": "Bridges the gap between the dock and the van floor"
+        },
+        {
+          "name": "Pallet truck, electric",
+          "count": 4,
+          "basis": "design",
+          "does": "Moves pallets from the dock to the shed lots"
+        },
+        {
+          "name": "Pallet truck, hand",
+          "count": 8,
+          "basis": "design",
+          "does": "Moves pallets within the shed"
+        },
+        {
+          "name": "Platform scale, pallet",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs each pallet for the cargo list"
+        },
+        {
+          "name": "Handheld barcode scanner",
+          "count": 4,
+          "basis": "design",
+          "does": "Reads the carton and pallet labels at the count"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pallet",
+          "count": 400
+        },
+        {
+          "name": "Dock door, roller shutter",
+          "count": 4
+        },
+        {
+          "name": "Wheel chock",
+          "count": 8
+        },
+        {
+          "name": "Cargo lashing strap",
+          "count": 100
+        },
+        {
+          "name": "Lot label",
+          "count": 500
+        }
+      ],
+      "people": [
+        {
+          "role": "Dock supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans the docks, checks the count against the packing list and signs the receipt"
+        },
+        {
+          "role": "Receiving clerk",
+          "level": "admin",
+          "count": 4,
+          "does": "Matches each cargo lot to the challan and the packing list"
+        },
+        {
+          "role": "Carton counter",
+          "level": "store",
+          "count": 4,
+          "does": "Counts the cartons at the dock and marks the damaged ones"
+        },
+        {
+          "role": "Dock loader",
+          "level": "helper",
+          "count": 12,
+          "does": "Unloads the vans and stacks the pallets in the lot"
+        }
+      ],
+      "records": [
+        "Cargo receiving note",
+        "Carton count sheet",
+        "Damaged cargo report",
+        "Packing list cross-check",
+        "Dock receipt",
+        "Lot card"
+      ]
+    },
+    {
+      "id": "customs-examination",
+      "name": "Customs examination area",
+      "kind": "inspection",
+      "in": "Lots selected for examination by customs, with the export documents",
+      "out": "Examined cartons against the bill of export, with the examination report",
+      "machines": [
+        {
+          "name": "Platform scale, examination",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs the lot under examination for the report"
+        },
+        {
+          "name": "Examination light, portable",
+          "count": 2,
+          "basis": "design",
+          "does": "Lights the carton interior for a visual check"
+        },
+        {
+          "name": "Cargo and container scanner",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans a container before the physical examination; one scanner in the reference depot"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Examination table",
+          "count": 2
+        },
+        {
+          "name": "Cutter and resealing tape",
+          "count": 4
+        },
+        {
+          "name": "Carton inspection hook",
+          "count": 4
+        },
+        {
+          "name": "Examination seal",
+          "count": 100
+        }
+      ],
+      "people": [
+        {
+          "role": "Customs officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Examines the selected lots against the export documents and approves the lot"
+        },
+        {
+          "role": "Examination helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Opens and reseals the cartons for the officer"
+        }
+      ],
+      "records": [
+        "Customs examination report",
+        "Examination seal record",
+        "Bill of export check record",
+        "Examination order"
+      ]
+    },
+    {
+      "id": "stuffing-bays",
+      "name": "Stuffing bays and container loading",
+      "kind": "despatch",
+      "in": "Palletised cartons from the shed and empty containers from the yard",
+      "out": "Stuffed, sealed containers with a stuffing list and a seal number",
+      "machines": [
+        {
+          "name": "Stuffing dock leveller",
+          "count": 2,
+          "basis": "design",
+          "does": "Bridges the gap between the bay and the container floor"
+        },
+        {
+          "name": "Pallet truck, electric",
+          "count": 2,
+          "basis": "design",
+          "does": "Moves the pallets into the container"
+        },
+        {
+          "name": "Container load scale, floor",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks the load weight of the container against the limit"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Container, 20 ft dry, ISO 668",
+          "count": 4
+        },
+        {
+          "name": "Container, 40 ft dry, ISO 668",
+          "count": 2
+        },
+        {
+          "name": "Bolt seal, high security",
+          "count": 200
+        },
+        {
+          "name": "Dunnage bag, air",
+          "count": 20
+        },
+        {
+          "name": "Cargo lashing strap",
+          "count": 100
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Stuffing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans the load plan, checks the stuffing against the packing list and signs the stuffing list"
+        },
+        {
+          "role": "Stuffer",
+          "level": "helper",
+          "count": 10,
+          "does": "Loads the cartons into the container and lashes the load"
+        },
+        {
+          "role": "Seal officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Checks the container, fixes the seal and records the seal number"
+        }
+      ],
+      "records": [
+        "Stuffing list",
+        "Container inspection checklist",
+        "Seal number record",
+        "Load plan",
+        "Lashing record",
+        "Container stuffing record"
+      ]
+    },
+    {
+      "id": "warehouse-and-cfs",
+      "name": "Warehouse and bonded store",
+      "kind": "store",
+      "in": "Cartons received from the covered vans; goods held for export or in bond",
+      "out": "Goods released to the stuffing bays or the customs cage; stock on the ledger",
+      "machines": [
+        {
+          "name": "Reach truck",
+          "count": 2,
+          "basis": "design",
+          "does": "Stacks pallets to the upper racks"
+        },
+        {
+          "name": "Forklift, 3 t",
+          "count": 4,
+          "basis": "design",
+          "does": "Moves pallets between the docks, the racks and the stuffing bays"
+        },
+        {
+          "name": "Barcode scanner, warehouse",
+          "count": 6,
+          "basis": "design",
+          "does": "Scans each pallet in and out of the racks"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pallet racking bay",
+          "count": 200,
+          "basis": "design"
+        },
+        {
+          "name": "Stock label",
+          "count": 500,
+          "basis": "design"
+        },
+        {
+          "name": "Bonded goods seal",
+          "count": 100,
+          "basis": "design"
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 6,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Warehouse supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the warehouse shift and the racking plan",
+          "basis": "design"
+        },
+        {
+          "role": "Warehouse keeper",
+          "level": "store",
+          "count": 4,
+          "does": "Keeps the stock ledger and the bonded goods register",
+          "basis": "design"
+        },
+        {
+          "role": "Forklift operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Moves pallets between the docks and the racks",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Warehouse stock ledger",
+        "Bonded goods register",
+        "Goods receipt note"
+      ]
+    },
+    {
+      "id": "cold-store",
+      "name": "Cold store for chilled goods",
+      "kind": "store",
+      "in": "Chilled and frozen goods held at set temperature",
+      "out": "Goods held at the set range; temperature logged",
+      "machines": [
+        {
+          "name": "Cold room chiller",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the chilled goods at the set temperature"
+        },
+        {
+          "name": "Reefer monitoring unit",
+          "count": 2,
+          "basis": "design",
+          "does": "Logs the temperature of the cold rooms and the reefers"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Temperature data logger",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Cold room door alarm",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Cold store keeper",
+          "level": "store",
+          "count": 2,
+          "does": "Keeps the cold rooms at the set range and logs the temperature",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Cold room temperature log",
+        "Chilled goods release record"
+      ]
+    },
+    {
+      "id": "container-yard",
+      "name": "Container yard, handling equipment and reefer points",
+      "kind": "despatch",
+      "in": "Containers from the stuffing bays, the gate and the port trucks",
+      "out": "Containers stacked by booking and moved to the port truck or the trailer",
+      "machines": [
+        {
+          "name": "Reach stacker",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts a container from the ground and stacks it up to three high"
+        },
+        {
+          "name": "Empty container handler",
+          "count": 1,
+          "basis": "design",
+          "does": "Stacks empty containers in the yard"
+        },
+        {
+          "name": "Forklift, 5 t",
+          "count": 3,
+          "basis": "design",
+          "does": "Lifts pallets and small loads to the bay and the yard"
+        },
+        {
+          "name": "Terminal tractor",
+          "count": 2,
+          "basis": "design",
+          "does": "Pulls a chassis trailer between the stack and the gate"
+        },
+        {
+          "name": "Chassis trailer",
+          "count": 2,
+          "basis": "design",
+          "does": "Carries a container on the road to the port"
+        },
+        {
+          "name": "Reefer plug point, 380 V (only where reefer cargo is taken)",
+          "count": 2,
+          "basis": "design",
+          "does": "Powers a refrigerated container on the stack"
+        },
+        {
+          "name": "Yard light tower",
+          "count": 4,
+          "basis": "design",
+          "does": "Lights the stack at night"
+        },
+        {
+          "name": "Reefer plug point, 380 V",
+          "count": 12,
+          "basis": "design",
+          "does": "Powers the refrigerated containers that stand in the yard; the reference depot has 96 (design count for this depot)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Container stack slot marker",
+          "count": 300
+        },
+        {
+          "name": "Yard marking board",
+          "count": 4
+        },
+        {
+          "name": "Wheel chock",
+          "count": 8
+        },
+        {
+          "name": "Spreader, twist-lock",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 6
+        },
+        {
+          "name": "Fire hydrant post, yard",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Yard supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans the stack, moves the containers to the booked slot and checks the handling log"
+        },
+        {
+          "role": "Reach stacker operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Operates the reach stacker and lifts the containers to the stack"
+        },
+        {
+          "role": "Forklift operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Moves pallets and the cargo from the docks to the yard"
+        },
+        {
+          "role": "Yard driver, terminal tractor",
+          "level": "driver",
+          "count": 2,
+          "does": "Drives the terminal tractor and the chassis trailer to the port"
+        },
+        {
+          "role": "Yard helper, lashing",
+          "level": "helper",
+          "count": 4,
+          "does": "Fixes the twist-locks and the lashing on the trailer"
+        }
+      ],
+      "records": [
+        "Yard stack plan",
+        "Container move log",
+        "Reach stacker log",
+        "Reefer plug log",
+        "Trailer dispatch record",
+        "Container damage report",
+        "Reefer temperature log",
+        "Yard stack and slot record"
+      ]
+    },
+    {
+      "id": "truck-parking-and-holding-lane",
+      "name": "Truck parking and holding lane",
+      "kind": "transport",
+      "in": "Covered vans and trucks waiting to enter or after leaving the yard",
+      "out": "Trucks parked in order and called to the gate",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Parking bay, marked",
+          "count": 40,
+          "basis": "design"
+        },
+        {
+          "name": "Holding lane barrier",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Truck call board",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Parking sign",
+          "count": 6,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Parking marshal",
+          "level": "security",
+          "count": 2,
+          "does": "Directs the trucks into the bays and calls them to the gate",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Truck entry and exit log",
+        "Truck queue log"
+      ]
+    },
+    {
+      "id": "depot-office",
+      "name": "Depot office and operations",
+      "kind": "office",
+      "in": "Bookings, container release orders, bills of export and invoices from the clearing agents and the shipping lines",
+      "out": "Container release, delivery orders, invoices and the depot's operational reports",
+      "machines": [
+        {
+          "name": "Depot management system workstation",
+          "count": 4,
+          "basis": "design",
+          "does": "Holds the booking, the container position and the release order"
+        },
+        {
+          "name": "Printer, A4 and label",
+          "count": 2,
+          "basis": "design",
+          "does": "Prints the gate receipt, the stuffing list and the container label"
+        },
+        {
+          "name": "Scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans the bill of export and the packing list"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Document shelf",
+          "count": 6
+        },
+        {
+          "name": "Filing cabinet",
+          "count": 4
+        },
+        {
+          "name": "Office meeting table",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Depot manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the depot, the shipping line contracts and the safety of the yard"
+        },
+        {
+          "role": "Operations officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Plans the stuffing, the stack and the trucks each day"
+        },
+        {
+          "role": "Documentation officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Checks the bill of export, the packing list and the release order"
+        },
+        {
+          "role": "Depot admin clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Keeps the files, the invoices and the orders for the day"
+        },
+        {
+          "role": "IT technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the depot system, the scanners and the gate cameras working",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Container release order",
+        "Delivery order",
+        "Booking record",
+        "Depot invoice",
+        "Daily operations report",
+        "Shipped-on-board copy",
+        "Depot management system audit trail"
+      ]
+    },
+    {
+      "id": "clearing-agents-office",
+      "name": "Customs clearing agents' desks",
+      "kind": "office",
+      "in": "Export documents from the factories: bill of export, EXP form, commercial invoice, packing list and certificate of origin",
+      "out": "A complete export document set, submitted to customs and the shipping line",
+      "machines": [
+        {
+          "name": "Clearing agent workstation",
+          "count": 4,
+          "basis": "design",
+          "does": "Files the bill of export online and tracks the customs step"
+        },
+        {
+          "name": "Document scanner",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans the signed documents for the customs file"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Clearing agent desk",
+          "count": 4
+        },
+        {
+          "name": "Customs document folder",
+          "count": 60
+        }
+      ],
+      "people": [
+        {
+          "role": "Clearing agent",
+          "level": "officer",
+          "count": 2,
+          "does": "Files the bill of export, lodges the supporting documents and follows the customs release"
+        },
+        {
+          "role": "Declaration clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Prepares the export documents from the factory's set and checks the numbers"
+        }
+      ],
+      "records": [
+        "Bill of export copy",
+        "EXP form copy",
+        "Commercial invoice copy",
+        "Packing list copy",
+        "Certificate of origin copy",
+        "Customs release order",
+        "Document checklist"
+      ]
+    },
+    {
+      "id": "equipment-workshop",
+      "name": "Handling equipment workshop",
+      "kind": "maintenance",
+      "in": "Reach stackers, forklifts, tractors and trailers needing repair or service",
+      "out": "Serviced, tested and returned equipment, with a service card",
+      "machines": [
+        {
+          "name": "Hydraulic jack, workshop",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts a reach stacker or forklift for under-body work"
+        },
+        {
+          "name": "Tyre changer",
+          "count": 1,
+          "basis": "design",
+          "does": "Changes and inflates the large truck and forklift tyres"
+        },
+        {
+          "name": "Welding set, arc",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs the frame, the boom and the trailer deck"
+        },
+        {
+          "name": "Air compressor",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies air for the workshop tools and the tyre inflator"
+        },
+        {
+          "name": "Grease gun pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Lubricates the pins and the bearings of the handling equipment"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Chain block",
+          "count": 2
+        },
+        {
+          "name": "Tool cabinet",
+          "count": 2
+        },
+        {
+          "name": "Service card",
+          "count": 60
+        },
+        {
+          "name": "Oil drain tray",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Workshop supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns the service jobs and signs the equipment back to the yard"
+        },
+        {
+          "role": "Equipment mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Services, repairs and tests the handling equipment"
+        }
+      ],
+      "records": [
+        "Equipment service card",
+        "Equipment breakdown report",
+        "Hydraulic test record",
+        "Lifting equipment inspection record",
+        "Handling equipment inspection record"
+      ]
+    },
+    {
+      "id": "container-repair-bay",
+      "name": "Container repair bay",
+      "kind": "maintenance",
+      "in": "Damaged containers from the yard, and the empties before stuffing",
+      "out": "Repaired containers that pass the inspection; repair record",
+      "machines": [
+        {
+          "name": "Welding set, container repair",
+          "count": 2,
+          "basis": "design",
+          "does": "Welds the container panels and floor cross-members"
+        },
+        {
+          "name": "Pressure washer, container",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans the inside of containers before the cargo"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Container repair kit",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Container floor board",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Paint and sealant, container",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Container repair technician",
+          "level": "technician",
+          "count": 3,
+          "does": "Repairs and tests the containers and fills the repair record",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Container inspection report",
+        "Container repair record"
+      ]
+    },
+    {
+      "id": "fuel-and-spares-store",
+      "name": "Fuel and spares store",
+      "kind": "store",
+      "in": "Diesel from the bulk tank; spare parts for the handling equipment",
+      "out": "Diesel issued to each machine on a fuel card; spares issued against a service card",
+      "machines": [
+        {
+          "name": "Fuel dispensing pump, diesel",
+          "count": 1,
+          "basis": "design",
+          "does": "Issues diesel from the bulk tank with a meter"
+        },
+        {
+          "name": "Barcode scanner, spares",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the spare part number at issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Diesel bulk tank, bunded",
+          "count": 1
+        },
+        {
+          "name": "Spare parts bin",
+          "count": 60
+        },
+        {
+          "name": "Spill kit",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Spares store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the spares, issues them against the service card and checks the minimum stock"
+        },
+        {
+          "role": "Fuel attendant",
+          "level": "helper",
+          "count": 1,
+          "does": "Fills the equipment from the pump and records each issue"
+        }
+      ],
+      "records": [
+        "Fuel issue card",
+        "Spares issue slip",
+        "Bulk diesel delivery record",
+        "Minimum stock report"
+      ]
+    },
+    {
+      "id": "depot-fire-and-safety",
+      "name": "Fire and safety in the depot",
+      "kind": "safety",
+      "in": "Fire and smoke in the shed, the office and the yard; hazards on the stack",
+      "out": "Fire fought at source; people and vehicles moved to the assembly point; hazards logged",
+      "machines": [
+        {
+          "name": "Fire alarm control panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Receives detector and call point signals and sounds the alarm"
+        },
+        {
+          "name": "Smoke detector, shed",
+          "count": 40,
+          "basis": "design",
+          "does": "Detects smoke in the shed ceiling"
+        },
+        {
+          "name": "Fire pump, electric",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps the yard hydrant ring at set pressure"
+        },
+        {
+          "name": "Fire pump, diesel",
+          "count": 1,
+          "basis": "design",
+          "does": "Backup for the fire ring when mains power is off"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fire extinguisher, dry powder, 6 kg",
+          "count": 20
+        },
+        {
+          "name": "Fire extinguisher, CO2, 5 kg",
+          "count": 8
+        },
+        {
+          "name": "Fire hose reel",
+          "count": 8
+        },
+        {
+          "name": "Hydrant post",
+          "count": 4
+        },
+        {
+          "name": "Manual call point",
+          "count": 10
+        },
+        {
+          "name": "Exit sign, illuminated",
+          "count": 20
+        },
+        {
+          "name": "Assembly point sign",
+          "count": 2
+        },
+        {
+          "name": "Fire blanket",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Depot safety officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Keeps the risk assessment, the permits and the safety record"
+        },
+        {
+          "role": "Fire warden",
+          "level": "supervisor",
+          "count": 2,
+          "does": "Checks each shift that the exits and the ring are clear and runs the drill"
+        }
+      ],
+      "records": [
+        "Fire drill record",
+        "Fire pump weekly test record",
+        "Permit to work",
+        "Hazard register",
+        "Safety inspection record",
+        "Accident and incident book"
+      ]
+    },
+    {
+      "id": "depot-electrical-supply",
+      "name": "Depot electrical supply and lighting",
+      "kind": "utilities",
+      "in": "Incoming electricity from the grid, and diesel standby",
+      "out": "Power to the shed, the office, the gate, the reefer points and the yard lighting",
+      "machines": [
+        {
+          "name": "Distribution transformer, 11 kV to 400 V",
+          "count": 1,
+          "basis": "design",
+          "does": "Steps the grid supply down to the depot voltage"
+        },
+        {
+          "name": "Low-voltage main switchboard",
+          "count": 1,
+          "basis": "design",
+          "does": "Distributes 400 V to the shed, office, gate and yard"
+        },
+        {
+          "name": "Standby generator set, diesel, 500 kVA",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies the gate, the office and the reefer points on a grid failure"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Insulating mat",
+          "count": 2
+        },
+        {
+          "name": "Electrical gloves, insulated",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Depot electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the supply, the switchboard and the lights working"
+        }
+      ],
+      "records": [
+        "Switching log",
+        "Generator run log",
+        "Electrical permit to work",
+        "Insulation resistance record"
+      ]
+    },
+    {
+      "id": "depot-welfare-and-cleaning",
+      "name": "Depot welfare, first aid and cleaning",
+      "kind": "welfare",
+      "in": "Staff and drivers at breaks; waste from the shed, the office and the yard",
+      "out": "Drinking water, washrooms, first aid and clean floors and yard",
+      "machines": [
+        {
+          "name": "Drinking water cooler",
+          "count": 3,
+          "basis": "design",
+          "does": "Gives drinking water to the shed, the gate and the office"
+        },
+        {
+          "name": "Industrial vacuum cleaner",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans the office floor and the shed dust"
+        },
+        {
+          "name": "Pressure washer",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans the yard and the dock floor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "First-aid box",
+          "count": 4
+        },
+        {
+          "name": "Drivers' rest room, bench",
+          "count": 2
+        },
+        {
+          "name": "Washroom, staff",
+          "count": 4
+        },
+        {
+          "name": "Waste bin, yard",
+          "count": 10
+        },
+        {
+          "name": "Broom",
+          "count": 10
+        },
+        {
+          "name": "Prayer mat",
+          "count": 20,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "First aider",
+          "level": "medical",
+          "count": 1,
+          "does": "Treats minor injuries on the docks and in the yard and calls the hospital when needed"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 3,
+          "does": "Cleans the shed, the office, the washrooms and empties the bins"
+        },
+        {
+          "role": "Prayer room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the prayer area and the ablution room clean",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "First-aid box check record",
+        "Cleaning schedule",
+        "Accident and injury book",
+        "Welfare room cleaning record"
+      ]
+    },
+    {
+      "id": "depot-it-and-server-room",
+      "name": "Depot IT and server room",
+      "kind": "office",
+      "in": "Gate, customs and yard data from the scanners and the cameras",
+      "out": "Stored records with an audit trail; backups",
+      "machines": [
+        {
+          "name": "Server rack, depot system",
+          "count": 1,
+          "basis": "design",
+          "does": "Runs the depot system and the gate integration"
+        },
+        {
+          "name": "Uninterruptible power supply, server",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps the system running through a mains dip"
+        },
+        {
+          "name": "Network switch, managed",
+          "count": 2,
+          "basis": "design",
+          "does": "Connects the gate, the office and the yard"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Backup tape or disk unit",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Cable tray",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Depot network technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Looks after the servers, the network and the scanners",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Backup restore test record",
+        "System access review"
+      ]
+    }
+  ]
+}

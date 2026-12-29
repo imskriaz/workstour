@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<!-- The mark and name together, on a clear ground. ?dark sets it for dark grounds. -->
+<head>
+  <meta charset="utf-8" />
+  <title>Works Tour: logo</title>
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    @page { size: 1600px 420px; margin: 0; }
+    html, body { background: transparent; }
+    body { width: 1600px; height: 420px; display: flex; align-items: center; justify-content: center; }
+    .lockup { font-size: 196px; color: var(--teal); }
+    .dark .lockup { color: var(--cream); }
+    .lockup .open, .dark .lockup .tile { display: none; }
+    .dark .lockup .open { display: block; width: 1.5em; height: 1.265em; }
+  </style>
+</head>
+<body>
+  <div class="lockup"><img class="tile" src="logo/mark.svg" alt="" /><img class="open" src="logo/mark-open.svg" alt="" /><span>Works Tour</span></div>
+  <script>document.body.classList.toggle("dark", location.hash === "#dark");</script>
+</body>
+</html>

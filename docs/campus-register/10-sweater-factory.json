@@ -1,0 +1,1269 @@
+{
+  "campus": 10,
+  "slug": "sweater-factory",
+  "name": "Sweater factory",
+  "size": "60 flat-knitting machines (50 plain, 10 jacquard), 4 collar and placket knitting machines and 40 dial linking machines; counts per shift (design values)",
+  "handles": [
+    "yarn",
+    "garments",
+    "chemicals"
+  ],
+  "sections": [
+    {
+      "id": "yarn-receiving",
+      "name": "Yarn receiving and inspection",
+      "kind": "receiving",
+      "in": "Yarn hanks, cones and cheeses by covered van or truck",
+      "out": "Lots to the yarn store with a test sample",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Pallet truck",
+          "count": 3
+        },
+        {
+          "name": "Cone scale",
+          "count": 2
+        },
+        {
+          "name": "Sampling bench",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives lots against the purchase order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Unloads and counts yarn"
+        },
+        {
+          "role": "Yarn inspector",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks lot, shade and packing before a lot is accepted"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Yarn lot card",
+        "Yarn sample request"
+      ]
+    },
+    {
+      "id": "yarn-testing",
+      "name": "Yarn testing",
+      "kind": "laboratory",
+      "in": "Yarn samples from each lot",
+      "out": "Test report that releases or holds the lot",
+      "machines": [
+        {
+          "name": "Yarn count balance (wrap reel)",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds a set length and weighs it to read the count"
+        },
+        {
+          "name": "Yarn strength tester (tensile)",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a yarn length to read strength and elongation"
+        },
+        {
+          "name": "Yarn twist tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts twist turns per metre"
+        },
+        {
+          "name": "Conditioning cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds samples at 20 °C and 65% RH before testing (ISO 139)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Lot sample bin",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the count, strength and twist tests"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Prepares and labels samples"
+        },
+        {
+          "role": "Lab in-charge",
+          "level": "officer",
+          "count": 1,
+          "does": "Signs the test report and approves the lot"
+        }
+      ],
+      "records": [
+        "Yarn test report (count, strength, CV%)",
+        "Lot approval slip",
+        "Conditioning log"
+      ]
+    },
+    {
+      "id": "yarn-winding",
+      "name": "Yarn winding",
+      "kind": "preparation",
+      "in": "Hanks and cones from the store",
+      "out": "Knitting cones with yarn clearer checks",
+      "machines": [
+        {
+          "name": "Cone winder, electronic",
+          "count": 4,
+          "basis": "design",
+          "does": "Winds yarn from hank or cone onto knitting cones with a yarn clearer"
+        },
+        {
+          "name": "Hank winder (swift)",
+          "count": 1,
+          "basis": "design",
+          "does": "Unwinds hanks onto a swift before winding"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 10
+        },
+        {
+          "name": "Cone trolley",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Winding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns lots and checks cone weight"
+        },
+        {
+          "role": "Winder operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs and watches the winders"
+        },
+        {
+          "role": "Winding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads hanks and moves cones"
+        }
+      ],
+      "records": [
+        "Winding report",
+        "Cone lot tag"
+      ]
+    },
+    {
+      "id": "yarn-store",
+      "name": "Yarn store and cone issue",
+      "kind": "store",
+      "in": "Yarn lots released by testing",
+      "out": "Cones issued by lot to the flat knitting machines",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Yarn rack, cone and cheese",
+          "count": 20
+        },
+        {
+          "name": "Cone trolley",
+          "count": 6
+        },
+        {
+          "name": "Yarn lot bin",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues cones by knitting order and lot"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves cones to the knitting floor"
+        }
+      ],
+      "records": [
+        "Yarn stock ledger",
+        "Cone issue slip",
+        "Lot tag"
+      ]
+    },
+    {
+      "id": "flat-knitting",
+      "name": "Flat knitting floor",
+      "kind": "production",
+      "in": "Cones on the creels",
+      "out": "Knitted panels in bins, shaped to the size card",
+      "machines": [
+        {
+          "name": "Computerised flat-knitting machine (plain)",
+          "count": 50,
+          "basis": "design",
+          "does": "Knits shaped panels from a programme; the carriage travels the needle bed (gauge not sourced)"
+        },
+        {
+          "name": "Computerised jacquard flat-knitting machine",
+          "count": 10,
+          "basis": "design",
+          "does": "Knits patterned panels in two-colour jacquard from a stitch file"
+        },
+        {
+          "name": "Collar and placket knitting machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Knits collars, plackets and belts on a small flat machine"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cone creel",
+          "count": 60
+        },
+        {
+          "name": "Yarn feeder set",
+          "count": 60
+        },
+        {
+          "name": "Panel bin",
+          "count": 60
+        }
+      ],
+      "people": [
+        {
+          "role": "Flat knitting supervisor",
+          "level": "supervisor",
+          "count": 3,
+          "does": "Covers about 20 machines each and signs output"
+        },
+        {
+          "role": "Flat knitting operator",
+          "level": "operator",
+          "count": 30,
+          "does": "Loads programmes, clears yarn faults and changes cones on two machines"
+        },
+        {
+          "role": "Flat knitting programmer",
+          "level": "technician",
+          "count": 2,
+          "does": "Loads and tests knitting programmes"
+        },
+        {
+          "role": "Knitting helper",
+          "level": "helper",
+          "count": 6,
+          "does": "Changes cones and carries panels"
+        }
+      ],
+      "records": [
+        "Knitting production report (hourly)",
+        "Programme record",
+        "Panel count per machine",
+        "Machine stop log"
+      ]
+    },
+    {
+      "id": "panel-inspection",
+      "name": "Panel inspection",
+      "kind": "inspection",
+      "in": "Knitted panels from the bins",
+      "out": "Panels passed or held against the card",
+      "machines": [
+        {
+          "name": "Panel inspection frame, lit",
+          "count": 4,
+          "basis": "design",
+          "does": "Lays a panel flat over light to check holes, drop stitches and shape"
+        },
+        {
+          "name": "Electronic panel scale",
+          "count": 4,
+          "basis": "design",
+          "does": "Weighs each panel and checks it against the card"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Panel tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Panel quality supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the tolerance for each style"
+        },
+        {
+          "role": "Panel inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Checks each panel against the card and weight"
+        }
+      ],
+      "records": [
+        "Panel inspection report",
+        "Panel weight record",
+        "Hold tag"
+      ]
+    },
+    {
+      "id": "needle-store",
+      "name": "Knitting needle store",
+      "kind": "store",
+      "in": "Needles from the supplier",
+      "out": "Needles issued to the flat machines, broken needles logged",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Needle and sinker cabinet",
+          "count": 4
+        },
+        {
+          "name": "Broken-needle control box",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Needle store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues needles and sinkers against each machine list"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Collects used needles"
+        }
+      ],
+      "records": [
+        "Needle issue slip",
+        "Broken-needle log",
+        "Needle count sheet"
+      ]
+    },
+    {
+      "id": "linking",
+      "name": "Dial linking",
+      "kind": "production",
+      "in": "Knitted panels in bins",
+      "out": "Linked sweater bodies",
+      "machines": [
+        {
+          "name": "Dial linking machine",
+          "count": 40,
+          "basis": "design",
+          "does": "Joins panels by placing loops on the dial points; a dial turns and points take the loops"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Linking point card",
+          "count": 40
+        },
+        {
+          "name": "Panel trolley",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Linking supervisor",
+          "level": "supervisor",
+          "count": 2,
+          "does": "Covers 20 linkers each and checks the seam"
+        },
+        {
+          "role": "Linker",
+          "level": "operator",
+          "count": 40,
+          "does": "Places loops on the dial points for each panel"
+        },
+        {
+          "role": "Linking helper",
+          "level": "helper",
+          "count": 8,
+          "does": "Brings panels and takes linked bodies away"
+        }
+      ],
+      "records": [
+        "Linking production report",
+        "Loop count record"
+      ]
+    },
+    {
+      "id": "trimming-mending",
+      "name": "Trimming and mending",
+      "kind": "finishing",
+      "in": "Linked bodies",
+      "out": "Trimmed and mended bodies",
+      "machines": [
+        {
+          "name": "Sweater trimming machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Trims loose yarn ends and tidies the seam"
+        },
+        {
+          "name": "Light checking machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Holds each linked sweater under light to find holes, drop stitches and seam faults"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Mending table",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Trimming supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns bodies and checks the mend"
+        },
+        {
+          "role": "Mending operator",
+          "level": "operator",
+          "count": 10,
+          "does": "Mends dropped stitches by hand with a needle"
+        },
+        {
+          "role": "Trimming helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves bodies between tables"
+        }
+      ],
+      "records": [
+        "Mending record",
+        "Trimming report"
+      ]
+    },
+    {
+      "id": "sweater-washing",
+      "name": "Sweater washing and drying",
+      "kind": "finishing",
+      "in": "Mended and trimmed sweaters in lots",
+      "out": "Washed, softened and dried sweaters",
+      "machines": [
+        {
+          "name": "Sweater washer, front-loading",
+          "count": 3,
+          "basis": "design",
+          "does": "Washes knitted garments in a mild softener at low speed"
+        },
+        {
+          "name": "Sweater hydro-extractor",
+          "count": 1,
+          "basis": "design",
+          "does": "Spins water out of washed sweaters"
+        },
+        {
+          "name": "Sweater tumble dryer",
+          "count": 3,
+          "basis": "design",
+          "does": "Dries sweaters at low heat"
+        },
+        {
+          "name": "Softener dosing unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Doses softener by weight"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Wash lot trolley",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Wash supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs each lot and the recipe"
+        },
+        {
+          "role": "Washer operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the washers and checks the recipe"
+        },
+        {
+          "role": "Dryer operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the dryers and checks shrinkage"
+        },
+        {
+          "role": "Wash helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Loads and unloads lots"
+        },
+        {
+          "role": "Wash technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets the wash recipe and keeps the machines"
+        }
+      ],
+      "records": [
+        "Wash batch card",
+        "Washer cycle log",
+        "Dryer cycle log"
+      ]
+    },
+    {
+      "id": "pressing",
+      "name": "Pressing and steam forming",
+      "kind": "finishing",
+      "in": "Dried sweaters",
+      "out": "Pressed sweaters to the size card",
+      "machines": [
+        {
+          "name": "Steam pressing table",
+          "count": 8,
+          "basis": "design",
+          "does": "Presses folded sweaters with steam"
+        },
+        {
+          "name": "Steam sweater form",
+          "count": 8,
+          "basis": "design",
+          "does": "Sets the shape on a form with steam"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Hanger rail",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Pressing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the pressing floor and signs output"
+        },
+        {
+          "role": "Presser",
+          "level": "operator",
+          "count": 8,
+          "does": "Presses and sets forms"
+        },
+        {
+          "role": "Pressing helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Carries sweaters"
+        }
+      ],
+      "records": [
+        "Pressing log"
+      ]
+    },
+    {
+      "id": "measuring",
+      "name": "Measurement",
+      "kind": "quality",
+      "in": "Pressed sweaters",
+      "out": "Measured sweaters to the size chart",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Size chart measuring board",
+          "count": 8
+        },
+        {
+          "name": "Measuring table",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Measurement supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the size tolerance"
+        },
+        {
+          "role": "Measurement checker",
+          "level": "quality",
+          "count": 4,
+          "does": "Measures each sweater to the size chart"
+        }
+      ],
+      "records": [
+        "Measurement report"
+      ]
+    },
+    {
+      "id": "labelling-finishing",
+      "name": "Labelling and finishing line",
+      "kind": "finishing",
+      "in": "Measured sweaters",
+      "out": "Labelled, detected and bagged sweaters",
+      "machines": [
+        {
+          "name": "Labelling sewing head",
+          "count": 4,
+          "basis": "design",
+          "does": "Sews neck, size and care labels"
+        },
+        {
+          "name": "Metal detector (conveyor)",
+          "count": 1,
+          "basis": "design",
+          "does": "Detects needles in each sweater and rejects the piece"
+        },
+        {
+          "name": "Poly-bag sealer",
+          "count": 1,
+          "basis": "design",
+          "does": "Seals sweaters in poly bags"
+        },
+        {
+          "name": "Button attaching machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Attaches buttons to the front band"
+        },
+        {
+          "name": "Zipper attaching machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Sews a zip into the front opening of cardigans"
+        },
+        {
+          "name": "Buttonhole machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Makes buttonholes on cardigan bands"
+        },
+        {
+          "name": "Spot gun booth",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes stains with a spot gun in an enclosed booth"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Folding table",
+          "count": 4
+        },
+        {
+          "name": "Reject bin",
+          "count": 1
+        },
+        {
+          "name": "Hang-tag gun",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Labelling supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks labels against the style"
+        },
+        {
+          "role": "Labeller",
+          "level": "operator",
+          "count": 4,
+          "does": "Sews labels onto each sweater"
+        },
+        {
+          "role": "Metal detector operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the detector and logs rejects"
+        },
+        {
+          "role": "Folder",
+          "level": "helper",
+          "count": 4,
+          "does": "Folds and bags sweaters"
+        }
+      ],
+      "records": [
+        "Labelling record",
+        "Metal detection log"
+      ]
+    },
+    {
+      "id": "final-inspection",
+      "name": "Final inspection",
+      "kind": "quality",
+      "in": "Labelled sweaters",
+      "out": "Released lots with AQL result",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Final inspection table with light",
+          "count": 4
+        },
+        {
+          "name": "Shade light box (garment)",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Final quality supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the lot release"
+        },
+        {
+          "role": "Final quality inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Draws the AQL sample and checks it"
+        },
+        {
+          "role": "Final quality auditor",
+          "level": "quality",
+          "count": 1,
+          "does": "Audits the AQL result and the lot release note"
+        }
+      ],
+      "records": [
+        "Final inspection report (AQL)",
+        "Sample card",
+        "Lot release note"
+      ]
+    },
+    {
+      "id": "packing",
+      "name": "Packing and carton erecting",
+      "kind": "finishing",
+      "in": "Bagged sweaters in assortments",
+      "out": "Packed cartons with packing list",
+      "machines": [
+        {
+          "name": "Carton erector",
+          "count": 1,
+          "basis": "design",
+          "does": "Forms flat cartons into boxes"
+        },
+        {
+          "name": "Carton sealer",
+          "count": 1,
+          "basis": "design",
+          "does": "Seals carton flaps with tape"
+        },
+        {
+          "name": "Carton weighing scale",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs each carton against the packing list"
+        },
+        {
+          "name": "Carton strapping machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Straps cartons and pallets for transit"
+        },
+        {
+          "name": "Barcode label printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints the carton label and the size and colour barcode"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the ratio and the packing list"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the carton line"
+        },
+        {
+          "role": "Packer",
+          "level": "helper",
+          "count": 4,
+          "does": "Packs sweaters into cartons by ratio"
+        }
+      ],
+      "records": [
+        "Packing list",
+        "Carton mark and label",
+        "Carton weight record"
+      ]
+    },
+    {
+      "id": "carton-store",
+      "name": "Carton store",
+      "kind": "store",
+      "in": "Flat cartons from the supplier",
+      "out": "Flat cartons to packing",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Flat carton stack",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Carton store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps cartons by size"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves cartons"
+        }
+      ],
+      "records": [
+        "Carton stock ledger",
+        "Carton issue note"
+      ]
+    },
+    {
+      "id": "finished-goods-warehouse",
+      "name": "Finished goods warehouse",
+      "kind": "store",
+      "in": "Packed cartons from packing",
+      "out": "Cartons on pallets to despatch",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Pallet rack",
+          "count": 24
+        },
+        {
+          "name": "Pallet truck",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished goods store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps cartons by order and lot"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves pallets"
+        }
+      ],
+      "records": [
+        "Finished goods stock ledger",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "loading-bay",
+      "name": "Loading bay",
+      "kind": "despatch",
+      "in": "Pallets from the warehouse",
+      "out": "Covered vans with export cartons",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Loading ramp",
+          "count": 2
+        },
+        {
+          "name": "Van lashing kit",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the loading and the challan"
+        },
+        {
+          "role": "Despatch clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Writes the challan and the export carton count"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads pallets onto vans"
+        }
+      ],
+      "records": [
+        "Challan",
+        "Export carton count sheet"
+      ]
+    },
+    {
+      "id": "wash-chemical-store",
+      "name": "Wash chemical store",
+      "kind": "store",
+      "in": "Softeners and wash chemicals by road",
+      "out": "Chemicals issued to the dosing unit",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Chemical rack, drum",
+          "count": 6
+        },
+        {
+          "name": "Chemical spill bund",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Bunded chemical cabinet",
+          "count": 2
+        },
+        {
+          "name": "Safety data sheet folder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives and issues chemicals against a voucher"
+        }
+      ],
+      "records": [
+        "Chemical stock register",
+        "Chemical issue voucher",
+        "Safety data sheet register"
+      ]
+    },
+    {
+      "id": "wash-effluent",
+      "name": "Wash effluent neutralisation",
+      "kind": "effluent",
+      "in": "Softener and wash effluent from the washers",
+      "out": "Neutralised effluent to the site plant",
+      "machines": [
+        {
+          "name": "Effluent neutralising tank and dosing pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Neutralises wash effluent before discharge to the site plant"
+        },
+        {
+          "name": "Effluent pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH at the discharge point"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Effluent holding tank",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Effluent in-charge",
+          "level": "officer",
+          "count": 1,
+          "does": "Signs the discharge log and handles breaches"
+        },
+        {
+          "role": "Effluent operator",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the neutraliser on each shift"
+        }
+      ],
+      "records": [
+        "Effluent pH log",
+        "Effluent discharge log"
+      ]
+    },
+    {
+      "id": "knitting-maintenance",
+      "name": "Knitting and linking maintenance",
+      "kind": "maintenance",
+      "in": "Machines reported with a fault",
+      "out": "Machines back on the floor",
+      "machines": [
+        {
+          "name": "Flat-knit needle bed service bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs needle beds and carriages"
+        },
+        {
+          "name": "Linking machine service bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs dial points and linking heads"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts cabinet",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Knitting mechanic",
+          "level": "technician",
+          "count": 4,
+          "does": "Repairs flat knitting machines, one per shift zone"
+        },
+        {
+          "role": "Linking mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs linking machines"
+        },
+        {
+          "role": "Mechanic helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Fetches parts and holds machine parts"
+        },
+        {
+          "role": "Knitting electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs drives, feeder motors and panels on the knitting floor"
+        }
+      ],
+      "records": [
+        "Knitting breakdown log",
+        "Preventive maintenance schedule",
+        "Spare part issue slip"
+      ]
+    },
+    {
+      "id": "sample-room",
+      "name": "Sample room",
+      "kind": "sample",
+      "in": "Approved style, tech pack and size card",
+      "out": "Sample sweaters for approval",
+      "machines": [
+        {
+          "name": "Sample flat-knitting machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Knits sample sweaters and panels"
+        },
+        {
+          "name": "Sample linking machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Links sample panels"
+        },
+        {
+          "name": "Sample sweater washer",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes sample sweaters to the recipe"
+        },
+        {
+          "name": "CAD knit design station",
+          "count": 2,
+          "basis": "design",
+          "does": "Designs knit programmes and stitch charts"
+        },
+        {
+          "name": "Pattern plotter (A0)",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints full-size pattern pieces"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample cutting table",
+          "count": 1
+        },
+        {
+          "name": "Pattern storage cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the sample room and signs each sample"
+        },
+        {
+          "role": "Pattern master",
+          "level": "officer",
+          "count": 1,
+          "does": "Drafts and grades size charts"
+        },
+        {
+          "role": "Sample knitter",
+          "level": "operator",
+          "count": 2,
+          "does": "Knits and links samples"
+        },
+        {
+          "role": "CAD technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the knit design software"
+        },
+        {
+          "role": "Sample helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fits and finishes samples"
+        }
+      ],
+      "records": [
+        "Sample request",
+        "Sample approval record",
+        "Programme card",
+        "Tech pack"
+      ]
+    },
+    {
+      "id": "merchandising",
+      "name": "Merchandising",
+      "kind": "planning",
+      "in": "Buyer purchase orders and tech packs",
+      "out": "Approved orders for production planning",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Buyer order file",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Production manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Signs off orders against capacity"
+        },
+        {
+          "role": "Merchandiser",
+          "level": "officer",
+          "count": 3,
+          "does": "Holds each buyer's order, shipment dates and approvals"
+        }
+      ],
+      "records": [
+        "Buyer purchase order record",
+        "Order sheet",
+        "Tech pack"
+      ]
+    },
+    {
+      "id": "production-planning",
+      "name": "Production planning and work study",
+      "kind": "planning",
+      "in": "Approved orders",
+      "out": "Line loading, daily targets and standard minute values",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Planning board",
+          "count": 2
+        },
+        {
+          "name": "Stopwatch timing device",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Production planning officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Loads machines and sets daily targets"
+        },
+        {
+          "role": "Work study officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Times operations and sets standard minute values"
+        },
+        {
+          "role": "Industrial engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Sets the line layout and balances the operations on each line"
+        }
+      ],
+      "records": [
+        "Production plan",
+        "Machine loading chart",
+        "Daily target sheet",
+        "SMV bulletin"
+      ]
+    }
+  ]
+}

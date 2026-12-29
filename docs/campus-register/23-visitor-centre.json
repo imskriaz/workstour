@@ -1,0 +1,376 @@
+{
+  "campus": 23,
+  "slug": "visitor-centre",
+  "name": "Visitor centre",
+  "size": "design counts for about 200 visitors a day arriving in groups of up to 30, received, briefed and driven to the campuses",
+  "handles": [],
+  "siteStandard": false,
+  "siteStandardReason": "A visitor centre receives, briefs and transports visitors; it has no production, boiler or effluent plant. Its own gate, reception, transport pool and amenities are listed in this file.",
+  "sections": [
+    {
+      "id": "visitor-gate-and-security",
+      "name": "Security gate: visitor centre entrance",
+      "kind": "gate",
+      "in": "Visitors arriving on foot, by car and from the river ghat; staff and drivers",
+      "out": "Visitors checked in to the reception; vehicles checked in and out of the transport pool",
+      "machines": [
+        {
+          "name": "CCTV camera",
+          "count": 6,
+          "basis": "design",
+          "does": "Records the gate, the ghat path, the reception doors and the transport pool"
+        },
+        {
+          "name": "Vehicle boom barrier",
+          "count": 1,
+          "basis": "design",
+          "does": "Stops each car at the gate until the guard has checked it in or out"
+        },
+        {
+          "name": "Walk-through metal detector",
+          "count": 1,
+          "basis": "design",
+          "does": "Screens visitors before the reception"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Security desk",
+          "count": 1
+        },
+        {
+          "name": "Visitor register book",
+          "count": 2
+        },
+        {
+          "name": "Vehicle movement register",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Security guard",
+          "level": "security",
+          "count": 2,
+          "does": "Checks visitors and vehicles in and out and keeps the registers"
+        },
+        {
+          "role": "Security supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the gate shift and the CCTV, and signs the vehicle register"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Vehicle movement register",
+        "CCTV retention log",
+        "Gate shift handover"
+      ]
+    },
+    {
+      "id": "visitor-reception",
+      "name": "Visitor reception: welcome, passes and safety briefing",
+      "kind": "gate",
+      "in": "Visitors from the gate, singly and in groups",
+      "out": "Visitors with a pass for the floors on their ticket, safety items and a briefing, sent to the transport pool or walked to the campus they came to see",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 2,
+          "basis": "design",
+          "does": "Prints a dated pass naming the visitor, the floors allowed and the guide"
+        },
+        {
+          "name": "Self check-in workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Lets a booked visitor find the booking and print the pass"
+        },
+        {
+          "name": "Briefing display screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows the park map, the safety rules and the day's routes"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the campus a visitor is going to and the transport pool"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting sofa",
+          "count": 6
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 2
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 40
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Park model table",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Receptionist",
+          "level": "admin",
+          "count": 2,
+          "does": "Welcomes visitors, checks the booking, issues the pass and the safety kit"
+        },
+        {
+          "role": "Visitor liaison officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Gives the safety briefing, explains the route and books the car to the campus"
+        },
+        {
+          "role": "Visitor guide",
+          "level": "helper",
+          "count": 3,
+          "does": "Goes with a group to the campus and brings it back"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Induction sign-off",
+        "Group booking sheet"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and wooden chair at the floor entrance",
+          "basis": "design",
+          "accessories": [
+            {
+              "name": "Visitor information panels above the guard post",
+              "count": 2,
+              "basis": "design",
+              "reference": "Bangladesh, Ekram Sweaters profile p. 15 and Vertex SMETA A5055622 p. 90. Posted information beside the guard. Panel count, wording, frames and position are design choices."
+            }
+          ],
+          "reference": "Ekram Sweaters Limited, Bangladesh, factory profile p. 15. Timber chair, flat seat and bracing. Dimensions and installed placement are design values.",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1,
+          "accessories": [
+            {
+              "name": "Red writing pen and desk holder",
+              "count": 1,
+              "basis": "design",
+              "reference": "Ekram Sweaters Limited, Bangladesh, factory profile p. 15 shows the guard using a red pen. Pen dimensions, holder and training strokes are design choices."
+            }
+          ]
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "visitor-amenities",
+      "name": "Visitor amenities: toilets, prayer room and tea corner",
+      "kind": "welfare",
+      "in": "Visitors waiting for a car or back from a campus",
+      "out": "Visitors rested and ready to leave",
+      "machines": [
+        {
+          "name": "Water purification unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Gives drinking water to the tea corner and the dispensers"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Visitor washroom toilet cubicle",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Accessible visitor washroom toilet cubicle",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor washroom handwashing basin",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Tea corner counter",
+          "count": 1
+        },
+        {
+          "name": "Prayer mat",
+          "count": 10
+        },
+        {
+          "name": "Ablution tap row",
+          "count": 1
+        },
+        {
+          "name": "First aid box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Cleaner",
+          "level": "helper",
+          "count": 2,
+          "does": "Keeps the toilets, the prayer room and the waiting areas clean",
+          "basis": "design"
+        },
+        {
+          "role": "Tea attendant",
+          "level": "helper",
+          "count": 1,
+          "does": "Serves tea and water to waiting visitors",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Toilet cleaning checklist",
+        "First aid box check"
+      ]
+    },
+    {
+      "id": "transport-pool",
+      "name": "Transport pool: cars and microbuses to the campuses",
+      "kind": "transport",
+      "in": "Visitors and guides from the reception with a trip booked",
+      "out": "Visitors driven to the campuses and back",
+      "machines": [
+        {
+          "name": "Trip dispatch and vehicle tracking terminal",
+          "count": 1,
+          "basis": "design",
+          "does": "Books each trip against the cars and drivers free, and shows where each car is"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pool car, sedan",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Microbus, 11-seat",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Vehicle key cabinet",
+          "count": 1
+        },
+        {
+          "name": "Trip dispatch desk",
+          "count": 1
+        },
+        {
+          "name": "Drivers' rest bench",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Vehicle log book",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Transport officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans the day's trips, assigns the cars and drivers and keeps the vehicle papers in date"
+        },
+        {
+          "role": "Driver",
+          "level": "driver",
+          "count": 8,
+          "does": "Drives visitors to the campuses and back and logs each trip",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Trip requisition",
+        "Vehicle log book",
+        "Fuel log",
+        "Vehicle fitness certificate and tax token register",
+        "Driver duty roster"
+      ]
+    }
+  ]
+}

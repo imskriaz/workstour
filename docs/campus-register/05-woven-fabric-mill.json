@@ -1,0 +1,3212 @@
+{
+  "campus": 5,
+  "slug": "woven-fabric-mill",
+  "name": "Woven fabric mill",
+  "size": "120 air-jet looms, 2 rapier looms and 4 shuttle looms (126 looms in all; CAMPUSES 4.5 design size); counts are per shift for this size",
+  "handles": [
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "sections": [
+    {
+      "id": "yarn-receiving",
+      "name": "Yarn receiving and incoming inspection",
+      "kind": "receiving",
+      "in": "Yarn cones and packages by covered van from spinning units, with the lot card",
+      "out": "Checked lots weighed in and moved to the yarn store",
+      "equipment": [
+        {
+          "name": "Platform scale",
+          "count": 1
+        },
+        {
+          "name": "Cone trolley",
+          "count": 8
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn receiving in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Accepts or holds each lot against the purchase order"
+        },
+        {
+          "role": "Yarn checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Samples packages for count, colour and visible faults"
+        },
+        {
+          "role": "Receiving helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Unloads vans, weighs and tags lots"
+        }
+      ],
+      "records": [
+        "Yarn receiving note",
+        "Yarn lot card",
+        "Incoming yarn inspection report",
+        "Hold tag for rejected lot"
+      ]
+    },
+    {
+      "id": "yarn-store",
+      "name": "Yarn store",
+      "kind": "store",
+      "in": "Accepted yarn lots from receiving",
+      "out": "Lots issued by lot number to winding and warping",
+      "equipment": [
+        {
+          "name": "Cone storage rack",
+          "count": 40
+        },
+        {
+          "name": "Pallet",
+          "count": 60
+        },
+        {
+          "name": "Bin card holder",
+          "count": 40
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Yarn store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps lot stock and issues yarn against requisition"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves pallets and cones to the issue point"
+        },
+        {
+          "role": "Store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps aisles and racks free of fluff"
+        }
+      ],
+      "records": [
+        "Yarn stock register by lot",
+        "Issue requisition",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "yarn-testing",
+      "name": "Yarn testing bench",
+      "kind": "laboratory",
+      "in": "Yarn samples cut from receiving lots and from the winding output",
+      "out": "Count, strength and evenness results to the lot card",
+      "machines": [
+        {
+          "name": "Wrap reel and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures yarn count by reeling a known length and weighing it"
+        },
+        {
+          "name": "Yarn tensile tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks a yarn specimen and reads breaking force and elongation"
+        },
+        {
+          "name": "Yarn evenness tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Runs a sample past sensors to read unevenness and imperfections"
+        },
+        {
+          "name": "Twist tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts turns per metre on a test length"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Conditioned sample rack",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Lab technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Prepares specimens and runs count and strength tests"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Cuts and labels samples and cleans the bench"
+        }
+      ],
+      "records": [
+        "Yarn count test report",
+        "Yarn strength test report",
+        "Evenness report",
+        "Lot approval note"
+      ]
+    },
+    {
+      "id": "yarn-soft-winding",
+      "name": "Yarn dye house: soft winding",
+      "kind": "preparation",
+      "in": "Grey yarn cones from the yarn store, for striped and checked cloth",
+      "out": "Soft-wound packages in dye carriers to dyeing",
+      "machines": [
+        {
+          "name": "Soft winder",
+          "count": 4,
+          "basis": "design",
+          "does": "Winds cones into soft packages that take dye evenly"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dye carrier (package holder)",
+          "count": 40
+        },
+        {
+          "name": "Cone",
+          "count": 200
+        }
+      ],
+      "people": [
+        {
+          "role": "Soft winding jobber",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the winder tension and checks the carrier load"
+        },
+        {
+          "role": "Soft winder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the winders and changes cones"
+        },
+        {
+          "role": "Carrier loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads packages onto carriers"
+        },
+        {
+          "role": "Dye lot checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks lot and package count on each carrier"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears fly from the winding area"
+        }
+      ],
+      "records": [
+        "Soft winding lot sheet",
+        "Carrier load sheet"
+      ]
+    },
+    {
+      "id": "yarn-dyeing",
+      "name": "Yarn dye house: package dyeing",
+      "kind": "production",
+      "in": "Dye carriers of soft-wound packages, with recipes",
+      "out": "Dyed packages in carriers to drying",
+      "machines": [
+        {
+          "name": "Package dyeing machine (Fong's or Thies type)",
+          "count": 4,
+          "basis": "design",
+          "does": "Circulates dye liquor through packages at set temperature and pressure"
+        },
+        {
+          "name": "Dye dosing unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Doses dyes and auxiliaries by pump to the recipe"
+        },
+        {
+          "name": "Dye liquor pump",
+          "count": 4,
+          "basis": "design",
+          "does": "Circulates liquor through each machine"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Spill tray (bund)",
+          "count": 4
+        },
+        {
+          "name": "Chemical drum, labelled",
+          "count": 40
+        },
+        {
+          "name": "Dye carrier (dyeing)",
+          "count": 40
+        },
+        {
+          "name": "Shade matching light cabinet",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Dye house master",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the dye house and signs the batch cards"
+        },
+        {
+          "role": "Dye master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks each recipe and approves a shade before release"
+        },
+        {
+          "role": "Dye machine operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Loads carriers, starts each cycle and reads the pressure and temperature"
+        },
+        {
+          "role": "Dye chemist",
+          "level": "technician",
+          "count": 1,
+          "does": "Weighs dyes and auxiliaries for each recipe"
+        },
+        {
+          "role": "Carrier lifter",
+          "level": "helper",
+          "count": 2,
+          "does": "Lifts carriers in and out of the machines"
+        },
+        {
+          "role": "Shade checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Matches each batch to the approved shade"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears spilled dye and chemicals from the floor"
+        }
+      ],
+      "records": [
+        "Dyeing batch card (recipe, temperature, pressure)",
+        "Shade approval",
+        "Chemical issue slip"
+      ]
+    },
+    {
+      "id": "yarn-drying-rewinding",
+      "name": "Yarn dye house: drying and rewinding",
+      "kind": "finishing",
+      "in": "Dyed packages in carriers",
+      "out": "Dyed cones to winding and warping",
+      "machines": [
+        {
+          "name": "Yarn dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries dyed packages at set temperature and time"
+        },
+        {
+          "name": "Rewinder",
+          "count": 4,
+          "basis": "design",
+          "does": "Rewinds dyed yarn from packages onto cones"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dye carrier return trolley",
+          "count": 4
+        },
+        {
+          "name": "Dyed cone",
+          "count": 200
+        }
+      ],
+      "people": [
+        {
+          "role": "Rewinding jobber",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the rewinders and checks the dryer log"
+        },
+        {
+          "role": "Rewinder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the rewinders and changes cones"
+        },
+        {
+          "role": "Dryer loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads and unloads carriers from the dryer"
+        },
+        {
+          "role": "Dyed yarn checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks the dried lot for shade and moisture"
+        },
+        {
+          "role": "Rewinder fitter",
+          "level": "technician",
+          "count": 1,
+          "does": "Sets the rewinder tension and clears jams"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears fly from the rewinding area"
+        }
+      ],
+      "records": [
+        "Dryer log (temperature, time)",
+        "Rewinding lot sheet"
+      ]
+    },
+    {
+      "id": "winding",
+      "name": "Winding",
+      "kind": "production",
+      "in": "Yarn cones from the yarn store",
+      "out": "Warp packages for warping and weft cones for the weaving shed",
+      "machines": [
+        {
+          "name": "Automatic cone winder",
+          "count": 10,
+          "basis": "design",
+          "does": "Rewinds cones with a yarn clearer and splicer; sets speed and clearer limits"
+        },
+        {
+          "name": "Package conveyor",
+          "count": 1,
+          "basis": "design",
+          "does": "Carries full packages from winders to the package store"
+        },
+        {
+          "name": "Pirn winder",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds weft pirns for the shuttle looms"
+        },
+        {
+          "name": "Rewinding machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Rewinds packages to set length and clears yarn faults before warping"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Package trolley",
+          "count": 10
+        },
+        {
+          "name": "Package rack",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Winding section in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans winding by order and checks each lot is wound in turn"
+        },
+        {
+          "role": "Winder operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Sets winders, doffs packages and watches the clearers"
+        },
+        {
+          "role": "Winding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads cones and carries full packages"
+        },
+        {
+          "role": "Winding quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks package weight, splices and faults"
+        },
+        {
+          "role": "Winding mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs winders, tensioners and clearers"
+        },
+        {
+          "role": "Winding cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Removes fluff from winders and floor"
+        }
+      ],
+      "records": [
+        "Winding production report per shift",
+        "Package tag with lot and weight",
+        "Clearer cut log",
+        "Winding quality record"
+      ]
+    },
+    {
+      "id": "warping",
+      "name": "Warping, direct, sectional and ball",
+      "kind": "preparation",
+      "in": "Packages and cones from winding, on creels",
+      "out": "Warp beams and ball warps for sizing or weaving, on beam trucks",
+      "machines": [
+        {
+          "name": "Direct warper",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds many ends at once from creel to a single beam at set speed and tension"
+        },
+        {
+          "name": "Sectional warper",
+          "count": 1,
+          "basis": "design",
+          "does": "Builds a warp in sections on a drum, then transfers to a beam; for wide and fine warps"
+        },
+        {
+          "name": "Ball warper",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds yarn into a ball of warp for dyed or small lots"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Creel",
+          "count": 6
+        },
+        {
+          "name": "Beam truck",
+          "count": 10
+        },
+        {
+          "name": "Package trolley",
+          "count": 10
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Warping in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the warp order, ends and length for each beam"
+        },
+        {
+          "role": "Warper",
+          "level": "operator",
+          "count": 4,
+          "does": "Sets the warper, watches tension and stops at the flaw signal"
+        },
+        {
+          "role": "Creel loader",
+          "level": "helper",
+          "count": 3,
+          "does": "Loads packages on the creel and ties off broken ends"
+        },
+        {
+          "role": "Warping quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Counts ends and checks beam length against the ticket"
+        },
+        {
+          "role": "Warping mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs drives, brakes and tension devices"
+        },
+        {
+          "role": "Warping cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans creel and warper floor"
+        }
+      ],
+      "records": [
+        "Warping ticket (ends, length, lot)",
+        "Creel sheet",
+        "Beam tag",
+        "Warp length and break log"
+      ]
+    },
+    {
+      "id": "warp-beam-store",
+      "name": "Warp beam store",
+      "kind": "store",
+      "in": "Warp beams from warping on beam trucks",
+      "out": "Beams issued by order to sizing and drawing-in",
+      "equipment": [
+        {
+          "name": "Beam rack",
+          "count": 20
+        },
+        {
+          "name": "Beam truck",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Beam store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps beam stock by order and issues beams against the sizing order"
+        },
+        {
+          "role": "Beam carrier",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves beams between warping, the store, sizing and drawing-in on the beam truck"
+        },
+        {
+          "role": "Beam store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store aisles clear of yarn waste"
+        }
+      ],
+      "records": [
+        "Beam stock register by order",
+        "Beam tag",
+        "Beam issue slip to sizing"
+      ]
+    },
+    {
+      "id": "sizing",
+      "name": "Sizing and size cooking kitchen",
+      "kind": "preparation",
+      "in": "Warp beams from warping; size chemicals and starch from the chemical store",
+      "out": "Sized warp beams on beam trucks to drawing-in",
+      "machines": [
+        {
+          "name": "Slasher sizing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Passes the warp sheet through the size box, squeeze rollers and drying cylinders"
+        },
+        {
+          "name": "Size jet cooker",
+          "count": 1,
+          "basis": "design",
+          "does": "Cooks starch and synthetic size with steam at set temperature and time"
+        },
+        {
+          "name": "Size mixing tank with agitator",
+          "count": 2,
+          "basis": "design",
+          "does": "Mixes the size batch to recipe and holds it hot"
+        },
+        {
+          "name": "Size pick-up tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs a sample before and after squeeze to read the pick-up"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Size chemical drum",
+          "count": 20
+        },
+        {
+          "name": "Beam truck",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Sizing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the size recipe and approves the first beam"
+        },
+        {
+          "role": "Sizer",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the slasher, reads speed, temperature and squeeze pressure"
+        },
+        {
+          "role": "Size cook",
+          "level": "operator",
+          "count": 1,
+          "does": "Weighs chemicals and cooks each size batch"
+        },
+        {
+          "role": "Sizing helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries drums and moves beams"
+        },
+        {
+          "role": "Sizing quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks pick-up, strength and drying on samples"
+        },
+        {
+          "role": "Sizing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains the slasher, drives and steam valves"
+        },
+        {
+          "role": "Sizing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans size spillage and the kitchen floor"
+        },
+        {
+          "role": "Back sizer",
+          "level": "operator",
+          "count": 1,
+          "does": "Feeds the warp at the slasher back and keeps the sheet flat through the size box"
+        }
+      ],
+      "records": [
+        "Size recipe sheet",
+        "Size batch record (weight, temperature, time)",
+        "Slasher run sheet",
+        "Pick-up and strength test record"
+      ]
+    },
+    {
+      "id": "drawing-in",
+      "name": "Drawing-in and knotting",
+      "kind": "preparation",
+      "in": "Sized beams, healds and reeds from the store",
+      "out": "Drawn-in beams ready for gaiting at the loom",
+      "machines": [
+        {
+          "name": "Drawing-in frame",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the beam and draws each end through the heald and reed"
+        },
+        {
+          "name": "Knotting machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Ties the new warp to the old warp end by end"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Beam trolley",
+          "count": 6
+        },
+        {
+          "name": "Drawing-in hook and pin set",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Drawing-in in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns each beam to a drawer-in and checks the draft and denting plan"
+        },
+        {
+          "role": "Drawer-in",
+          "level": "operator",
+          "count": 4,
+          "does": "Pulls each end through the drop wire, heald and reed by the draft plan"
+        },
+        {
+          "role": "Knotter",
+          "level": "operator",
+          "count": 2,
+          "does": "Knots new warp to old warp at the knotting machine"
+        },
+        {
+          "role": "Drawing-in helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Reaches and feeds ends to the drawer-in"
+        },
+        {
+          "role": "Drawing-in quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks each beam for missed, crossed or wrong-drawn ends"
+        },
+        {
+          "role": "Drawing-in mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains drawing-in frames and knotter"
+        },
+        {
+          "role": "Drawing-in cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the drawing-in area"
+        }
+      ],
+      "records": [
+        "Drawing-in plan (draft and denting)",
+        "Drawing-in record per beam",
+        "Heald and reed count sheet",
+        "Knot and end-missing report"
+      ]
+    },
+    {
+      "id": "reed-heald-store",
+      "name": "Reed and heald store and cleaning",
+      "kind": "store",
+      "in": "Reeds and healds from the reed maker and from loom returns",
+      "out": "Cleaned and counted reeds and healds to drawing-in and the loom workshop",
+      "machines": [
+        {
+          "name": "Reed cleaning machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Cleans dirt and size from reed dents in a rinse and dry cycle"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reed rack",
+          "count": 8
+        },
+        {
+          "name": "Heald frame rack",
+          "count": 8
+        },
+        {
+          "name": "Reed cleaning bath",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Reed and heald store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Counts stock by reed dent and heald count and issues against order"
+        },
+        {
+          "role": "Reed cleaner",
+          "level": "helper",
+          "count": 2,
+          "does": "Cleans and straightens reeds and healds"
+        },
+        {
+          "role": "Reed store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store dust-free"
+        }
+      ],
+      "records": [
+        "Reed and heald stock register",
+        "Reed cleaning log",
+        "Reed issue slip"
+      ]
+    },
+    {
+      "id": "weaving-shed",
+      "name": "Weaving shed",
+      "kind": "production",
+      "in": "Drawn-in warp beams and weft cones from winding",
+      "out": "Woven grey cloth rolled onto cloth rolls at each loom",
+      "machines": [
+        {
+          "name": "Air-jet loom",
+          "count": 120,
+          "basis": "design",
+          "does": "Weaves with air jets carrying weft; maker maximum 1,250 rpm (Toyota JAT710 line), one Bangladesh report runs 800 rpm"
+        },
+        {
+          "name": "Rapier loom",
+          "count": 2,
+          "basis": "design",
+          "does": "Weaves wide and fancy cloth by rapier transfer; not part of the 120 air-jet looms, a design count for a mill that runs these"
+        },
+        {
+          "name": "Shuttle loom",
+          "count": 4,
+          "basis": "design",
+          "does": "Weaves heavy and narrow cloth with a shuttle; not part of the 120 air-jet looms, a design count for a mill that runs these"
+        },
+        {
+          "name": "Humidification spray unit",
+          "count": 6,
+          "basis": "design",
+          "does": "Adds fog to the shed air to hold 70 to 80 percent relative humidity for cotton"
+        },
+        {
+          "name": "Overhead cleaning machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Runs on a rail over the looms and blows and sucks lint off the frames"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Beam gaiting trolley",
+          "count": 6
+        },
+        {
+          "name": "Weft cone stand",
+          "count": 20
+        },
+        {
+          "name": "Cloth roll trolley",
+          "count": 12
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Weaving manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns loom efficiency, quality and loom crew for the shed"
+        },
+        {
+          "role": "Shed in-charge",
+          "level": "supervisor",
+          "count": 2,
+          "does": "Runs one half of the shed, assigns looms and approves stops"
+        },
+        {
+          "role": "Weaver",
+          "level": "operator",
+          "count": 16,
+          "does": "Watches around 8 looms, mends weft stops and changes weft cones"
+        },
+        {
+          "role": "Loom jobber",
+          "level": "technician",
+          "count": 4,
+          "does": "Tunes the loom, sets timing and repairs faults that a weaver cannot fix"
+        },
+        {
+          "role": "Beam gaiter",
+          "level": "helper",
+          "count": 3,
+          "does": "Replaces the warp beam with drop wires, heald wires and reed at gaiting"
+        },
+        {
+          "role": "Shed helper",
+          "level": "helper",
+          "count": 6,
+          "does": "Carries weft cones, loads cloth rolls and clears waste"
+        },
+        {
+          "role": "Overhead cleaning operator",
+          "level": "helper",
+          "count": 2,
+          "does": "Runs the overhead cleaner along the shed at set times"
+        },
+        {
+          "role": "Humidification operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Reads shed humidity and sets the spray unit"
+        },
+        {
+          "role": "Weaving quality checker",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks first pieces, fabric defects and width on the looms"
+        },
+        {
+          "role": "Shed cleaner",
+          "level": "cleaner",
+          "count": 4,
+          "does": "Cleans floor, lint and the loom bases"
+        },
+        {
+          "role": "Weaving master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Trains weavers and jobbers and signs the first-piece approval for each loom style"
+        }
+      ],
+      "records": [
+        "Loom production card (picks, rpm, efficiency, stops)",
+        "Weft stop log",
+        "Loom breakdown log",
+        "Shed humidity and temperature log",
+        "Beam gaiting record"
+      ]
+    },
+    {
+      "id": "loom-workshop",
+      "name": "Loom workshop",
+      "kind": "maintenance",
+      "in": "Loom parts and faulty components from the shed",
+      "out": "Repaired parts and tuned looms back to the shed",
+      "machines": [
+        {
+          "name": "Lathe",
+          "count": 1,
+          "basis": "design",
+          "does": "Turns shafts, pins and spacers to size"
+        },
+        {
+          "name": "Drilling machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Drills holes for brackets and loom parts"
+        },
+        {
+          "name": "Bench grinder",
+          "count": 1,
+          "basis": "design",
+          "does": "Sharpens tools and grinds parts to fit"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts bin",
+          "count": 40
+        },
+        {
+          "name": "Tool cabinet",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Loom workshop in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans loom overhaul and assigns jobbers"
+        },
+        {
+          "role": "Loom mechanic",
+          "level": "technician",
+          "count": 3,
+          "does": "Overhauls loom parts, timing and drives"
+        },
+        {
+          "role": "Loom workshop helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fetches parts and cleans the bench"
+        },
+        {
+          "role": "Fitter",
+          "level": "technician",
+          "count": 1,
+          "does": "Fits loom drives, guards and gaiting parts"
+        }
+      ],
+      "records": [
+        "Loom breakdown and repair log",
+        "Spare parts issue slip",
+        "Loom overhaul card"
+      ]
+    },
+    {
+      "id": "loom-accessories-store",
+      "name": "Loom accessories store",
+      "kind": "store",
+      "in": "Nozzles, feeders, heald wires, drop wires and loom spares from purchase",
+      "out": "Issued accessories to the loom workshop and the shed",
+      "equipment": [
+        {
+          "name": "Accessories rack",
+          "count": 10
+        },
+        {
+          "name": "Nozzle and feeder bin",
+          "count": 20
+        },
+        {
+          "name": "Heald wire and drop wire tray",
+          "count": 12
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Accessories store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps stock cards and issues by loom number"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves and counts accessories"
+        }
+      ],
+      "records": [
+        "Accessories stock card",
+        "Goods received note",
+        "Issue slip by loom"
+      ]
+    },
+    {
+      "id": "cloth-doffing",
+      "name": "Cloth doffing",
+      "kind": "production",
+      "in": "Full cloth rolls from the weaving shed looms",
+      "out": "Rolls tagged and moved to grey inspection on roll trolleys",
+      "machines": [
+        {
+          "name": "Cloth roll lifting hoist",
+          "count": 4,
+          "basis": "design",
+          "does": "Lifts a full cloth roll from the loom take-up to a trolley"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Roll trolley",
+          "count": 12
+        },
+        {
+          "name": "Roll tag",
+          "count": 200
+        }
+      ],
+      "people": [
+        {
+          "role": "Doffing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets doffing rounds and checks roll length against the loom card"
+        },
+        {
+          "role": "Doffer",
+          "level": "operator",
+          "count": 4,
+          "does": "Stops the loom, lifts the roll and writes the tag"
+        },
+        {
+          "role": "Doffing helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Pushes trolleys and moves rolls to the inspection room"
+        },
+        {
+          "role": "Doffing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs hoists and roll trolley wheels"
+        },
+        {
+          "role": "Doffing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Clears loose cloth and waste from the doffing aisle"
+        }
+      ],
+      "records": [
+        "Roll doffing record",
+        "Roll tag (loom, length, roll number)"
+      ]
+    },
+    {
+      "id": "grey-inspection",
+      "name": "Grey fabric inspection and batching",
+      "kind": "inspection",
+      "in": "Cloth rolls from the looms on roll trolleys",
+      "out": "Graded, numbered batches on A-frames to pretreatment",
+      "machines": [
+        {
+          "name": "Fabric inspection machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Unrolls cloth over a lit board at set speed, reads length and marks faults for the four-point system"
+        },
+        {
+          "name": "Batching and stitching machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Sews the ends of a batch of rolls together and records the batch length"
+        },
+        {
+          "name": "Folding and plaiting machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Folds graded cloth into plaits on a table for batching"
+        },
+        {
+          "name": "GSM cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a fixed area of grey cloth and weighs it to read grams per square metre"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 12
+        },
+        {
+          "name": "Roll trolley",
+          "count": 8
+        },
+        {
+          "name": "Mending table",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Grey inspection in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns rolls, signs the grade and holds any batch with a fault"
+        },
+        {
+          "role": "Fabric inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Marks and scores faults by the four-point system"
+        },
+        {
+          "role": "Mender",
+          "level": "operator",
+          "count": 4,
+          "does": "Mends cut, holes and drop stitches on marked cloth"
+        },
+        {
+          "role": "Batching operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the batching and stitching machine and writes the batch card"
+        },
+        {
+          "role": "Folding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Folds and plaits graded cloth"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Loads and doffs rolls and stitches batch ends"
+        },
+        {
+          "role": "Grey inspection mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains inspection machines, speed and meter counter"
+        },
+        {
+          "role": "Grey inspection cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the lit tables and floor clean"
+        }
+      ],
+      "records": [
+        "Grey inspection report (four-point)",
+        "Roll tag",
+        "Batch card opened",
+        "Batch stitching record",
+        "GSM test record for grey cloth"
+      ]
+    },
+    {
+      "id": "grey-store",
+      "name": "Grey fabric store",
+      "kind": "store",
+      "in": "Graded grey batches from inspection",
+      "out": "Batches issued to pretreatment by batch number",
+      "equipment": [
+        {
+          "name": "Batch rack",
+          "count": 30
+        },
+        {
+          "name": "A-frame",
+          "count": 10
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Grey store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps batch stock and issues against the pretreatment order"
+        },
+        {
+          "role": "Grey store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves A-frames and batches"
+        },
+        {
+          "role": "Grey store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store clean"
+        }
+      ],
+      "records": [
+        "Grey stock register by batch",
+        "Batch issue slip"
+      ]
+    },
+    {
+      "id": "pretreatment",
+      "name": "Pretreatment: singeing, desizing, scouring, bleaching, mercerising and heat setting",
+      "kind": "preparation",
+      "in": "Grey batches on A-frames; scouring, bleaching and size chemicals from the chemical store",
+      "out": "Prepared, absorbent, mercerised cloth on A-frames to the stenter and dyeing",
+      "machines": [
+        {
+          "name": "Singeing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Passes cloth over a gas flame to burn off surface fibres"
+        },
+        {
+          "name": "Desizing and scouring range",
+          "count": 1,
+          "basis": "design",
+          "does": "Steams and washes size and oil off the cloth in a J-box and wash boxes"
+        },
+        {
+          "name": "Bleaching range",
+          "count": 1,
+          "basis": "design",
+          "does": "Applies peroxide bleach, steams and washes at set temperature"
+        },
+        {
+          "name": "Mercerising range",
+          "count": 1,
+          "basis": "design",
+          "does": "Stretches cloth in caustic soda under tension and washes it off; chain type"
+        },
+        {
+          "name": "Heat-setting machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Sets the cloth width and dimensional stability with hot air"
+        },
+        {
+          "name": "Absorbency tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Drops water on a cloth sample to read wetting time"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 20
+        },
+        {
+          "name": "Chemical dosing drum",
+          "count": 12
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Pretreatment in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the range recipes and approves each batch for dyeing"
+        },
+        {
+          "role": "Range operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs singeing, desizing and scouring, and the bleach and mercerising ranges"
+        },
+        {
+          "role": "Chemical dosing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Doses caustic, peroxide and chemicals by recipe"
+        },
+        {
+          "role": "Bleach house helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Feeds batches to the ranges and loads A-frames"
+        },
+        {
+          "role": "Pretreatment quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks absorbency, whiteness and residual size on samples"
+        },
+        {
+          "role": "Range mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains pumps, steamers, chain and burners"
+        },
+        {
+          "role": "Pretreatment cleaner",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Cleans drains, spillage and the range floor"
+        }
+      ],
+      "records": [
+        "Pretreatment batch card",
+        "Range recipe sheet (temperature, speed, chemicals)",
+        "Absorbency and whiteness test record",
+        "Caustic concentration log"
+      ]
+    },
+    {
+      "id": "caustic-recovery",
+      "name": "Chemical recovery: caustic recovery",
+      "kind": "effluent",
+      "in": "Spent caustic from the mercerising range by drain",
+      "out": "Recovered caustic back to the mercerising range; weak waste to effluent",
+      "machines": [
+        {
+          "name": "Caustic recovery evaporator",
+          "count": 1,
+          "basis": "design",
+          "does": "Evaporates water from spent caustic to raise its strength for reuse"
+        },
+        {
+          "name": "Caustic holding tank with heat exchanger",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds spent and recovered caustic and warms it"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Caustic density meter (Baume)",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical recovery in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets concentration targets and approves recovered caustic"
+        },
+        {
+          "role": "Recovery operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the evaporator and reads concentration"
+        },
+        {
+          "role": "Recovery helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves drums and takes samples"
+        },
+        {
+          "role": "Recovery technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains evaporator, pumps and instruments"
+        }
+      ],
+      "records": [
+        "Caustic recovery log (concentration, volume)",
+        "Recovered caustic batch record"
+      ]
+    },
+    {
+      "id": "chemical-store",
+      "name": "Chemical and dye store with drum handling",
+      "kind": "store",
+      "in": "Dyes, auxiliaries, caustic, peroxide and sizing chemicals by road drum or bag",
+      "out": "Issued chemicals to the colour kitchen, sizing and pretreatment against requisition",
+      "machines": [
+        {
+          "name": "Drum tipper",
+          "count": 2,
+          "basis": "design",
+          "does": "Tips a drum to pour chemical into a dosing tank"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Drum trolley",
+          "count": 6
+        },
+        {
+          "name": "Chemical storage rack",
+          "count": 20
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 2
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 2
+        },
+        {
+          "name": "Safety shower",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store in-charge",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the stock register and checks safety data sheets are on site"
+        },
+        {
+          "role": "Chemical store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves drums, bags and boxes, and handles drum tipping"
+        },
+        {
+          "role": "Chemical store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans spills and keeps the bund dry"
+        }
+      ],
+      "records": [
+        "Chemical stock register",
+        "Safety data sheet file",
+        "Chemical issue requisition",
+        "Drum receipt and spill record"
+      ]
+    },
+    {
+      "id": "colour-kitchen",
+      "name": "Colour kitchen and dispensing",
+      "kind": "preparation",
+      "in": "Dyes and auxiliaries from the chemical store, and recipes from the shade or lab-dip record",
+      "out": "Measured dye and print liquor by pipe or drum to dyeing and printing",
+      "machines": [
+        {
+          "name": "Dispensing station with dosing pumps",
+          "count": 2,
+          "basis": "design",
+          "does": "Doses dye and auxiliary by weight or volume to a recipe"
+        },
+        {
+          "name": "Dye stock mixing tank",
+          "count": 4,
+          "basis": "design",
+          "does": "Dissolves and stirs dye stock to a set strength"
+        },
+        {
+          "name": "Print paste mixer",
+          "count": 2,
+          "basis": "design",
+          "does": "Mixes thickener and print paste to a recipe"
+        },
+        {
+          "name": "Digital balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs dye and chemicals to recipe quantity"
+        },
+        {
+          "name": "Dye liquor filter",
+          "count": 2,
+          "basis": "design",
+          "does": "Filters dye and print liquor before it goes to the machine"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Recipe card holder",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Colour kitchen in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves each recipe before dispensing"
+        },
+        {
+          "role": "Colour mixer",
+          "level": "operator",
+          "count": 3,
+          "does": "Weighs and mixes dye and print paste to recipe"
+        },
+        {
+          "role": "Colour kitchen helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries drums and cleans containers"
+        },
+        {
+          "role": "Colour kitchen technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains pumps, scales and dosing lines"
+        }
+      ],
+      "records": [
+        "Recipe sheet",
+        "Dispensing record per batch",
+        "Colour kitchen stock check"
+      ]
+    },
+    {
+      "id": "lab-dip",
+      "name": "Lab-dip and sample dyeing",
+      "kind": "sample",
+      "in": "Buyer shade references and sample cloth or yarn",
+      "out": "Approved lab-dip recipes to the colour kitchen; shade approval to the dyeing and printing orders",
+      "machines": [
+        {
+          "name": "Lab-dip beaker dyeing machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Dyes small samples in beakers at set temperature and rotation"
+        },
+        {
+          "name": "Sample padding machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Pads small samples to set pick-up for pad-batch and pad-steam trials"
+        },
+        {
+          "name": "Sample drying and curing oven",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries and fixes lab-dip samples"
+        },
+        {
+          "name": "Spectrophotometer",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the colour of a sample against the standard and gives the colour difference"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Light box (daylight and store lamps)",
+          "count": 1
+        },
+        {
+          "name": "Shade card library",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Colour lab in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves dip recipes and releases shades"
+        },
+        {
+          "role": "Lab-dip technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Dyes samples and reads shade on the spectrophotometer"
+        },
+        {
+          "role": "Sample helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Cuts and labels samples"
+        }
+      ],
+      "records": [
+        "Lab-dip record with shade reading",
+        "Shade approval record",
+        "Strike-off approval for print"
+      ]
+    },
+    {
+      "id": "sample-weaving",
+      "name": "Sample weaving room",
+      "kind": "sample",
+      "in": "Buyer sample requests and sample yarn from the yarn store",
+      "out": "Sample cloth to the buyer and approved constructions to the design file",
+      "machines": [
+        {
+          "name": "Sample loom",
+          "count": 2,
+          "basis": "design",
+          "does": "Weaves short sample lengths of a new construction for buyer approval"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample beam",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample weaving in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves each sample construction before it is woven"
+        },
+        {
+          "role": "Sample weaver",
+          "level": "operator",
+          "count": 1,
+          "does": "Sets up and weaves samples on the sample loom"
+        },
+        {
+          "role": "Sample helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Cuts, labels and despatches samples"
+        }
+      ],
+      "records": [
+        "Sample construction record",
+        "Sample approval note"
+      ]
+    },
+    {
+      "id": "dyeing",
+      "name": "Dyeing: pad-batch, pad-steam, thermosol, jigger, jet and beam",
+      "kind": "production",
+      "in": "Prepared cloth on A-frames and batches; dye recipes from the colour kitchen",
+      "out": "Dyed cloth on A-frames and batch trolleys to finishing",
+      "machines": [
+        {
+          "name": "Pad-batch padder",
+          "count": 1,
+          "basis": "design",
+          "does": "Pads dye onto cloth at set pick-up; cloth is then rolled and batched for hours"
+        },
+        {
+          "name": "Pad-steam range",
+          "count": 1,
+          "basis": "design",
+          "does": "Pads dye, then fixes it in a steamer; 40 to 250 m/min by route"
+        },
+        {
+          "name": "Thermosol unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Pads dye, dries and fixes it with dry heat"
+        },
+        {
+          "name": "Jigger",
+          "count": 4,
+          "basis": "design",
+          "does": "Dyes cloth in a batch by rolling it back and forth between rollers; 10 to 150 m/min by maker"
+        },
+        {
+          "name": "Jet dyeing machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Circulates cloth as a rope in dye liquor under pressure; ratio about 1:6 by maker"
+        },
+        {
+          "name": "Beam dyeing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Dyes cloth wound on a perforated beam with liquor circulated through it"
+        },
+        {
+          "name": "Heat recovery exchanger for hot dye liquor",
+          "count": 1,
+          "basis": "design",
+          "does": "Recovers heat from spent liquor to warm the fresh bath"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Batch trolley",
+          "count": 10
+        },
+        {
+          "name": "A-frame",
+          "count": 12
+        },
+        {
+          "name": "Liquor sample bottle",
+          "count": 20
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Dyeing master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans the dye house by shade and lot and signs each recipe run"
+        },
+        {
+          "role": "Shift in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the shift, assigns machines and handles faults"
+        },
+        {
+          "role": "Dyeing machine operator",
+          "level": "operator",
+          "count": 6,
+          "does": "Runs jiggers, jets, the padder and the steamer to recipe"
+        },
+        {
+          "role": "Dyeing helper",
+          "level": "helper",
+          "count": 6,
+          "does": "Loads batches, feeds cloth and takes samples"
+        },
+        {
+          "role": "Shade checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks shade against the approved standard and passes or holds the lot"
+        },
+        {
+          "role": "Dyeing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains pumps, heaters, padders and jigger drives"
+        },
+        {
+          "role": "Dyeing cleaner",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Cleans drains, batch trolleys and the floor"
+        }
+      ],
+      "records": [
+        "Dyeing batch card",
+        "Dye recipe sheet",
+        "Shade approval and lot record",
+        "Pad pick-up log",
+        "Jigger roll-up record",
+        "Liquor ratio log"
+      ]
+    },
+    {
+      "id": "design-studio",
+      "name": "Design studio",
+      "kind": "design",
+      "in": "Buyer designs, sketches and fabric samples",
+      "out": "Approved repeats and print files to screen engraving",
+      "machines": [
+        {
+          "name": "Design workstation with CAD software",
+          "count": 2,
+          "basis": "design",
+          "does": "Draws motifs, repeats and colourways on a computer"
+        },
+        {
+          "name": "Scanner",
+          "count": 1,
+          "basis": "design",
+          "does": "Digitises hand sketches and fabric swatches"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Light table",
+          "count": 1
+        },
+        {
+          "name": "Pattern and swatch file cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Design head",
+          "level": "manager",
+          "count": 1,
+          "does": "Approves designs and colourways for printing"
+        },
+        {
+          "role": "Designer",
+          "level": "officer",
+          "count": 2,
+          "does": "Draws repeats, colourways and print files"
+        },
+        {
+          "role": "Design assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Prepares swatches and scans"
+        }
+      ],
+      "records": [
+        "Design approval sheet",
+        "Repeat and colourway file",
+        "Print file register"
+      ]
+    },
+    {
+      "id": "screen-engraving",
+      "name": "Screen engraving",
+      "kind": "preparation",
+      "in": "Print files from the design studio and blank screens",
+      "out": "Engraved screens, one per colour, to the printing section",
+      "machines": [
+        {
+          "name": "Laser screen engraver",
+          "count": 2,
+          "basis": "design",
+          "does": "Burns the design into a coated screen by laser under computer control"
+        },
+        {
+          "name": "Screen washout unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes out unexposed emulsion from the screen"
+        },
+        {
+          "name": "Screen dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries coated and washed screens"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Screen rack",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Screen engraving in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves each screen against the print file"
+        },
+        {
+          "role": "Screen engraver",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads the screen and runs the engraver"
+        },
+        {
+          "role": "Screen helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Coats, washes out and dries screens"
+        },
+        {
+          "role": "Screen quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks registration marks and open areas on each screen"
+        },
+        {
+          "role": "Engraving technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains the engraver and its computer"
+        }
+      ],
+      "records": [
+        "Screen engraving record per colour",
+        "Screen register and mark check",
+        "Screen issue slip"
+      ]
+    },
+    {
+      "id": "printing",
+      "name": "Printing: rotary, flat-bed and digital, steamer or ager, curing and washing range",
+      "kind": "production",
+      "in": "Prepared cloth, engraved screens and print paste from the colour kitchen",
+      "out": "Printed, fixed and washed cloth on A-frames to finishing",
+      "machines": [
+        {
+          "name": "Rotary screen printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints cloth with rotary screens in register; one Bangladesh mill runs two 16-colour machines"
+        },
+        {
+          "name": "Flat-bed screen printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints sample and short runs on a flat table"
+        },
+        {
+          "name": "Digital printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a design from a file by ink jet for samples and short runs"
+        },
+        {
+          "name": "Steamer or ager",
+          "count": 1,
+          "basis": "design",
+          "does": "Steams printed cloth to fix dye or pigment binder"
+        },
+        {
+          "name": "Curing oven",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries and cures the print at set temperature"
+        },
+        {
+          "name": "Print washing range",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes out thickener and unfixed dye in a series of boxes"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 12
+        },
+        {
+          "name": "Print paste container",
+          "count": 10
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Print in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans print order and approves the first print of each colour"
+        },
+        {
+          "role": "Printing machine operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs the rotary and flat-bed printers and sets register"
+        },
+        {
+          "role": "Digital printer operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Loads files and runs the digital printer"
+        },
+        {
+          "role": "Steamer and washing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the steamer, curing oven and washing range"
+        },
+        {
+          "role": "Print helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Feeds cloth, changes screens and loads paste"
+        },
+        {
+          "role": "Print quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks register, shade and print defects against the strike-off"
+        },
+        {
+          "role": "Printing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains printers, steamer and washing range"
+        },
+        {
+          "role": "Printing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans screens, drains and the print floor"
+        }
+      ],
+      "records": [
+        "Print record per run",
+        "Strike-off approval",
+        "Register check sheet",
+        "Steamer and curing log",
+        "Washing range log"
+      ]
+    },
+    {
+      "id": "stenter-finishing",
+      "name": "Stenter and finishing range",
+      "kind": "finishing",
+      "in": "Dried and washed cloth on A-frames from dyeing and printing",
+      "out": "Stentered cloth at set width and weight to sanforising and surface finishing",
+      "machines": [
+        {
+          "name": "Stenter",
+          "count": 3,
+          "basis": "design",
+          "does": "Dries cloth on pin or clip chains while setting width and temperature; Bangladesh mill runs three Monforts stenters for about 300 looms, scaled here"
+        },
+        {
+          "name": "Finish padding range",
+          "count": 1,
+          "basis": "design",
+          "does": "Pads softener or resin finish onto cloth before the stenter"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 12
+        },
+        {
+          "name": "Chemical finish drum",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finishing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets width, temperature and speed for each lot"
+        },
+        {
+          "role": "Stenter operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs each stenter and reads width and temperature"
+        },
+        {
+          "role": "Finish padding operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Mixes and pads the finish"
+        },
+        {
+          "role": "Finishing helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Loads cloth onto the frame and takes it off"
+        },
+        {
+          "role": "Stenter quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks width, weight and handle on samples"
+        },
+        {
+          "role": "Stenter mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains chains, pins, burners and fans"
+        },
+        {
+          "role": "Finishing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans lint from stenter hoods and the bay"
+        }
+      ],
+      "records": [
+        "Stenter run sheet (width, temperature, speed)",
+        "Finish recipe sheet",
+        "Width and weight check record"
+      ]
+    },
+    {
+      "id": "sanforising-calendering",
+      "name": "Sanforising and calendering",
+      "kind": "finishing",
+      "in": "Stentered cloth on A-frames",
+      "out": "Shrink-controlled and calendered cloth on A-frames to surface finishing",
+      "machines": [
+        {
+          "name": "Sanforiser",
+          "count": 1,
+          "basis": "design",
+          "does": "Compresses cloth on a rubber belt to control shrinkage"
+        },
+        {
+          "name": "Calender",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses cloth between heated rollers for smoothness and lustre"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 8
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Sanforising in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets shrinkage and roller temperature for each lot"
+        },
+        {
+          "role": "Sanforiser operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the sanforiser and checks shrinkage on samples"
+        },
+        {
+          "role": "Calender operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the calender at set pressure and temperature"
+        },
+        {
+          "role": "Sanforising helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads and unloads cloth"
+        },
+        {
+          "role": "Sanforising quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks shrinkage and lustre"
+        },
+        {
+          "role": "Sanforising mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains rubber belt, rollers and heating"
+        },
+        {
+          "role": "Sanforising cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the bay"
+        }
+      ],
+      "records": [
+        "Shrinkage test record",
+        "Calender run sheet",
+        "Sanforiser run sheet"
+      ]
+    },
+    {
+      "id": "surface-finishing",
+      "name": "Surface finishing: raising, sueding, shearing, coating and decatising",
+      "kind": "finishing",
+      "in": "Calendered cloth on A-frames",
+      "out": "Raised, sueded, sheared, coated or decatised cloth to inspection",
+      "machines": [
+        {
+          "name": "Raising machine (gig or peach)",
+          "count": 1,
+          "basis": "design",
+          "does": "Raises a fibre nap with wire-covered rollers"
+        },
+        {
+          "name": "Sueding machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Brushes the nap to a fine suede surface"
+        },
+        {
+          "name": "Shearing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts the nap to a set height with a spiral blade"
+        },
+        {
+          "name": "Coating machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Applies a coat weight by knife or roller, then dries and cures"
+        },
+        {
+          "name": "Decatising machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Steams and presses cloth on a roll to set finish and handle"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 8
+        },
+        {
+          "name": "Coating paste drum",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Surface finishing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Chooses the process for each order and approves the lot"
+        },
+        {
+          "role": "Finishing machine operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs raising, sueding, shearing, coating and decatising"
+        },
+        {
+          "role": "Finishing helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Loads cloth, mixes coating paste and carries rolls"
+        },
+        {
+          "role": "Surface finishing quality checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Checks nap height, coat weight and handle"
+        },
+        {
+          "role": "Surface finishing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains raising wires, shear blades and coater"
+        },
+        {
+          "role": "Surface finishing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans fibre dust and coating spills"
+        }
+      ],
+      "records": [
+        "Surface finishing run sheet",
+        "Coat weight record",
+        "Nap height check",
+        "Shear blade change log"
+      ]
+    },
+    {
+      "id": "finished-inspection",
+      "name": "Finished fabric inspection and shade matching",
+      "kind": "inspection",
+      "in": "Finished cloth rolls on A-frames and roll trolleys",
+      "out": "Graded and shade-matched rolls to rolling and packing",
+      "machines": [
+        {
+          "name": "Fabric inspection machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Unrolls finished cloth over a lit board at set speed and marks faults"
+        },
+        {
+          "name": "Shade matching cabinet (light box)",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the cloth under daylight and store lamps to match against the approved shade"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "A-frame",
+          "count": 10
+        },
+        {
+          "name": "Roll trolley",
+          "count": 8
+        },
+        {
+          "name": "Shade standard card",
+          "count": 10
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        },
+        {
+          "name": "Mending table",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished inspection in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns rolls, signs the grade and holds any failing lot"
+        },
+        {
+          "role": "Fabric inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Scores finished faults by the four-point system and measures width and length"
+        },
+        {
+          "role": "Shade checker",
+          "level": "quality",
+          "count": 1,
+          "does": "Matches each roll to the standard under the light box"
+        },
+        {
+          "role": "Inspection helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Loads and doffs rolls and records lengths"
+        },
+        {
+          "role": "Finished inspection mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains machines, speed and meter counter"
+        },
+        {
+          "role": "Finished inspection cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the lit tables and floor clean"
+        },
+        {
+          "role": "Finished mender",
+          "level": "operator",
+          "count": 4,
+          "does": "Mends cut, holes and drop stitches on marked finished cloth"
+        }
+      ],
+      "records": [
+        "Finished inspection report (four-point)",
+        "Shade match report",
+        "Roll tag with grade",
+        "Batch clearance note"
+      ]
+    },
+    {
+      "id": "rolling-packing",
+      "name": "Rolling and packing",
+      "kind": "finishing",
+      "in": "Graded finished rolls from inspection",
+      "out": "Rolled, wrapped and labelled rolls to the roll store",
+      "machines": [
+        {
+          "name": "Cloth rolling machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Rolls cloth onto a core at set tension and length"
+        },
+        {
+          "name": "Roll wrapping and sealing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Wraps each roll in polythene and seals it"
+        },
+        {
+          "name": "Label printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints roll labels with lot, length, grade and shade"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 4
+        },
+        {
+          "name": "Roll core",
+          "count": 300
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans packing by order and checks labels against the roll tag"
+        },
+        {
+          "role": "Rolling operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the rolling machine and sets length and tension"
+        },
+        {
+          "role": "Packer",
+          "level": "helper",
+          "count": 4,
+          "does": "Wraps rolls and fits labels"
+        },
+        {
+          "role": "Label writer",
+          "level": "helper",
+          "count": 1,
+          "does": "Enters lot and length on the label printer"
+        },
+        {
+          "role": "Packing mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains rolling machine and wrapper"
+        },
+        {
+          "role": "Packing cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the packing area"
+        }
+      ],
+      "records": [
+        "Packing list per order",
+        "Roll label",
+        "Rolling record (length, tension)"
+      ]
+    },
+    {
+      "id": "roll-store",
+      "name": "Finished roll store",
+      "kind": "store",
+      "in": "Packed, labelled rolls from packing",
+      "out": "Rolls issued to despatch by order and lot",
+      "equipment": [
+        {
+          "name": "Roll rack",
+          "count": 30
+        },
+        {
+          "name": "Pallet",
+          "count": 60
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished goods store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps stock by order and lot and issues to despatch"
+        },
+        {
+          "role": "Roll store helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Stacks and moves rolls on pallets"
+        },
+        {
+          "role": "Roll store cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the store clean and dry"
+        }
+      ],
+      "records": [
+        "Finished goods stock register by lot",
+        "Store location card",
+        "Issue to despatch slip"
+      ]
+    },
+    {
+      "id": "despatch",
+      "name": "Despatch and delivery documents",
+      "kind": "despatch",
+      "in": "Rolls issued from the roll store against an order",
+      "out": "Rolls on a truck or van with a delivery challan to the buyer or the depot",
+      "equipment": [
+        {
+          "name": "Platform scale",
+          "count": 1
+        },
+        {
+          "name": "Pallet truck",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Matches each lot to the order and signs the challan"
+        },
+        {
+          "role": "Despatch helper",
+          "level": "helper",
+          "count": 3,
+          "does": "Loads rolls on pallets and trucks"
+        },
+        {
+          "role": "Despatch driver",
+          "level": "driver",
+          "count": 1,
+          "does": "Drives the company van to the buyer or the depot"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads rolls on the van and straps the pallets"
+        }
+      ],
+      "records": [
+        "Delivery challan",
+        "Roll-wise packing list",
+        "Despatch register",
+        "Lot-wise delivery note"
+      ]
+    },
+    {
+      "id": "quality-lab",
+      "name": "Quality control laboratory",
+      "kind": "laboratory",
+      "in": "Test specimens cut from grey, finished and lab-dip cloth, and from the effluent lab",
+      "out": "Test reports and lot approval to inspection, despatch and the buyer",
+      "machines": [
+        {
+          "name": "GSM cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a fixed area and weighs it to read grams per square metre"
+        },
+        {
+          "name": "Fabric tensile tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls a strip to break and reads force and elongation"
+        },
+        {
+          "name": "Tear tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Tears a specimen to read tearing strength"
+        },
+        {
+          "name": "Pilling tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Rubs specimens to read pilling grade"
+        },
+        {
+          "name": "Crockmeter",
+          "count": 1,
+          "basis": "design",
+          "does": "Rubs dry and wet cloth to read colour rubbing fastness"
+        },
+        {
+          "name": "Wash fastness tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes specimens with steel balls at set temperature to read colour change"
+        },
+        {
+          "name": "Light fastness cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Exposes specimens to light to read light fastness"
+        },
+        {
+          "name": "Spectrophotometer",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads colour and colour difference of specimens"
+        },
+        {
+          "name": "pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH of extracts and of the wash or dye bath"
+        },
+        {
+          "name": "Shrinkage washer",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes marked specimens to measure shrinkage"
+        },
+        {
+          "name": "Shrinkage dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Dries washed specimens to measure shrinkage"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Conditioning room at 20 C and 65 percent relative humidity",
+          "count": 1
+        },
+        {
+          "name": "Specimen rack",
+          "count": 4
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Quality control in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves test reports and releases lots"
+        },
+        {
+          "role": "Lab technician",
+          "level": "technician",
+          "count": 3,
+          "does": "Runs the physical and colour tests"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 2,
+          "does": "Cuts specimens, marks them and clears the bench"
+        },
+        {
+          "role": "Lab cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Keeps the lab and conditioning room clean"
+        }
+      ],
+      "records": [
+        "Test request log",
+        "GSM test report",
+        "Tensile and tear test reports",
+        "Pilling and crockmeter reports",
+        "Wash and light fastness reports",
+        "Spectrophotometer and pH reports",
+        "Shrinkage report",
+        "Lot release note"
+      ]
+    },
+    {
+      "id": "quality-office",
+      "name": "Quality assurance office",
+      "kind": "quality",
+      "in": "Inspection, test and lab reports from every section",
+      "out": "Quality decisions, holds and corrective actions to production and the buyer",
+      "equipment": [
+        {
+          "name": "Quality file cabinet",
+          "count": 4
+        },
+        {
+          "name": "Quality noticeboard",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Quality manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the quality system, sampling plan and buyer complaints"
+        },
+        {
+          "role": "Quality officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Checks reports, opens corrective actions and tracks holds"
+        },
+        {
+          "role": "Quality clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Files reports and keeps the nonconformity log"
+        }
+      ],
+      "records": [
+        "Quality hold register",
+        "Corrective action report",
+        "Buyer complaint log",
+        "Sampling plan record"
+      ]
+    },
+    {
+      "id": "production-planning",
+      "name": "Production planning",
+      "kind": "planning",
+      "in": "Buyer orders, yarn and chemical stock, and machine status from every section",
+      "out": "Daily and weekly production plans to each section and the buyer's merchandiser",
+      "equipment": [
+        {
+          "name": "Planning board",
+          "count": 2
+        },
+        {
+          "name": "Planning computer terminal",
+          "count": 4
+        },
+        {
+          "name": "Work-in-progress tag",
+          "count": 200
+        }
+      ],
+      "people": [
+        {
+          "role": "Production manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the plan, delivery dates and capacity for the mill"
+        },
+        {
+          "role": "Production planning officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Schedules warps, weaves, dyeing and finishing against orders"
+        },
+        {
+          "role": "Planning clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Enters orders, stock and daily output"
+        },
+        {
+          "role": "Planning helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries plans and tags to the sections"
+        }
+      ],
+      "records": [
+        "Order plan",
+        "Daily production report",
+        "Machine efficiency report",
+        "Weekly capacity plan"
+      ]
+    },
+    {
+      "id": "department-maintenance",
+      "name": "Department maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive schedules from every section",
+      "out": "Repaired machines back to their sections; spare parts issued from the store",
+      "machines": [
+        {
+          "name": "Welding set",
+          "count": 1,
+          "basis": "design",
+          "does": "Welds frames and guards for repair"
+        },
+        {
+          "name": "Air compressor for tools",
+          "count": 1,
+          "basis": "design",
+          "does": "Runs pneumatic tools in the workshop"
+        },
+        {
+          "name": "Angle grinder",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts and grinds metal for repair"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts bin",
+          "count": 60
+        },
+        {
+          "name": "Tool cabinet",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Maintenance in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans preventive work and assigns breakdown calls"
+        },
+        {
+          "role": "Mechanic",
+          "level": "technician",
+          "count": 4,
+          "does": "Repairs machine mechanics, gears, bearings and drives"
+        },
+        {
+          "role": "Electrician",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs motors, drives, panels and wiring"
+        },
+        {
+          "role": "Fitter",
+          "level": "technician",
+          "count": 2,
+          "does": "Fits and aligns parts and guards"
+        },
+        {
+          "role": "Maintenance helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Fetches parts and holds components"
+        },
+        {
+          "role": "Maintenance cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the workshop"
+        }
+      ],
+      "records": [
+        "Breakdown log",
+        "Preventive maintenance card per machine",
+        "Spare parts issue slip",
+        "Machine history card"
+      ]
+    },
+    {
+      "id": "effluent-plant",
+      "name": "Effluent treatment plant",
+      "kind": "effluent",
+      "in": "Dyeing, printing, pretreatment and washing effluent by drain and pipe",
+      "out": "Treated water to discharge after test; sludge to the drying bed",
+      "machines": [
+        {
+          "name": "Bar screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Takes out lint, rags and solids at the inlet"
+        },
+        {
+          "name": "Equalisation tank with mixer",
+          "count": 1,
+          "basis": "design",
+          "does": "Evens out flow and strength of mixed effluent"
+        },
+        {
+          "name": "Dosing pumps for acid, alkali and coagulant",
+          "count": 3,
+          "basis": "design",
+          "does": "Doses chemicals to set pH and coagulation"
+        },
+        {
+          "name": "Flocculation and clarifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Coagulates colour and solids and lets them settle"
+        },
+        {
+          "name": "Aeration tank with blower",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies air to bacteria that break down organic load"
+        },
+        {
+          "name": "Secondary clarifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Settles biological sludge from treated water"
+        },
+        {
+          "name": "Sand filter",
+          "count": 1,
+          "basis": "design",
+          "does": "Filters out fine solids from treated water"
+        },
+        {
+          "name": "Activated carbon filter",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes residual colour and organics"
+        },
+        {
+          "name": "Filter press for sludge",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses sludge to a cake for disposal"
+        },
+        {
+          "name": "Flow and pH meter at discharge",
+          "count": 1,
+          "basis": "design",
+          "does": "Logs flow and pH of water leaving the plant"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sludge drying bed",
+          "count": 2
+        },
+        {
+          "name": "Chemical dosing drum",
+          "count": 12
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "ETP in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the plant and signs the discharge record"
+        },
+        {
+          "role": "ETP operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Runs pumps, blowers, dosing and the filter press"
+        },
+        {
+          "role": "ETP helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Clears screens, handles sludge and carries drums"
+        },
+        {
+          "role": "ETP mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Maintains pumps, blowers and meters"
+        },
+        {
+          "role": "ETP cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans tanks edges and the plant floor"
+        }
+      ],
+      "records": [
+        "ETP log sheet (flow, pH, dosing)",
+        "Sludge register and disposal record",
+        "Discharge test record",
+        "Power and blower log"
+      ]
+    },
+    {
+      "id": "effluent-lab",
+      "name": "Effluent laboratory",
+      "kind": "laboratory",
+      "in": "Samples from each ETP stage and the discharge point",
+      "out": "Test results to the ETP in-charge and the discharge record",
+      "machines": [
+        {
+          "name": "COD analyser",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads chemical oxygen demand of samples"
+        },
+        {
+          "name": "BOD incubator",
+          "count": 1,
+          "basis": "design",
+          "does": "Incubates samples for the biological oxygen demand test"
+        },
+        {
+          "name": "Spectrophotometer for colour and metals",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads colour and metal content of samples"
+        },
+        {
+          "name": "Turbidity meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the cloudiness of treated water"
+        },
+        {
+          "name": "pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH at each stage"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample bottle set",
+          "count": 40
+        },
+        {
+          "name": "Fume hood",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Chemical bund and spill kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemist",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs COD, BOD, colour and metal tests and approves discharge"
+        },
+        {
+          "role": "Lab assistant",
+          "level": "helper",
+          "count": 1,
+          "does": "Collects and labels samples from each stage"
+        }
+      ],
+      "records": [
+        "Effluent test report by stage",
+        "Discharge compliance record",
+        "Sample chain of custody"
+      ]
+    }
+  ]
+}

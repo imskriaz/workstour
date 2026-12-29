@@ -1,0 +1,2291 @@
+{
+  "method": "Production campus and sector modules in Chromium with live grant and content requests. Pedestrian checks start at each division or bridge gallery. Cart checks use 60 Hz movement through the production traffic, with stationary callers seeded on upper floors and marked curbs.",
+  "passes": {
+    "visitor": {
+      "floors": [
+        {
+          "floor": "F01",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F02",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F03",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F04",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F05",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F06",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F07",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F08",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F09",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F10",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F11",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F12",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F13",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F14",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F15",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F16",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F17",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F18",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F19",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F20",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F21",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F22",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F23",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F24",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F25",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F26",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F27",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F28",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F29",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F30",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F31",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F32",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F33",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F34",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F35",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F36",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F37",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F38",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F39",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F40",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F41",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F42",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F43",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F44",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F45",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F46",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F47",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F48",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F49",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F50",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F51",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F52",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F53",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F54",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F55",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F56",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F57",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F58",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F59",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F60",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F61",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F62",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F63",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F64",
+          "result": "entered and exited"
+        }
+      ],
+      "traversals": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F08",
+        "F09",
+        "F11",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F29",
+        "F30",
+        "F31",
+        "F32",
+        "F33",
+        "F35",
+        "F36",
+        "F37",
+        "F38",
+        "F39",
+        "F40",
+        "F42",
+        "F43",
+        "F44",
+        "F45",
+        "F46",
+        "F48",
+        "F49",
+        "F50",
+        "F51",
+        "F52",
+        "F53",
+        "F54",
+        "F55",
+        "F57",
+        "F58",
+        "F60",
+        "F62",
+        "F63",
+        "F64"
+      ],
+      "roads": [
+        [
+          "r0:1",
+          "r0:0"
+        ],
+        [
+          "r0:2",
+          "r0:1"
+        ],
+        [
+          "r0:3",
+          "r0:2"
+        ],
+        [
+          "r0:4",
+          "r0:3"
+        ],
+        [
+          "r0:5",
+          "r0:4"
+        ],
+        [
+          "r0:6",
+          "r0:5"
+        ],
+        [
+          "r0:7",
+          "r0:6"
+        ],
+        [
+          "r0:8",
+          "r0:7"
+        ],
+        [
+          "r1:0",
+          "r0:0"
+        ],
+        [
+          "r1:1",
+          "r1:0"
+        ],
+        [
+          "r1:2",
+          "r1:1"
+        ],
+        [
+          "r1:2",
+          "r0:2"
+        ],
+        [
+          "r1:3",
+          "r1:2"
+        ],
+        [
+          "r1:4",
+          "r1:3"
+        ],
+        [
+          "r1:4",
+          "r0:4"
+        ],
+        [
+          "r1:5",
+          "r1:4"
+        ],
+        [
+          "r1:6",
+          "r1:5"
+        ],
+        [
+          "r1:6",
+          "r0:6"
+        ],
+        [
+          "r1:7",
+          "r1:6"
+        ],
+        [
+          "r1:8",
+          "r1:7"
+        ],
+        [
+          "r1:8",
+          "r0:8"
+        ],
+        [
+          "r2:0",
+          "r1:0"
+        ],
+        [
+          "r2:1",
+          "r2:0"
+        ],
+        [
+          "r2:2",
+          "r2:1"
+        ],
+        [
+          "r2:2",
+          "r1:2"
+        ],
+        [
+          "r2:3",
+          "r2:2"
+        ],
+        [
+          "r2:4",
+          "r2:3"
+        ],
+        [
+          "r2:4",
+          "r1:4"
+        ],
+        [
+          "r2:5",
+          "r2:4"
+        ],
+        [
+          "r2:6",
+          "r2:5"
+        ],
+        [
+          "r2:6",
+          "r1:6"
+        ],
+        [
+          "r2:7",
+          "r2:6"
+        ],
+        [
+          "r2:8",
+          "r2:7"
+        ],
+        [
+          "r2:8",
+          "r1:8"
+        ],
+        [
+          "gate",
+          "r2:1"
+        ],
+        [
+          "1/0/hall",
+          "r2:1"
+        ],
+        [
+          "2/0/hall",
+          "r2:3"
+        ],
+        [
+          "3/0/hall",
+          "r2:5"
+        ],
+        [
+          "4/0/hall",
+          "r2:7"
+        ],
+        [
+          "5/0/hall",
+          "r1:7"
+        ],
+        [
+          "6/0/hall",
+          "r1:5"
+        ],
+        [
+          "7/0/hall",
+          "r1:3"
+        ],
+        [
+          "8/0/hall",
+          "r1:1"
+        ],
+        [
+          "9/0/hall",
+          "r0:1"
+        ],
+        [
+          "10/0/hall",
+          "r0:3"
+        ],
+        [
+          "11/0/hall",
+          "r0:5"
+        ],
+        [
+          "12/0/hall",
+          "r0:7"
+        ]
+      ],
+      "bridges": [
+        "D01 to D02",
+        "D02 to D03",
+        "D03 to D04",
+        "D06 to D05",
+        "D07 to D06",
+        "D08 to D07",
+        "D09 to D10",
+        "D10 to D11",
+        "D11 to D12"
+      ],
+      "staffed": [
+        {
+          "floor": "F01",
+          "workers": 5,
+          "assignments": [
+            "Stores clerk",
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F02",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F03",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F04",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F05",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F06",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F07",
+          "workers": 3,
+          "assignments": [
+            "Floor security guard",
+            "Bast fibre handler",
+            "Jute mill operator"
+          ]
+        },
+        {
+          "floor": "F08",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Bast fibre handler",
+            "Jute mill operator",
+            "Jute mill operator"
+          ]
+        },
+        {
+          "floor": "F09",
+          "workers": 5,
+          "assignments": [
+            "Despatch clerk",
+            "Floor security guard",
+            "Bast fibre handler",
+            "Jute mill operator",
+            "Jute mill operator"
+          ]
+        },
+        {
+          "floor": "F10",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Package handler",
+            "Filament operator",
+            "Filament operator"
+          ]
+        },
+        {
+          "floor": "F11",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Package handler",
+            "Filament operator",
+            "Filament operator"
+          ]
+        },
+        {
+          "floor": "F12",
+          "workers": 5,
+          "assignments": [
+            "Knitting supervisor",
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F13",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F14",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F15",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F16",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F17",
+          "workers": 5,
+          "assignments": [
+            "Weaving supervisor",
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F18",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F19",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F20",
+          "workers": 5,
+          "assignments": [
+            "Dyehouse supervisor",
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F21",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F22",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F23",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F24",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F25",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F26",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F27",
+          "workers": 5,
+          "assignments": [
+            "Warehouse coordinator",
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F28",
+          "workers": 5,
+          "assignments": [
+            "Sample coordinator",
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F29",
+          "workers": 5,
+          "assignments": [
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F30",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F31",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F32",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F33",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Bundle handler",
+            "Cutting operator",
+            "Cutting operator"
+          ]
+        },
+        {
+          "floor": "F34",
+          "workers": 53,
+          "assignments": [
+            "Sewing supervisor",
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F35",
+          "workers": 58,
+          "assignments": [
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F36",
+          "workers": 53,
+          "assignments": [
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F37",
+          "workers": 50,
+          "assignments": [
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F38",
+          "workers": 23,
+          "assignments": [
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F39",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F40",
+          "workers": 7,
+          "assignments": [
+            "Quality supervisor",
+            "Floor security guard",
+            "Line helper",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator",
+            "Sewing operator"
+          ]
+        },
+        {
+          "floor": "F41",
+          "workers": 3,
+          "assignments": [
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F42",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F43",
+          "workers": 5,
+          "assignments": [
+            "Laundry supervisor",
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F44",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F45",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F46",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Laundry trolley attendant",
+            "Laundry operator",
+            "Laundry operator"
+          ]
+        },
+        {
+          "floor": "F47",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F48",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F49",
+          "workers": 5,
+          "assignments": [
+            "Quality auditor",
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F50",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F51",
+          "workers": 5,
+          "assignments": [
+            "Shipping coordinator",
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F52",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F53",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F54",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F55",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F56",
+          "workers": 5,
+          "assignments": [
+            "Laboratory coordinator",
+            "Floor security guard",
+            "Sample technician",
+            "Laboratory technician",
+            "Laboratory technician"
+          ]
+        },
+        {
+          "floor": "F57",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Sample technician",
+            "Laboratory technician",
+            "Laboratory technician"
+          ]
+        },
+        {
+          "floor": "F58",
+          "workers": 5,
+          "assignments": [
+            "Laboratory supervisor",
+            "Floor security guard",
+            "Sample technician",
+            "Laboratory technician",
+            "Laboratory technician"
+          ]
+        },
+        {
+          "floor": "F59",
+          "workers": 5,
+          "assignments": [
+            "Production manager",
+            "Floor security guard",
+            "Engineering assistant",
+            "Engineering technician",
+            "Engineering technician"
+          ]
+        },
+        {
+          "floor": "F60",
+          "workers": 5,
+          "assignments": [
+            "Maintenance planner",
+            "Floor security guard",
+            "Engineering assistant",
+            "Engineering technician",
+            "Engineering technician"
+          ]
+        },
+        {
+          "floor": "F61",
+          "workers": 4,
+          "assignments": [
+            "Shift engineer",
+            "Floor security guard",
+            "Works attendant",
+            "Plant operator"
+          ]
+        },
+        {
+          "floor": "F62",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Works attendant",
+            "Plant operator",
+            "Plant operator"
+          ]
+        },
+        {
+          "floor": "F63",
+          "workers": 5,
+          "assignments": [
+            "Environmental technician",
+            "Floor security guard",
+            "Works attendant",
+            "Plant operator",
+            "Plant operator"
+          ]
+        },
+        {
+          "floor": "F64",
+          "workers": 5,
+          "assignments": [
+            "Logistics coordinator",
+            "Floor security guard",
+            "Works attendant",
+            "Plant operator",
+            "Plant operator"
+          ]
+        }
+      ],
+      "faults": [],
+      "freight": {
+        "deliveries": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09",
+          "F10",
+          "F11",
+          "F12",
+          "F13",
+          "F14",
+          "F15",
+          "F16",
+          "F17",
+          "F18",
+          "F19",
+          "F20",
+          "F21",
+          "F22",
+          "F23",
+          "F24",
+          "F25",
+          "F26",
+          "F27",
+          "F28",
+          "F29",
+          "F30",
+          "F31",
+          "F32",
+          "F33",
+          "F34",
+          "F35",
+          "F36",
+          "F37",
+          "F38",
+          "F39",
+          "F40",
+          "F41",
+          "F42",
+          "F43",
+          "F44",
+          "F45",
+          "F46",
+          "F47",
+          "F48",
+          "F49",
+          "F50",
+          "F51",
+          "F52",
+          "F53",
+          "F54",
+          "F55",
+          "F56",
+          "F57",
+          "F58",
+          "F59",
+          "F60",
+          "F61",
+          "F62",
+          "F63",
+          "F64"
+        ],
+        "denied": [],
+        "pickups": [
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F08",
+          "F09",
+          "F11",
+          "F13",
+          "F14",
+          "F15",
+          "F16",
+          "F17",
+          "F18",
+          "F19",
+          "F21",
+          "F22",
+          "F23",
+          "F24",
+          "F25",
+          "F26",
+          "F27",
+          "F29",
+          "F30",
+          "F31",
+          "F32",
+          "F33",
+          "F35",
+          "F36",
+          "F37",
+          "F38",
+          "F39",
+          "F40",
+          "F42",
+          "F43",
+          "F44",
+          "F45",
+          "F46",
+          "F48",
+          "F49",
+          "F50",
+          "F51",
+          "F52",
+          "F53",
+          "F54",
+          "F55",
+          "F57",
+          "F58",
+          "F60",
+          "F62",
+          "F63",
+          "F64"
+        ],
+        "curbs": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D07",
+          "D08",
+          "D09",
+          "D10",
+          "D11",
+          "D12",
+          "Gate"
+        ],
+        "returned": true,
+        "phases": [
+          "road",
+          "outside",
+          "rideUp",
+          "lounge",
+          "reverseLounge",
+          "rideDown",
+          "reverseApron"
+        ],
+        "liftCycle": [
+          "rear animated",
+          "front animated",
+          "moving up enclosed",
+          "moving down enclosed"
+        ],
+        "faults": []
+      }
+    },
+    "weaver": {
+      "floors": [
+        {
+          "floor": "F01",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F02",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F03",
+          "result": "denied"
+        },
+        {
+          "floor": "F04",
+          "result": "denied"
+        },
+        {
+          "floor": "F05",
+          "result": "denied"
+        },
+        {
+          "floor": "F06",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F07",
+          "result": "denied"
+        },
+        {
+          "floor": "F08",
+          "result": "denied"
+        },
+        {
+          "floor": "F09",
+          "result": "denied"
+        },
+        {
+          "floor": "F10",
+          "result": "denied"
+        },
+        {
+          "floor": "F11",
+          "result": "denied"
+        },
+        {
+          "floor": "F12",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F13",
+          "result": "denied"
+        },
+        {
+          "floor": "F14",
+          "result": "denied"
+        },
+        {
+          "floor": "F15",
+          "result": "denied"
+        },
+        {
+          "floor": "F16",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F17",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F18",
+          "result": "denied"
+        },
+        {
+          "floor": "F19",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F20",
+          "result": "denied"
+        },
+        {
+          "floor": "F21",
+          "result": "denied"
+        },
+        {
+          "floor": "F22",
+          "result": "denied"
+        },
+        {
+          "floor": "F23",
+          "result": "denied"
+        },
+        {
+          "floor": "F24",
+          "result": "denied"
+        },
+        {
+          "floor": "F25",
+          "result": "denied"
+        },
+        {
+          "floor": "F26",
+          "result": "denied"
+        },
+        {
+          "floor": "F27",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F28",
+          "result": "denied"
+        },
+        {
+          "floor": "F29",
+          "result": "denied"
+        },
+        {
+          "floor": "F30",
+          "result": "denied"
+        },
+        {
+          "floor": "F31",
+          "result": "denied"
+        },
+        {
+          "floor": "F32",
+          "result": "denied"
+        },
+        {
+          "floor": "F33",
+          "result": "denied"
+        },
+        {
+          "floor": "F34",
+          "result": "denied"
+        },
+        {
+          "floor": "F35",
+          "result": "denied"
+        },
+        {
+          "floor": "F36",
+          "result": "denied"
+        },
+        {
+          "floor": "F37",
+          "result": "denied"
+        },
+        {
+          "floor": "F38",
+          "result": "denied"
+        },
+        {
+          "floor": "F39",
+          "result": "denied"
+        },
+        {
+          "floor": "F40",
+          "result": "denied"
+        },
+        {
+          "floor": "F41",
+          "result": "denied"
+        },
+        {
+          "floor": "F42",
+          "result": "denied"
+        },
+        {
+          "floor": "F43",
+          "result": "denied"
+        },
+        {
+          "floor": "F44",
+          "result": "denied"
+        },
+        {
+          "floor": "F45",
+          "result": "denied"
+        },
+        {
+          "floor": "F46",
+          "result": "denied"
+        },
+        {
+          "floor": "F47",
+          "result": "denied"
+        },
+        {
+          "floor": "F48",
+          "result": "denied"
+        },
+        {
+          "floor": "F49",
+          "result": "denied"
+        },
+        {
+          "floor": "F50",
+          "result": "denied"
+        },
+        {
+          "floor": "F51",
+          "result": "entered and exited"
+        },
+        {
+          "floor": "F52",
+          "result": "denied"
+        },
+        {
+          "floor": "F53",
+          "result": "denied"
+        },
+        {
+          "floor": "F54",
+          "result": "denied"
+        },
+        {
+          "floor": "F55",
+          "result": "denied"
+        },
+        {
+          "floor": "F56",
+          "result": "denied"
+        },
+        {
+          "floor": "F57",
+          "result": "denied"
+        },
+        {
+          "floor": "F58",
+          "result": "denied"
+        },
+        {
+          "floor": "F59",
+          "result": "denied"
+        },
+        {
+          "floor": "F60",
+          "result": "denied"
+        },
+        {
+          "floor": "F61",
+          "result": "denied"
+        },
+        {
+          "floor": "F62",
+          "result": "denied"
+        },
+        {
+          "floor": "F63",
+          "result": "denied"
+        },
+        {
+          "floor": "F64",
+          "result": "entered and exited"
+        }
+      ],
+      "traversals": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F08",
+        "F09",
+        "F11",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F29",
+        "F30",
+        "F31",
+        "F32",
+        "F33",
+        "F35",
+        "F36",
+        "F37",
+        "F38",
+        "F39",
+        "F40",
+        "F42",
+        "F43",
+        "F44",
+        "F45",
+        "F46",
+        "F48",
+        "F49",
+        "F50",
+        "F51",
+        "F52",
+        "F53",
+        "F54",
+        "F55",
+        "F57",
+        "F58",
+        "F60",
+        "F62",
+        "F63",
+        "F64"
+      ],
+      "roads": [
+        [
+          "r0:1",
+          "r0:0"
+        ],
+        [
+          "r0:2",
+          "r0:1"
+        ],
+        [
+          "r0:3",
+          "r0:2"
+        ],
+        [
+          "r0:4",
+          "r0:3"
+        ],
+        [
+          "r0:5",
+          "r0:4"
+        ],
+        [
+          "r0:6",
+          "r0:5"
+        ],
+        [
+          "r0:7",
+          "r0:6"
+        ],
+        [
+          "r0:8",
+          "r0:7"
+        ],
+        [
+          "r1:0",
+          "r0:0"
+        ],
+        [
+          "r1:1",
+          "r1:0"
+        ],
+        [
+          "r1:2",
+          "r1:1"
+        ],
+        [
+          "r1:2",
+          "r0:2"
+        ],
+        [
+          "r1:3",
+          "r1:2"
+        ],
+        [
+          "r1:4",
+          "r1:3"
+        ],
+        [
+          "r1:4",
+          "r0:4"
+        ],
+        [
+          "r1:5",
+          "r1:4"
+        ],
+        [
+          "r1:6",
+          "r1:5"
+        ],
+        [
+          "r1:6",
+          "r0:6"
+        ],
+        [
+          "r1:7",
+          "r1:6"
+        ],
+        [
+          "r1:8",
+          "r1:7"
+        ],
+        [
+          "r1:8",
+          "r0:8"
+        ],
+        [
+          "r2:0",
+          "r1:0"
+        ],
+        [
+          "r2:1",
+          "r2:0"
+        ],
+        [
+          "r2:2",
+          "r2:1"
+        ],
+        [
+          "r2:2",
+          "r1:2"
+        ],
+        [
+          "r2:3",
+          "r2:2"
+        ],
+        [
+          "r2:4",
+          "r2:3"
+        ],
+        [
+          "r2:4",
+          "r1:4"
+        ],
+        [
+          "r2:5",
+          "r2:4"
+        ],
+        [
+          "r2:6",
+          "r2:5"
+        ],
+        [
+          "r2:6",
+          "r1:6"
+        ],
+        [
+          "r2:7",
+          "r2:6"
+        ],
+        [
+          "r2:8",
+          "r2:7"
+        ],
+        [
+          "r2:8",
+          "r1:8"
+        ],
+        [
+          "gate",
+          "r2:1"
+        ],
+        [
+          "1/0/hall",
+          "r2:1"
+        ],
+        [
+          "2/0/hall",
+          "r2:3"
+        ],
+        [
+          "3/0/hall",
+          "r2:5"
+        ],
+        [
+          "4/0/hall",
+          "r2:7"
+        ],
+        [
+          "5/0/hall",
+          "r1:7"
+        ],
+        [
+          "6/0/hall",
+          "r1:5"
+        ],
+        [
+          "7/0/hall",
+          "r1:3"
+        ],
+        [
+          "8/0/hall",
+          "r1:1"
+        ],
+        [
+          "9/0/hall",
+          "r0:1"
+        ],
+        [
+          "10/0/hall",
+          "r0:3"
+        ],
+        [
+          "11/0/hall",
+          "r0:5"
+        ],
+        [
+          "12/0/hall",
+          "r0:7"
+        ]
+      ],
+      "bridges": [
+        "D01 to D02",
+        "D02 to D03",
+        "D03 to D04",
+        "D06 to D05",
+        "D07 to D06",
+        "D08 to D07",
+        "D09 to D10",
+        "D10 to D11",
+        "D11 to D12"
+      ],
+      "staffed": [
+        {
+          "floor": "F01",
+          "workers": 5,
+          "assignments": [
+            "Stores clerk",
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F02",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F06",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Fibre handler",
+            "Spinning operator",
+            "Spinning operator"
+          ]
+        },
+        {
+          "floor": "F12",
+          "workers": 5,
+          "assignments": [
+            "Knitting supervisor",
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F16",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F17",
+          "workers": 5,
+          "assignments": [
+            "Weaving supervisor",
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F19",
+          "workers": 4,
+          "assignments": [
+            "Floor security guard",
+            "Beam and yarn handler",
+            "Textile machine operator",
+            "Textile machine operator"
+          ]
+        },
+        {
+          "floor": "F27",
+          "workers": 5,
+          "assignments": [
+            "Warehouse coordinator",
+            "Floor security guard",
+            "Batching assistant",
+            "Dyehouse operator",
+            "Dyehouse operator"
+          ]
+        },
+        {
+          "floor": "F51",
+          "workers": 5,
+          "assignments": [
+            "Shipping coordinator",
+            "Floor security guard",
+            "Packing assistant",
+            "Finishing operator",
+            "Finishing operator"
+          ]
+        },
+        {
+          "floor": "F64",
+          "workers": 5,
+          "assignments": [
+            "Logistics coordinator",
+            "Floor security guard",
+            "Works attendant",
+            "Plant operator",
+            "Plant operator"
+          ]
+        }
+      ],
+      "faults": [],
+      "freight": {
+        "deliveries": [
+          "F01",
+          "F02",
+          "F06",
+          "F12",
+          "F16",
+          "F17",
+          "F19",
+          "F27",
+          "F51",
+          "F64"
+        ],
+        "denied": [
+          "F03",
+          "F04",
+          "F05",
+          "F07",
+          "F08",
+          "F09",
+          "F10",
+          "F11",
+          "F13",
+          "F14",
+          "F15",
+          "F18",
+          "F20",
+          "F21",
+          "F22",
+          "F23",
+          "F24",
+          "F25",
+          "F26",
+          "F28",
+          "F29",
+          "F30",
+          "F31",
+          "F32",
+          "F33",
+          "F34",
+          "F35",
+          "F36",
+          "F37",
+          "F38",
+          "F39",
+          "F40",
+          "F41",
+          "F42",
+          "F43",
+          "F44",
+          "F45",
+          "F46",
+          "F47",
+          "F48",
+          "F49",
+          "F50",
+          "F52",
+          "F53",
+          "F54",
+          "F55",
+          "F56",
+          "F57",
+          "F58",
+          "F59",
+          "F60",
+          "F61",
+          "F62",
+          "F63"
+        ],
+        "pickups": [
+          "F02",
+          "F06",
+          "F16",
+          "F17",
+          "F19",
+          "F27",
+          "F51",
+          "F64"
+        ],
+        "curbs": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D07",
+          "D08",
+          "D09",
+          "D10",
+          "D11",
+          "D12",
+          "Gate"
+        ],
+        "returned": true,
+        "phases": [
+          "road",
+          "outside",
+          "rideUp",
+          "lounge",
+          "reverseLounge",
+          "rideDown",
+          "reverseApron"
+        ],
+        "liftCycle": [
+          "rear animated",
+          "front animated",
+          "moving up enclosed",
+          "moving down enclosed"
+        ],
+        "faults": []
+      }
+    }
+  },
+  "errors": [],
+  "browser": "158.0.8127.38"
+}

@@ -1,0 +1,67 @@
+import { visitorObject } from "./office-furnishings.js";
+
+const STEEL = "#687775";
+const DARK = "#253034";
+
+export const officeSupplyForms = {
+  cctv: visitorObject("cctv"),
+  extinguisher: visitorObject("extinguisher"),
+  "water-dispenser": visitorObject("water-dispenser"),
+  "first-aid": visitorObject("first-aid"),
+  "ablution-tap": visitorObject("ablution-tap"),
+  "hanger-bundle"({ size: [w, h, d] }, put) {
+    // The stacked shoulders and hooks identify spares laid flat for the rail.
+    put("box", 0, h * 0.075, 0, w, h * 0.15, d, "#59645d");
+    for (let i = 0; i < 5; i++) {
+      const y = h * (0.235 + i * 0.16);
+      put("rounded", 0, y, d * 0.24, w * 0.88, h * 0.16, d * 0.073, "#a78159");
+      for (const side of [-1, 1]) {
+        const bar = put(
+          "rounded",
+          side * w * 0.205,
+          y,
+          -d * 0.04,
+          w * 0.46,
+          h * 0.16,
+          d * 0.07,
+          "#b48b63",
+        );
+        bar.rotation.y = -side * 0.52;
+      }
+      put("rounded", 0, y, -d * 0.37, w * 0.08, h * 0.15, d * 0.17, STEEL);
+    }
+  },
+  "cable-tray"({ size: [w, h, d] }, put) {
+    put("box", 0, h * 0.09, 0, w, h * 0.18, d, STEEL);
+    for (const z of [-d * 0.46, d * 0.46])
+      put("box", 0, h * 0.28, z, w, h * 0.55, d * 0.08, STEEL);
+    for (const x of [-w * 0.4, w * 0.4])
+      put("box", x, h * 0.58, 0, w * 0.04, h * 0.84, d * 0.91, STEEL);
+    for (const z of [-d * 0.18, 0, d * 0.18])
+      put("box", 0, h * 0.25, z, w, h * 0.14, d * 0.1, "#39484c");
+  },
+  "computer-tower"({ size: [w, h, d] }, put) {
+    put("rounded", 0, h / 2, 0, w, h, d * 0.98, DARK);
+    for (let i = 0; i < 6; i++)
+      put(
+        "box",
+        0,
+        h * (0.2 + i * 0.04),
+        d * 0.495,
+        w * 0.72,
+        h * 0.016,
+        d * 0.01,
+        "#697678",
+      );
+    put(
+      "box",
+      -w * 0.24,
+      h * 0.79,
+      d * 0.494,
+      w * 0.1,
+      h * 0.04,
+      d * 0.012,
+      "#a5b1ae",
+    );
+  },
+};

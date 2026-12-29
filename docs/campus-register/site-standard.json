@@ -1,0 +1,4601 @@
+{
+  "name": "Site standard",
+  "size": "a factory campus of about 2,000 workers",
+  "sections": [
+    {
+      "id": "main-gate",
+      "name": "Security gate: main gate, security post and vehicle search",
+      "kind": "gate",
+      "in": "Staff on foot, visitors, vehicles and carried goods at the boundary",
+      "out": "Admitted persons with a pass, cleared vehicles, logged gate passes",
+      "machines": [
+        {
+          "name": "Boom barrier",
+          "count": 2,
+          "basis": "design",
+          "does": "Raises for a cleared vehicle; one lane for vehicles in, one out"
+        },
+        {
+          "name": "Walk-through metal detector",
+          "count": 2,
+          "basis": "design",
+          "does": "Screens persons and bags entering the production floor"
+        },
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a numbered visitor pass with photo and time"
+        },
+        {
+          "name": "CCTV camera",
+          "count": 12,
+          "basis": "design",
+          "does": "Records the gate, the vehicle lane and the perimeter fence"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Under-vehicle inspection mirror",
+          "count": 2
+        },
+        {
+          "name": "Hand-held metal detector",
+          "count": 4
+        },
+        {
+          "name": "Security post cabin",
+          "count": 1
+        },
+        {
+          "name": "Visitor register book",
+          "count": 4
+        },
+        {
+          "name": "Gate pass book",
+          "count": 6
+        },
+        {
+          "name": "Torch",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        },
+        {
+          "name": "Key cabinet",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Security supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Commands the guard roster, checks the post and reports incidents to the campus head"
+        },
+        {
+          "role": "Security guard, gate",
+          "level": "security",
+          "count": 4,
+          "does": "Checks passes, searches vehicles and bags, controls the boom barrier"
+        },
+        {
+          "role": "Security guard, perimeter",
+          "level": "security",
+          "count": 3,
+          "does": "Patrols the fence and the yard, logs rounds"
+        },
+        {
+          "role": "Visitor reception clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Registers each visitor, issues the pass and calls the host"
+        },
+        {
+          "role": "Vehicle search officer",
+          "level": "security",
+          "count": 2,
+          "does": "Searches cars, vans and bags against the gate pass"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Gate pass",
+        "Vehicle entry and exit log",
+        "CCTV retention log",
+        "Security patrol register",
+        "Incident report"
+      ]
+    },
+    {
+      "id": "gate-reception",
+      "name": "Gate reception",
+      "kind": "gate",
+      "in": "Visitors, drivers, job seekers and couriers arriving at the gate",
+      "out": "Visitors with a pass and safety items, met by the person they came to see; parcels signed for",
+      "machines": [
+        {
+          "name": "Visitor pass printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a dated pass with the visitor's name, host and the areas allowed"
+        },
+        {
+          "name": "Intercom and telephone set",
+          "count": 1,
+          "basis": "design",
+          "does": "Calls the host department to confirm and collect the visitor"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception counter",
+          "count": 1
+        },
+        {
+          "name": "Visitor waiting bench",
+          "count": 2
+        },
+        {
+          "name": "Visitor register book",
+          "count": 1
+        },
+        {
+          "name": "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+          "count": 1
+        },
+        {
+          "name": "Locker for phones and bags",
+          "count": 12
+        },
+        {
+          "name": "Safety induction board",
+          "count": 1
+        },
+        {
+          "name": "Drinking water dispenser",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Gate receptionist",
+          "level": "admin",
+          "count": 1,
+          "does": "Receives visitors, checks the appointment, issues the pass and safety kit, and gives the safety briefing for the campus"
+        },
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 1,
+          "does": "Walks visitors to the host and back to the gate"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass",
+        "Safety kit issue and return log",
+        "Courier and parcel register",
+        "Induction sign-off"
+      ]
+    },
+    {
+      "id": "floor-security",
+      "name": "Floor security post, one on every floor",
+      "kind": "safety",
+      "perFloor": true,
+      "in": "People and material arriving at the floor's entrance",
+      "out": "Only those with a pass for the floor go in; movements are logged; exits stay clear",
+      "machines": [
+        {
+          "name": "Door access card reader",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads a pass and records who entered the floor and when"
+        },
+        {
+          "name": "Two-way radio handset",
+          "count": 1,
+          "basis": "design",
+          "does": "Links the floor guard with the security control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Guard desk and stool at the floor entrance",
+          "count": 1
+        },
+        {
+          "name": "Floor entry register",
+          "count": 1
+        },
+        {
+          "name": "Hand-held metal detector, floor",
+          "count": 1
+        },
+        {
+          "name": "Torch and whistle",
+          "count": 1
+        },
+        {
+          "name": "Emergency exit key box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor security guard",
+          "level": "security",
+          "count": 1,
+          "does": "Checks passes at the floor door, logs people and material in and out, keeps the exits unlocked and clear, and raises the alarm first"
+        }
+      ],
+      "records": [
+        "Floor entry and exit log",
+        "Material movement gate pass, floor copy",
+        "Exit and aisle check sheet",
+        "Incident note"
+      ]
+    },
+    {
+      "id": "worker-gate-and-search",
+      "name": "Worker entrance and personal search",
+      "kind": "gate",
+      "in": "Workers arriving on foot and by bus, with bags and carried items",
+      "out": "Admitted workers with a card; searched persons; entry log",
+      "machines": [
+        {
+          "name": "Turnstile, worker entry",
+          "count": 4,
+          "basis": "design",
+          "does": "Counts each worker in; one lane per gate"
+        },
+        {
+          "name": "Walk-through metal detector, worker gate",
+          "count": 2,
+          "basis": "design",
+          "does": "Screens each worker entering the production floor; women are screened in a separate booth"
+        },
+        {
+          "name": "Hand-held metal detector",
+          "count": 8,
+          "basis": "design",
+          "does": "Second-check when the walk-through alarms"
+        },
+        {
+          "name": "Card reader, worker gate",
+          "count": 4,
+          "basis": "design",
+          "does": "Reads the worker card and time-stamps entry"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Search booth, women",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Search booth, men",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Bag deposit tray",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Lost-card and pass box",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Worker card, printed",
+          "count": 2000,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Security guard, worker gate",
+          "level": "security",
+          "count": 4,
+          "does": "Stops and searches workers on the walk-through and by hand",
+          "basis": "design"
+        },
+        {
+          "role": "Female security guard, search",
+          "level": "security",
+          "count": 2,
+          "does": "Searches women workers in the search booth",
+          "basis": "design"
+        },
+        {
+          "role": "Gate time clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Matches the card to the time office record",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Worker entry and exit log",
+        "Search log, by gate",
+        "Lost-card register"
+      ]
+    },
+    {
+      "id": "visitor-room",
+      "name": "Visitor room and waiting area",
+      "kind": "gate",
+      "in": "Visitors and vendors after the gate pass is printed",
+      "out": "Visitors with a badge; visitor register closed at exit",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Waiting chair",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor register book",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor badge holder",
+          "count": 30,
+          "basis": "design"
+        },
+        {
+          "name": "Visitor notice board, safety rules",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Drinking water cooler",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Visitor escort",
+          "level": "helper",
+          "count": 2,
+          "does": "Walks visitors to the area they are cleared for and back to the gate",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Visitor register",
+        "Visitor pass log"
+      ]
+    },
+    {
+      "id": "security-control-room",
+      "name": "Security control room and CCTV monitoring",
+      "kind": "safety",
+      "in": "Live video from the gate, perimeter and production floors; alarms from the access system",
+      "out": "Incident reports; patrol log; key register; footage kept under the recording rule",
+      "machines": [
+        {
+          "name": "CCTV monitor wall, 4 screens",
+          "count": 4,
+          "basis": "design",
+          "does": "Shows the gate, yard and floor camera feeds"
+        },
+        {
+          "name": "Network video recorder",
+          "count": 2,
+          "basis": "design",
+          "does": "Records every camera; one spare for failover"
+        },
+        {
+          "name": "Access control panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds the door and card rules for the whole campus"
+        },
+        {
+          "name": "Intercom and paging console",
+          "count": 1,
+          "basis": "design",
+          "does": "Talks to the gate, the floors and the fire control room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Security radio",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Incident book",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Key cabinet, labelled",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Patrol clock and checkpoint key",
+          "count": 6,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Security in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the guards on every shift and signs the incident reports",
+          "basis": "design"
+        },
+        {
+          "role": "Control room operator",
+          "level": "security",
+          "count": 3,
+          "does": "Watches the monitors on each shift and logs alarms",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "CCTV recording log and retention",
+        "Incident report",
+        "Key register",
+        "Patrol record"
+      ]
+    },
+    {
+      "id": "bicycle-and-motorcycle-shed",
+      "name": "Bicycle and motorcycle shed",
+      "kind": "transport",
+      "in": "Workers' bicycles and motorcycles arriving at the gate",
+      "out": "Parked, numbered vehicles; no vehicle leaves without its tag",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Bicycle stand, rack",
+          "count": 40,
+          "basis": "design"
+        },
+        {
+          "name": "Motorcycle stand",
+          "count": 60,
+          "basis": "design"
+        },
+        {
+          "name": "Parking tag, numbered",
+          "count": 200,
+          "basis": "design"
+        },
+        {
+          "name": "Shelter roof, cover sheet",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Parking attendant",
+          "level": "helper",
+          "count": 2,
+          "does": "Takes the parking tag and keeps the rows clear",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Two-wheeler parking register"
+      ]
+    },
+    {
+      "id": "weighbridge",
+      "name": "Weighbridge and weigh office",
+      "kind": "receiving",
+      "in": "Trucks loaded with bales, yarn, chemicals, cartons and waste, on the approach road",
+      "out": "Weighed trucks with a signed weighment slip, and the net weight to the store",
+      "machines": [
+        {
+          "name": "Weighbridge platform, 60 t",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs a loaded truck at grade; platform length set to take a 20 m articulated truck (maker range 13 to 18 m)"
+        },
+        {
+          "name": "Weighbridge indicator and printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads the gross, tare and net weight and prints the slip"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Calibration weights set",
+          "count": 1
+        },
+        {
+          "name": "Wheel chock",
+          "count": 2
+        },
+        {
+          "name": "Weigh office cabin",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Weighbridge operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Takes the truck on the platform, reads and records the weights"
+        },
+        {
+          "role": "Weighbridge clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Matches the slip to the delivery challan or gate pass"
+        }
+      ],
+      "records": [
+        "Weighment slip, gross, tare and net",
+        "Weighbridge daily log",
+        "Calibration certificate"
+      ]
+    },
+    {
+      "id": "time-office",
+      "name": "Time office and attendance terminals",
+      "kind": "office",
+      "in": "Workers' attendance by card or finger at the terminals",
+      "out": "Daily attendance, overtime and shift rosters to payroll",
+      "machines": [
+        {
+          "name": "Biometric attendance terminal",
+          "count": 8,
+          "basis": "design",
+          "does": "Records each worker's in and out time at the gate, floors and canteen"
+        },
+        {
+          "name": "Card printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints ID cards for new and replacement workers"
+        },
+        {
+          "name": "Time office computer",
+          "count": 2,
+          "basis": "design",
+          "does": "Collects terminal data and builds the attendance report"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Attendance card rack",
+          "count": 4
+        },
+        {
+          "name": "Shift roster board",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Time office in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks late, absent and overtime lines before they go to payroll"
+        },
+        {
+          "role": "Time keeper",
+          "level": "admin",
+          "count": 3,
+          "does": "Corrects missed punches and records leave against the roster"
+        }
+      ],
+      "records": [
+        "Attendance register",
+        "Overtime sheet",
+        "Late and absence report",
+        "Shift roster",
+        "Leave application"
+      ]
+    },
+    {
+      "id": "reception",
+      "name": "Reception and waiting area",
+      "kind": "office",
+      "in": "Visitors, couriers and calls from the gate",
+      "out": "Visitors guided to a host; messages and parcels passed on",
+      "machines": [
+        {
+          "name": "Telephone exchange, PBX",
+          "count": 1,
+          "basis": "design",
+          "does": "Routes internal and external calls to departments"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reception desk",
+          "count": 1
+        },
+        {
+          "name": "Waiting bench",
+          "count": 8
+        },
+        {
+          "name": "Visitor badge holder",
+          "count": 30
+        }
+      ],
+      "people": [
+        {
+          "role": "Receptionist",
+          "level": "admin",
+          "count": 2,
+          "does": "Greets visitors, calls the host, takes messages"
+        },
+        {
+          "role": "Office helper, messenger",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries documents and parcels between offices"
+        }
+      ],
+      "records": [
+        "Visitor appointment book",
+        "Courier and parcel register",
+        "Message book"
+      ]
+    },
+    {
+      "id": "campus-head-office",
+      "name": "Campus head's office and secretariat",
+      "kind": "office",
+      "in": "Reports, requests and decisions from every department",
+      "out": "Decisions, instructions and the campus daily report",
+      "machines": [
+        {
+          "name": "Office computer",
+          "count": 3,
+          "basis": "design",
+          "does": "Runs the daily report, email and the management dashboard"
+        },
+        {
+          "name": "Printer and scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints and scans the campus papers"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Filing cabinet",
+          "count": 6
+        },
+        {
+          "name": "Meeting table",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Campus head",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the campus, signs the daily report and answers for safety and output"
+        },
+        {
+          "role": "Personal secretary",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the diary, the minutes and the files of the campus head"
+        },
+        {
+          "role": "Managing director's representative",
+          "level": "manager",
+          "count": 1,
+          "does": "Speaks for the managing director at the campus and signs for the group",
+          "basis": "design"
+        },
+        {
+          "role": "General manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs production, quality and maintenance day to day",
+          "basis": "design"
+        },
+        {
+          "role": "Factory manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Owns the factory floors and the shift plan; reports to the general manager",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Daily management report",
+        "Minutes of management meeting",
+        "Decision log",
+        "Correspondence file",
+        "Management review minutes"
+      ]
+    },
+    {
+      "id": "human-resources",
+      "name": "Human resources",
+      "kind": "office",
+      "in": "Applications, joining papers, leave requests, disputes and welfare complaints",
+      "out": "Employment letters, appointment and separation records, and disciplinary decisions",
+      "machines": [
+        {
+          "name": "Office computer, HR system",
+          "count": 3,
+          "basis": "design",
+          "does": "Runs the staff register and the leave and recruitment records"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Personnel file cabinet",
+          "count": 8
+        },
+        {
+          "name": "Application box",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "HR manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs recruitment, discipline, labour relations and the staff register"
+        },
+        {
+          "role": "HR officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Processes joining, transfers and leave, and keeps the personal files"
+        },
+        {
+          "role": "Recruitment officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Screens applicants and arranges the tests and interviews"
+        },
+        {
+          "role": "HR and admin manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs recruitment, leave, discipline, welfare and the statutory personnel registers",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Staff register",
+        "Appointment letter",
+        "Leave record",
+        "Personal file",
+        "Separation and final settlement record",
+        "Disciplinary record",
+        "Labour dispute register",
+        "Group insurance certificate (permanent workers, at least 100)"
+      ]
+    },
+    {
+      "id": "payroll",
+      "name": "Payroll",
+      "kind": "office",
+      "in": "Attendance, overtime, piece-rate output and deductions",
+      "out": "Wage sheets, payslips and bank transfer files",
+      "machines": [
+        {
+          "name": "Payroll server computer",
+          "count": 2,
+          "basis": "design",
+          "does": "Calculates wages, overtime, bonus and deductions from the attendance data"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pay envelope and wage register",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Payroll officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Calculates the pay run and checks each wage sheet line"
+        },
+        {
+          "role": "Wage clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Prepares the payslips and the bank transfer file"
+        }
+      ],
+      "records": [
+        "Wage sheet",
+        "Payslip",
+        "Overtime calculation",
+        "Bank transfer file",
+        "Wage register",
+        "Provident fund ledger"
+      ]
+    },
+    {
+      "id": "accounts",
+      "name": "Accounts and finance",
+      "kind": "office",
+      "in": "Supplier invoices, sales invoices, bank advices and wage sheets",
+      "out": "Payments, receipts, ledgers and monthly accounts",
+      "machines": [
+        {
+          "name": "Accounting software workstation",
+          "count": 4,
+          "basis": "design",
+          "does": "Posts the ledgers, the bank and the trial balance"
+        },
+        {
+          "name": "Cheque printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints cheques and payment vouchers"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fireproof safe",
+          "count": 1
+        },
+        {
+          "name": "Cheque book register",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Accounts manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Approves payments and closes the monthly accounts"
+        },
+        {
+          "role": "Accounts officer",
+          "level": "officer",
+          "count": 3,
+          "does": "Posts vouchers, reconciles the bank and the suppliers"
+        },
+        {
+          "role": "Cashier",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the petty cash and the cash book"
+        }
+      ],
+      "records": [
+        "Payment voucher",
+        "Receipt voucher",
+        "Cash book",
+        "Bank reconciliation",
+        "Trial balance",
+        "Supplier ledger",
+        "Fixed asset register"
+      ]
+    },
+    {
+      "id": "payroll-cash-counter",
+      "name": "Payroll cash counter and mobile-wallet desk",
+      "kind": "office",
+      "in": "Wage sheets from payroll; cash from the bank and mobile wallet transfers",
+      "out": "Paid workers with signed receipt or wallet confirmation",
+      "machines": [
+        {
+          "name": "Cash counting machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Counts notes for wage packets"
+        },
+        {
+          "name": "Note detector",
+          "count": 2,
+          "basis": "design",
+          "does": "Tests notes before packing"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cash safe, fire-rated",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Pay envelope, numbered",
+          "count": 500,
+          "basis": "design"
+        },
+        {
+          "name": "Cash box",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Mobile-wallet terminal, payroll",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Pay slip folder",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Cashier, payroll",
+          "level": "admin",
+          "count": 2,
+          "does": "Packs and pays the wage, signs the receipt",
+          "basis": "design"
+        },
+        {
+          "role": "Mobile-wallet operator",
+          "level": "admin",
+          "count": 1,
+          "does": "Sends wallet payments and checks each confirmation",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Pay slip, per worker",
+        "Register of wages",
+        "Register of overtime",
+        "Cash book",
+        "Mobile-wallet transfer log"
+      ]
+    },
+    {
+      "id": "pa-and-telephone-room",
+      "name": "Public address and telephone room",
+      "kind": "office",
+      "in": "Campus-wide announcements from the control room and the fire room",
+      "out": "Announcements; telephone lines to outside",
+      "machines": [
+        {
+          "name": "Public address amplifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Drives the speakers in all zones"
+        },
+        {
+          "name": "Paging microphone",
+          "count": 2,
+          "basis": "design",
+          "does": "Used at the control room and at the fire room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Speaker, zone",
+          "count": 16,
+          "basis": "design"
+        },
+        {
+          "name": "Telephone exchange cabinet",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Spare speaker",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Electronics technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Keeps the amplifier, the speakers and the telephone lines working",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Announcement log"
+      ]
+    },
+    {
+      "id": "participation-and-safety-committee-room",
+      "name": "Participation and safety committee room",
+      "kind": "safety",
+      "in": "Worker and management representatives for consultation and safety",
+      "out": "Minutes and agreed actions; committee elections and posted notices",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Meeting table",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Chair",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Committee notice board",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Committee minutes file",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Committee secretary",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the minutes and the notice board for the participation and safety committees",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Safety committee minutes",
+        "Participation committee minutes",
+        "Committee election record"
+      ]
+    },
+    {
+      "id": "commercial-export-import",
+      "name": "Commercial, export and import documents",
+      "kind": "office",
+      "in": "Buyer orders, letters of credit, bills of entry and despatch details",
+      "out": "Commercial invoices, packing lists, export forms and shipping sets",
+      "machines": [
+        {
+          "name": "Document workstation",
+          "count": 4,
+          "basis": "design",
+          "does": "Prepares invoices, packing lists and export forms online"
+        },
+        {
+          "name": "Scanner, A3",
+          "count": 1,
+          "basis": "design",
+          "does": "Scans and files the signed documents"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Document file shelf",
+          "count": 10
+        },
+        {
+          "name": "Original document safe",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Commercial manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Holds the order and LC position and signs the commercial documents"
+        },
+        {
+          "role": "Export documentation officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Prepares the commercial invoice, packing list, EXP form and certificate of origin"
+        },
+        {
+          "role": "Import documentation officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Prepares the bill of entry and follows the import LC"
+        },
+        {
+          "role": "Export clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Files the shipping set and tracks the proceeds realisation"
+        }
+      ],
+      "records": [
+        "Commercial invoice",
+        "Packing list",
+        "Export form, EXP",
+        "Certificate of origin",
+        "Bill of export",
+        "Bill of entry",
+        "Letter of credit register",
+        "Bond register entry",
+        "Shipping set file"
+      ]
+    },
+    {
+      "id": "procurement",
+      "name": "Procurement and purchasing",
+      "kind": "office",
+      "in": "Purchase requests from stores, maintenance and production",
+      "out": "Purchase orders to suppliers and goods received notes to stores",
+      "machines": [
+        {
+          "name": "Procurement workstation",
+          "count": 3,
+          "basis": "design",
+          "does": "Raises purchase orders and compares supplier quotes"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Supplier file cabinet",
+          "count": 4
+        },
+        {
+          "name": "Quotation box",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Procurement manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Approves suppliers and purchase orders above the set limit"
+        },
+        {
+          "role": "Purchase officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Gets quotes, raises purchase orders and chases delivery"
+        }
+      ],
+      "records": [
+        "Purchase request",
+        "Quotation comparison",
+        "Purchase order",
+        "Supplier approval list",
+        "Goods received note copy"
+      ]
+    },
+    {
+      "id": "information-technology",
+      "name": "Information technology and server room",
+      "kind": "office",
+      "in": "Requests for hardware, accounts and network access; data from every department",
+      "out": "Working systems, backups and access records",
+      "machines": [
+        {
+          "name": "Server rack with application and database servers",
+          "count": 2,
+          "basis": "design",
+          "does": "Runs the ERP, payroll, attendance and document systems"
+        },
+        {
+          "name": "Backup storage unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Takes the nightly backup of the servers"
+        },
+        {
+          "name": "Network switch, managed",
+          "count": 4,
+          "basis": "design",
+          "does": "Links the floors, offices and gate"
+        },
+        {
+          "name": "Uninterruptible power supply",
+          "count": 2,
+          "basis": "design",
+          "does": "Keeps the servers running through a mains break until the generator starts"
+        },
+        {
+          "name": "Air-conditioning unit, server room",
+          "count": 2,
+          "basis": "design",
+          "does": "Holds the server room at a set temperature"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fire suppression cylinder, clean agent",
+          "count": 1
+        },
+        {
+          "name": "Cable tray",
+          "count": 10
+        },
+        {
+          "name": "Water leak sensor",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "IT manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the systems, access rights and the disaster recovery plan"
+        },
+        {
+          "role": "Network and server technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Keeps the servers, switches and backups running"
+        },
+        {
+          "role": "Help desk technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Installs and repairs PCs, printers and accounts for users"
+        },
+        {
+          "role": "IT officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Owns the systems plan, user rights and the backup test",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Access rights register",
+        "Backup log",
+        "Server change log",
+        "Help desk ticket",
+        "Asset register",
+        "Disaster recovery test record",
+        "Backup restore test record"
+      ]
+    },
+    {
+      "id": "compliance-safety-office",
+      "name": "Compliance and safety office",
+      "kind": "safety",
+      "in": "Inspection findings, incidents, audit reports and labour inspections",
+      "out": "Corrective action plans, safety notices and compliance files",
+      "machines": [
+        {
+          "name": "Sound level meter",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures noise at the floors against the working limit"
+        },
+        {
+          "name": "Lux meter",
+          "count": 2,
+          "basis": "design",
+          "does": "Measures floor and stair illumination"
+        },
+        {
+          "name": "Portable gas detector",
+          "count": 2,
+          "basis": "design",
+          "does": "Checks air in boiler, store and tank rooms before entry"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "PPE store shelf unit",
+          "count": 6
+        },
+        {
+          "name": "Safety notice board",
+          "count": 12
+        },
+        {
+          "name": "Hazard sign set",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Compliance manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Keeps the factory licences, labour files and audit calendar in order"
+        },
+        {
+          "role": "Safety officer",
+          "level": "officer",
+          "count": 2,
+          "does": "Inspects the floors, runs the hazard register and the permit system"
+        },
+        {
+          "role": "Labour welfare officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Looks after welfare duties and worker complaints (Labour Act, 500 or more workers)"
+        },
+        {
+          "role": "Social compliance auditor",
+          "level": "quality",
+          "count": 2,
+          "does": "Audits the floors against the buyer and social standard checklists"
+        },
+        {
+          "role": "Compliance clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the licence, certificate and renewal dates"
+        }
+      ],
+      "records": [
+        "Hazard register",
+        "Accident and incident register",
+        "Permit to work",
+        "PPE issue register",
+        "Compliance audit checklist",
+        "Corrective action plan",
+        "Labour inspection file",
+        "Licence and certificate register",
+        "Safety committee minutes"
+      ]
+    },
+    {
+      "id": "training-room",
+      "name": "Training room",
+      "kind": "office",
+      "in": "New workers, transferred staff and supervisors who need a course",
+      "out": "Trained workers with a certificate and a record on their file",
+      "machines": [
+        {
+          "name": "Projector and screen",
+          "count": 1,
+          "basis": "design",
+          "does": "Shows slides and videos for induction and safety courses"
+        },
+        {
+          "name": "CPR manikin",
+          "count": 2,
+          "basis": "design",
+          "does": "Used for first-aid and resuscitation practice"
+        },
+        {
+          "name": "Fire extinguisher trainer",
+          "count": 1,
+          "basis": "design",
+          "does": "Gas-fed trainer for extinguisher practice"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Training bench",
+          "count": 6
+        },
+        {
+          "name": "Training chair",
+          "count": 40
+        },
+        {
+          "name": "Whiteboard",
+          "count": 1
+        },
+        {
+          "name": "PPE demonstration kit",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Training officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans the courses and keeps the training record"
+        },
+        {
+          "role": "Safety trainer",
+          "level": "officer",
+          "count": 1,
+          "does": "Teaches the safety, fire and first-aid courses"
+        },
+        {
+          "role": "Training assistant",
+          "level": "admin",
+          "count": 1,
+          "does": "Books the room, handles attendance and certificates"
+        }
+      ],
+      "records": [
+        "Induction record",
+        "Training attendance sheet",
+        "Training certificate",
+        "Training plan",
+        "Training evaluation form",
+        "Induction training attendance record"
+      ]
+    },
+    {
+      "id": "canteen-and-kitchen",
+      "name": "Canteen, dining hall and kitchen",
+      "kind": "welfare",
+      "in": "Raw food, cooking gas, water and crockery",
+      "out": "Cooked meals served at tables, washed utensils and food waste",
+      "machines": [
+        {
+          "name": "Rice cooker, steam",
+          "count": 2,
+          "basis": "design",
+          "does": "Cooks rice in bulk at set time and pressure"
+        },
+        {
+          "name": "Tilting kettle",
+          "count": 2,
+          "basis": "design",
+          "does": "Cooks curry and dal in a large batch"
+        },
+        {
+          "name": "Commercial gas range, burners",
+          "count": 4,
+          "basis": "design",
+          "does": "Heats the pots and pans for vegetables and fish"
+        },
+        {
+          "name": "Commercial dishwasher",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes and sanitises plates and trays"
+        },
+        {
+          "name": "Cold room, chiller",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps fresh food and milk at a safe temperature"
+        },
+        {
+          "name": "Freezer",
+          "count": 2,
+          "basis": "design",
+          "does": "Keeps frozen meat and fish"
+        },
+        {
+          "name": "Water filter unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Filters the drinking water supply for cooking"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Gas cylinder, LPG",
+          "count": 6
+        },
+        {
+          "name": "Food trolley",
+          "count": 4
+        },
+        {
+          "name": "Stainless steel serving tray",
+          "count": 200
+        },
+        {
+          "name": "Dining table",
+          "count": 60
+        },
+        {
+          "name": "Dining chair",
+          "count": 240
+        },
+        {
+          "name": "Hand-wash station",
+          "count": 4
+        },
+        {
+          "name": "Fire blanket",
+          "count": 2
+        },
+        {
+          "name": "Food waste bin",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Canteen manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Plans the menu, the purchases and the food budget"
+        },
+        {
+          "role": "Cook",
+          "level": "operator",
+          "count": 6,
+          "does": "Cooks the meals to the menu and the portion weights"
+        },
+        {
+          "role": "Kitchen helper",
+          "level": "helper",
+          "count": 8,
+          "does": "Cuts vegetables, lifts pots and serves the food"
+        },
+        {
+          "role": "Meal token clerk",
+          "level": "admin",
+          "count": 1,
+          "does": "Sells and records the meal tokens"
+        },
+        {
+          "role": "Canteen cleaner",
+          "level": "cleaner",
+          "count": 4,
+          "does": "Cleans the dining hall, tables and the kitchen floor"
+        }
+      ],
+      "records": [
+        "Meal token register",
+        "Food purchase register",
+        "Food temperature log",
+        "Kitchen hygiene checklist",
+        "Gas cylinder change log",
+        "Food waste record"
+      ]
+    },
+    {
+      "id": "canteen-kitchen-store",
+      "name": "Canteen kitchen store and dry goods",
+      "kind": "welfare",
+      "in": "Rice, pulses, oil, spices, vegetables and gas from the store",
+      "out": "Issues to the kitchen; food temperature record",
+      "machines": [
+        {
+          "name": "Dry-goods scale, platform",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs rice and pulses for each meal issue"
+        },
+        {
+          "name": "Vegetable cutter",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts vegetables for the day's cooking"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dry-store shelf unit",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Rice bin, lidded",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Food-grade bin",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Gas cylinder store cage",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Refrigerated food tray",
+          "count": 6,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Canteen store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives and issues the food stores against the menu",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Canteen food store issue register",
+        "Food temperature log"
+      ]
+    },
+    {
+      "id": "rest-and-lunch-room",
+      "name": "Rest and lunch room",
+      "kind": "welfare",
+      "in": "Workers at their break, with their own food or from the canteen",
+      "out": "Rested and fed workers; the room is cleaned after each break",
+      "machines": [
+        {
+          "name": "Drinking water cooler, rest room",
+          "count": 2,
+          "basis": "sourced",
+          "source": "Lawyers & Jurists, Bangladesh Labour Act 2006 Chapter VIII (opened); section numbers per that page, s.93(1)",
+          "does": "Provides drinking water at the lunch room, required by s.93"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Lunch bench",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Seat",
+          "count": 60,
+          "basis": "design"
+        },
+        {
+          "name": "Rest couch",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Screened rest space, women",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Rest room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans and restocks the lunch room after each break",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Rest room use log"
+      ]
+    },
+    {
+      "id": "breastfeeding-corner",
+      "name": "Breastfeeding corner",
+      "kind": "welfare",
+      "in": "Mothers coming to feed children from the child-care room",
+      "out": "A private place to feed and express milk; milk kept cold",
+      "machines": [
+        {
+          "name": "Breast pump, electric",
+          "count": 2,
+          "basis": "design",
+          "does": "Expresses milk for a child at the child-care room"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Chair with back",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Screen curtain",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Milk storage cooler",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Hand-wash basin, small",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Breastfeeding room attendant",
+          "level": "helper",
+          "count": 1,
+          "does": "Keeps the corner clean, the cooler at temperature and the log up to date",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Breastfeeding room use log"
+      ]
+    },
+    {
+      "id": "smoking-zone",
+      "name": "Smoking zone",
+      "kind": "welfare",
+      "in": "Workers who smoke, at a designated place outside the buildings",
+      "out": "Ash and butts collected; no smoking elsewhere",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Smoking shelter, open-sided",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Ash bin, sand-filled",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "No-smoking sign",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Fire extinguisher, water-based",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Smoking area cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Empties the bins and tidies the zone",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Smoking area inspection log"
+      ]
+    },
+    {
+      "id": "grievance-and-counselling-room",
+      "name": "Grievance and counselling room",
+      "kind": "welfare",
+      "in": "Complaints and private questions from workers",
+      "out": "Written grievances; actions and answers on the register",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Desk",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Private counselling chair",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Grievance box, locked",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Grievance register",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Grievance officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Receives and answers complaints; passes serious matters to the manager",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Grievance register",
+        "Action taken note"
+      ]
+    },
+    {
+      "id": "fair-price-shop",
+      "name": "Fair-price shop",
+      "kind": "welfare",
+      "in": "Staples and daily goods bought by workers at a subsidised price",
+      "out": "Goods sold against a card; daily sales and stock",
+      "machines": [
+        {
+          "name": "Electronic weighing scale, shop",
+          "count": 2,
+          "basis": "design",
+          "does": "Weighs goods at the counter"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Shop shelf unit",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Sales counter",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Price board",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Ration card holder",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Fair-price shop keeper",
+          "level": "store",
+          "count": 2,
+          "does": "Sells, keeps the stock and the cash book",
+          "basis": "design"
+        },
+        {
+          "role": "Shop helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries and stacks the goods",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Fair-price sales register",
+        "Shop stock register"
+      ]
+    },
+    {
+      "id": "first-aid-posts",
+      "name": "First-aid posts on each floor",
+      "kind": "welfare",
+      "in": "Injured people brought from the floors and yards",
+      "out": "Treated people; logged injuries; box checked and restocked",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "First-aid box, floor",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Stretcher",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Eye-wash bottle",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "First-aid list, on wall",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Sling and bandage kit",
+          "count": 8,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "First-aider, floor",
+          "level": "medical",
+          "count": 6,
+          "does": "Treats minor injuries on the floor and calls the medical room for serious cases",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Accident and injury register",
+        "First-aid box check record"
+      ]
+    },
+    {
+      "id": "sports-and-recreation-room",
+      "name": "Sports and recreation room",
+      "kind": "welfare",
+      "in": "Workers and staff at break time or after shift",
+      "out": "Booked games; quiet room with a log",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Carom board",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Table tennis table",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Indoor game set",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Notice board",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Recreation attendant",
+          "level": "helper",
+          "count": 1,
+          "does": "Lends the games, keeps the room tidy",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Recreation room use log"
+      ]
+    },
+    {
+      "id": "child-care-room",
+      "name": "Child-care room",
+      "kind": "welfare",
+      "in": "Children of women workers, with milk and food from their mothers",
+      "out": "Children cared for and returned to their mothers at break times",
+      "machines": [
+        {
+          "name": "Bottle steriliser",
+          "count": 1,
+          "basis": "design",
+          "does": "Sterilises feeding bottles and teats"
+        },
+        {
+          "name": "Infant feed refrigerator",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps expressed milk cold"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Infant cot",
+          "count": 6
+        },
+        {
+          "name": "Play mat",
+          "count": 4
+        },
+        {
+          "name": "Baby weighing scale",
+          "count": 1
+        },
+        {
+          "name": "First-aid box, child-care",
+          "count": 1
+        },
+        {
+          "name": "Nappy disposal bin",
+          "count": 2
+        },
+        {
+          "name": "Seat for each mother using the room",
+          "count": 20,
+          "basis": "sourced",
+          "source": "Lawyers & Jurists, Bangladesh Labour Act 2006 Chapter VIII (opened); section numbers per that page, s.94(6): one chair or similar seat for each mother"
+        },
+        {
+          "name": "Fenced, shaded outdoor play area for older children",
+          "count": 1,
+          "basis": "sourced",
+          "source": "Lawyers & Jurists, Bangladesh Labour Act 2006 Chapter VIII (opened); section numbers per that page, s.94(7)"
+        }
+      ],
+      "people": [
+        {
+          "role": "Child-care attendant",
+          "level": "helper",
+          "count": 2,
+          "does": "Looks after the children, feeds them and records their sleep and meals"
+        },
+        {
+          "role": "Child-care nurse",
+          "level": "medical",
+          "count": 1,
+          "does": "Checks the children's health and the weight chart"
+        }
+      ],
+      "records": [
+        "Child register",
+        "Feeding and nappy log",
+        "Health and weight chart",
+        "Mother visit log",
+        "Child-care room attendance register"
+      ]
+    },
+    {
+      "id": "medical-room",
+      "name": "Medical room and dispensary",
+      "kind": "welfare",
+      "in": "Sick and injured workers, referrals from the floors and the first-aid boxes",
+      "out": "Treated workers, referrals to hospital, sick-leave certificates and dispensed medicines",
+      "machines": [
+        {
+          "name": "Autoclave, bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Sterilises instruments and dressings"
+        },
+        {
+          "name": "Automated external defibrillator",
+          "count": 2,
+          "basis": "design",
+          "does": "Restarts a heart in cardiac arrest, one at the medical room and one on the floor"
+        },
+        {
+          "name": "Weighing scale, clinical",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs the patient for dosing and the health record"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Examination couch",
+          "count": 2
+        },
+        {
+          "name": "Blood pressure monitor, digital",
+          "count": 2
+        },
+        {
+          "name": "Stretcher",
+          "count": 2
+        },
+        {
+          "name": "Wheelchair",
+          "count": 1
+        },
+        {
+          "name": "Medicine cabinet, locked",
+          "count": 2
+        },
+        {
+          "name": "First-aid box, 1 per 150 workers",
+          "count": 14
+        },
+        {
+          "name": "Sharps disposal bin",
+          "count": 2
+        },
+        {
+          "name": "Oxygen cylinder with mask",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station, portable",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Doctor",
+          "level": "medical",
+          "count": 1,
+          "does": "Examines and treats the sick and injured, issues the sick-leave slip and referrals"
+        },
+        {
+          "role": "Nurse",
+          "level": "medical",
+          "count": 2,
+          "does": "Dresses wounds, gives injections and watches patients on the bed"
+        },
+        {
+          "role": "Dispenser",
+          "level": "medical",
+          "count": 1,
+          "does": "Issues medicines against the doctor's prescription and keeps the stock"
+        }
+      ],
+      "records": [
+        "Medical register",
+        "Sick-bay and bed register",
+        "Dispensary stock register",
+        "Accident treatment record",
+        "First-aid box check record",
+        "Referral letter",
+        "Sick-leave certificate"
+      ]
+    },
+    {
+      "id": "prayer-room",
+      "name": "Prayer room and ablution area",
+      "kind": "welfare",
+      "in": "Workers at prayer times, with their shoes and water for washing",
+      "out": "A clean, quiet room for prayer; used water to drains",
+      "machines": [
+        {
+          "name": "Ablution water pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Delivers water to the ablution taps"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Prayer mat",
+          "count": 150
+        },
+        {
+          "name": "Shoe rack",
+          "count": 4
+        },
+        {
+          "name": "Ablution tap",
+          "count": 12
+        },
+        {
+          "name": "Drinking water point",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Prayer room cleaner",
+          "level": "cleaner",
+          "count": 1,
+          "does": "Cleans the mats, the floor and the ablution area"
+        }
+      ],
+      "records": [
+        "Prayer room cleaning schedule",
+        "Room inspection checklist"
+      ]
+    },
+    {
+      "id": "washrooms-and-drinking-water",
+      "name": "Washrooms and drinking-water points",
+      "kind": "welfare",
+      "in": "Water from the storage tanks; soap and paper; waste water to drains",
+      "out": "Clean washrooms and safe drinking water on every floor",
+      "machines": [
+        {
+          "name": "Drinking water cooler and filter",
+          "count": 16,
+          "basis": "design",
+          "does": "Chills and filters drinking water, one per floor and one per 100 workers at the floor entries"
+        },
+        {
+          "name": "Hand dryer, electric",
+          "count": 12,
+          "basis": "design",
+          "does": "Dries hands at the washroom entries"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Wash basin",
+          "count": 120
+        },
+        {
+          "name": "Toilet pan, women",
+          "count": 80
+        },
+        {
+          "name": "Toilet pan, men",
+          "count": 60
+        },
+        {
+          "name": "Urinal",
+          "count": 40
+        },
+        {
+          "name": "Soap dispenser",
+          "count": 120
+        },
+        {
+          "name": "Drinking water tap, floor",
+          "count": 30
+        },
+        {
+          "name": "Drinking glass or cup holder",
+          "count": 30
+        }
+      ],
+      "people": [
+        {
+          "role": "Washroom cleaner",
+          "level": "cleaner",
+          "count": 8,
+          "does": "Cleans the washrooms and refills soap, paper and water"
+        },
+        {
+          "role": "Water point attendant",
+          "level": "helper",
+          "count": 2,
+          "does": "Checks the coolers and changes the filters"
+        }
+      ],
+      "records": [
+        "Washroom cleaning log",
+        "Drinking water test log",
+        "Filter change record",
+        "Soap and paper stock record"
+      ]
+    },
+    {
+      "id": "fire-pump-house",
+      "name": "Fire pump house, reservoir and hydrant ring",
+      "kind": "safety",
+      "in": "Water from the fire reservoir and the town main, under pressure",
+      "out": "Water at the hydrant, sprinkler and hose reel outlets at set pressure",
+      "machines": [
+        {
+          "name": "Electric fire pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Main fire pump, starts on pressure drop in the ring"
+        },
+        {
+          "name": "Diesel fire pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Backup pump when the mains power is off"
+        },
+        {
+          "name": "Jockey pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Keeps the ring pressurised and stops the main pump from short cycling"
+        },
+        {
+          "name": "Fire alarm control panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Receives detector and call point signals and sounds the alarm"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Underground fire water reservoir",
+          "count": 1
+        },
+        {
+          "name": "Hydrant post",
+          "count": 14
+        },
+        {
+          "name": "Hose reel",
+          "count": 24
+        },
+        {
+          "name": "Sprinkler control valve set",
+          "count": 4
+        },
+        {
+          "name": "Pressure gauge, ring",
+          "count": 4
+        },
+        {
+          "name": "Fire hose box",
+          "count": 14
+        },
+        {
+          "name": "Assembly point sign",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Fire safety officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Tests the pumps and the alarm, runs drills and keeps the fire register"
+        },
+        {
+          "role": "Pump operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Starts the pumps when pressure falls and logs the readings"
+        },
+        {
+          "role": "Fire team leader",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Commands the fire team on the floor until the fire brigade arrives"
+        }
+      ],
+      "records": [
+        "Fire pump weekly test log",
+        "Hydrant test record",
+        "Alarm panel log",
+        "Fire drill record",
+        "Fire safety register",
+        "Hot work permit"
+      ]
+    },
+    {
+      "id": "fire-control-room",
+      "name": "Fire control room",
+      "kind": "safety",
+      "in": "Alarm signals from the detectors, the call points and the pumps",
+      "out": "Fire alarm acted on; announcement; fire brigade call; drill log",
+      "machines": [
+        {
+          "name": "Fire alarm repeater panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Repeats the zone alarms of the fire panel for the fire room"
+        },
+        {
+          "name": "Fire announcement amplifier",
+          "count": 1,
+          "basis": "design",
+          "does": "Plays the evacuation message through the speakers"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fire plan drawing, each floor",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Fire warden roster board",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Radio, fire",
+          "count": 10,
+          "basis": "design"
+        },
+        {
+          "name": "Key cabinet, fire",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Fire control operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Watches the alarm panel on each shift and calls the team",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Fire alarm test log",
+        "Fire drill record",
+        "Fire warden roster"
+      ]
+    },
+    {
+      "id": "emergency-exits-and-lighting",
+      "name": "Emergency exits and emergency lighting",
+      "kind": "safety",
+      "in": "Power failure and fire alarm; people using the stairs and exits",
+      "out": "Lit and clear escape route; exit doors that open outward and are not locked",
+      "machines": [
+        {
+          "name": "Emergency lighting inverter",
+          "count": 4,
+          "basis": "design",
+          "does": "Keeps the escape lights lit for the rated time when mains fail"
+        },
+        {
+          "name": "Emergency light luminaire",
+          "count": 60,
+          "basis": "design",
+          "does": "Lights the stairs and exit routes; the 10 lux figure is an Accord reference, design count"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Exit sign, illuminated",
+          "count": 40,
+          "basis": "design"
+        },
+        {
+          "name": "Assembly point sign",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Escape route plan, each floor",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Exit door, side-hinged, opens outward",
+          "count": 16,
+          "basis": "design"
+        },
+        {
+          "name": "Exit stair handrail, both sides",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Exit and corridor helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Clears blocked exits and checks the lights each week",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Emergency lighting test log",
+        "Exit and lock inspection record",
+        "Exit route obstruction log"
+      ]
+    },
+    {
+      "id": "fire-extinguishers-and-fire-team",
+      "name": "Extinguishers, fire team equipment and assembly point",
+      "kind": "safety",
+      "in": "Fire and smoke detected on the floors; trained workers as the fire team",
+      "out": "Fire fought at source; people evacuated to the assembly point and counted",
+      "machines": [
+        {
+          "name": "Smoke and heat detector",
+          "count": 200,
+          "basis": "design",
+          "does": "Detects fire at the ceiling of each floor and store"
+        },
+        {
+          "name": "Manual call point, break-glass",
+          "count": 40,
+          "basis": "design",
+          "does": "Raises the alarm at each exit and stair; placed about 30 m apart (general guidance, design value)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fire extinguisher, water, 9 L",
+          "count": 40
+        },
+        {
+          "name": "Fire extinguisher, dry powder, 6 kg",
+          "count": 40
+        },
+        {
+          "name": "Fire extinguisher, CO2, 5 kg",
+          "count": 20
+        },
+        {
+          "name": "Sand bucket",
+          "count": 40
+        },
+        {
+          "name": "Fire blanket",
+          "count": 20
+        },
+        {
+          "name": "Manual call point",
+          "count": 30
+        },
+        {
+          "name": "Exit sign, illuminated",
+          "count": 40
+        },
+        {
+          "name": "Evacuation map board",
+          "count": 6
+        },
+        {
+          "name": "Fire helmet",
+          "count": 20
+        },
+        {
+          "name": "Fire boots",
+          "count": 20
+        },
+        {
+          "name": "Fire-resistant gloves",
+          "count": 20
+        },
+        {
+          "name": "Breathing apparatus set",
+          "count": 4
+        },
+        {
+          "name": "Fire suit, proximity",
+          "count": 4
+        },
+        {
+          "name": "Fire axe",
+          "count": 6
+        },
+        {
+          "name": "Fire rope and hook",
+          "count": 4
+        },
+        {
+          "name": "Fire hose reel, on the riser",
+          "count": 10,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Fire team member",
+          "level": "operator",
+          "count": 20,
+          "does": "Trained to fight small fires, shut valves and guide evacuation"
+        },
+        {
+          "role": "Fire warden, floor",
+          "level": "supervisor",
+          "count": 6,
+          "does": "Checks that each floor is clear and reports the count at the assembly point"
+        },
+        {
+          "role": "Assembly point marshal",
+          "level": "helper",
+          "count": 2,
+          "does": "Counts people at the assembly point against the roster"
+        }
+      ],
+      "records": [
+        "Extinguisher inspection tag",
+        "Evacuation roster",
+        "Fire team roster",
+        "Fire drill record",
+        "Extinguisher refill record",
+        "Fire drill record",
+        "Extinguisher inspection tag log"
+      ]
+    },
+    {
+      "id": "electrical-substation",
+      "name": "Electrical substation and switchgear",
+      "kind": "utilities",
+      "in": "Incoming 11 kV supply from the grid utility",
+      "out": "Stepped-down 400 V power to the floors, boiler, compressor and utilities",
+      "machines": [
+        {
+          "name": "Distribution transformer, 11 kV to 400 V",
+          "count": 2,
+          "basis": "design",
+          "does": "Steps the grid supply down to the factory voltage"
+        },
+        {
+          "name": "Ring main unit, 11 kV",
+          "count": 1,
+          "basis": "design",
+          "does": "Switches and isolates the incoming and outgoing 11 kV feeders"
+        },
+        {
+          "name": "Low-voltage main switchboard",
+          "count": 2,
+          "basis": "design",
+          "does": "Distributes 400 V to the floor feeders, each with a circuit breaker"
+        },
+        {
+          "name": "Automatic power factor correction panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Holds the power factor near unity with switched capacitor banks"
+        },
+        {
+          "name": "Energy meter panel",
+          "count": 1,
+          "basis": "design",
+          "does": "Records the energy bought from the grid"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Insulating mat",
+          "count": 4
+        },
+        {
+          "name": "Earthing rod set",
+          "count": 4
+        },
+        {
+          "name": "Voltage detector, high-voltage",
+          "count": 2
+        },
+        {
+          "name": "Hot stick",
+          "count": 2
+        },
+        {
+          "name": "Safety helmet, electrical",
+          "count": 4
+        },
+        {
+          "name": "Electrical gloves, insulated",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Electrical engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans the load, the switching and the maintenance of the substation"
+        },
+        {
+          "role": "Electrical supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Issues the switching permit and supervises the electricians"
+        },
+        {
+          "role": "Electrician, substation",
+          "level": "technician",
+          "count": 3,
+          "does": "Operates the switchgear and tests the transformers"
+        },
+        {
+          "role": "Electrical helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries tools and holds the earthing rod"
+        },
+        {
+          "role": "Substation operator, high-voltage switching",
+          "level": "operator",
+          "count": 2,
+          "does": "Operates the 11 kV switching under a permit to work",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Switching log",
+        "Transformer log, oil and temperature",
+        "Insulation resistance test record",
+        "Earthing test report",
+        "Power factor log",
+        "Energy meter reading",
+        "Electrical permit to work",
+        "Switching permit and isolation log"
+      ]
+    },
+    {
+      "id": "generator-house",
+      "name": "Generator house and fuel store",
+      "kind": "utilities",
+      "in": "Diesel fuel from the bulk tank; supply cut from the grid",
+      "out": "Standby 400 V supply to the critical loads on a power cut",
+      "machines": [
+        {
+          "name": "Diesel generator set, 1 MVA",
+          "count": 2,
+          "basis": "design",
+          "does": "Supplies the critical load on a grid failure"
+        },
+        {
+          "name": "Automatic transfer switch",
+          "count": 1,
+          "basis": "design",
+          "does": "Changes the load to the generator on a mains failure and back again"
+        },
+        {
+          "name": "Fuel transfer pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Fills the day tank from the bulk tank"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Day fuel tank",
+          "count": 2
+        },
+        {
+          "name": "Bulk diesel tank, underground",
+          "count": 1
+        },
+        {
+          "name": "Oil drum",
+          "count": 6
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        },
+        {
+          "name": "Spill kit",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Generator operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Starts and runs the generators and logs the load"
+        },
+        {
+          "role": "Generator helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fills the day tank and cleans the room"
+        }
+      ],
+      "records": [
+        "Generator run log",
+        "Fuel issue log",
+        "Load log",
+        "Service record",
+        "Test run record"
+      ]
+    },
+    {
+      "id": "boiler-house",
+      "name": "Boiler house, feed-water and blow-down",
+      "kind": "utilities",
+      "in": "Softened water from the softener; gas from the supply main",
+      "out": "Steam at set pressure to the dyeing, finishing and sterilising points",
+      "machines": [
+        {
+          "name": "Fire-tube steam boiler",
+          "count": 2,
+          "basis": "design",
+          "does": "Raises steam from the feed water with a gas burner"
+        },
+        {
+          "name": "Gas train with burner",
+          "count": 2,
+          "basis": "design",
+          "does": "Controls the gas flow to the boiler burner with safety cut-off"
+        },
+        {
+          "name": "Feed-water pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Sends the softened water into the boiler against steam pressure"
+        },
+        {
+          "name": "Water softener unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes hardness from the feed water"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Feed-water tank",
+          "count": 1
+        },
+        {
+          "name": "Blow-down tank",
+          "count": 1
+        },
+        {
+          "name": "Steam trap set",
+          "count": 30
+        },
+        {
+          "name": "Chemical dosing tank",
+          "count": 2
+        },
+        {
+          "name": "Safety valve",
+          "count": 4
+        },
+        {
+          "name": "Pressure gauge, steam",
+          "count": 4
+        },
+        {
+          "name": "Gas leak detector",
+          "count": 2
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Boiler supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Holds the boiler attendant certificate and runs the boiler house"
+        },
+        {
+          "role": "Boiler attendant",
+          "level": "operator",
+          "count": 2,
+          "does": "Operates the boiler, watches the water level and pressure, runs the blow-down"
+        },
+        {
+          "role": "Water treatment operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Tests the feed water, runs the softener and doses the chemicals"
+        },
+        {
+          "role": "Boiler operator, certificated",
+          "level": "operator",
+          "count": 2,
+          "does": "Holds the boiler operating certificate and runs the boilers on shift; the certificate rule is a design assumption until the 2022 Boiler Act is read",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Boiler log",
+        "Water test log",
+        "Blow-down log",
+        "Boiler inspection certificate",
+        "Safety valve test register",
+        "Gas leak test record",
+        "Boiler inspection certificate",
+        "Boiler log sheet, hourly"
+      ]
+    },
+    {
+      "id": "compressor-room",
+      "name": "Compressor room, dryers and air receivers",
+      "kind": "utilities",
+      "in": "Atmospheric air drawn in through filters",
+      "out": "Dry compressed air at set pressure to the floors and the workshop",
+      "machines": [
+        {
+          "name": "Screw air compressor",
+          "count": 3,
+          "basis": "design",
+          "does": "Compresses air to the working pressure"
+        },
+        {
+          "name": "Refrigerated air dryer",
+          "count": 2,
+          "basis": "design",
+          "does": "Removes moisture from the compressed air"
+        },
+        {
+          "name": "Air receiver tank",
+          "count": 2,
+          "basis": "design",
+          "does": "Stores compressed air and evens out demand"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Intake air filter",
+          "count": 3
+        },
+        {
+          "name": "Line filter, oil and particle",
+          "count": 4
+        },
+        {
+          "name": "Condensate drain valve",
+          "count": 6
+        },
+        {
+          "name": "Pressure gauge, air",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Compressor operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Starts the compressors, watches pressure and drains condensate"
+        },
+        {
+          "role": "Compressor technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Changes filters and oil and services the dryers"
+        }
+      ],
+      "records": [
+        "Compressor run log",
+        "Condensate drain record",
+        "Filter change record",
+        "Pressure vessel inspection record"
+      ]
+    },
+    {
+      "id": "water-supply-plant",
+      "name": "Water supply, deep tube well and storage",
+      "kind": "utilities",
+      "in": "Ground water from the deep tube well; town supply when available",
+      "out": "Treated, stored water to the boiler, canteen, washrooms and floors",
+      "machines": [
+        {
+          "name": "Deep tube well pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts ground water from the well"
+        },
+        {
+          "name": "Iron removal filter",
+          "count": 2,
+          "basis": "design",
+          "does": "Removes iron and manganese by aeration and sand filtration"
+        },
+        {
+          "name": "Water softener unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Softens the water for the boiler and the dyeing"
+        },
+        {
+          "name": "Booster pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts treated water to the overhead tanks"
+        },
+        {
+          "name": "Chlorine dosing pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Doses chlorine to keep the drinking water safe"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Overhead storage tank, 20 m3",
+          "count": 4
+        },
+        {
+          "name": "Underground storage tank",
+          "count": 1
+        },
+        {
+          "name": "Chlorine cylinder, sealed",
+          "count": 1
+        },
+        {
+          "name": "Water meter, main",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Water plant operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the pumps, the filters and the dosing, and reads the meters"
+        },
+        {
+          "role": "Water plant helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Cleans the filters and the tanks"
+        }
+      ],
+      "records": [
+        "Water quality test log",
+        "Chlorine residual log",
+        "Tank cleaning record",
+        "Pump run log",
+        "Filter backwash record"
+      ]
+    },
+    {
+      "id": "drinking-water-treatment",
+      "name": "Drinking water treatment and storage",
+      "kind": "utilities",
+      "in": "Water from the tube well or water supply, after the iron and softener steps",
+      "out": "Potable water to the cooler points and the kitchen",
+      "machines": [
+        {
+          "name": "Reverse-osmosis drinking water unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes salts and taste for drinking water"
+        },
+        {
+          "name": "Ultraviolet steriliser",
+          "count": 2,
+          "basis": "design",
+          "does": "Kills organisms in the potable line"
+        },
+        {
+          "name": "Cartridge filter",
+          "count": 2,
+          "basis": "design",
+          "does": "Removes fine particles before the membrane"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Potable water tank",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Water test kit",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Chlorine residual test strip",
+          "count": 200,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Drinking water plant operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs and cleans the unit, and tests the water each shift",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Potable water test record",
+        "Chlorine residual log"
+      ]
+    },
+    {
+      "id": "rainwater-harvesting",
+      "name": "Rainwater harvesting",
+      "kind": "utilities",
+      "in": "Rain from the roof gutters and first-flush diverters",
+      "out": "Stored rainwater for flushing and yard cleaning",
+      "machines": [
+        {
+          "name": "Rainwater transfer pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Moves stored rain to the flushing and yard lines"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Rainwater collection tank",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "First-flush diverter",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Roof gutter, with mesh",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Rainwater plant helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Clears the gutters and mesh, cleans the tanks",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Rainwater tank cleaning log"
+      ]
+    },
+    {
+      "id": "lift-machine-room",
+      "name": "Lift machine room",
+      "kind": "utilities",
+      "in": "Electric power and the lift controllers; the cars and shafts",
+      "out": "Lifts that carry people and goods between floors under inspection",
+      "machines": [
+        {
+          "name": "Passenger lift traction machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Drives the passenger car by rope and sheave; one per lift bank"
+        },
+        {
+          "name": "Goods lift traction machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Drives the goods car; sized for a loaded pallet"
+        },
+        {
+          "name": "Lift controller",
+          "count": 3,
+          "basis": "design",
+          "does": "Runs the call, door and safety logic of each lift"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Lift rescue kit",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Lift key, authorised",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Lift certificate file",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Lift technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Maintains the lifts and clears breakdowns",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Lift inspection certificate",
+        "Lift breakdown log"
+      ]
+    },
+    {
+      "id": "electrical-floor-distribution",
+      "name": "Electrical sub-distribution on each floor",
+      "kind": "utilities",
+      "in": "Power from the main switchboard to each floor's machines and lights",
+      "out": "Circuits to each machine group; isolation for maintenance",
+      "machines": [
+        {
+          "name": "Floor distribution board",
+          "count": 12,
+          "basis": "design",
+          "does": "Feeds the machine groups and lights of one floor; design count, one per floor group"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Insulating mat",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Electrical gloves, insulated, pair",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Warning sign set, lockout",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Floor electrician",
+          "level": "technician",
+          "count": 4,
+          "does": "Maintains the floor boards and isolates circuits under permit",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Electrical inspection register",
+        "Earth test record"
+      ]
+    },
+    {
+      "id": "gas-regulating-and-metering-station",
+      "name": "Gas regulating and metering station",
+      "kind": "utilities",
+      "in": "Gas from the supply line at the boundary",
+      "out": "Gas at the set pressure to the boilers, the generators and the kitchen",
+      "machines": [
+        {
+          "name": "Gas pressure regulating skid",
+          "count": 1,
+          "basis": "design",
+          "does": "Reduces the supply pressure to the working pressure"
+        },
+        {
+          "name": "Gas meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Records the gas used by the campus"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fixed gas leak detector",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Gas isolating valve",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Fenced compound, with bund",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Gas warning sign",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Gas station technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Checks pressure, meter and leaks and keeps the log",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Gas meter reading log",
+        "Gas leak test record"
+      ]
+    },
+    {
+      "id": "lightning-protection-and-earthing",
+      "name": "Lightning protection and earthing",
+      "kind": "utilities",
+      "in": "Lightning strikes and fault currents from the buildings to the ground",
+      "out": "A low-resistance path to earth; test results kept",
+      "machines": [
+        {
+          "name": "Earth resistance tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures each earth pit against its limit"
+        },
+        {
+          "name": "Air termination rod and down conductor",
+          "count": 4,
+          "basis": "design",
+          "does": "Takes lightning from the roof to the earth pits; one set per building, design count"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Earth pit, pipe",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Test joint box, earth",
+          "count": 8,
+          "basis": "design"
+        },
+        {
+          "name": "Bonding clamp",
+          "count": 16,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Earthing technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Tests and repairs the earth pits and bonds",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Earth resistance test report",
+        "Lightning protection inspection record"
+      ]
+    },
+    {
+      "id": "utilities-control-and-permit-office",
+      "name": "Utilities control and permit-to-work office",
+      "kind": "utilities",
+      "in": "Meter and gauge readings from every utility plant; permit requests",
+      "out": "Permits issued and closed; daily utility report",
+      "machines": [
+        {
+          "name": "Utilities monitoring workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Shows the readings of the substation, boilers, compressors and water plant"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Utility log book",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Permit-to-work board",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Lockout tag set",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Permit-to-work form book",
+          "count": 4,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Utility in-charge",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Runs the utility plants and signs every permit to work",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Permit-to-work register",
+        "Daily utility report"
+      ]
+    },
+    {
+      "id": "sewage-treatment-plant",
+      "name": "Sewage treatment plant",
+      "kind": "effluent",
+      "in": "Sewage from toilets, canteen and staff quarters",
+      "out": "Treated sewage to the outlet; sludge to the drying bed",
+      "machines": [
+        {
+          "name": "Sewage lifting pump",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts sewage from the sump to the plant"
+        },
+        {
+          "name": "Aerator",
+          "count": 2,
+          "basis": "design",
+          "does": "Adds air to the biological tank"
+        },
+        {
+          "name": "Sludge pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Moves sludge to the drying bed"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sewage sump",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Sludge drying bed",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Screen, bar",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Sewage plant operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs and cleans the plant and reads the tanks each shift",
+          "basis": "design"
+        },
+        {
+          "role": "Sewage plant helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Clears the screen and removes sludge",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Sewage plant log",
+        "Sludge disposal record"
+      ]
+    },
+    {
+      "id": "chiller-and-ventilation-plant",
+      "name": "Chiller and central ventilation plant",
+      "kind": "utilities",
+      "in": "Mains power; warm return water from the chilled-water circuit; outside air",
+      "out": "Chilled water to the air-handling units; conditioned and exhausted air to the floors",
+      "machines": [
+        {
+          "name": "Water chiller, 100 TR",
+          "count": 2,
+          "basis": "design",
+          "does": "Cools the chilled-water circuit for the air-handling units"
+        },
+        {
+          "name": "Cooling tower",
+          "count": 2,
+          "basis": "design",
+          "does": "Rejects the chiller heat to the air"
+        },
+        {
+          "name": "Chilled water pump",
+          "count": 3,
+          "basis": "design",
+          "does": "Circulates chilled water to the air-handling units"
+        },
+        {
+          "name": "Air-handling unit",
+          "count": 8,
+          "basis": "design",
+          "does": "Filters, cools and moves air to the floors"
+        },
+        {
+          "name": "Exhaust fan",
+          "count": 40,
+          "basis": "design",
+          "does": "Removes hot and lint-laden air from the floors and washrooms"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Air filter, panel",
+          "count": 80
+        },
+        {
+          "name": "Duct damper",
+          "count": 40
+        },
+        {
+          "name": "Temperature and humidity sensor",
+          "count": 30
+        }
+      ],
+      "people": [
+        {
+          "role": "HVAC technician",
+          "level": "technician",
+          "count": 2,
+          "does": "Services the chillers, the fans and the cooling towers"
+        },
+        {
+          "role": "Plant operator, ventilation",
+          "level": "operator",
+          "count": 1,
+          "does": "Sets the temperature and runs the plant schedule"
+        }
+      ],
+      "records": [
+        "Chiller run log",
+        "Air filter change record",
+        "Temperature and humidity log",
+        "Cooling tower water treatment record"
+      ]
+    },
+    {
+      "id": "rooftop-solar",
+      "name": "Rooftop solar array and inverters",
+      "kind": "utilities",
+      "in": "Sunlight on the roof panels",
+      "out": "Direct-current power converted to the factory supply",
+      "machines": [
+        {
+          "name": "Solar inverter",
+          "count": 4,
+          "basis": "design",
+          "does": "Converts the panel current to 400 V alternating current and feeds it to the switchboard"
+        },
+        {
+          "name": "Solar generation meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Records the energy generated"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Solar panel",
+          "count": 900
+        },
+        {
+          "name": "Roof anchor and walkway",
+          "count": 1
+        },
+        {
+          "name": "Isolator switch, DC",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Solar technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Checks the panels, cleans them and repairs the inverters"
+        },
+        {
+          "role": "Rooftop helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Cleans the panels and carries tools on the roof"
+        }
+      ],
+      "records": [
+        "Solar generation log",
+        "Inverter fault log",
+        "Panel cleaning record"
+      ]
+    },
+    {
+      "id": "general-store",
+      "name": "General store",
+      "kind": "store",
+      "in": "Goods received from the weighbridge and the gate: cartons, packing materials, cleaning goods, consumables",
+      "out": "Issues against store requisitions to floors, canteen and offices",
+      "machines": [
+        {
+          "name": "Pallet truck, hand",
+          "count": 6,
+          "basis": "design",
+          "does": "Moves pallets between the receiving bay and the racks"
+        },
+        {
+          "name": "Electric pallet stacker",
+          "count": 1,
+          "basis": "design",
+          "does": "Stacks pallets on the racks up to 3 m"
+        },
+        {
+          "name": "Barcode scanner",
+          "count": 4,
+          "basis": "design",
+          "does": "Reads the item label at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pallet rack bay",
+          "count": 30
+        },
+        {
+          "name": "Steel shelf unit",
+          "count": 40
+        },
+        {
+          "name": "Storage bin",
+          "count": 120
+        },
+        {
+          "name": "Wooden pallet",
+          "count": 200
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        },
+        {
+          "name": "Scale, platform",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Store manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Holds the stock, the store controls and the stock count"
+        },
+        {
+          "role": "Storekeeper",
+          "level": "store",
+          "count": 3,
+          "does": "Receives, stores, issues and records the goods"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Unloads trucks, moves pallets and picks issues"
+        }
+      ],
+      "records": [
+        "Goods received note",
+        "Bin card",
+        "Store issue slip",
+        "Stock count sheet",
+        "Stock ledger",
+        "Reorder list",
+        "Quarantine tag"
+      ]
+    },
+    {
+      "id": "spare-parts-store",
+      "name": "Spare parts store",
+      "kind": "store",
+      "in": "Spare parts received from suppliers and returned from the workshop",
+      "out": "Spare parts issued against a work order to the maintenance workshop and floors",
+      "machines": [
+        {
+          "name": "Barcode scanner, spare parts",
+          "count": 2,
+          "basis": "design",
+          "does": "Reads the part number at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts cage",
+          "count": 4
+        },
+        {
+          "name": "Small parts bin",
+          "count": 400
+        },
+        {
+          "name": "Rack bay, spare parts",
+          "count": 20
+        },
+        {
+          "name": "Oil and lubricant drum",
+          "count": 8
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Spare parts keeper",
+          "level": "store",
+          "count": 2,
+          "does": "Keeps the parts, issues them against the work order and checks the minimum stock"
+        },
+        {
+          "role": "Spare parts helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Packs and carries parts to the workshop"
+        }
+      ],
+      "records": [
+        "Spare parts issue slip",
+        "Machine-wise spare parts card",
+        "Minimum stock report",
+        "Returned parts record"
+      ]
+    },
+    {
+      "id": "central-maintenance-workshop",
+      "name": "Central maintenance workshop",
+      "kind": "maintenance",
+      "in": "Breakdown calls, planned maintenance orders, damaged parts and worn tools",
+      "out": "Repaired machines, fabricated parts, serviced equipment and the maintenance record",
+      "machines": [
+        {
+          "name": "Centre lathe",
+          "count": 2,
+          "basis": "design",
+          "does": "Turns and faces shafts, bushes and spacers to size"
+        },
+        {
+          "name": "Pillar drilling machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Drills holes in plates and brackets"
+        },
+        {
+          "name": "Bench grinder",
+          "count": 2,
+          "basis": "design",
+          "does": "Sharpens tools and grinds weld seams"
+        },
+        {
+          "name": "Angle grinder",
+          "count": 4,
+          "basis": "design",
+          "does": "Cuts and grinds steel sections on the bench and floor"
+        },
+        {
+          "name": "Arc welding machine",
+          "count": 4,
+          "basis": "design",
+          "does": "Joins steel frame and guard parts"
+        },
+        {
+          "name": "Gas welding and cutting set",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts and heats steel and brazes copper"
+        },
+        {
+          "name": "Hydraulic press",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses bushes, bearings and shafts"
+        },
+        {
+          "name": "Cut-off saw, metal",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts bar stock to length"
+        },
+        {
+          "name": "Circular saw, wood",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts timber for crates, pallets and carpentry"
+        },
+        {
+          "name": "Planer and thicknesser",
+          "count": 1,
+          "basis": "design",
+          "does": "Dresses timber to a flat, square section"
+        },
+        {
+          "name": "Concrete mixer",
+          "count": 1,
+          "basis": "design",
+          "does": "Mixes concrete for the civil repairs"
+        },
+        {
+          "name": "Motor test bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Tests the motors after rewinding and checks their insulation"
+        },
+        {
+          "name": "Insulation resistance tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Measures the insulation of motors and cables"
+        },
+        {
+          "name": "Pipe threading machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts threads on steam and water pipe ends"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Work bench with vice",
+          "count": 16
+        },
+        {
+          "name": "Tool cabinet",
+          "count": 8
+        },
+        {
+          "name": "Chain block",
+          "count": 4
+        },
+        {
+          "name": "Hydraulic jack",
+          "count": 4
+        },
+        {
+          "name": "Oxygen cylinder",
+          "count": 4
+        },
+        {
+          "name": "Acetylene cylinder",
+          "count": 4
+        },
+        {
+          "name": "Welding helmet",
+          "count": 8
+        },
+        {
+          "name": "Welding screen",
+          "count": 4
+        },
+        {
+          "name": "Lubrication kit",
+          "count": 4
+        },
+        {
+          "name": "Multimeter",
+          "count": 8
+        },
+        {
+          "name": "Torque wrench",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, CO2",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Maintenance manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Plans the maintenance and the workshop budget"
+        },
+        {
+          "role": "Mechanical maintenance engineer",
+          "level": "officer",
+          "count": 2,
+          "does": "Plans overhauls and checks the repair against the drawing"
+        },
+        {
+          "role": "Electrical maintenance engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans electrical repairs, controls and drives"
+        },
+        {
+          "role": "Civil and building engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans building, floor and roof repairs"
+        },
+        {
+          "role": "Maintenance supervisor",
+          "level": "supervisor",
+          "count": 3,
+          "does": "Assigns work orders and checks the job before handover"
+        },
+        {
+          "role": "Mechanic",
+          "level": "technician",
+          "count": 10,
+          "does": "Strips, repairs and re-assembles machines and gearboxes"
+        },
+        {
+          "role": "Electrician",
+          "level": "technician",
+          "count": 6,
+          "does": "Repairs motors, drives, panels and wiring"
+        },
+        {
+          "role": "Welder",
+          "level": "technician",
+          "count": 4,
+          "does": "Welds and fabricates frames, guards and brackets"
+        },
+        {
+          "role": "Lathe operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Machines shafts, bushes and spare parts to drawing"
+        },
+        {
+          "role": "Fitter",
+          "level": "operator",
+          "count": 4,
+          "does": "Fits bearings, belts, gears and couplings"
+        },
+        {
+          "role": "Carpenter",
+          "level": "operator",
+          "count": 2,
+          "does": "Makes crates, pallets and bench tops"
+        },
+        {
+          "role": "Mason",
+          "level": "helper",
+          "count": 3,
+          "does": "Repairs floors, walls and drains"
+        },
+        {
+          "role": "Maintenance helper",
+          "level": "helper",
+          "count": 6,
+          "does": "Carries parts, cleans the machines and holds the tools"
+        },
+        {
+          "role": "Plumber",
+          "level": "technician",
+          "count": 3,
+          "does": "Installs and repairs water, steam and drain pipes across the campus",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Breakdown report",
+        "Preventive maintenance schedule card",
+        "Work order",
+        "Machine history card",
+        "Lubrication schedule",
+        "Spare parts requisition",
+        "Hot work permit",
+        "Tool issue register",
+        "Motor insulation record",
+        "Pipe and steam trap repair log"
+      ]
+    },
+    {
+      "id": "calibration-room",
+      "name": "Calibration room",
+      "kind": "maintenance",
+      "in": "Instruments from the production, laboratory and utilities; reference standards",
+      "out": "Calibrated instruments with a certificate and a label; out-of-date ones removed",
+      "machines": [
+        {
+          "name": "Pressure gauge calibrator",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks pressure gauges against a reference"
+        },
+        {
+          "name": "Temperature calibration bath",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks temperature sensors against a reference"
+        },
+        {
+          "name": "Reference weight comparator",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks the scales and balances in the campus"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reference gauge set",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Calibration label",
+          "count": 200,
+          "basis": "design"
+        },
+        {
+          "name": "Calibration certificate file",
+          "count": 1,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Calibration technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Calibrates and labels each instrument",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Calibration certificate",
+        "Calibration due list"
+      ]
+    },
+    {
+      "id": "tool-room",
+      "name": "Tool room",
+      "kind": "maintenance",
+      "in": "Hand tools and gauges issued to the maintenance crew",
+      "out": "Tools issued against a tool card; returned and checked",
+      "machines": [
+        {
+          "name": "Bench grinder, tool room",
+          "count": 1,
+          "basis": "design",
+          "does": "Sharpens cutting tools and drills for the maintenance crew"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Tool cabinet, locked",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Hand tool kit",
+          "count": 20,
+          "basis": "design"
+        },
+        {
+          "name": "Gauge set, feeler and micrometer",
+          "count": 6,
+          "basis": "design"
+        },
+        {
+          "name": "Tool card",
+          "count": 200,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Tool keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues and takes back tools; counts them daily",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Tool issue register",
+        "Lost-tool report"
+      ]
+    },
+    {
+      "id": "cutting-waste-store-and-baler",
+      "name": "Cutting-waste store and baler",
+      "kind": "store",
+      "in": "Cutting waste, cotton waste, paper, plastic and scrap from the floors",
+      "out": "Baled and segregated waste to buyers and scrap dealers",
+      "machines": [
+        {
+          "name": "Waste baler, hydraulic",
+          "count": 1,
+          "basis": "design",
+          "does": "Compresses cotton and cloth waste into bales for sale"
+        },
+        {
+          "name": "Platform scale",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs the bales before they leave"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Waste bin, segregated",
+          "count": 40
+        },
+        {
+          "name": "Scrap trolley",
+          "count": 8
+        },
+        {
+          "name": "Bale wire roll",
+          "count": 20
+        },
+        {
+          "name": "Fire extinguisher, water",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Waste store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps the store, the segregation and the sale of waste"
+        },
+        {
+          "role": "Baler operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Feeds and runs the baler and ties the bales"
+        },
+        {
+          "role": "Waste helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Collects waste from the floors and sorts it"
+        }
+      ],
+      "records": [
+        "Waste dispatch record",
+        "Scrap sale record",
+        "Baler weigh record",
+        "Waste segregation register"
+      ]
+    },
+    {
+      "id": "diesel-store",
+      "name": "Diesel store",
+      "kind": "store",
+      "in": "Diesel delivered by tanker to the bunded tank",
+      "out": "Diesel to the generators and the fire pumps; fuel issue vouchers",
+      "machines": [
+        {
+          "name": "Fuel dispensing pump, diesel",
+          "count": 1,
+          "basis": "design",
+          "does": "Fills the vehicles and the generator day tank"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bunded diesel tank",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Spill kit",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Fuel issue voucher book",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Diesel store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Measures and issues the diesel against vouchers",
+          "basis": "design"
+        },
+        {
+          "role": "Fuel handler",
+          "level": "helper",
+          "count": 1,
+          "does": "Fills and dips the tanks",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Diesel stock register",
+        "Fuel issue voucher",
+        "Tank dip log"
+      ]
+    },
+    {
+      "id": "chemical-store",
+      "name": "Chemical store",
+      "kind": "store",
+      "in": "Dyes, auxiliaries and lab chemicals received from the supplier and the central store",
+      "out": "Chemicals issued to the wet process and the laboratory against a recipe or request",
+      "machines": [
+        {
+          "name": "Barcode scanner, chemicals",
+          "count": 2,
+          "basis": "design",
+          "does": "Reads each container at receipt and issue"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Flammable storage cabinet",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Acid and alkali cabinet",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Spill bund",
+          "count": 4,
+          "basis": "design"
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Chemical-resistant apron",
+          "count": 10,
+          "basis": "design"
+        },
+        {
+          "name": "Safety data sheet file",
+          "count": 1,
+          "basis": "design"
+        },
+        {
+          "name": "Chemical-resistant gloves, pair",
+          "count": 20,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store keeper",
+          "level": "store",
+          "count": 2,
+          "does": "Receives, labels and issues the chemicals; keeps the stock",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Chemical inventory register",
+        "Safety data sheet file",
+        "Chemical issue register",
+        "Hazard label register"
+      ]
+    },
+    {
+      "id": "scrap-yard",
+      "name": "Scrap yard",
+      "kind": "store",
+      "in": "Scrap metal, broken machine parts and bales from the waste store",
+      "out": "Scrap sold by weight against a slip",
+      "machines": [
+        {
+          "name": "Scrap weighing platform",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs each load for the sale slip"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Scrap bin, steel",
+          "count": 12,
+          "basis": "design"
+        },
+        {
+          "name": "Yard marking board",
+          "count": 2,
+          "basis": "design"
+        },
+        {
+          "name": "Scrap hook and sling set",
+          "count": 2,
+          "basis": "design"
+        }
+      ],
+      "people": [
+        {
+          "role": "Scrap yard keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Sorts and records scrap by type",
+          "basis": "design"
+        },
+        {
+          "role": "Scrap loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads and unloads scrap",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Scrap sale register",
+        "Scrap weighment slip"
+      ]
+    },
+    {
+      "id": "housekeeping",
+      "name": "Housekeeping and cleaning",
+      "kind": "welfare",
+      "in": "Dirt, dust, lint, waste and spills from every floor and yard",
+      "out": "Clean floors, yards and drains; waste bins emptied to the store",
+      "machines": [
+        {
+          "name": "Floor scrubber, ride-on",
+          "count": 2,
+          "basis": "design",
+          "does": "Scrubs and dries the large production floor"
+        },
+        {
+          "name": "Industrial vacuum cleaner",
+          "count": 4,
+          "basis": "design",
+          "does": "Removes lint and dust from floors, machines and ducts"
+        },
+        {
+          "name": "Pressure washer",
+          "count": 2,
+          "basis": "design",
+          "does": "Cleans the yard, the drains and the vehicles"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Mop trolley",
+          "count": 30
+        },
+        {
+          "name": "Broom",
+          "count": 100
+        },
+        {
+          "name": "Dustbin, wheeled",
+          "count": 60
+        },
+        {
+          "name": "Cleaning chemical store cabinet",
+          "count": 2
+        },
+        {
+          "name": "Cleaning cart",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Housekeeping supervisor",
+          "level": "supervisor",
+          "count": 2,
+          "does": "Sets the cleaning rounds and inspects each floor"
+        },
+        {
+          "role": "Cleaner",
+          "level": "cleaner",
+          "count": 20,
+          "does": "Sweeps, mops and empties the bins on the floors and in the yard"
+        },
+        {
+          "role": "Drain and yard helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Clears drains and the yard"
+        },
+        {
+          "role": "Gardener",
+          "level": "cleaner",
+          "count": 2,
+          "does": "Keeps lawns, planting and the drains around the campus",
+          "basis": "design"
+        }
+      ],
+      "records": [
+        "Cleaning schedule",
+        "Housekeeping inspection checklist",
+        "Waste collection log",
+        "Cleaning chemical issue record"
+      ]
+    },
+    {
+      "id": "transport-and-vehicle-bay",
+      "name": "Transport and vehicle bay",
+      "kind": "transport",
+      "in": "Staff who need transport to and from the campus; vehicles for the campus and for ambulance duty",
+      "out": "Staff bus and ambulance on the road; vehicles serviced and washed",
+      "machines": [
+        {
+          "name": "Staff bus",
+          "count": 8,
+          "basis": "design",
+          "does": "Carries workers on the set routes"
+        },
+        {
+          "name": "Pickup truck",
+          "count": 2,
+          "basis": "design",
+          "does": "Carries tools, spares and small loads on campus"
+        },
+        {
+          "name": "Ambulance",
+          "count": 1,
+          "basis": "design",
+          "does": "Takes an injured worker to the hospital"
+        },
+        {
+          "name": "Vehicle wash bay pump",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies water to the vehicle wash bay"
+        },
+        {
+          "name": "Vehicle lift, two post",
+          "count": 1,
+          "basis": "design",
+          "does": "Lifts a bus or truck for under-body service"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Fuel dispensing point, diesel",
+          "count": 1
+        },
+        {
+          "name": "Tyre inflator",
+          "count": 2
+        },
+        {
+          "name": "Vehicle jack",
+          "count": 4
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Transport manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Sets the bus routes, the fuel budget and the vehicle maintenance plan"
+        },
+        {
+          "role": "Transport supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns the drivers and checks the trip sheets"
+        },
+        {
+          "role": "Driver, staff bus",
+          "level": "driver",
+          "count": 8,
+          "does": "Drives the staff bus on the route and keeps the trip sheet"
+        },
+        {
+          "role": "Driver, pickup and ambulance",
+          "level": "driver",
+          "count": 3,
+          "does": "Drives the pickup on errands and the ambulance on call"
+        },
+        {
+          "role": "Bus attendant",
+          "level": "helper",
+          "count": 8,
+          "does": "Checks the passengers on and off and counts the seats"
+        },
+        {
+          "role": "Vehicle mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Services and repairs the vehicles in the bay"
+        }
+      ],
+      "records": [
+        "Trip sheet",
+        "Fuel issue log",
+        "Vehicle maintenance card",
+        "Driver logbook",
+        "Staff bus route roster",
+        "Ambulance call log"
+      ]
+    },
+    {
+      "id": "loading-and-despatch-bay",
+      "name": "Loading and despatch bay for covered vans",
+      "kind": "despatch",
+      "in": "Finished cartons and bales from the stores, checked against the packing list",
+      "out": "Loaded covered vans with a seal number and a delivery challan",
+      "machines": [
+        {
+          "name": "Dock leveller",
+          "count": 2,
+          "basis": "design",
+          "does": "Bridges the gap between the bay and the van floor"
+        },
+        {
+          "name": "Stretch wrapping machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Wraps pallets in stretch film for transit"
+        },
+        {
+          "name": "Strapping machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Straps cartons and bales on the pallet"
+        },
+        {
+          "name": "Platform scale, pallet",
+          "count": 1,
+          "basis": "design",
+          "does": "Weighs each pallet for the packing list"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pallet",
+          "count": 200
+        },
+        {
+          "name": "Wheel chock",
+          "count": 4
+        },
+        {
+          "name": "Bay traffic light",
+          "count": 2
+        },
+        {
+          "name": "Tamper-evident seal",
+          "count": 200
+        },
+        {
+          "name": "Packing tape roll",
+          "count": 50
+        },
+        {
+          "name": "Fire extinguisher, dry powder",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Plans the loading order and checks the load against the packing list"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 8,
+          "does": "Loads the vans, straps and wraps the pallets"
+        },
+        {
+          "role": "Despatch clerk",
+          "level": "admin",
+          "count": 2,
+          "does": "Prepares the challan, the packing list copy and the gate pass"
+        }
+      ],
+      "records": [
+        "Delivery challan",
+        "Packing list copy",
+        "Loading report",
+        "Gate pass",
+        "Van seal number log",
+        "Despatch register"
+      ]
+    },
+    {
+      "id": "dormitory-and-staff-quarters",
+      "name": "Dormitory and staff quarters (where the campus provides them)",
+      "kind": "welfare",
+      "in": "Workers and staff who live on the campus, with their belongings and visitors",
+      "out": "Clean rooms, a supervised night and a resident register",
+      "machines": [
+        {
+          "name": "Water pump, dormitory",
+          "count": 2,
+          "basis": "design",
+          "does": "Lifts water to the dormitory tanks"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bunk bed",
+          "count": 300
+        },
+        {
+          "name": "Locker",
+          "count": 300
+        },
+        {
+          "name": "Dormitory room, 12 persons",
+          "count": 25
+        },
+        {
+          "name": "Fire extinguisher, water",
+          "count": 6
+        },
+        {
+          "name": "Torch, night",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Dormitory warden",
+          "level": "admin",
+          "count": 1,
+          "does": "Keeps the resident register and checks the rooms and the gate"
+        },
+        {
+          "role": "Dormitory security guard",
+          "level": "security",
+          "count": 2,
+          "does": "Keeps the night gate and checks visitors"
+        },
+        {
+          "role": "Dormitory cleaner",
+          "level": "cleaner",
+          "count": 3,
+          "does": "Cleans the rooms, toilets and corridors"
+        }
+      ],
+      "records": [
+        "Resident register",
+        "Dormitory visitor log",
+        "Room inspection checklist",
+        "Night gate log"
+      ]
+    }
+  ]
+}

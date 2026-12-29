@@ -1,0 +1,218 @@
+/* The blocks an object's tabs are made of (info-blocks.js), in the park's
+   information panel and in the status page's object window. */
+.info-body :is(p, ul, ol, dl) {
+  margin: 0 0 8px;
+}
+.info-body .info-lead {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.info-body h3 {
+  margin: 12px 0 4px;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.info-body h3:first-child {
+  margin-top: 6px;
+}
+.info-body dl {
+  display: grid;
+  grid-template-columns: minmax(84px, 32%) 1fr;
+  gap: 0;
+}
+.info-body :is(dt, dd) {
+  margin: 0;
+  padding: 5px 0;
+  border-top: 1px solid #ffffff17;
+  overflow-wrap: anywhere;
+}
+.info-body dt {
+  padding-right: 12px;
+  color: var(--soft);
+}
+.info-body ul {
+  padding-left: 18px;
+}
+.info-body li {
+  margin-bottom: 5px;
+}
+.info-body .info-quiet {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.info-body .info-formula {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  background: #0b1e2466;
+  font-size: 16px;
+  font-weight: 600;
+}
+.info-body details {
+  border-top: 1px solid #ffffff17;
+}
+.info-body summary {
+  padding: 9px 0;
+  cursor: pointer;
+}
+.info-body details > dl {
+  margin-left: 14px;
+}
+.info-body .info-sources {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.info-body .info-sources ol {
+  padding-left: 22px;
+}
+.info-body .info-sources li {
+  margin-bottom: 8px;
+}
+/* The figures of the summary, in small tiles. */
+.info-body .info-figures {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: dense;
+  gap: 5px;
+}
+.info-body .info-figures > div {
+  padding: 5px 9px 6px;
+  border-radius: 8px;
+  background: #0b1e2459;
+}
+.info-body .info-figures > .is-wide {
+  grid-column: 1 / -1;
+}
+.info-body .info-figures :is(dt, dd) {
+  padding: 0;
+  border: 0;
+}
+.info-body .info-figures dt {
+  font-size: 12px;
+}
+.info-body .info-figures dd {
+  font-weight: 600;
+}
+.info-body a {
+  color: var(--accent);
+}
+.info-body .info-sources span {
+  display: block;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.info-body .info-notice {
+  margin: 4px 0 10px;
+  padding: 9px 12px 1px;
+  border-left: 3px solid var(--accent);
+  background: #0b1e2466;
+}
+.info-body .info-notice.is-blocked {
+  border-left-color: #f2a49c;
+}
+.info-page canvas {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+
+/* The flow: a line down the left with the material's bead on it. */
+/* The steps: what goes in and comes out, a rail of numbered marks, and the
+   step being shown. */
+.info-body .info-flow {
+  margin: 0 0 8px;
+}
+.info-body .info-flow .info-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.info-body .info-ends span:last-child {
+  text-align: right;
+}
+.info-body .info-rail {
+  position: relative;
+  display: flex;
+}
+.info-body .info-rail::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  left: 6%;
+  height: 2px;
+  background: #ffffff33;
+}
+.info-body .info-rail button {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+.info-body .info-rail button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 12px);
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #41626a;
+}
+.info-body .info-rail button {
+  isolation: isolate;
+}
+.info-body .info-flow .info-step {
+  margin: 0;
+}
+.info-body .info-step b,
+.info-body .info-parts b {
+  color: var(--accent);
+  font-weight: 650;
+}
+.info-body .info-rail .is-past::before {
+  background: #7c8a68;
+}
+.info-body .info-rail [aria-current]::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px #f6d49a33;
+}
+.info-body .info-rail [aria-current] {
+  color: #173642;
+}
+.info-body .info-parts {
+  padding: 0;
+  list-style: none;
+}
+.info-body .info-parts li {
+  margin: 0;
+  padding: 5px 0;
+  border-bottom: 1px solid #ffffff17;
+}
+.info-body .info-parts li:has(button) {
+  padding: 0;
+}
+.info-body .info-parts button {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+.info-body .info-parts button[aria-pressed="true"] {
+  background: #f6d49a26;
+}

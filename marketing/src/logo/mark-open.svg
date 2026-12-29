@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 76 432 364" role="img" aria-label="Works Tour">
+  <!-- The mark without its tile, for dark grounds. -->
+  <g fill="#f7efd6">
+    <path d="M104 152 188 92V180H104ZM104 272H188V424H104Z"/>
+    <path d="M214 152 298 92V296H214ZM214 388H298V424H214Z"/>
+    <path d="M324 152 408 92V180H324ZM324 272H408V424H324Z"/>
+  </g>
+  <g fill="#f2b45f">
+    <path d="M56 194H200V258H56ZM312 194H456V258H312Z"/>
+    <path d="M56 310H90V374H56ZM202 310H310V374H202ZM422 310H456V374H422Z"/>
+  </g>
+</svg>

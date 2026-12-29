@@ -1,0 +1,751 @@
+/* The landing page (request 220): one compact first screen with the headline,
+   the way in and the live park map side by side; short bands below for the
+   visit, how it works, the passes and the questions. Every band shares one
+   content width, the rail, from the masthead to the footer. */
+#desk {
+  --rail: min(1200px, 100% - 2 * clamp(16px, 4vw, 40px));
+  --mast-height: 64px;
+  --band-pad: clamp(36px, 5vw, 64px);
+  --gap: clamp(12px, 1.4vw, 18px);
+  --ink: #12262c;
+  --muted: #4b6268;
+  --deep: #10333c;
+  --deep-2: #174651;
+  --gold: #d9a441;
+  --gold-soft: #f3e2bd;
+  --paper: #f7f5ef;
+  --card: #ffffff;
+  --line: #e2ded2;
+  --action: #174e52;
+  --action-hover: #0f3a3e;
+  --round: 14px;
+  --control: 10px;
+  --shadow: 0 1px 2px #10333c14, 0 12px 32px #10333c12;
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    Arial,
+    sans-serif;
+}
+
+.landing-rail {
+  width: var(--rail);
+  min-width: 0;
+  margin-inline: auto;
+}
+#desk section[id] {
+  /* The masthead and its 1 px border, with a pixel to spare. */
+  scroll-margin-block-start: calc(var(--mast-height) + 2px);
+}
+#desk :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#desk .ico {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Masthead: brand, the sections, and the way in or the visitor's name. */
+/* The older page shell in style.css narrows these two; here they run edge to
+   edge and their rail lines up with every section's. */
+#desk .mast,
+#desk .desk-foot {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+#desk .mast {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#desk .mast[data-scrolled] {
+  border-bottom-color: var(--line);
+  box-shadow: 0 6px 18px #10333c0d;
+}
+#desk .mast-inner {
+  height: var(--mast-height);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+#desk .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+#desk .mast-nav {
+  display: flex;
+  gap: 4px;
+  margin-inline: auto;
+}
+#desk .mast-nav a {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#desk .mast-nav a:hover {
+  color: var(--ink);
+  background: #10333c0a;
+}
+#desk .mast-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+#desk .mast-nav + .mast-end {
+  margin-inline-start: 0;
+}
+#desk .link-button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#desk .link-button:hover {
+  border-color: #c9c3b3;
+}
+#desk .mast-menu {
+  display: none;
+  order: 3;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* The signed-in visitor's name and their menu. */
+#desk .account {
+  position: relative;
+}
+#desk .account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  max-width: 220px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#desk .account-initial {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--gold-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+#desk .account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#desk .account-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  min-width: 230px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  display: grid;
+}
+#desk .account-menu[hidden] {
+  display: none;
+}
+#desk .account-menu button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--control);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: start;
+  cursor: pointer;
+}
+#desk .account-menu button:hover {
+  background: #10333c0d;
+}
+#desk .account-menu #account-signout {
+  color: #8a3b2c;
+}
+
+/* Buttons. */
+#desk .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--action);
+  border-radius: 999px;
+  background: var(--action);
+  color: #fff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+#desk .cta:hover {
+  background: var(--action-hover);
+}
+#desk .cta:active {
+  transform: translateY(1px);
+}
+#desk .cta.quiet {
+  background: transparent;
+  color: var(--action);
+  border-color: #b9c6c1;
+}
+#desk .cta.quiet:hover {
+  background: #174e520d;
+}
+#desk[data-signed-in] [data-join],
+#desk:not([data-signed-in]) #hero-enter {
+  display: none;
+}
+
+/* The first screen. */
+#desk .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: clamp(20px, 3vw, 40px) clamp(28px, 4vw, 52px);
+}
+#desk .hero:has(.campus-explorer[hidden]) {
+  grid-template-columns: 1fr;
+}
+#desk .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--deep-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#desk .hero .eyebrow {
+  padding: 6px 12px 6px 10px;
+  border: 1px solid #d8d2c2;
+  border-radius: 999px;
+  background: var(--card);
+}
+#desk .eyebrow i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f9e6e;
+  box-shadow: 0 0 0 3px #2f9e6e26;
+}
+#desk h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#desk .lead {
+  margin: 18px 0 0;
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.55;
+}
+#desk .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+#desk .hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#desk .hero-facts div {
+  display: grid;
+  gap: 2px;
+}
+#desk .hero-facts dt {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#desk .hero-facts dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+#desk #home-map {
+  min-width: 0;
+}
+#desk #home-map .campus-explorer {
+  height: clamp(400px, calc(100dvh - var(--mast-height) - 72px), 640px);
+  border: 1px solid #cfd6cc;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Bands. */
+#desk .band {
+  padding-block: var(--band-pad);
+}
+#desk .band:nth-of-type(even) {
+  background: #efece3;
+}
+#desk .band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+}
+#desk .band-head .eyebrow {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+}
+#desk h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+#desk h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+#desk .tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--deep);
+  color: var(--gold-soft);
+  flex: none;
+}
+
+/* The four ways, and what a visitor can do. */
+#desk .cards.four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+#desk .cards article {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--card);
+}
+#desk .cards p,
+#desk .steps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+#desk .feature-groups {
+  margin-top: var(--gap);
+}
+#desk #landing-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  padding: 14px 20px;
+  border: 1px dashed #cfc8b6;
+  border-radius: var(--round);
+  list-style: none;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+#desk #landing-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#desk #landing-features .ico {
+  color: var(--deep-2);
+}
+
+/* How it works: four steps in a row. */
+#desk .steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+#desk .steps li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--round);
+  background: var(--card);
+  border: 1px solid var(--line);
+  counter-increment: step;
+}
+#desk .steps li::after {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 18px;
+  color: #b9b29f;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#desk .steps li > div {
+  display: grid;
+  gap: 6px;
+}
+
+/* Passes, as the server sells them. */
+#desk #landing-free,
+#desk #landing-terms {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+#desk #landing-free {
+  margin-bottom: var(--gap);
+}
+#desk #landing-terms {
+  margin-top: var(--gap);
+  font-size: 14px;
+}
+#desk #landing-passes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#desk #landing-passes li {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: 4px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--card);
+}
+#desk #landing-passes li[data-plan="campus"] {
+  border-color: var(--deep-2);
+  box-shadow:
+    0 0 0 1px var(--deep-2),
+    var(--shadow);
+}
+#desk #landing-passes li p {
+  margin: 0;
+}
+#desk .pass-price {
+  margin-top: 8px !important;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#desk .pass-span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#desk .pass-covers {
+  margin-top: 10px !important;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+#desk #landing-passes .cta {
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* Questions, in two columns. */
+#desk .faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px var(--gap);
+  align-items: start;
+}
+#desk .faq details {
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--card);
+}
+#desk .faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 18px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+#desk .faq summary::-webkit-details-marker {
+  display: none;
+}
+#desk .faq summary::after {
+  content: "+";
+  color: var(--deep-2);
+  font-size: 22px;
+  font-weight: 400;
+  transition: transform 0.2s;
+}
+#desk .faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+#desk .faq details p {
+  margin: 0;
+  padding: 0 18px 18px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* The closing call and the footer. */
+#desk .band.dark {
+  background: var(--deep);
+  color: #e9efec;
+}
+#desk .closing .landing-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+#desk .closing h2 {
+  color: #fff;
+}
+#desk .closing .lead {
+  margin-top: 8px;
+  color: #b9cbc7;
+}
+#desk .closing .hero-actions {
+  margin-top: 0;
+}
+#desk .closing .cta {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1d1708;
+}
+#desk .closing .cta:hover {
+  background: #e7b453;
+}
+#desk .closing .cta.quiet {
+  background: transparent;
+  color: #e9efec;
+  border-color: #ffffff40;
+}
+#desk .desk-foot {
+  padding-block: 22px;
+  background: #0b2730;
+  color: #9fb4b0;
+  font-size: 14px;
+}
+#desk .foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+#desk .foot-inner > :first-child {
+  color: #fff;
+  font-weight: 700;
+}
+#desk .foot-inner a {
+  color: inherit;
+}
+
+/* Sections rise into view as they are reached. */
+@media (prefers-reduced-motion: no-preference) {
+  #desk .reveal-on [data-reveal],
+  .reveal-on [data-reveal] {
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s ease;
+  }
+  .reveal-on [data-reveal]:not(.is-shown) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Tablets: the sections go behind the menu; the cards fold to two. */
+@media (max-width: 879px) {
+  #desk .mast-menu {
+    display: grid;
+  }
+  #desk .mast-nav {
+    position: absolute;
+    top: var(--mast-height);
+    inset-inline: 0;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 8px clamp(16px, 4vw, 40px) 14px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px #10333c14;
+  }
+  #desk .mast:has(#landing-menu[aria-expanded="true"]) .mast-nav {
+    display: flex;
+  }
+  #desk .mast-nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--control);
+    font-size: 16px;
+  }
+  #desk .mast-nav + .mast-end {
+    margin-inline-start: auto;
+  }
+  #desk .cards.four,
+  #desk .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Under 1000 px the map goes below the headline. */
+@media (max-width: 999px) {
+  #desk .hero {
+    grid-template-columns: 1fr;
+  }
+  #desk #home-map .campus-explorer {
+    height: clamp(360px, 92vw, 520px);
+  }
+}
+
+/* Phones. */
+@media (max-width: 599px) {
+  #desk {
+    --mast-height: 58px;
+  }
+  #desk .brand span {
+    display: none;
+  }
+  #desk .account-name {
+    max-width: 92px;
+  }
+  #desk .hero-actions .cta {
+    flex: 1 1 100%;
+  }
+  #desk .hero-facts dd {
+    font-size: 19px;
+  }
+  #desk .faq {
+    grid-template-columns: 1fr;
+  }
+  #desk .cards article,
+  #desk .steps li {
+    padding: 16px;
+  }
+}
+
+/* A finger gets targets of 44 px in the bar at the top. */
+@media (pointer: coarse) {
+  #desk .brand {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #desk .link-button {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.local.json
+private-accounts*.json
+.env*
+!.env.example
+.playwright-mcp/
+.playwright-cli/
+test-results/
+output/
+# Session helpers for scripted edits; never committed.
+tools/_*.cjs
+# What the park writes while it runs: payment requests.
+data/
+# The build the browser audits serve.
+dist-audit/
+# A development build served on another port while dist/ stays in service.
+dist-dev/
+# The website, built with its addresses.
+website-dist/
+logs/

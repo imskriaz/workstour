@@ -1,0 +1,15 @@
+{
+  "source": "https://kohantextilejournal.com/wp-content/uploads/2020/10/e-leno_feature-picanol-weaving-machine.mp4",
+  "duration": 15.08,
+  "frames": [
+    0.04,
+    0.12,
+    0.2,
+    0.29,
+    0.39,
+    0.48,
+    0.57,
+    0.67
+  ],
+  "decoder": "ffmpeg"
+}

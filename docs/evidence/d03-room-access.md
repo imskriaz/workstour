@@ -1,0 +1,20 @@
+# PT-001 Offices, C23F3 restricted rooms
+
+## Scope and references
+
+The [teaching register](../campus-register/22-teaching-block.json) specifies staff-card access at the chemistry lab and block store. Model a closed teaching session. No local source establishes this exact policy or installation.
+
+- Bangladesh. [BUET environmental laboratory manual, section 2.1](https://ce.buet.ac.bd/storage/2019/09/Environmental%20Lab%20Safety%20Manual.pdf#page=7) permits supervised teaching and limits storage or preparation access. The model lacks supervised admission. [Green University store requisition](https://green.edu.bd/public/docs/Store%20Requisition.pdf) covers issuing stock. [UIU](https://cits.uiu.ac.bd/service/access-control) describes activated gate cards. Neither establishes a room layout.
+- USA. [Kansas](https://lock.ku.edu/electronic-card-access) supports room permissions and red/green temporary release. [Western Connecticut](https://www.wcsu.edu/westconnect/accessandsecurity/) supports free exit. [St Olaf](https://wp.stolaf.edu/chemical-hygiene/stockrooms/rules/) allows some student workers. No such exception is implemented.
+
+## Software checks, 22 December 2026
+
+Run `npm run audits -- teaching-doors teaching-doors-touch`. Chrome 159 on Windows, High 1152 x 720 and adaptive Low 844 x 390 emulated touch, 29 frames each in the expanded route. Off-centre click and tap refused both stores. Keyboard travel stopped at closed panels. A simulated chemistry grant opened each selected lab door independently. After entry and relock, selecting Exit released the door. Both routes returned to the aisle and relocked. Held views, pan, approach and retreat sampled in `test-results/teaching-doors*.png`. Exit plates resolved the initial blank interior. The initial views exposed overlapping equipment labels and a touch control covering the wall reader at an angle.
+
+[HTTP tests](../../tests/room-access.test.js) exercised private, shared and disabled cases on both routes. [Render tests](../../tests/teaching-hall-render.test.js) swept all four openings at 30, 60 and 120 steps per second including partial travel, occupied thresholds, relock and exit without a card.
+
+The follow-up uses a selectable card cue on each moving panel at 1.65 m, with the same grant check as the wall reader. Equipment labels appear on selection and clear on dismissal. The test selected the west purifier (C23F3E175) and dismissed its label. A 0.94 x 0.24 m label with framing margin replaced a cropped desktop title. On both tiers the full name and code fit after the change. The wall reader can still sit behind an overlay from an angle. Both leaf targets provide the same action. The west store shelf left 0.2875 m to the former centreline, short of the simulated 0.29 m visitor radius. Both store openings moved 0.20 m toward the front. The geometry test reproduces the old collision and checks the centreline and 0.10 m lateral offsets through 1.20 m of travel in both directions. These are design values.
+
+## Open comparison
+
+Two doors per room, 2.15 m opening, 2.35 m header, 1.32 m reader centre, sliding leaves, 0.8 s travel and 4 s hold are design values. Obtain a measured local schedule, observe access and stock issue, check staff supervision, entrance and escape routes, shelf clearance and both lab approaches on site. Training behavior establishes no physical safety or factory acceptance.

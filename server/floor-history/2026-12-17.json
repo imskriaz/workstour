@@ -1,0 +1,3756 @@
+{
+  "date": "2026-12-17",
+  "campuses": [
+    [0, "park"],
+    [1, "spinning"],
+    [2, "jute-mill"],
+    [3, "man-made-fibre"],
+    [4, "accessories-estate"],
+    [5, "woven-fabric-mill"],
+    [6, "denim-mill"],
+    [7, "home-textile-terry"],
+    [8, "knit-composite"],
+    [9, "woven-garments-washing"],
+    [10, "sweater-factory"],
+    [11, "intimates-socks"],
+    [12, "testing-laboratory"],
+    [13, "buying-office"],
+    [14, "container-depot"],
+    [15, "nonwovens-technical"],
+    [16, "wool"],
+    [17, "silk"],
+    [18, "fibre-recycling"],
+    [19, "commission-dye-house"],
+    [20, "embroidery-printing"],
+    [21, "loom-cluster"],
+    [22, "teaching-block"],
+    [23, "visitor-centre"]
+  ],
+  "perFloor": [
+    "testing-laboratory/floor-security",
+    "buying-office/floor-security",
+    "container-depot/floor-security",
+    "teaching-block/floor-security",
+    "visitor-centre/floor-security"
+  ],
+  "floors": [
+    [1, "park", "park/D01/1", [], "Raw fiber store & bale plucking"],
+    [2, "park", "park/D01/2", [], "Blowroom & carding"],
+    [3, "park", "park/D01/3", [], "Drawing, lap forming & combing"],
+    [4, "park", "park/D01/4", [], "Speed frame & roving"],
+    [5, "park", "park/D01/5", [], "Ring, compact, rotor & air-jet spinning"],
+    [6, "park", "park/D01/6", [], "Winding, doubling & yarn conditioning"],
+    [7, "park", "park/D02/1", [], "Bast bale store, batching & softening"],
+    [8, "park", "park/D02/2", [], "Long-staple carding & screw-gill drawing"],
+    [9, "park", "park/D02/3", [], "Bast spinning, beaming, weaving & baling"],
+    [
+      10,
+      "park",
+      "park/D03/1",
+      [],
+      "Polymer drying, extrusion & filament spinning"
+    ],
+    [11, "park", "park/D03/2", [], "Draw-texturizing & filament processing"],
+    [
+      12,
+      "park",
+      "park/D04/1",
+      [],
+      "Circular knitting — single jersey & fleece"
+    ],
+    [
+      13,
+      "park",
+      "park/D04/2",
+      [],
+      "Circular knitting — rib, interlock & jacquard"
+    ],
+    [14, "park", "park/D04/3", [], "Flatbed & collar/cuff knitting"],
+    [15, "park", "park/D04/4", [], "Warp knitting & sectional warping"],
+    [16, "park", "park/D04/5", [], "Weaving preparation, sizing & drawing-in"],
+    [17, "park", "park/D04/6", [], "Weaving shed"],
+    [18, "park", "park/D04/7", [], "Commercial nonwoven manufacturing"],
+    [
+      19,
+      "park",
+      "park/D04/8",
+      [],
+      "Technical textiles, composites & grey store"
+    ],
+    [20, "park", "park/D05/1", [], "Automated color kitchen & chemical store"],
+    [21, "park", "park/D05/2", [], "Pretreatment, singeing & mercerizing"],
+    [22, "park", "park/D05/3", [], "Knit exhaust dyeing"],
+    [23, "park", "park/D05/4", [], "Continuous woven & package yarn dyeing"],
+    [24, "park", "park/D05/5", [], "Fabric printing & screen engraving"],
+    [
+      25,
+      "park",
+      "park/D05/6",
+      [],
+      "Mechanical, chemical & specialty finishing"
+    ],
+    [26, "park", "park/D05/7", [], "Lab-dip, color matching & fabric design"],
+    [27, "park", "park/D05/8", [], "Finished fabric QC, shade banding & store"],
+    [28, "park", "park/D06/1", [], "Fashion design, draping & 3D prototyping"],
+    [
+      29,
+      "park",
+      "park/D06/2",
+      [],
+      "Surface ornamentation & sample development"
+    ],
+    [30, "park", "park/D06/3", [], "Fabric relaxation & pre-cut QC"],
+    [31, "park", "park/D06/4", [], "Auto-spreading & manual cutting"],
+    [32, "park", "park/D06/5", [], "CNC & laser cutting"],
+    [33, "park", "park/D06/6", [], "Fusing, numbering & cut-panel supermarket"],
+    [34, "park", "park/D07/1", [], "Knit basic sewing lines"],
+    [35, "park", "park/D07/2", [], "Heavy knit, fleece & polo sewing"],
+    [36, "park", "park/D07/3", [], "Woven shirts & formalwear sewing"],
+    [37, "park", "park/D07/4", [], "Denim & woven bottoms sewing"],
+    [
+      38,
+      "park",
+      "park/D07/5",
+      [],
+      "Outerwear, technical apparel & seam sealing"
+    ],
+    [
+      39,
+      "park",
+      "park/D07/6",
+      [],
+      "Multi-head embroidery & placement printing"
+    ],
+    [40, "park", "park/D07/7", [], "Inline/endline QC, rework & mechanics"],
+    [41, "park", "park/D08/1", [], "Hand scraping, whiskering & grinding"],
+    [42, "park", "park/D08/2", [], "Laser, spray booths & 3D crinkle"],
+    [43, "park", "park/D08/3", [], "Industrial washing & garment dyeing"],
+    [44, "park", "park/D08/4", [], "Hydro-extraction & tumble drying"],
+    [45, "park", "park/D08/5", [], "Ozone & nebulization finishing"],
+    [46, "park", "park/D08/6", [], "Laundry QC, shade sorting & despatch"],
+    [
+      47,
+      "park",
+      "park/D09/1",
+      [],
+      "Thread trimming, spotting & steam pressing"
+    ],
+    [48, "park", "park/D09/2", [], "Hardware attachment & pull testing"],
+    [49, "park", "park/D09/3", [], "Final inspection & AQL audit"],
+    [50, "park", "park/D09/4", [], "Folding, poly-bagging & metal detection"],
+    [51, "park", "park/D09/5", [], "Carton packing, strapping & staging"],
+    [52, "park", "park/D09/6", [], "Woven & printed care labels"],
+    [53, "park", "park/D09/7", [], "Buttons, zippers & metal trims"],
+    [
+      54,
+      "park",
+      "park/D09/8",
+      [],
+      "Elastic, drawcord & sewing thread finishing"
+    ],
+    [55, "park", "park/D09/9", [], "Polybag, corrugated carton & trims store"],
+    [56, "park", "park/D10/1", [], "Fiber & yarn quality testing"],
+    [
+      57,
+      "park",
+      "park/D10/2",
+      [],
+      "Physical, mechanical & colorfastness testing"
+    ],
+    [58, "park", "park/D10/3", [], "Dye formulation & analytical chemistry"],
+    [
+      59,
+      "park",
+      "park/D11/1",
+      [],
+      "Industrial engineering, planning & compliance"
+    ],
+    [60, "park", "park/D11/2", [], "Mechatronics, automation & maintenance"],
+    [
+      61,
+      "park",
+      "park/D12/1",
+      [],
+      "Power generation & electrical distribution"
+    ],
+    [
+      62,
+      "park",
+      "park/D12/2",
+      [],
+      "Steam, compressed air, cooling & emissions"
+    ],
+    [
+      63,
+      "park",
+      "park/D12/3",
+      [],
+      "Water, effluent treatment & environmental lab"
+    ],
+    [
+      64,
+      "park",
+      "park/D12/4",
+      [],
+      "Recycling, workshop, fire pumps & logistics"
+    ],
+    [
+      65,
+      "spinning",
+      "spinning/D01/1",
+      ["bale-receiving"],
+      "Bale receiving and weighing"
+    ],
+    [
+      66,
+      "spinning",
+      "spinning/D02/1",
+      ["incoming-fibre-inspection"],
+      "Incoming fibre inspection and quarantine"
+    ],
+    [
+      67,
+      "spinning",
+      "spinning/D03/1",
+      ["raw-material-godown"],
+      "Raw cotton and staple bale godown"
+    ],
+    [
+      68,
+      "spinning",
+      "spinning/D04/1",
+      ["ginning-bay"],
+      "Cotton ginning bay (demonstration)"
+    ],
+    [
+      69,
+      "spinning",
+      "spinning/D05/1",
+      [
+        "bale-laydown",
+        "blending-bay",
+        "blow-room",
+        "waste-filter-room",
+        "card-clothing-grinding-room",
+        "carding",
+        "drawing",
+        "combing",
+        "roving",
+        "ring-spinning",
+        "open-end-spinning",
+        "winding",
+        "doubling-twisting"
+      ],
+      "Bale laydown and plucking"
+    ],
+    [
+      70,
+      "spinning",
+      "spinning/D06/1",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      71,
+      "spinning",
+      "spinning/D07/1",
+      [
+        "conditioning-packing",
+        "finished-yarn-store",
+        "bobbin-tube-store",
+        "finished-goods-despatch"
+      ],
+      "Yarn conditioning and packing"
+    ],
+    [
+      72,
+      "spinning",
+      "spinning/D08/1",
+      ["roller-cot-workshop"],
+      "Roller and cot workshop"
+    ],
+    [
+      73,
+      "spinning",
+      "spinning/D09/1",
+      [
+        "yarn-soft-winding",
+        "yarn-scouring-bleaching",
+        "yarn-dyeing",
+        "yarn-drying-rewinding"
+      ],
+      "Yarn dye house: soft winding"
+    ],
+    [
+      74,
+      "spinning",
+      "spinning/D10/1",
+      ["effluent-treatment"],
+      "Effluent treatment plant with sludge handling"
+    ],
+    [
+      75,
+      "spinning",
+      "spinning/D11/1",
+      ["humidification-plant"],
+      "Humidification plant"
+    ],
+    [76, "spinning", "spinning/D12/1", ["laboratory"], "Spinning laboratory"],
+    [77, "spinning", "spinning/D12/2", ["lot-sample-room"], "Lot sample room"],
+    [
+      78,
+      "spinning",
+      "spinning/D12/3",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      79,
+      "spinning",
+      "spinning/D13/1",
+      ["department-maintenance"],
+      "Spinning department maintenance"
+    ],
+    [
+      80,
+      "jute-mill",
+      "jute-mill/D01/1",
+      ["raw-jute-grading"],
+      "Raw jute grading and moisture check"
+    ],
+    [
+      81,
+      "jute-mill",
+      "jute-mill/D02/1",
+      ["raw-jute-godown"],
+      "Raw jute godown"
+    ],
+    [
+      82,
+      "jute-mill",
+      "jute-mill/D03/1",
+      ["batching-selection"],
+      "Batching and selection floor"
+    ],
+    [83, "jute-mill", "jute-mill/D04/1", ["emulsion-plant"], "Emulsion plant"],
+    [84, "jute-mill", "jute-mill/D05/1", ["jute-softener"], "Jute softener"],
+    [
+      85,
+      "jute-mill",
+      "jute-mill/D06/1",
+      ["conditioning-piles"],
+      "Conditioning piles"
+    ],
+    [
+      86,
+      "jute-mill",
+      "jute-mill/D07/1",
+      ["jute-carding"],
+      "Jute carding: breaker and finisher"
+    ],
+    [
+      87,
+      "jute-mill",
+      "jute-mill/D08/1",
+      ["jute-drawing"],
+      "Jute drawing: screw-gill, three passes"
+    ],
+    [88, "jute-mill", "jute-mill/D09/1", ["flyer-spinning"], "Flyer spinning"],
+    [
+      89,
+      "jute-mill",
+      "jute-mill/D10/1",
+      ["spool-cop-winding"],
+      "Spool and cop winding"
+    ],
+    [
+      90,
+      "jute-mill",
+      "jute-mill/D11/1",
+      ["dressing-beaming"],
+      "Dressing and beaming"
+    ],
+    [
+      91,
+      "jute-mill",
+      "jute-mill/D12/1",
+      ["hessian-sacking-weaving"],
+      "Hessian and sacking weaving shed"
+    ],
+    [
+      92,
+      "jute-mill",
+      "jute-mill/D13/1",
+      ["cloth-inspection-weight"],
+      "Cloth inspection and fabric weight"
+    ],
+    [
+      93,
+      "jute-mill",
+      "jute-mill/D14/1",
+      ["damping-calender-cutting"],
+      "Damping, calendering, cutting and lapping"
+    ],
+    [
+      94,
+      "jute-mill",
+      "jute-mill/D15/1",
+      ["sack-sewing"],
+      "Sack and bag sewing"
+    ],
+    [
+      95,
+      "jute-mill",
+      "jute-mill/D16/1",
+      ["twine-winding"],
+      "Jute twine and cord winding"
+    ],
+    [
+      96,
+      "jute-mill",
+      "jute-mill/D17/1",
+      ["effluent-and-wash-water"],
+      "Effluent and emulsion wash water"
+    ],
+    [
+      97,
+      "jute-mill",
+      "jute-mill/D18/1",
+      ["utility-water-spray"],
+      "Water and spray supply for softening"
+    ],
+    [
+      98,
+      "jute-mill",
+      "jute-mill/D19/1",
+      ["jute-waste-dust-humidity"],
+      "Jute waste baling, dust extraction and spinning-room humidity"
+    ],
+    [
+      99,
+      "jute-mill",
+      "jute-mill/D20/1",
+      ["jute-laboratory"],
+      "Jute quality laboratory"
+    ],
+    [
+      100,
+      "jute-mill",
+      "jute-mill/D21/1",
+      ["sample-section"],
+      "Sample loom and buyer approval"
+    ],
+    [
+      101,
+      "jute-mill",
+      "jute-mill/D22/1",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      102,
+      "jute-mill",
+      "jute-mill/D23/1",
+      ["jute-bale-press-despatch"],
+      "Jute bale press and despatch"
+    ],
+    [
+      103,
+      "jute-mill",
+      "jute-mill/D24/1",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      104,
+      "jute-mill",
+      "jute-mill/D25/1",
+      ["department-maintenance"],
+      "Jute mill department maintenance"
+    ],
+    [
+      105,
+      "man-made-fibre",
+      "man-made-fibre/D01/1",
+      ["chip-receipt"],
+      "Polymer chip receipt and weighing"
+    ],
+    [
+      106,
+      "man-made-fibre",
+      "man-made-fibre/D02/1",
+      ["chip-inspection"],
+      "Incoming chip inspection"
+    ],
+    [
+      107,
+      "man-made-fibre",
+      "man-made-fibre/D03/1",
+      ["chip-drying", "melt-spinning", "take-up-winding"],
+      "Chip drying and feeding"
+    ],
+    [
+      108,
+      "man-made-fibre",
+      "man-made-fibre/D04/1",
+      ["quarantine-ageing"],
+      "Quarantine and ageing store"
+    ],
+    [
+      109,
+      "man-made-fibre",
+      "man-made-fibre/D05/1",
+      ["draw-texturing"],
+      "Draw-texturing"
+    ],
+    [
+      110,
+      "man-made-fibre",
+      "man-made-fibre/D06/1",
+      ["grading-packing", "packing-despatch"],
+      "Grading and packing"
+    ],
+    [
+      111,
+      "man-made-fibre",
+      "man-made-fibre/D07/1",
+      ["viscose-wet-spinning"],
+      "Viscose wet-spinning line"
+    ],
+    [
+      112,
+      "man-made-fibre",
+      "man-made-fibre/D08/1",
+      ["acrylic-wet-spinning"],
+      "Acrylic wet-spinning line"
+    ],
+    [
+      113,
+      "man-made-fibre",
+      "man-made-fibre/D09/1",
+      ["viscose-solvent-store"],
+      "Caustic, acid, carbon disulphide and solvent store (hazardous, apart from the central store)"
+    ],
+    [
+      114,
+      "man-made-fibre",
+      "man-made-fibre/D10/1",
+      ["solvent-recovery-effluent"],
+      "Solvent, carbon disulphide and acid recovery, and effluent treatment"
+    ],
+    [
+      115,
+      "man-made-fibre",
+      "man-made-fibre/D11/1",
+      ["quench-cooling-utilities"],
+      "Quench air and cooling plant"
+    ],
+    [
+      116,
+      "man-made-fibre",
+      "man-made-fibre/D12/1",
+      ["fibre-laboratory"],
+      "Fibre and yarn laboratory"
+    ],
+    [
+      117,
+      "man-made-fibre",
+      "man-made-fibre/D13/1",
+      ["pilot-sample-spinning"],
+      "Pilot and sample spinning"
+    ],
+    [
+      118,
+      "man-made-fibre",
+      "man-made-fibre/D14/1",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      119,
+      "man-made-fibre",
+      "man-made-fibre/D14/2",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      120,
+      "man-made-fibre",
+      "man-made-fibre/D15/1",
+      ["spin-pack-room", "department-maintenance"],
+      "Spin pack assembly and cleaning room"
+    ],
+    [
+      121,
+      "accessories-estate",
+      "accessories-estate/D01/1",
+      ["estate-planning"],
+      "Estate planning and buyer orders"
+    ],
+    [
+      122,
+      "accessories-estate",
+      "accessories-estate/D01/2",
+      ["estate-incoming-inspection"],
+      "Estate incoming inspection"
+    ],
+    [
+      123,
+      "accessories-estate",
+      "accessories-estate/D02/1",
+      ["estate-duty-paid-store", "estate-bonded-store", "estate-despatch"],
+      "Duty-paid store"
+    ],
+    [
+      124,
+      "accessories-estate",
+      "accessories-estate/D03/1",
+      ["label-receiving"],
+      "Label unit: receiving"
+    ],
+    [
+      125,
+      "accessories-estate",
+      "accessories-estate/D03/2",
+      ["label-woven-label-weaving"],
+      "Label unit: Woven label weaving"
+    ],
+    [
+      126,
+      "accessories-estate",
+      "accessories-estate/D03/3",
+      ["label-printed-label"],
+      "Label unit: Printed label and tape printing"
+    ],
+    [
+      127,
+      "accessories-estate",
+      "accessories-estate/D03/4",
+      ["label-quality"],
+      "Label unit: quality"
+    ],
+    [
+      128,
+      "accessories-estate",
+      "accessories-estate/D04/1",
+      ["label-packing"],
+      "Label unit: packing"
+    ],
+    [
+      129,
+      "accessories-estate",
+      "accessories-estate/D05/1",
+      ["button-receiving"],
+      "Button unit: receiving"
+    ],
+    [
+      130,
+      "accessories-estate",
+      "accessories-estate/D05/2",
+      ["button-button-moulding"],
+      "Button unit: Button moulding"
+    ],
+    [
+      131,
+      "accessories-estate",
+      "accessories-estate/D05/3",
+      ["button-button-polish-sort"],
+      "Button unit: Polishing and sorting"
+    ],
+    [
+      132,
+      "accessories-estate",
+      "accessories-estate/D05/4",
+      ["button-quality"],
+      "Button unit: quality"
+    ],
+    [
+      133,
+      "accessories-estate",
+      "accessories-estate/D06/1",
+      ["button-packing"],
+      "Button unit: packing"
+    ],
+    [
+      134,
+      "accessories-estate",
+      "accessories-estate/D07/1",
+      ["zipper-receiving"],
+      "Zipper unit: receiving"
+    ],
+    [
+      135,
+      "accessories-estate",
+      "accessories-estate/D08/1",
+      ["zipper-tape-dyeing"],
+      "Zipper unit: Tape dyeing and heat setting"
+    ],
+    [
+      136,
+      "accessories-estate",
+      "accessories-estate/D09/1",
+      ["zipper-zipper-tape-chain"],
+      "Zipper unit: Zipper tape weaving and chain forming"
+    ],
+    [
+      137,
+      "accessories-estate",
+      "accessories-estate/D09/2",
+      ["zipper-zipper-slider-stop"],
+      "Zipper unit: Slider and stop attaching"
+    ],
+    [
+      138,
+      "accessories-estate",
+      "accessories-estate/D09/3",
+      ["zipper-quality"],
+      "Zipper unit: quality"
+    ],
+    [
+      139,
+      "accessories-estate",
+      "accessories-estate/D09/4",
+      ["zipper-packing"],
+      "Zipper unit: packing"
+    ],
+    [
+      140,
+      "accessories-estate",
+      "accessories-estate/D10/1",
+      ["elastic-receiving"],
+      "Elastic unit: receiving"
+    ],
+    [
+      141,
+      "accessories-estate",
+      "accessories-estate/D11/1",
+      ["elastic-elastic-weaving"],
+      "Elastic unit: Elastic needle looms and covering"
+    ],
+    [
+      142,
+      "accessories-estate",
+      "accessories-estate/D12/1",
+      ["elastic-elastic-setting-winding"],
+      "Elastic unit: Heat setting and winding"
+    ],
+    [
+      143,
+      "accessories-estate",
+      "accessories-estate/D12/2",
+      ["elastic-quality"],
+      "Elastic unit: quality"
+    ],
+    [
+      144,
+      "accessories-estate",
+      "accessories-estate/D12/3",
+      ["elastic-packing"],
+      "Elastic unit: packing"
+    ],
+    [
+      145,
+      "accessories-estate",
+      "accessories-estate/D13/1",
+      ["thread-receiving"],
+      "Sewing thread unit: receiving"
+    ],
+    [
+      146,
+      "accessories-estate",
+      "accessories-estate/D14/1",
+      ["thread-thread-dyeing"],
+      "Sewing thread unit: Thread dyeing and lubricating"
+    ],
+    [
+      147,
+      "accessories-estate",
+      "accessories-estate/D15/1",
+      ["thread-thread-winding"],
+      "Sewing thread unit: Thread winding"
+    ],
+    [
+      148,
+      "accessories-estate",
+      "accessories-estate/D16/1",
+      ["thread-thread-chemical-store"],
+      "Sewing thread unit: Thread dye chemical store"
+    ],
+    [
+      149,
+      "accessories-estate",
+      "accessories-estate/D17/1",
+      ["thread-thread-dye-effluent"],
+      "Sewing thread unit: Thread dye effluent"
+    ],
+    [
+      150,
+      "accessories-estate",
+      "accessories-estate/D18/1",
+      ["thread-quality"],
+      "Sewing thread unit: quality"
+    ],
+    [
+      151,
+      "accessories-estate",
+      "accessories-estate/D18/2",
+      ["thread-packing"],
+      "Sewing thread unit: packing"
+    ],
+    [
+      152,
+      "accessories-estate",
+      "accessories-estate/D19/1",
+      ["polybag-receiving"],
+      "Polybag unit: receiving"
+    ],
+    [
+      153,
+      "accessories-estate",
+      "accessories-estate/D20/1",
+      ["polybag-film-extrusion"],
+      "Polybag unit: Film extrusion"
+    ],
+    [
+      154,
+      "accessories-estate",
+      "accessories-estate/D21/1",
+      ["polybag-bag-making-printing"],
+      "Polybag unit: Bag making and printing"
+    ],
+    [
+      155,
+      "accessories-estate",
+      "accessories-estate/D21/2",
+      ["polybag-quality"],
+      "Polybag unit: quality"
+    ],
+    [
+      156,
+      "accessories-estate",
+      "accessories-estate/D21/3",
+      ["polybag-packing"],
+      "Polybag unit: packing"
+    ],
+    [
+      157,
+      "accessories-estate",
+      "accessories-estate/D22/1",
+      ["carton-receiving"],
+      "Carton unit: receiving"
+    ],
+    [
+      158,
+      "accessories-estate",
+      "accessories-estate/D23/1",
+      ["carton-corrugating", "carton-carton-printing-slotting"],
+      "Carton unit: Corrugating"
+    ],
+    [
+      159,
+      "accessories-estate",
+      "accessories-estate/D24/1",
+      ["carton-quality"],
+      "Carton unit: quality"
+    ],
+    [
+      160,
+      "accessories-estate",
+      "accessories-estate/D24/2",
+      ["carton-packing"],
+      "Carton unit: packing"
+    ],
+    [
+      161,
+      "accessories-estate",
+      "accessories-estate/D25/1",
+      ["hang-tag-receiving"],
+      "Hang tag unit: receiving"
+    ],
+    [
+      162,
+      "accessories-estate",
+      "accessories-estate/D25/2",
+      ["hang-tag-tag-print-cut"],
+      "Hang tag unit: Tag printing and die-cutting"
+    ],
+    [
+      163,
+      "accessories-estate",
+      "accessories-estate/D25/3",
+      ["hang-tag-tag-stringing"],
+      "Hang tag unit: Tag stringing"
+    ],
+    [
+      164,
+      "accessories-estate",
+      "accessories-estate/D25/4",
+      ["hang-tag-quality"],
+      "Hang tag unit: quality"
+    ],
+    [
+      165,
+      "accessories-estate",
+      "accessories-estate/D26/1",
+      ["hang-tag-packing"],
+      "Hang tag unit: packing"
+    ],
+    [
+      166,
+      "accessories-estate",
+      "accessories-estate/D27/1",
+      ["hanger-receiving"],
+      "Hanger unit: receiving"
+    ],
+    [
+      167,
+      "accessories-estate",
+      "accessories-estate/D27/2",
+      ["hanger-hanger-moulding"],
+      "Hanger unit: Injection moulding"
+    ],
+    [
+      168,
+      "accessories-estate",
+      "accessories-estate/D27/3",
+      ["hanger-quality"],
+      "Hanger unit: quality"
+    ],
+    [
+      169,
+      "accessories-estate",
+      "accessories-estate/D27/4",
+      ["hanger-packing"],
+      "Hanger unit: packing"
+    ],
+    [
+      170,
+      "accessories-estate",
+      "accessories-estate/D28/1",
+      ["lace-narrow-receiving"],
+      "Lace and narrow fabric unit: receiving"
+    ],
+    [
+      171,
+      "accessories-estate",
+      "accessories-estate/D29/1",
+      ["lace-narrow-narrow-fabric-weaving"],
+      "Lace and narrow fabric unit: Narrow fabric and lace weaving"
+    ],
+    [
+      172,
+      "accessories-estate",
+      "accessories-estate/D30/1",
+      ["lace-narrow-narrow-fabric-finishing"],
+      "Lace and narrow fabric unit: Heat setting and winding of narrow fabric"
+    ],
+    [
+      173,
+      "accessories-estate",
+      "accessories-estate/D30/2",
+      ["lace-narrow-quality"],
+      "Lace and narrow fabric unit: quality"
+    ],
+    [
+      174,
+      "accessories-estate",
+      "accessories-estate/D30/3",
+      ["lace-narrow-packing"],
+      "Lace and narrow fabric unit: packing"
+    ],
+    [
+      175,
+      "accessories-estate",
+      "accessories-estate/D31/1",
+      ["estate-sample-room"],
+      "Estate sample room"
+    ],
+    [
+      176,
+      "accessories-estate",
+      "accessories-estate/D31/2",
+      ["estate-work-study"],
+      "Estate work study and line balance"
+    ],
+    [
+      177,
+      "accessories-estate",
+      "accessories-estate/D31/3",
+      ["estate-quality-audit"],
+      "Estate quality audit"
+    ],
+    [
+      178,
+      "accessories-estate",
+      "accessories-estate/D32/1",
+      ["estate-maintenance"],
+      "Estate mechanic workshop"
+    ],
+    [
+      179,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D01/1",
+      ["yarn-receiving", "yarn-store"],
+      "Yarn receiving and incoming inspection"
+    ],
+    [
+      180,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D02/1",
+      ["yarn-testing"],
+      "Yarn testing bench"
+    ],
+    [
+      181,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D03/1",
+      ["yarn-soft-winding", "yarn-dyeing", "yarn-drying-rewinding"],
+      "Yarn dye house: soft winding"
+    ],
+    [
+      182,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D04/1",
+      ["winding", "warping"],
+      "Winding"
+    ],
+    [
+      183,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D05/1",
+      ["warp-beam-store"],
+      "Warp beam store"
+    ],
+    [
+      184,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D06/1",
+      ["sizing", "drawing-in", "reed-heald-store"],
+      "Sizing and size cooking kitchen"
+    ],
+    [
+      185,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D07/1",
+      ["weaving-shed"],
+      "Weaving shed"
+    ],
+    [
+      186,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D08/1",
+      ["loom-workshop", "loom-accessories-store"],
+      "Loom workshop"
+    ],
+    [
+      187,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D09/1",
+      ["cloth-doffing"],
+      "Cloth doffing"
+    ],
+    [
+      188,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D10/1",
+      ["grey-inspection", "grey-store"],
+      "Grey fabric inspection and batching"
+    ],
+    [
+      189,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D11/1",
+      ["pretreatment", "caustic-recovery"],
+      "Pretreatment: singeing, desizing, scouring, bleaching, mercerising and heat setting"
+    ],
+    [
+      190,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D12/1",
+      ["chemical-store", "colour-kitchen"],
+      "Chemical and dye store with drum handling"
+    ],
+    [
+      191,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D13/1",
+      ["lab-dip"],
+      "Lab-dip and sample dyeing"
+    ],
+    [
+      192,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D14/1",
+      ["sample-weaving"],
+      "Sample weaving room"
+    ],
+    [
+      193,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D15/1",
+      ["dyeing"],
+      "Dyeing: pad-batch, pad-steam, thermosol, jigger, jet and beam"
+    ],
+    [
+      194,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D16/1",
+      ["design-studio"],
+      "Design studio"
+    ],
+    [
+      195,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D17/1",
+      ["screen-engraving", "printing"],
+      "Screen engraving"
+    ],
+    [
+      196,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D18/1",
+      ["stenter-finishing", "sanforising-calendering", "surface-finishing"],
+      "Stenter and finishing range"
+    ],
+    [
+      197,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D19/1",
+      ["finished-inspection", "rolling-packing"],
+      "Finished fabric inspection and shade matching"
+    ],
+    [
+      198,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D20/1",
+      ["roll-store", "despatch"],
+      "Finished roll store"
+    ],
+    [
+      199,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D21/1",
+      ["quality-lab"],
+      "Quality control laboratory"
+    ],
+    [
+      200,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D21/2",
+      ["quality-office"],
+      "Quality assurance office"
+    ],
+    [
+      201,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D21/3",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      202,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D22/1",
+      ["department-maintenance"],
+      "Department maintenance"
+    ],
+    [
+      203,
+      "woven-fabric-mill",
+      "woven-fabric-mill/D23/1",
+      ["effluent-plant", "effluent-lab"],
+      "Effluent treatment plant"
+    ],
+    [
+      204,
+      "denim-mill",
+      "denim-mill/D01/1",
+      ["yarn-receiving", "yarn-store"],
+      "Yarn receiving and incoming inspection"
+    ],
+    [
+      205,
+      "denim-mill",
+      "denim-mill/D02/1",
+      ["yarn-testing"],
+      "Yarn testing bench"
+    ],
+    [206, "denim-mill", "denim-mill/D03/1", ["winding"], "Winding"],
+    [
+      207,
+      "denim-mill",
+      "denim-mill/D04/1",
+      ["ball-warping", "rope-dyeing", "slasher-dyeing", "re-beaming"],
+      "Ball warping for rope dyeing"
+    ],
+    [
+      208,
+      "denim-mill",
+      "denim-mill/D05/1",
+      ["warp-beam-store"],
+      "Warp beam store"
+    ],
+    [
+      209,
+      "denim-mill",
+      "denim-mill/D06/1",
+      ["sizing", "drawing-in", "reed-heald-store"],
+      "Sizing and size kitchen"
+    ],
+    [
+      210,
+      "denim-mill",
+      "denim-mill/D07/1",
+      ["weaving-shed"],
+      "Denim weaving shed"
+    ],
+    [
+      211,
+      "denim-mill",
+      "denim-mill/D08/1",
+      ["loom-workshop", "loom-accessories-store"],
+      "Loom workshop"
+    ],
+    [212, "denim-mill", "denim-mill/D09/1", ["cloth-doffing"], "Cloth doffing"],
+    [
+      213,
+      "denim-mill",
+      "denim-mill/D10/1",
+      ["grey-inspection", "grey-store"],
+      "Grey denim inspection and batching"
+    ],
+    [
+      214,
+      "denim-mill",
+      "denim-mill/D11/1",
+      ["singeing-desizing"],
+      "Singeing and desizing"
+    ],
+    [
+      215,
+      "denim-mill",
+      "denim-mill/D12/1",
+      ["chemical-store", "colour-kitchen"],
+      "Chemical and indigo store with drum handling"
+    ],
+    [
+      216,
+      "denim-mill",
+      "denim-mill/D13/1",
+      ["shade-lab"],
+      "Shade lab and lab-dip"
+    ],
+    [
+      217,
+      "denim-mill",
+      "denim-mill/D14/1",
+      ["sample-weaving"],
+      "Sample weaving room"
+    ],
+    [
+      218,
+      "denim-mill",
+      "denim-mill/D15/1",
+      ["skewing-sanforising"],
+      "Skewing and sanforising"
+    ],
+    [
+      219,
+      "denim-mill",
+      "denim-mill/D16/1",
+      ["finished-inspection", "rolling-packing"],
+      "Finished denim inspection and shade matching"
+    ],
+    [
+      220,
+      "denim-mill",
+      "denim-mill/D17/1",
+      ["roll-store", "despatch"],
+      "Finished roll store"
+    ],
+    [
+      221,
+      "denim-mill",
+      "denim-mill/D18/1",
+      ["quality-lab"],
+      "Quality control laboratory"
+    ],
+    [
+      222,
+      "denim-mill",
+      "denim-mill/D18/2",
+      ["quality-office"],
+      "Quality assurance office"
+    ],
+    [
+      223,
+      "denim-mill",
+      "denim-mill/D18/3",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      224,
+      "denim-mill",
+      "denim-mill/D19/1",
+      ["department-maintenance"],
+      "Department maintenance"
+    ],
+    [
+      225,
+      "denim-mill",
+      "denim-mill/D20/1",
+      ["effluent-plant", "effluent-lab"],
+      "Effluent treatment plant with indigo recovery"
+    ],
+    [
+      226,
+      "home-textile-terry",
+      "home-textile-terry/D01/1",
+      ["yarn-receiving", "yarn-store"],
+      "Yarn receiving and incoming inspection"
+    ],
+    [
+      227,
+      "home-textile-terry",
+      "home-textile-terry/D02/1",
+      ["yarn-testing"],
+      "Yarn testing bench"
+    ],
+    [
+      228,
+      "home-textile-terry",
+      "home-textile-terry/D03/1",
+      ["winding-for-dyeing", "yarn-dyeing", "winding-after-dyeing"],
+      "Winding for package dyeing"
+    ],
+    [
+      229,
+      "home-textile-terry",
+      "home-textile-terry/D04/1",
+      ["warping-ground-pile"],
+      "Warping for ground and pile beams"
+    ],
+    [
+      230,
+      "home-textile-terry",
+      "home-textile-terry/D05/1",
+      ["warp-beam-store"],
+      "Warp beam store"
+    ],
+    [
+      231,
+      "home-textile-terry",
+      "home-textile-terry/D06/1",
+      ["sizing", "drawing-in", "reed-heald-store"],
+      "Sizing and size kitchen"
+    ],
+    [
+      232,
+      "home-textile-terry",
+      "home-textile-terry/D07/1",
+      ["terry-weaving-shed"],
+      "Terry weaving shed"
+    ],
+    [
+      233,
+      "home-textile-terry",
+      "home-textile-terry/D08/1",
+      ["loom-workshop", "loom-accessories-store"],
+      "Loom workshop"
+    ],
+    [
+      234,
+      "home-textile-terry",
+      "home-textile-terry/D09/1",
+      ["cloth-doffing"],
+      "Cloth doffing"
+    ],
+    [
+      235,
+      "home-textile-terry",
+      "home-textile-terry/D10/1",
+      ["greige-inspection", "greige-store"],
+      "Greige towelling inspection and batching"
+    ],
+    [
+      236,
+      "home-textile-terry",
+      "home-textile-terry/D11/1",
+      ["fabric-wet-processing"],
+      "Fabric dyeing, bleaching and drying"
+    ],
+    [
+      237,
+      "home-textile-terry",
+      "home-textile-terry/D12/1",
+      ["chemical-store", "colour-kitchen"],
+      "Chemical and dye store with drum handling"
+    ],
+    [
+      238,
+      "home-textile-terry",
+      "home-textile-terry/D13/1",
+      ["lab-dip"],
+      "Lab-dip and sample dyeing"
+    ],
+    [
+      239,
+      "home-textile-terry",
+      "home-textile-terry/D13/2",
+      ["design-studio"],
+      "Design studio for jacquard and dobby patterns"
+    ],
+    [
+      240,
+      "home-textile-terry",
+      "home-textile-terry/D14/1",
+      ["sample-weaving"],
+      "Sample weaving room"
+    ],
+    [
+      241,
+      "home-textile-terry",
+      "home-textile-terry/D15/1",
+      ["shearing-tumbling-cutting"],
+      "Shearing, tumbling, length and cross cutting"
+    ],
+    [
+      242,
+      "home-textile-terry",
+      "home-textile-terry/D16/1",
+      ["hemming-labelling"],
+      "Hemming and labelling"
+    ],
+    [
+      243,
+      "home-textile-terry",
+      "home-textile-terry/D16/2",
+      ["bed-linen-cut-sew"],
+      "Bed linen cutting, sewing and folding"
+    ],
+    [
+      244,
+      "home-textile-terry",
+      "home-textile-terry/D17/1",
+      ["carpet-tufting-backing"],
+      "Carpet tufting and backing bay"
+    ],
+    [
+      245,
+      "home-textile-terry",
+      "home-textile-terry/D18/1",
+      ["finished-inspection"],
+      "Finished towel inspection"
+    ],
+    [
+      246,
+      "home-textile-terry",
+      "home-textile-terry/D18/2",
+      ["packing-cartoning"],
+      "Towel folding, packing and cartoning"
+    ],
+    [
+      247,
+      "home-textile-terry",
+      "home-textile-terry/D19/1",
+      ["finished-goods-store", "despatch"],
+      "Finished goods store"
+    ],
+    [
+      248,
+      "home-textile-terry",
+      "home-textile-terry/D20/1",
+      ["quality-lab"],
+      "Quality control laboratory"
+    ],
+    [
+      249,
+      "home-textile-terry",
+      "home-textile-terry/D20/2",
+      ["quality-office"],
+      "Quality assurance office"
+    ],
+    [
+      250,
+      "home-textile-terry",
+      "home-textile-terry/D20/3",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      251,
+      "home-textile-terry",
+      "home-textile-terry/D21/1",
+      ["department-maintenance"],
+      "Department maintenance"
+    ],
+    [
+      252,
+      "home-textile-terry",
+      "home-textile-terry/D22/1",
+      ["effluent-plant", "effluent-lab"],
+      "Effluent treatment plant"
+    ],
+    [
+      253,
+      "knit-composite",
+      "knit-composite/D01/1",
+      ["yarn-receiving"],
+      "Yarn receiving and inspection"
+    ],
+    [
+      254,
+      "knit-composite",
+      "knit-composite/D02/1",
+      ["yarn-testing"],
+      "Yarn testing"
+    ],
+    [
+      255,
+      "knit-composite",
+      "knit-composite/D03/1",
+      ["yarn-store"],
+      "Yarn store and cone issue"
+    ],
+    [
+      256,
+      "knit-composite",
+      "knit-composite/D04/1",
+      ["yarn-winding"],
+      "Yarn winding for knitting"
+    ],
+    [
+      257,
+      "knit-composite",
+      "knit-composite/D05/1",
+      ["knitting"],
+      "Knitting floor"
+    ],
+    [
+      258,
+      "knit-composite",
+      "knit-composite/D05/2",
+      ["needle-sinker-store"],
+      "Needle and sinker store"
+    ],
+    [
+      259,
+      "knit-composite",
+      "knit-composite/D05/3",
+      ["knit-quality"],
+      "Knitting quality control"
+    ],
+    [
+      260,
+      "knit-composite",
+      "knit-composite/D05/4",
+      ["knit-maintenance"],
+      "Knitting machine maintenance"
+    ],
+    [
+      261,
+      "knit-composite",
+      "knit-composite/D06/1",
+      ["grey-inspection", "grey-store-batching"],
+      "Grey fabric inspection"
+    ],
+    [
+      262,
+      "knit-composite",
+      "knit-composite/D07/1",
+      [
+        "knit-pretreatment",
+        "fabric-turning",
+        "dyeing",
+        "dewatering-slitting",
+        "drying-stenter",
+        "compaction",
+        "raising-sueding"
+      ],
+      "Knit pre-treatment: scouring and bleaching"
+    ],
+    [
+      263,
+      "knit-composite",
+      "knit-composite/D08/1",
+      ["all-over-print"],
+      "All-over print"
+    ],
+    [
+      264,
+      "knit-composite",
+      "knit-composite/D09/1",
+      ["colour-kitchen"],
+      "Colour kitchen"
+    ],
+    [
+      265,
+      "knit-composite",
+      "knit-composite/D10/1",
+      ["chemical-store"],
+      "Chemical store"
+    ],
+    [
+      266,
+      "knit-composite",
+      "knit-composite/D11/1",
+      ["lab-dip"],
+      "Lab-dip and shade matching"
+    ],
+    [
+      267,
+      "knit-composite",
+      "knit-composite/D12/1",
+      ["dye-effluent"],
+      "Dye effluent treatment"
+    ],
+    [
+      268,
+      "knit-composite",
+      "knit-composite/D13/1",
+      ["dye-maintenance"],
+      "Dye house maintenance"
+    ],
+    [
+      269,
+      "knit-composite",
+      "knit-composite/D14/1",
+      ["finished-fabric-store"],
+      "Finished fabric store"
+    ],
+    [
+      270,
+      "knit-composite",
+      "knit-composite/D15/1",
+      ["finished-fabric-inspection"],
+      "Finished fabric inspection"
+    ],
+    [
+      271,
+      "knit-composite",
+      "knit-composite/D16/1",
+      ["fabric-relaxation"],
+      "Fabric relaxation"
+    ],
+    [272, "knit-composite", "knit-composite/D16/2", ["spreading"], "Spreading"],
+    [273, "knit-composite", "knit-composite/D16/3", ["cutting"], "Cutting"],
+    [
+      274,
+      "knit-composite",
+      "knit-composite/D16/4",
+      ["fusing"],
+      "Fusing of collars and cuffs"
+    ],
+    [
+      275,
+      "knit-composite",
+      "knit-composite/D16/5",
+      ["numbering-stickering"],
+      "Numbering and stickering"
+    ],
+    [276, "knit-composite", "knit-composite/D16/6", ["bundling"], "Bundling"],
+    [
+      277,
+      "knit-composite",
+      "knit-composite/D17/1",
+      ["cut-panel-inspection"],
+      "Cut-panel inspection and replacement"
+    ],
+    [
+      278,
+      "knit-composite",
+      "knit-composite/D17/2",
+      ["cut-panel-store"],
+      "Cut panel store"
+    ],
+    [
+      279,
+      "knit-composite",
+      "knit-composite/D18/1",
+      ["trims-store"],
+      "Trims and accessories store"
+    ],
+    [
+      280,
+      "knit-composite",
+      "knit-composite/D19/1",
+      ["embroidery-send-out"],
+      "Embroidery and print send-out"
+    ],
+    [
+      281,
+      "knit-composite",
+      "knit-composite/D19/2",
+      ["embroidery-return"],
+      "Embroidery and print return"
+    ],
+    [
+      282,
+      "knit-composite",
+      "knit-composite/D19/3",
+      ["in-house-embroidery"],
+      "In-house embroidery"
+    ],
+    [
+      283,
+      "knit-composite",
+      "knit-composite/D19/4",
+      ["sewing-lines"],
+      "Sewing lines (four lines of knit garments)"
+    ],
+    [
+      284,
+      "knit-composite",
+      "knit-composite/D19/5",
+      ["sewing-needle-store"],
+      "Sewing needle store"
+    ],
+    [
+      285,
+      "knit-composite",
+      "knit-composite/D19/6",
+      ["sewing-mechanics"],
+      "Sewing mechanics"
+    ],
+    [
+      286,
+      "knit-composite",
+      "knit-composite/D20/1",
+      ["inline-end-line-quality"],
+      "Inline and end-line quality"
+    ],
+    [
+      287,
+      "knit-composite",
+      "knit-composite/D20/2",
+      ["finishing-trimming-spotting"],
+      "Thread trimming, sucking and spotting"
+    ],
+    [
+      288,
+      "knit-composite",
+      "knit-composite/D20/3",
+      ["finishing-pressing-forms"],
+      "Ironing and form finishing"
+    ],
+    [
+      289,
+      "knit-composite",
+      "knit-composite/D20/4",
+      ["finishing-detection-folding"],
+      "Metal detection, folding and poly-bagging"
+    ],
+    [
+      290,
+      "knit-composite",
+      "knit-composite/D20/5",
+      ["measurement-quality"],
+      "Measurement and quality table"
+    ],
+    [
+      291,
+      "knit-composite",
+      "knit-composite/D20/6",
+      ["hang-tag-assortment"],
+      "Hang-tagging and assortment"
+    ],
+    [
+      292,
+      "knit-composite",
+      "knit-composite/D21/1",
+      ["packing-cartons"],
+      "Packing and carton erecting"
+    ],
+    [
+      293,
+      "knit-composite",
+      "knit-composite/D22/1",
+      ["carton-store", "finished-goods-warehouse", "loading-bay"],
+      "Carton store"
+    ],
+    [
+      294,
+      "knit-composite",
+      "knit-composite/D23/1",
+      ["final-inspection"],
+      "Final inspection room"
+    ],
+    [
+      295,
+      "knit-composite",
+      "knit-composite/D24/1",
+      ["merchandising"],
+      "Merchandising"
+    ],
+    [
+      296,
+      "knit-composite",
+      "knit-composite/D24/2",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      297,
+      "knit-composite",
+      "knit-composite/D24/3",
+      ["industrial-engineering"],
+      "Industrial engineering and work study"
+    ],
+    [
+      298,
+      "knit-composite",
+      "knit-composite/D24/4",
+      ["sample-room"],
+      "Sample room"
+    ],
+    [
+      299,
+      "woven-garments-washing",
+      "woven-garments-washing/D01/1",
+      ["fabric-receiving"],
+      "Woven fabric receiving"
+    ],
+    [
+      300,
+      "woven-garments-washing",
+      "woven-garments-washing/D01/2",
+      ["woven-fabric-inspection"],
+      "Incoming fabric inspection"
+    ],
+    [
+      301,
+      "woven-garments-washing",
+      "woven-garments-washing/D02/1",
+      ["fabric-store", "trims-store"],
+      "Fabric store"
+    ],
+    [
+      302,
+      "woven-garments-washing",
+      "woven-garments-washing/D03/1",
+      ["sample-room"],
+      "Sample room"
+    ],
+    [
+      303,
+      "woven-garments-washing",
+      "woven-garments-washing/D03/2",
+      ["merchandising"],
+      "Merchandising"
+    ],
+    [
+      304,
+      "woven-garments-washing",
+      "woven-garments-washing/D03/3",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      305,
+      "woven-garments-washing",
+      "woven-garments-washing/D03/4",
+      ["industrial-engineering"],
+      "Industrial engineering and work study"
+    ],
+    [
+      306,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/1",
+      ["fabric-relaxation"],
+      "Fabric relaxation"
+    ],
+    [
+      307,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/2",
+      ["spreading"],
+      "Spreading"
+    ],
+    [
+      308,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/3",
+      ["cutting"],
+      "Cutting"
+    ],
+    [
+      309,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/4",
+      ["fusing"],
+      "Fusing of collars, cuffs and fronts"
+    ],
+    [
+      310,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/5",
+      ["numbering-stickering"],
+      "Numbering and stickering"
+    ],
+    [
+      311,
+      "woven-garments-washing",
+      "woven-garments-washing/D04/6",
+      ["bundling"],
+      "Bundling"
+    ],
+    [
+      312,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/1",
+      ["cut-panel-inspection"],
+      "Cut-panel inspection and replacement"
+    ],
+    [
+      313,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/2",
+      ["cut-panel-store"],
+      "Cut panel store"
+    ],
+    [
+      314,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/3",
+      ["embroidery-print-send-out"],
+      "Embroidery, print and wash send-out"
+    ],
+    [
+      315,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/4",
+      ["embroidery-print-return"],
+      "Embroidery, print and wash return"
+    ],
+    [
+      316,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/5",
+      ["shirt-sewing"],
+      "Shirt sewing lines (two lines, 27 machines each)"
+    ],
+    [
+      317,
+      "woven-garments-washing",
+      "woven-garments-washing/D05/6",
+      ["bottoms-sewing"],
+      "Jeans and trousers sewing lines (two lines, 25 machines each)"
+    ],
+    [
+      318,
+      "woven-garments-washing",
+      "woven-garments-washing/D06/1",
+      ["jacket-workwear-sewing"],
+      "Jacket and workwear sewing line"
+    ],
+    [
+      319,
+      "woven-garments-washing",
+      "woven-garments-washing/D06/2",
+      ["sewing-mechanics"],
+      "Sewing mechanics"
+    ],
+    [
+      320,
+      "woven-garments-washing",
+      "woven-garments-washing/D06/3",
+      ["sewing-needle-store"],
+      "Sewing needle store"
+    ],
+    [
+      321,
+      "woven-garments-washing",
+      "woven-garments-washing/D06/4",
+      ["inline-end-line-quality"],
+      "Inline and end-line quality"
+    ],
+    [
+      322,
+      "woven-garments-washing",
+      "woven-garments-washing/D07/1",
+      [
+        "dry-process",
+        "spray-laser",
+        "resin-3d-crinkle",
+        "ozone-cell",
+        "sample-washing",
+        "stone-handling",
+        "washing",
+        "extraction-drying"
+      ],
+      "Dry process: scraping, whiskering, grinding and tagging"
+    ],
+    [
+      323,
+      "woven-garments-washing",
+      "woven-garments-washing/D08/1",
+      ["wash-chemical-store"],
+      "Wash chemical store"
+    ],
+    [
+      324,
+      "woven-garments-washing",
+      "woven-garments-washing/D09/1",
+      ["wash-dosing"],
+      "Wash chemical dosing"
+    ],
+    [
+      325,
+      "woven-garments-washing",
+      "woven-garments-washing/D10/1",
+      ["wash-recipe-office"],
+      "Wash recipe office"
+    ],
+    [
+      326,
+      "woven-garments-washing",
+      "woven-garments-washing/D11/1",
+      ["wash-quality-shade-sorting"],
+      "Wash quality and shade sorting"
+    ],
+    [
+      327,
+      "woven-garments-washing",
+      "woven-garments-washing/D12/1",
+      ["wash-effluent"],
+      "Own effluent treatment"
+    ],
+    [
+      328,
+      "woven-garments-washing",
+      "woven-garments-washing/D13/1",
+      ["wash-maintenance"],
+      "Washing plant maintenance"
+    ],
+    [
+      329,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/1",
+      ["assortment-hang-tag"],
+      "Assortment and hang-tagging"
+    ],
+    [
+      330,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/2",
+      ["finishing-trim-spot"],
+      "Thread trimming, sucking and spotting"
+    ],
+    [
+      331,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/3",
+      ["finishing-pressing-forms"],
+      "Ironing and form finishing"
+    ],
+    [
+      332,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/4",
+      ["finishing-detection-folding"],
+      "Metal detection, folding and poly-bagging"
+    ],
+    [
+      333,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/5",
+      ["measurement-quality"],
+      "Measurement and quality table"
+    ],
+    [
+      334,
+      "woven-garments-washing",
+      "woven-garments-washing/D14/6",
+      ["final-inspection"],
+      "Final inspection room"
+    ],
+    [
+      335,
+      "woven-garments-washing",
+      "woven-garments-washing/D15/1",
+      ["packing-cartons"],
+      "Packing and carton erecting"
+    ],
+    [
+      336,
+      "woven-garments-washing",
+      "woven-garments-washing/D16/1",
+      ["carton-store", "finished-goods-warehouse", "loading-bay"],
+      "Carton store"
+    ],
+    [
+      337,
+      "sweater-factory",
+      "sweater-factory/D01/1",
+      ["yarn-receiving"],
+      "Yarn receiving and inspection"
+    ],
+    [
+      338,
+      "sweater-factory",
+      "sweater-factory/D02/1",
+      ["yarn-testing"],
+      "Yarn testing"
+    ],
+    [
+      339,
+      "sweater-factory",
+      "sweater-factory/D03/1",
+      ["yarn-winding"],
+      "Yarn winding"
+    ],
+    [
+      340,
+      "sweater-factory",
+      "sweater-factory/D04/1",
+      ["yarn-store"],
+      "Yarn store and cone issue"
+    ],
+    [
+      341,
+      "sweater-factory",
+      "sweater-factory/D05/1",
+      ["flat-knitting"],
+      "Flat knitting floor"
+    ],
+    [
+      342,
+      "sweater-factory",
+      "sweater-factory/D05/2",
+      ["panel-inspection"],
+      "Panel inspection"
+    ],
+    [
+      343,
+      "sweater-factory",
+      "sweater-factory/D05/3",
+      ["needle-store"],
+      "Knitting needle store"
+    ],
+    [
+      344,
+      "sweater-factory",
+      "sweater-factory/D05/4",
+      ["linking"],
+      "Dial linking"
+    ],
+    [
+      345,
+      "sweater-factory",
+      "sweater-factory/D05/5",
+      ["trimming-mending"],
+      "Trimming and mending"
+    ],
+    [
+      346,
+      "sweater-factory",
+      "sweater-factory/D06/1",
+      ["sweater-washing"],
+      "Sweater washing and drying"
+    ],
+    [
+      347,
+      "sweater-factory",
+      "sweater-factory/D07/1",
+      ["pressing"],
+      "Pressing and steam forming"
+    ],
+    [
+      348,
+      "sweater-factory",
+      "sweater-factory/D07/2",
+      ["measuring"],
+      "Measurement"
+    ],
+    [
+      349,
+      "sweater-factory",
+      "sweater-factory/D07/3",
+      ["labelling-finishing"],
+      "Labelling and finishing line"
+    ],
+    [
+      350,
+      "sweater-factory",
+      "sweater-factory/D07/4",
+      ["final-inspection"],
+      "Final inspection"
+    ],
+    [
+      351,
+      "sweater-factory",
+      "sweater-factory/D07/5",
+      ["packing"],
+      "Packing and carton erecting"
+    ],
+    [
+      352,
+      "sweater-factory",
+      "sweater-factory/D08/1",
+      ["carton-store", "finished-goods-warehouse", "loading-bay"],
+      "Carton store"
+    ],
+    [
+      353,
+      "sweater-factory",
+      "sweater-factory/D09/1",
+      ["wash-chemical-store"],
+      "Wash chemical store"
+    ],
+    [
+      354,
+      "sweater-factory",
+      "sweater-factory/D10/1",
+      ["wash-effluent"],
+      "Wash effluent neutralisation"
+    ],
+    [
+      355,
+      "sweater-factory",
+      "sweater-factory/D11/1",
+      ["knitting-maintenance"],
+      "Knitting and linking maintenance"
+    ],
+    [
+      356,
+      "sweater-factory",
+      "sweater-factory/D12/1",
+      ["sample-room"],
+      "Sample room"
+    ],
+    [
+      357,
+      "sweater-factory",
+      "sweater-factory/D12/2",
+      ["merchandising"],
+      "Merchandising"
+    ],
+    [
+      358,
+      "sweater-factory",
+      "sweater-factory/D12/3",
+      ["production-planning"],
+      "Production planning and work study"
+    ],
+    [
+      359,
+      "intimates-socks",
+      "intimates-socks/D01/1",
+      ["fabric-receiving-inspection"],
+      "Lingerie fabric receiving and inspection"
+    ],
+    [
+      360,
+      "intimates-socks",
+      "intimates-socks/D02/1",
+      ["fabric-foam-trims-store"],
+      "Fabric, foam and trims store"
+    ],
+    [
+      361,
+      "intimates-socks",
+      "intimates-socks/D03/1",
+      ["lay-and-die-cutting"],
+      "Lay and die cutting"
+    ],
+    [
+      362,
+      "intimates-socks",
+      "intimates-socks/D03/2",
+      ["cup-moulding"],
+      "Cup moulding"
+    ],
+    [
+      363,
+      "intimates-socks",
+      "intimates-socks/D03/3",
+      ["bonding-lamination"],
+      "Bonding and lamination"
+    ],
+    [
+      364,
+      "intimates-socks",
+      "intimates-socks/D03/4",
+      ["ultrasonic-laser-seam"],
+      "Ultrasonic and laser seam sealing"
+    ],
+    [
+      365,
+      "intimates-socks",
+      "intimates-socks/D03/5",
+      ["lingerie-sewing"],
+      "Lingerie sewing lines (three lines)"
+    ],
+    [
+      366,
+      "intimates-socks",
+      "intimates-socks/D03/6",
+      ["wire-hook-attach"],
+      "Underwire and hook-and-eye attach"
+    ],
+    [
+      367,
+      "intimates-socks",
+      "intimates-socks/D04/1",
+      ["fit-room"],
+      "Fit room and stretch check"
+    ],
+    [
+      368,
+      "intimates-socks",
+      "intimates-socks/D04/2",
+      ["lingerie-finishing-packing"],
+      "Lingerie finishing and packing"
+    ],
+    [
+      369,
+      "intimates-socks",
+      "intimates-socks/D04/3",
+      ["lingerie-needle-store"],
+      "Lingerie needle store"
+    ],
+    [
+      370,
+      "intimates-socks",
+      "intimates-socks/D04/4",
+      ["lingerie-maintenance"],
+      "Lingerie sewing mechanics"
+    ],
+    [
+      371,
+      "intimates-socks",
+      "intimates-socks/D05/1",
+      ["lingerie-sample-room"],
+      "Lingerie sample room"
+    ],
+    [
+      372,
+      "intimates-socks",
+      "intimates-socks/D06/1",
+      ["lingerie-finished-store", "socks-finished-store", "loading-bay"],
+      "Lingerie finished goods store"
+    ],
+    [
+      373,
+      "intimates-socks",
+      "intimates-socks/D07/1",
+      ["merchandising-planning"],
+      "Merchandising, planning and work study"
+    ],
+    [
+      374,
+      "intimates-socks",
+      "intimates-socks/D07/2",
+      ["socks-yarn-testing"],
+      "Socks yarn testing"
+    ],
+    [
+      375,
+      "intimates-socks",
+      "intimates-socks/D08/1",
+      ["socks-yarn-winding"],
+      "Socks yarn store and winding"
+    ],
+    [
+      376,
+      "intimates-socks",
+      "intimates-socks/D09/1",
+      ["sock-knitting"],
+      "Sock knitting"
+    ],
+    [
+      377,
+      "intimates-socks",
+      "intimates-socks/D09/2",
+      ["toe-closing"],
+      "Toe closing"
+    ],
+    [
+      378,
+      "intimates-socks",
+      "intimates-socks/D09/3",
+      ["sock-turning-inspection"],
+      "Sock turning and inspection on forms"
+    ],
+    [
+      379,
+      "intimates-socks",
+      "intimates-socks/D09/4",
+      ["sock-boarding"],
+      "Sock boarding"
+    ],
+    [
+      380,
+      "intimates-socks",
+      "intimates-socks/D09/5",
+      ["sock-pairing-banding"],
+      "Sock pairing, banding and packing"
+    ],
+    [
+      381,
+      "intimates-socks",
+      "intimates-socks/D09/6",
+      ["tights-knitting"],
+      "Tights knitting and linking"
+    ],
+    [
+      382,
+      "intimates-socks",
+      "intimates-socks/D10/1",
+      ["socks-needle-store"],
+      "Sock needle store"
+    ],
+    [
+      383,
+      "intimates-socks",
+      "intimates-socks/D10/2",
+      ["socks-maintenance"],
+      "Sock machine maintenance"
+    ],
+    [
+      384,
+      "testing-laboratory",
+      "testing-laboratory/D01/1",
+      ["lab-gate-and-security"],
+      "Security gate: laboratory gate and security desk"
+    ],
+    [
+      385,
+      "testing-laboratory",
+      "testing-laboratory/D01/2",
+      ["gate-reception"],
+      "Gate reception"
+    ],
+    [
+      386,
+      "testing-laboratory",
+      "testing-laboratory/D01/3",
+      ["sample-login-and-receipt"],
+      "Sample login, receipt and chain of custody"
+    ],
+    [
+      387,
+      "testing-laboratory",
+      "testing-laboratory/D01/4",
+      ["customer-service"],
+      "Customer service and test orders"
+    ],
+    [
+      388,
+      "testing-laboratory",
+      "testing-laboratory/D02/1",
+      ["laboratory-management-office"],
+      "Laboratory management and administration office"
+    ],
+    [
+      389,
+      "testing-laboratory",
+      "testing-laboratory/D02/2",
+      ["conditioning-room"],
+      "Conditioning room at 20 degC and 65 per cent relative humidity"
+    ],
+    [
+      390,
+      "testing-laboratory",
+      "testing-laboratory/D02/3",
+      ["sample-preparation"],
+      "Sample preparation, cutting and weighing"
+    ],
+    [
+      391,
+      "testing-laboratory",
+      "testing-laboratory/D02/4",
+      ["yarn-testing"],
+      "Yarn testing: count, twist, strength and evenness"
+    ],
+    [
+      392,
+      "testing-laboratory",
+      "testing-laboratory/D03/1",
+      ["fibre-testing"],
+      "Fibre testing: length, fineness, moisture and identification"
+    ],
+    [
+      393,
+      "testing-laboratory",
+      "testing-laboratory/D03/2",
+      ["fabric-physical-testing"],
+      "Fabric physical testing: weight, tensile, tear, bursting, seams, abrasion, pilling and handle"
+    ],
+    [
+      394,
+      "testing-laboratory",
+      "testing-laboratory/D03/3",
+      ["wet-and-dimensional-testing"],
+      "Washing, drying and dimensional stability"
+    ],
+    [
+      395,
+      "testing-laboratory",
+      "testing-laboratory/D03/4",
+      ["colourfastness-wet"],
+      "Colourfastness: washing, water, sea water, chlorine, perspiration and dry cleaning"
+    ],
+    [
+      396,
+      "testing-laboratory",
+      "testing-laboratory/D04/1",
+      ["colourfastness-dry-and-light"],
+      "Colourfastness: rubbing and light"
+    ],
+    [
+      397,
+      "testing-laboratory",
+      "testing-laboratory/D04/2",
+      ["colour-measurement"],
+      "Colour measurement and matching"
+    ],
+    [
+      398,
+      "testing-laboratory",
+      "testing-laboratory/D04/3",
+      ["chemical-testing"],
+      "Chemical testing: pH, formaldehyde, banned amines, heavy metals and phthalates"
+    ],
+    [
+      399,
+      "testing-laboratory",
+      "testing-laboratory/D04/4",
+      ["flammability-room"],
+      "Flammability room"
+    ],
+    [
+      400,
+      "testing-laboratory",
+      "testing-laboratory/D05/1",
+      ["microbiology-room"],
+      "Microbiology room for antimicrobial tests"
+    ],
+    [
+      401,
+      "testing-laboratory",
+      "testing-laboratory/D05/2",
+      ["thermal-and-moisture-testing"],
+      "Thermal comfort and moisture testing"
+    ],
+    [
+      402,
+      "testing-laboratory",
+      "testing-laboratory/D05/3",
+      ["garment-and-seam-testing"],
+      "Garment and seam testing"
+    ],
+    [
+      403,
+      "testing-laboratory",
+      "testing-laboratory/D05/4",
+      ["laboratory-it-and-server-room"],
+      "Laboratory IT and server room"
+    ],
+    [
+      404,
+      "testing-laboratory",
+      "testing-laboratory/D06/1",
+      ["client-waiting-room"],
+      "Client waiting and meeting room"
+    ],
+    [
+      405,
+      "testing-laboratory",
+      "testing-laboratory/D06/2",
+      ["reference-material-store"],
+      "Reference material store"
+    ],
+    [
+      406,
+      "testing-laboratory",
+      "testing-laboratory/D06/3",
+      ["staff-rest-room"],
+      "Staff rest room"
+    ],
+    [
+      407,
+      "testing-laboratory",
+      "testing-laboratory/D07/1",
+      ["laboratory-fire-and-safety"],
+      "Laboratory fire and safety"
+    ],
+    [
+      408,
+      "testing-laboratory",
+      "testing-laboratory/D08/1",
+      ["laboratory-utilities"],
+      "Laboratory utilities: gas supply, vacuum and water"
+    ],
+    [
+      409,
+      "testing-laboratory",
+      "testing-laboratory/D09/1",
+      ["gas-store"],
+      "Gas cylinder store"
+    ],
+    [
+      410,
+      "testing-laboratory",
+      "testing-laboratory/D09/2",
+      ["chemical-and-reagent-store"],
+      "Chemical and reagent store"
+    ],
+    [
+      411,
+      "testing-laboratory",
+      "testing-laboratory/D10/1",
+      ["chemical-waste-and-effluent"],
+      "Chemical waste and effluent neutralisation"
+    ],
+    [
+      412,
+      "testing-laboratory",
+      "testing-laboratory/D11/1",
+      ["calibration-and-instrument-maintenance"],
+      "Calibration and instrument maintenance"
+    ],
+    [
+      413,
+      "testing-laboratory",
+      "testing-laboratory/D12/1",
+      ["sample-retention-store"],
+      "Sample retention store"
+    ],
+    [
+      414,
+      "testing-laboratory",
+      "testing-laboratory/D12/2",
+      ["report-review-and-release"],
+      "Report review, release and hold"
+    ],
+    [
+      415,
+      "testing-laboratory",
+      "testing-laboratory/D12/3",
+      ["laboratory-accounts-and-admin"],
+      "Laboratory accounts and billing"
+    ],
+    [
+      416,
+      "testing-laboratory",
+      "testing-laboratory/D12/4",
+      ["laboratory-cleaning-and-welfare"],
+      "Laboratory cleaning, first aid and welfare"
+    ],
+    [
+      417,
+      "buying-office",
+      "buying-office/D01/1",
+      [
+        "office-gate-and-security",
+        "gate-reception",
+        "reception-and-showroom",
+        "country-management",
+        "merchandising",
+        "costing-and-sourcing",
+        "fabric-and-trims-sourcing",
+        "technical-and-fit",
+        "pattern-room",
+        "sample-room",
+        "colour-lab-and-lab-dip",
+        "swatch-and-trim-library",
+        "quality-assurance",
+        "compliance-and-audit",
+        "logistics-and-documentation",
+        "finance",
+        "administration-and-human-resources",
+        "information-technology",
+        "buying-office-cleaning-and-welfare",
+        "artwork-and-print-approval",
+        "meeting-rooms",
+        "prayer-room"
+      ],
+      "Security gate: office entrance and security"
+    ],
+    [
+      418,
+      "container-depot",
+      "container-depot/D01/1",
+      ["depot-gate-and-security"],
+      "Security gate: depot gate, security post and gate office"
+    ],
+    [
+      419,
+      "container-depot",
+      "container-depot/D02/1",
+      ["gate-reception"],
+      "Gate reception"
+    ],
+    [
+      420,
+      "container-depot",
+      "container-depot/D03/1",
+      ["weighbridge"],
+      "Weighbridge and verified gross mass"
+    ],
+    [
+      421,
+      "container-depot",
+      "container-depot/D04/1",
+      ["receiving-docks"],
+      "Receiving docks and cargo count"
+    ],
+    [
+      422,
+      "container-depot",
+      "container-depot/D05/1",
+      ["customs-examination"],
+      "Customs examination area"
+    ],
+    [
+      423,
+      "container-depot",
+      "container-depot/D06/1",
+      ["stuffing-bays"],
+      "Stuffing bays and container loading"
+    ],
+    [
+      424,
+      "container-depot",
+      "container-depot/D07/1",
+      ["warehouse-and-cfs"],
+      "Warehouse and bonded store"
+    ],
+    [
+      425,
+      "container-depot",
+      "container-depot/D08/1",
+      ["cold-store"],
+      "Cold store for chilled goods"
+    ],
+    [
+      426,
+      "container-depot",
+      "container-depot/D09/1",
+      ["container-yard"],
+      "Container yard, handling equipment and reefer points"
+    ],
+    [
+      427,
+      "container-depot",
+      "container-depot/D10/1",
+      ["truck-parking-and-holding-lane"],
+      "Truck parking and holding lane"
+    ],
+    [
+      428,
+      "container-depot",
+      "container-depot/D11/1",
+      ["depot-office"],
+      "Depot office and operations"
+    ],
+    [
+      429,
+      "container-depot",
+      "container-depot/D11/2",
+      ["clearing-agents-office"],
+      "Customs clearing agents' desks"
+    ],
+    [
+      430,
+      "container-depot",
+      "container-depot/D12/1",
+      ["equipment-workshop"],
+      "Handling equipment workshop"
+    ],
+    [
+      431,
+      "container-depot",
+      "container-depot/D13/1",
+      ["container-repair-bay"],
+      "Container repair bay"
+    ],
+    [
+      432,
+      "container-depot",
+      "container-depot/D14/1",
+      ["fuel-and-spares-store"],
+      "Fuel and spares store"
+    ],
+    [
+      433,
+      "container-depot",
+      "container-depot/D15/1",
+      ["depot-fire-and-safety"],
+      "Fire and safety in the depot"
+    ],
+    [
+      434,
+      "container-depot",
+      "container-depot/D16/1",
+      ["depot-electrical-supply"],
+      "Depot electrical supply and lighting"
+    ],
+    [
+      435,
+      "container-depot",
+      "container-depot/D17/1",
+      ["depot-welfare-and-cleaning"],
+      "Depot welfare, first aid and cleaning"
+    ],
+    [
+      436,
+      "container-depot",
+      "container-depot/D17/2",
+      ["depot-it-and-server-room"],
+      "Depot IT and server room"
+    ],
+    [
+      437,
+      "nonwovens-technical",
+      "nonwovens-technical/D01/1",
+      ["fibre-receiving", "fibre-store"],
+      "Fibre receiving and incoming inspection"
+    ],
+    [
+      438,
+      "nonwovens-technical",
+      "nonwovens-technical/D02/1",
+      ["fibre-opening-blending", "carding-crosslapping", "needle-punch"],
+      "Fibre opening and blending"
+    ],
+    [
+      439,
+      "nonwovens-technical",
+      "nonwovens-technical/D03/1",
+      ["spunbond"],
+      "Spunbond line"
+    ],
+    [
+      440,
+      "nonwovens-technical",
+      "nonwovens-technical/D04/1",
+      ["meltblown"],
+      "Meltblown line"
+    ],
+    [
+      441,
+      "nonwovens-technical",
+      "nonwovens-technical/D05/1",
+      ["spunlace"],
+      "Spunlace line with water filtration"
+    ],
+    [
+      442,
+      "nonwovens-technical",
+      "nonwovens-technical/D06/1",
+      ["thermal-bonding"],
+      "Thermal bonding line"
+    ],
+    [
+      443,
+      "nonwovens-technical",
+      "nonwovens-technical/D07/1",
+      ["coating-laminating", "tarpaulin-coating", "slitting-winding"],
+      "Coating and laminating"
+    ],
+    [
+      444,
+      "nonwovens-technical",
+      "nonwovens-technical/D08/1",
+      ["warp-knitting-net"],
+      "Warp knitting for mosquito net"
+    ],
+    [
+      445,
+      "nonwovens-technical",
+      "nonwovens-technical/D09/1",
+      ["rope-net-making"],
+      "Rope and net making"
+    ],
+    [
+      446,
+      "nonwovens-technical",
+      "nonwovens-technical/D10/1",
+      ["conversion-sewing"],
+      "Conversion and sewing: gowns, filters and bags"
+    ],
+    [
+      447,
+      "nonwovens-technical",
+      "nonwovens-technical/D11/1",
+      ["coating-paste-kitchen", "chemical-store"],
+      "Coating paste kitchen"
+    ],
+    [
+      448,
+      "nonwovens-technical",
+      "nonwovens-technical/D12/1",
+      ["effluent-plant"],
+      "Effluent treatment plant"
+    ],
+    [
+      449,
+      "nonwovens-technical",
+      "nonwovens-technical/D13/1",
+      ["quality-lab"],
+      "Technical textile laboratory"
+    ],
+    [
+      450,
+      "nonwovens-technical",
+      "nonwovens-technical/D14/1",
+      ["finished-inspection"],
+      "Finished roll inspection"
+    ],
+    [
+      451,
+      "nonwovens-technical",
+      "nonwovens-technical/D15/1",
+      ["packing-despatch-prep"],
+      "Rolling, packing and cartoning"
+    ],
+    [
+      452,
+      "nonwovens-technical",
+      "nonwovens-technical/D16/1",
+      ["roll-store", "despatch"],
+      "Finished roll store"
+    ],
+    [
+      453,
+      "nonwovens-technical",
+      "nonwovens-technical/D17/1",
+      ["effluent-lab"],
+      "Effluent laboratory"
+    ],
+    [
+      454,
+      "nonwovens-technical",
+      "nonwovens-technical/D18/1",
+      ["quality-office"],
+      "Quality assurance office"
+    ],
+    [
+      455,
+      "nonwovens-technical",
+      "nonwovens-technical/D18/2",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      456,
+      "nonwovens-technical",
+      "nonwovens-technical/D19/1",
+      ["department-maintenance"],
+      "Department maintenance"
+    ],
+    [
+      457,
+      "wool",
+      "wool/D01/1",
+      ["wool-receiving", "wool-grading"],
+      "Greasy wool receiving and weighing"
+    ],
+    [
+      458,
+      "wool",
+      "wool/D02/1",
+      ["wool-scouring", "wool-drying", "carbonising-woollen"],
+      "Scouring line"
+    ],
+    [
+      459,
+      "wool",
+      "wool/D03/1",
+      ["blending-oiling", "worsted-carding", "gilling-combing"],
+      "Blending and oiling of wool lots"
+    ],
+    [460, "wool", "wool/D04/1", ["top-dyeing"], "Top dyeing"],
+    [
+      461,
+      "wool",
+      "wool/D05/1",
+      ["worsted-drawing-spinning", "woollen-route"],
+      "Worsted drawing and ring spinning"
+    ],
+    [462, "wool", "wool/D06/1", ["weaving-yarn-store"], "Weaving yarn store"],
+    [
+      463,
+      "wool",
+      "wool/D07/1",
+      ["weaving-preparation"],
+      "Weaving preparation: weft winding and warping"
+    ],
+    [464, "wool", "wool/D08/1", ["weaving-shed"], "Woollen weaving shed"],
+    [
+      465,
+      "wool",
+      "wool/D09/1",
+      ["burling-and-mending"],
+      "Burling and mending of greige cloth"
+    ],
+    [
+      466,
+      "wool",
+      "wool/D10/1",
+      ["piece-dyeing", "cloth-finishing"],
+      "Woollen cloth piece dyeing"
+    ],
+    [
+      467,
+      "wool",
+      "wool/D11/1",
+      ["cloth-inspection"],
+      "Cloth inspection and fabric weight"
+    ],
+    [
+      468,
+      "wool",
+      "wool/D12/1",
+      ["wool-effluent"],
+      "Effluent and grease recovery"
+    ],
+    [
+      469,
+      "wool",
+      "wool/D13/1",
+      ["wool-laboratory"],
+      "Wool and yarn laboratory"
+    ],
+    [
+      470,
+      "wool",
+      "wool/D13/2",
+      ["sample-room"],
+      "Sample room and shade approval"
+    ],
+    [
+      471,
+      "wool",
+      "wool/D14/1",
+      ["scour-carbonising-chemical-store"],
+      "Scour and carbonising acid and detergent store (apart from the central store)"
+    ],
+    [
+      472,
+      "wool",
+      "wool/D15/1",
+      ["finished-goods-store", "packing-despatch"],
+      "Finished goods store"
+    ],
+    [
+      473,
+      "wool",
+      "wool/D16/1",
+      ["utility-water-steam"],
+      "Scour water heating and steam"
+    ],
+    [
+      474,
+      "wool",
+      "wool/D17/1",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      475,
+      "wool",
+      "wool/D17/2",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      476,
+      "wool",
+      "wool/D18/1",
+      ["department-maintenance"],
+      "Wool department maintenance"
+    ],
+    [477, "silk", "silk/D01/1", ["mulberry-plot"], "Mulberry plot"],
+    [
+      478,
+      "silk",
+      "silk/D02/1",
+      ["rearing-house"],
+      "Rearing house: silkworms from chawki to cocoon"
+    ],
+    [
+      479,
+      "silk",
+      "silk/D03/1",
+      ["cocoon-receiving", "stifling-sorting"],
+      "Cocoon receiving and weighing"
+    ],
+    [
+      480,
+      "silk",
+      "silk/D04/1",
+      [
+        "cooking-basins",
+        "reeling-multi-end",
+        "reeling-automatic",
+        "re-reeling-skein-test"
+      ],
+      "Cooking"
+    ],
+    [
+      481,
+      "silk",
+      "silk/D05/1",
+      ["floss-waste-silk"],
+      "Waste silk (floss) carding and spinning"
+    ],
+    [
+      482,
+      "silk",
+      "silk/D06/1",
+      ["throwing"],
+      "Throwing: winding, doubling and twisting"
+    ],
+    [483, "silk", "silk/D07/1", ["degumming-dyeing"], "Degumming and dyeing"],
+    [
+      484,
+      "silk",
+      "silk/D08/1",
+      ["warping", "weaving-shed"],
+      "Warping and beaming"
+    ],
+    [
+      485,
+      "silk",
+      "silk/D09/1",
+      ["silk-cloth-finishing"],
+      "Silk cloth finishing: washing, drying and calendering"
+    ],
+    [
+      486,
+      "silk",
+      "silk/D10/1",
+      ["fabric-inspection"],
+      "Silk cloth inspection and fabric weight"
+    ],
+    [
+      487,
+      "silk",
+      "silk/D11/1",
+      ["silk-effluent"],
+      "Effluent and sericin recovery"
+    ],
+    [488, "silk", "silk/D12/1", ["silk-laboratory"], "Silk laboratory"],
+    [
+      489,
+      "silk",
+      "silk/D13/1",
+      ["sample-reeling"],
+      "Sample reeling and buyer approval"
+    ],
+    [
+      490,
+      "silk",
+      "silk/D14/1",
+      ["humidification-utilities"],
+      "Humidification plant for the weaving shed"
+    ],
+    [
+      491,
+      "silk",
+      "silk/D15/1",
+      ["silk-store", "packing-despatch"],
+      "Raw silk and finished yarn store"
+    ],
+    [492, "silk", "silk/D16/1", ["silk-maintenance"], "Silk mill maintenance"],
+    [
+      493,
+      "silk",
+      "silk/D17/1",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      494,
+      "silk",
+      "silk/D17/2",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      495,
+      "fibre-recycling",
+      "fibre-recycling/D01/1",
+      ["waste-receiving", "waste-bale-store"],
+      "Cutting waste receiving and weighing"
+    ],
+    [
+      496,
+      "fibre-recycling",
+      "fibre-recycling/D02/1",
+      ["waste-inspection"],
+      "Incoming waste inspection"
+    ],
+    [
+      497,
+      "fibre-recycling",
+      "fibre-recycling/D03/1",
+      [
+        "sorting-tables",
+        "rag-cutting",
+        "tearing-line",
+        "fibre-blending",
+        "spinning",
+        "winding"
+      ],
+      "Sorting by colour and fibre"
+    ],
+    [
+      498,
+      "fibre-recycling",
+      "fibre-recycling/D04/1",
+      ["recycling-laboratory"],
+      "Reclaimed fibre laboratory"
+    ],
+    [
+      499,
+      "fibre-recycling",
+      "fibre-recycling/D04/2",
+      ["in-process-quality"],
+      "In-process quality control"
+    ],
+    [
+      500,
+      "fibre-recycling",
+      "fibre-recycling/D05/1",
+      ["dust-waste-utilities"],
+      "Dust extraction and waste handling"
+    ],
+    [
+      501,
+      "fibre-recycling",
+      "fibre-recycling/D06/1",
+      ["finished-yarn-store", "packing-despatch"],
+      "Finished yarn store"
+    ],
+    [
+      502,
+      "fibre-recycling",
+      "fibre-recycling/D07/1",
+      ["production-planning-office"],
+      "Production planning office"
+    ],
+    [
+      503,
+      "fibre-recycling",
+      "fibre-recycling/D08/1",
+      ["department-maintenance"],
+      "Recycling department maintenance"
+    ],
+    [
+      504,
+      "commission-dye-house",
+      "commission-dye-house/D01/1",
+      ["order-desk"],
+      "Order desk and job cards"
+    ],
+    [
+      505,
+      "commission-dye-house",
+      "commission-dye-house/D02/1",
+      ["customer-lot-receiving", "grey-inspection", "customer-lot-store"],
+      "Customer lot receiving and tagging"
+    ],
+    [
+      506,
+      "commission-dye-house",
+      "commission-dye-house/D03/1",
+      ["dye-chemical-store", "colour-kitchen"],
+      "Dye and chemical store with drum handling"
+    ],
+    [
+      507,
+      "commission-dye-house",
+      "commission-dye-house/D04/1",
+      ["lab-dip"],
+      "Lab-dip and shade matching"
+    ],
+    [
+      508,
+      "commission-dye-house",
+      "commission-dye-house/D05/1",
+      ["pretreatment", "dyeing"],
+      "Pretreatment: singeing, desizing, scouring and bleaching"
+    ],
+    [
+      509,
+      "commission-dye-house",
+      "commission-dye-house/D06/1",
+      ["print-design"],
+      "Print design studio"
+    ],
+    [
+      510,
+      "commission-dye-house",
+      "commission-dye-house/D07/1",
+      ["screen-engraving", "printing-line"],
+      "Screen engraving"
+    ],
+    [
+      511,
+      "commission-dye-house",
+      "commission-dye-house/D08/1",
+      ["stenter-finishing", "finished-inspection"],
+      "Stenter, compactor and folding"
+    ],
+    [
+      512,
+      "commission-dye-house",
+      "commission-dye-house/D09/1",
+      ["finished-lot-store", "despatch"],
+      "Finished customer lot store"
+    ],
+    [
+      513,
+      "commission-dye-house",
+      "commission-dye-house/D10/1",
+      ["effluent-collection"],
+      "Effluent collection and transfer to the shared plant"
+    ],
+    [
+      514,
+      "commission-dye-house",
+      "commission-dye-house/D11/1",
+      ["quality-lab"],
+      "Customer lot testing laboratory"
+    ],
+    [
+      515,
+      "commission-dye-house",
+      "commission-dye-house/D11/2",
+      ["quality-office"],
+      "Quality assurance office"
+    ],
+    [
+      516,
+      "commission-dye-house",
+      "commission-dye-house/D11/3",
+      ["production-planning"],
+      "Production planning"
+    ],
+    [
+      517,
+      "commission-dye-house",
+      "commission-dye-house/D12/1",
+      ["department-maintenance"],
+      "Department maintenance"
+    ],
+    [
+      518,
+      "embroidery-printing",
+      "embroidery-printing/D01/1",
+      ["panel-receiving"],
+      "Panel receiving and counting"
+    ],
+    [
+      519,
+      "embroidery-printing",
+      "embroidery-printing/D01/2",
+      ["panel-inspection"],
+      "Panel inspection"
+    ],
+    [
+      520,
+      "embroidery-printing",
+      "embroidery-printing/D02/1",
+      ["design-room"],
+      "Design room and digitising"
+    ],
+    [
+      521,
+      "embroidery-printing",
+      "embroidery-printing/D03/1",
+      ["screen-making-reclaim", "ink-kitchen"],
+      "Screen making and reclaim"
+    ],
+    [
+      522,
+      "embroidery-printing",
+      "embroidery-printing/D04/1",
+      ["chemical-store"],
+      "Chemical store for inks, emulsion and solvents"
+    ],
+    [
+      523,
+      "embroidery-printing",
+      "embroidery-printing/D05/1",
+      ["thread-needle-store"],
+      "Embroidery thread and needle store"
+    ],
+    [
+      524,
+      "embroidery-printing",
+      "embroidery-printing/D05/2",
+      ["embroidery"],
+      "In-house embroidery"
+    ],
+    [
+      525,
+      "embroidery-printing",
+      "embroidery-printing/D05/3",
+      ["embroidery-finishing-devices"],
+      "Sequin, cording and laser cutting devices"
+    ],
+    [
+      526,
+      "embroidery-printing",
+      "embroidery-printing/D05/4",
+      ["screen-printing"],
+      "Screen printing"
+    ],
+    [
+      527,
+      "embroidery-printing",
+      "embroidery-printing/D06/1",
+      ["heat-transfer-sublimation"],
+      "Heat transfer and sublimation"
+    ],
+    [
+      528,
+      "embroidery-printing",
+      "embroidery-printing/D06/2",
+      ["direct-to-garment"],
+      "Direct-to-garment printing"
+    ],
+    [
+      529,
+      "embroidery-printing",
+      "embroidery-printing/D07/1",
+      ["curing-test"],
+      "Curing and fastness test"
+    ],
+    [
+      530,
+      "embroidery-printing",
+      "embroidery-printing/D08/1",
+      ["print-quality"],
+      "Print and embroidery quality"
+    ],
+    [
+      531,
+      "embroidery-printing",
+      "embroidery-printing/D08/2",
+      ["send-out-return"],
+      "Panel send-out and return"
+    ],
+    [
+      532,
+      "embroidery-printing",
+      "embroidery-printing/D08/3",
+      ["finished-panel-store"],
+      "Finished panel store"
+    ],
+    [
+      533,
+      "embroidery-printing",
+      "embroidery-printing/D08/4",
+      ["embroidery-printing-maintenance"],
+      "Embroidery and print maintenance"
+    ],
+    [
+      534,
+      "embroidery-printing",
+      "embroidery-printing/D09/1",
+      ["screen-reclaim-effluent"],
+      "Screen reclaim effluent"
+    ],
+    [
+      535,
+      "embroidery-printing",
+      "embroidery-printing/D10/1",
+      ["sample-room"],
+      "Print sample room"
+    ],
+    [
+      536,
+      "embroidery-printing",
+      "embroidery-printing/D10/2",
+      ["order-planning"],
+      "Order planning and job cards"
+    ],
+    [
+      537,
+      "loom-cluster",
+      "loom-cluster/D01/1",
+      ["yarn-market"],
+      "Yarn trader's shop and hank store"
+    ],
+    [
+      538,
+      "loom-cluster",
+      "loom-cluster/D02/1",
+      ["dye-yard"],
+      "Dye yard: vats and drying lines"
+    ],
+    [
+      539,
+      "loom-cluster",
+      "loom-cluster/D03/1",
+      ["warping-lane"],
+      "Charkha winding and street warping"
+    ],
+    [
+      540,
+      "loom-cluster",
+      "loom-cluster/D04/1",
+      ["power-loom-sheds"],
+      "Power-loom sheds"
+    ],
+    [
+      541,
+      "loom-cluster",
+      "loom-cluster/D05/1",
+      ["handloom-homes"],
+      "Household handlooms"
+    ],
+    [
+      542,
+      "loom-cluster",
+      "loom-cluster/D06/1",
+      ["hand-finishing"],
+      "Hand calendering, folding and stamping"
+    ],
+    [
+      543,
+      "loom-cluster",
+      "loom-cluster/D07/1",
+      ["cloth-checking"],
+      "Cloth checking and fabric weight"
+    ],
+    [
+      544,
+      "loom-cluster",
+      "loom-cluster/D08/1",
+      ["dye-waste-soakpit"],
+      "Dye waste soakpit and drain"
+    ],
+    [
+      545,
+      "loom-cluster",
+      "loom-cluster/D09/1",
+      ["cluster-power"],
+      "Electricity supply and generator"
+    ],
+    [
+      546,
+      "loom-cluster",
+      "loom-cluster/D10/1",
+      ["loom-repair-bench"],
+      "Loom repair bench"
+    ],
+    [
+      547,
+      "loom-cluster",
+      "loom-cluster/D11/1",
+      ["cloth-market-stall"],
+      "Weekly cloth market stall"
+    ],
+    [
+      548,
+      "loom-cluster",
+      "loom-cluster/D12/1",
+      ["yarn-cloth-store"],
+      "Yarn and cloth store"
+    ],
+    [
+      549,
+      "teaching-block",
+      "teaching-block/D01/1",
+      ["block-gate-and-security"],
+      "Security gate: block entrance and security"
+    ],
+    [
+      550,
+      "teaching-block",
+      "teaching-block/D01/2",
+      ["gate-reception"],
+      "Gate reception"
+    ],
+    [
+      551,
+      "teaching-block",
+      "teaching-block/D01/3",
+      ["block-reception"],
+      "Block reception and enquiries"
+    ],
+    [
+      552,
+      "teaching-block",
+      "teaching-block/D01/4",
+      ["block-office"],
+      "Block office and room booking"
+    ],
+    [
+      553,
+      "teaching-block",
+      "teaching-block/D02/1",
+      ["fibre-and-microscopy-lab"],
+      "Fibre and microscopy lab"
+    ],
+    [
+      554,
+      "teaching-block",
+      "teaching-block/D02/2",
+      ["physics-and-colour-lab"],
+      "Physics and colour lab"
+    ],
+    [
+      555,
+      "teaching-block",
+      "teaching-block/D02/3",
+      ["fabric-testing-teaching"],
+      "Fabric testing teaching room"
+    ],
+    [
+      556,
+      "teaching-block",
+      "teaching-block/D02/4",
+      ["wet-processing-teaching"],
+      "Wet processing and dyeing teaching room"
+    ],
+    [
+      557,
+      "teaching-block",
+      "teaching-block/D03/1",
+      ["yarn-spinning-teaching"],
+      "Spinning teaching room"
+    ],
+    [
+      558,
+      "teaching-block",
+      "teaching-block/D03/2",
+      ["weaving-and-knitting-teaching"],
+      "Weaving and knitting teaching room"
+    ],
+    [
+      559,
+      "teaching-block",
+      "teaching-block/D03/3",
+      ["garment-sewing-teaching"],
+      "Garment and sewing teaching room"
+    ],
+    [
+      560,
+      "teaching-block",
+      "teaching-block/D04/1",
+      ["block-fire-and-safety"],
+      "Block fire and safety"
+    ],
+    [
+      561,
+      "teaching-block",
+      "teaching-block/D05/1",
+      ["library-and-resource-room"],
+      "Library and resource room"
+    ],
+    [
+      562,
+      "teaching-block",
+      "teaching-block/D05/2",
+      ["staff-room"],
+      "Teachers' room"
+    ],
+    [
+      563,
+      "teaching-block",
+      "teaching-block/D05/3",
+      ["student-rest-and-prayer-room"],
+      "Student rest and prayer room"
+    ],
+    [
+      564,
+      "teaching-block",
+      "teaching-block/D05/4",
+      ["chemistry-lab"],
+      "Chemistry lab"
+    ],
+    [
+      565,
+      "teaching-block",
+      "teaching-block/D06/1",
+      ["statistics-and-quality-room"],
+      "Statistics and quality room"
+    ],
+    [
+      566,
+      "teaching-block",
+      "teaching-block/D06/2",
+      ["drawing-office-and-workshop"],
+      "Drawing office and workshop"
+    ],
+    [
+      567,
+      "teaching-block",
+      "teaching-block/D06/3",
+      ["design-studio-and-computer-room"],
+      "Design studio and computer room"
+    ],
+    [
+      568,
+      "teaching-block",
+      "teaching-block/D07/1",
+      ["engineering-room"],
+      "Engineering room: mechanics, drives, steam, air and electrics"
+    ],
+    [
+      569,
+      "teaching-block",
+      "teaching-block/D08/1",
+      ["seminar-room"],
+      "Seminar and induction room"
+    ],
+    [
+      570,
+      "teaching-block",
+      "teaching-block/D08/2",
+      ["block-store"],
+      "Block store: teaching materials and student kit"
+    ],
+    [
+      571,
+      "teaching-block",
+      "teaching-block/D09/1",
+      ["chemical-waste-and-effluent"],
+      "Chemistry waste and neutralisation"
+    ],
+    [
+      572,
+      "teaching-block",
+      "teaching-block/D10/1",
+      ["block-cleaning-and-welfare"],
+      "Block cleaning, first aid and drinking water"
+    ],
+    [
+      573,
+      "visitor-centre",
+      "visitor-centre/D01/1",
+      ["visitor-gate-and-security"],
+      "Security gate: visitor centre entrance"
+    ],
+    [
+      574,
+      "visitor-centre",
+      "visitor-centre/D02/1",
+      ["visitor-reception"],
+      "Visitor reception: welcome, passes and safety briefing"
+    ],
+    [
+      575,
+      "visitor-centre",
+      "visitor-centre/D03/1",
+      ["visitor-amenities"],
+      "Visitor amenities: toilets, prayer room and tea corner"
+    ],
+    [
+      576,
+      "visitor-centre",
+      "visitor-centre/D04/1",
+      ["transport-pool"],
+      "Transport pool: cars and microbuses to the campuses"
+    ]
+  ]
+}

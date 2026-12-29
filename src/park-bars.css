@@ -1,0 +1,480 @@
+/* The bars over the park: where the visitor is, at the top left, with their
+   account behind it; the car and other visitors at the top right; the map
+   tile; and the trip strip. One slim dark glass everywhere, amber for the
+   one thing to do. The visible bars are slimmer than the targets in them. */
+:root {
+  --bar-height: 38px;
+  --bar-edge: max(10px, env(safe-area-inset-left));
+  --bar-top: max(10px, env(safe-area-inset-top));
+}
+body[data-touch-walking] {
+  --bar-height: var(--touch-target);
+  --bar-edge: var(--touch-left);
+  --bar-top: var(--touch-top);
+}
+#radar,
+#park-tools {
+  position: fixed;
+  top: var(--bar-top);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4f4e8;
+  font:
+    600 14px/1.2 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+#radar {
+  left: var(--bar-edge);
+  max-width: calc(100vw - var(--bar-edge) * 2 - 2 * var(--bar-height) - 14px);
+}
+/* In the car the right side holds the wheel and the way out as well. */
+body:has(#ride-actions:not([hidden])) #radar {
+  max-width: calc(100vw - var(--bar-edge) * 2 - 6 * var(--bar-height));
+}
+#park-tools {
+  right: max(10px, env(safe-area-inset-right));
+}
+body[data-touch-walking] #park-tools {
+  right: var(--touch-right);
+}
+:is(#world, #radar)[hidden] ~ #park-tools,
+:is(#radar, #park-tools) [hidden],
+#radar[hidden] {
+  display: none;
+}
+/* One pill of glass, with its buttons side by side. */
+#radar #id-card,
+#ride-actions,
+#together-bar {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: var(--bar-height);
+  min-width: 0;
+}
+:is(#id-card, #ride-actions, #together-bar)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: #173642ed;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+body[data-touch-walking]
+  :is(#id-card, #ride-actions, #together-bar, #next-step)::before {
+  inset-block: 4px;
+}
+:is(#radar, #park-tools) button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:is(#radar, #park-tools) button:focus-visible {
+  outline: 3px solid #f6d49a;
+  outline-offset: 1px;
+  border-radius: 11px;
+}
+
+/* Where the visitor is. Their name and pass are at the head of the menu it
+   opens, in the tip, and read aloud. */
+#radar #id-card {
+  gap: 9px;
+  padding: 0 11px;
+  text-align: left;
+}
+#radar #id-card .id-chip {
+  flex: none;
+  width: 11px;
+  height: 16px;
+  margin: 0;
+  border-radius: 3px;
+}
+#radar #id-card::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -4px 1px 0 0;
+  border: solid #c9d3c8;
+  border-width: 0 1.7px 1.7px 0;
+  rotate: 45deg;
+}
+#radar #id-card[aria-expanded="true"]::after {
+  margin-top: 4px;
+  rotate: -135deg;
+}
+#radar #id-card > :is(b, small) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#address .short {
+  display: none;
+}
+#radar #id-card:is(:hover, [aria-expanded="true"])::before,
+#park-tools button:is(:hover, [aria-expanded="true"]) {
+  background-color: #2a4d59;
+}
+
+/* What to do next, and the way out when stuck. */
+#radar :is(#next-step, #unstuck, #practice-pass) {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: var(--bar-height);
+  min-width: var(--bar-height);
+  padding: 0 13px;
+  color: #16333b;
+}
+:is(#next-step, #unstuck, #practice-pass)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 11px;
+  background: #f3c877;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+}
+body[data-touch-walking]
+  #radar
+  :is(#unstuck, #practice-pass, #next-step)::before {
+  inset-block: 4px;
+}
+#radar :is(#next-step, #unstuck, #practice-pass):hover::before {
+  background: #ffdc9a;
+}
+#radar #practice-pass::before {
+  background: #f5e4bd;
+}
+
+/* The car: taking the wheel, and leaving. */
+#ride-actions button,
+#together-bar button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--bar-height) - 6px);
+  min-width: calc(var(--bar-height) - 6px);
+  margin: 3px;
+  padding: 0;
+  border-radius: 9px;
+}
+#ride-actions button + button,
+#together-bar button + button {
+  margin-left: 0;
+}
+body[data-touch-walking] :is(#ride-actions, #together-bar) button {
+  height: var(--touch-target);
+  min-width: var(--touch-target);
+  margin: 0;
+  background: none;
+}
+#park-tools svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#drive-cart[aria-pressed="true"] {
+  color: #f6d49a;
+}
+#drive-cart[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 25% 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+body[data-touch-walking] #drive-cart[aria-pressed="true"]::after {
+  bottom: 7px;
+}
+#park-tools #exit-cart {
+  padding: 0 11px;
+  color: #f6d49a;
+}
+#exit-cart:disabled {
+  opacity: 0.6;
+}
+/* Its name is read aloud and in the tip. */
+#together-bar button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#together-bar .badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+body[data-touch-walking] #together-bar .badge {
+  top: 1px;
+  right: 1px;
+}
+#together-bar .count {
+  background: #2f9e6e;
+}
+#together-bar[data-link="false"] #open-people {
+  color: #d9a441;
+}
+
+/* The local map: a small tile in the corner. A press opens the atlas. */
+#radar #open-minimap {
+  position: fixed;
+  left: var(--bar-edge);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: 148px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #e8eee3;
+  color: #173f43;
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+}
+body[data-touch-walking] #radar #open-minimap {
+  left: auto;
+  right: var(--touch-right);
+  bottom: var(--touch-bottom);
+  width: var(--touch-tile);
+  border-radius: 9px;
+}
+body[data-touch-walking] #open-minimap > span {
+  justify-content: center;
+  padding: 2px 0;
+  font-size: 12px;
+}
+body[data-touch-walking] #open-minimap kbd {
+  display: none;
+}
+
+/* A trip to another campus: what it is doing and how fast, in the row of the
+   bars and between them, so that the road and the car's map stay clear. */
+#trip-feedback {
+  position: fixed;
+  left: 50%;
+  top: var(--bar-top);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 530px));
+  height: var(--bar-height);
+  padding: 0 4px 0 12px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: #173642ed;
+  color: #f4f4e8;
+  font:
+    500 13px/1.25 "Segoe UI",
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+#trip-feedback:not(:has(#trip-pace:not([hidden]))) {
+  padding-right: 14px;
+}
+#trip-progress {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: none;
+  accent-color: #f6d49a;
+}
+#trip-progress::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.14);
+}
+#trip-progress::-webkit-progress-value {
+  background: #f6d49a;
+}
+#trip-pace {
+  flex: none;
+  display: flex;
+  pointer-events: auto;
+}
+#trip-pace button {
+  position: relative;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #dfe6da;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+#trip-pace button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+#trip-pace button[aria-pressed="true"] {
+  background: #f6d49a;
+  color: #173642;
+}
+:is(#trip-pace, #cart-drive) button:focus-visible {
+  outline: 3px solid #f6d49a;
+  outline-offset: 1px;
+}
+:is(#trip-feedback, #trip-progress, #trip-pace, #cart-drive)[hidden] {
+  display: none;
+}
+/* A phone held sideways: beside the car's keys, so that a long place name and
+   the practice pass keep their room at the left. */
+@media (min-width: 641px) and (max-width: 899px) {
+  #trip-feedback {
+    left: auto;
+    right: calc(var(--bar-edge) + 4 * var(--bar-height) + 32px);
+    max-width: calc(100vw - 500px);
+    transform: none;
+  }
+}
+#trip-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-touch-walking] #trip-pace button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+
+/* Driving with the mouse: the keys of a driving wheel in one small cluster. A
+   finger drives with the touch pad instead. */
+#cart-drive {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 13px;
+  background: #173642ed;
+}
+#cart-drive .cart-ranges {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+#cart-drive button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef3ee;
+  font:
+    650 13px/1 "Segoe UI",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#cart-drive .cart-ranges button {
+  height: 28px;
+  background: none;
+}
+#cart-drive svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cart-drive button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+#cart-drive button[aria-pressed="true"] {
+  background: #f6d49a;
+  color: #173642;
+}
+
+/* A phone held upright: the short name of the place; the trip's strip goes
+   under the bars, where the car's map is not. */
+@media (max-width: 640px) {
+  #address .short {
+    display: inline;
+  }
+  #address .full {
+    display: none;
+  }
+  #radar #id-card {
+    padding: 0 9px;
+  }
+  #radar #next-step {
+    padding: 0 10px;
+  }
+  /* In the car the right side needs the room: the place is the car. */
+  body:has(#ride-actions:not([hidden])) #address {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  /* The way out and the practice pass have a row of their own. */
+  body #radar:has(> #practice-pass:not([hidden]), > #unstuck:not([hidden])) {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    max-width: calc(100vw - var(--bar-edge) * 2);
+  }
+  #radar:has(> #practice-pass:not([hidden]), > #unstuck:not([hidden]))::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  #radar > :is(#practice-pass, #unstuck) {
+    order: 2;
+  }
+  #radar:has(> #practice-pass:not([hidden]), > #unstuck:not([hidden]))
+    #id-card {
+    max-width: calc(
+      100vw - var(--bar-edge) * 2 - 2 * var(--bar-height) - 120px
+    );
+  }
+  #trip-feedback {
+    top: calc(var(--bar-top) + var(--bar-height) + 6px);
+    max-width: calc(100vw - 16px);
+  }
+  body:has(#radar > :is(#practice-pass, #unstuck):not([hidden]))
+    #trip-feedback {
+    top: calc(var(--bar-top) + 2 * var(--bar-height) + 12px);
+  }
+}

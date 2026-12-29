@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<!-- Facebook post (c), 1080 x 1080 px: the passes. Prices come from the park. -->
+<head>
+  <meta charset="utf-8" />
+  <title>Works Tour: passes post</title>
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    body { width: 1080px; height: 1080px; background: var(--teal); color: var(--cream); padding: 64px 72px 60px; display: flex; flex-direction: column; }
+    h1 { font-size: 92px; }
+    .bn.lead { margin-top: 16px; font-size: 38px; color: var(--gold); }
+    .plan { display: grid; grid-template-columns: 1fr auto; align-items: center; height: 158px; border-top: 3px solid #37606c; }
+    .plans { margin-top: 38px; }
+    .plan h2 { font-size: 50px; }
+    .plan p { margin-top: 10px; font-size: 27px; color: #cfdcd9; font-weight: 600; }
+    .price { font-family: var(--display), var(--bangla); font-weight: 700; font-size: 98px; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
+    .price small { display: block; margin-top: 4px; font-size: 25px; color: #cfdcd9; font-family: var(--sans); font-weight: 600; }
+    .best { background: var(--gold); color: var(--deep); margin: 0 -72px; padding: 0 72px; border: 0; height: 176px; }
+    .best p, .best small { color: #3a2a0c !important; }
+    .free { margin-top: 34px; font-size: 33px; font-weight: 700; line-height: 1.4; }
+    .free .bn { font-size: 31px; color: var(--gold); }
+    .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+    .lockup { font-size: 44px; }
+    .lockup img { height: 1.265em; }
+    .foot p { font-size: 24px; color: #cfdcd9; text-align: right; line-height: 1.35; }
+    .foot b { display: block; color: var(--gold); font-size: 28px; }
+  </style>
+</head>
+<body>
+  <h1>Pick your pass.</h1>
+  <p class="bn lead">আপনার পাস বেছে নিন</p>
+  <div class="plans">
+    <div class="plan"><div><h2>One floor</h2><p class="bn">একটি ফ্লোর</p></div><div class="price"><span data-price="floor"></span><small data-term></small></div></div>
+    <div class="plan"><div><h2>One campus</h2><p class="bn">একটি ক্যাম্পাসের সব ফ্লোর</p></div><div class="price"><span data-price="campus"></span><small data-term></small></div></div>
+    <div class="plan best"><div><h2>Every campus</h2><p class="bn">সব ক্যাম্পাসের সব ফ্লোর</p></div><div class="price"><span data-price="all"></span><small data-term></small></div></div>
+  </div>
+  <div class="free" data-free>One sample floor on every campus is free.<p class="bn">প্রতিটি ক্যাম্পাসে একটি ফ্লোর বিনামূল্যে দেখা যায়।</p></div>
+  <div class="foot">
+    <div class="lockup"><img src="logo/mark-open.svg" alt="" /><span>Works Tour</span></div>
+    <p><b data-address></b>A pass starts when the park<br />confirms your payment.</p>
+  </div>
+</body>
+</html>

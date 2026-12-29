@@ -1,0 +1,299 @@
+/* The information panel's window, bottom right, in the together-glass look
+   of together.css, and the two conversations in it: with other visitors
+   (#visitor-talk) and with the crew (#crew-radio). What it adds for objects
+   is in info-panel.css. */
+.talk-window {
+  position: absolute;
+  z-index: 5;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(380px, calc(100% - 24px));
+  height: min(350px, 54vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* The keys that drive stay in reach beside a chat. */
+@media (min-width: 900px) and (min-height: 560px) {
+  body:has(#cart-drive:not([hidden])) .talk-window {
+    bottom: 150px;
+  }
+}
+.talk-window .talk-top {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  background: #0f262f80;
+}
+.talk-window .talk-tabs {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.talk-window .talk-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  max-width: 9.5em;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.talk-window .talk-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+.talk-window .talk-close {
+  flex: none;
+  width: 42px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.talk-window .talk-person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px 4px;
+}
+.talk-window .talk-who {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.talk-window .talk-who small {
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.talk-window .talk-more-button {
+  width: 38px;
+  padding: 0;
+  font-size: 18px;
+}
+.talk-window .talk-more {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 2px);
+  right: 10px;
+  display: grid;
+  min-width: 9em;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #10282f;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+}
+.talk-window .talk-more[hidden] {
+  display: none;
+}
+.talk-window .talk-more button {
+  border: 0;
+  text-align: left;
+  background: none;
+}
+.talk-window .talk-more [data-do="block"],
+.talk-window .talk-more [data-do="report"] {
+  color: #f2a49c;
+}
+.talk-window .talk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.talk-window .talk-actions[hidden] {
+  display: none;
+}
+.talk-window .talk-actions button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.talk-window .talk-scope {
+  margin: 0;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.talk-window .talk-scope[hidden] {
+  display: none;
+}
+.talk-window .talk-history {
+  flex: 1;
+  min-height: 60px;
+  padding: 6px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.talk-window .talk-history p {
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+.talk-window .talk-history p::after {
+  display: inline-block;
+  content: attr(data-time);
+  margin-left: 7px;
+  color: #c3d0c699;
+  font-size: 11px;
+}
+.talk-window .talk-history b {
+  color: #cfe3d8;
+}
+.talk-window .talk-history .me b {
+  color: var(--accent);
+}
+.talk-window .talk-history .sys {
+  color: var(--soft);
+  font-style: italic;
+}
+.talk-window .talk-history .error {
+  color: #f2a49c;
+}
+.talk-window .talk-history .offer {
+  padding: 7px 9px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: #ffffff0f;
+}
+.talk-window .talk-history .offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.talk-window .talk-history p button {
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 10px;
+  font-style: normal;
+}
+.talk-window .talk-history .offer button:first-of-type {
+  border-color: transparent;
+  background: var(--go);
+  color: var(--go-text);
+}
+.talk-window .talk-emotes {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 0;
+  border-top: 1px solid var(--line);
+}
+.talk-window .talk-emotes button {
+  width: 38px;
+  min-height: 34px;
+  padding: 0;
+  font-size: 18px;
+}
+.talk-window .talk-compose {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px 10px;
+}
+.talk-window .talk-compose input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0b1e24b0;
+  color: var(--text);
+  font: inherit;
+}
+.talk-window .talk-compose input::placeholder {
+  color: #c3d0c6a0;
+}
+.talk-window .talk-compose button {
+  border-color: transparent;
+  background: var(--go);
+  color: var(--go-text);
+  font-weight: 600;
+}
+
+/* While walking by touch the panel stands clear of the pad and the atlas
+   tile: beside the tile on a wide screen, above both on a narrow one. */
+body[data-touch-walking] .talk-window {
+  right: calc(var(--touch-left) + var(--touch-tile) + 8px);
+  bottom: var(--touch-bottom);
+  width: min(380px, 46vw);
+  height: min(300px, calc(100% - var(--bar-top) - var(--bar-height) - 24px));
+}
+body[data-touch-walking] .talk-window .talk-tabs button {
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  body[data-touch-walking] .talk-window {
+    right: 8px;
+    bottom: calc(var(--touch-bottom) + var(--touch-pad) + 8px);
+    width: calc(100% - 16px);
+    height: min(310px, 40vh);
+  }
+  .talk-window .talk-tabs button {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+.talk-window .talk-typing {
+  margin: 0;
+  padding: 0 12px 4px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-style: italic;
+}
+.talk-window .talk-typing[hidden] {
+  display: none;
+}
+
+/* The crew's own parts: their voice, and the visitor's. */
+#crew-radio .talk-person {
+  padding: 0 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: #0f262f80;
+}
+#crew-radio .talk-who {
+  padding: 7px 0;
+}
+#crew-radio .radio-end {
+  flex: none;
+  margin-right: 8px;
+  font-size: 13px;
+}
+#crew-radio .radio-sound {
+  flex: none;
+  font-size: 13px;
+}
+#crew-radio .radio-sound[aria-pressed="true"] {
+  background: #f6d49a2e;
+  color: var(--accent);
+}
+#crew-radio .radio-status:empty {
+  display: none;
+}
+#crew-radio .radio-play {
+  margin: 0 12px 4px;
+}
+#crew-radio .radio-play[hidden] {
+  display: none;
+}
+#crew-radio .radio-mic {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}

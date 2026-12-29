@@ -1,0 +1,94 @@
+name: Check
+
+# Pushes and pull requests exercise the framework and visitor journeys.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PARK_TEST_DATABASE_URL: postgres://postgres:local-ci@127.0.0.1:5432/postgres
+    # Pinned: the audit browser (Playwright 1.58) has no build for newer images.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the public progress record for pushed commits
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PARK_PROGRESS_BEFORE: ${{ github.event.before }}
+          PARK_PROGRESS_AFTER: ${{ github.sha }}
+        run: node tools/check-progress.mjs --push "$PARK_PROGRESS_BEFORE" "$PARK_PROGRESS_AFTER"
+      - run: npm ci
+      - name: Formatting, lint, unit tests and build
+        run: npm run check
+      - name: Cart against delivery traffic
+        run: npm run sweep
+      - name: Install the audit browser
+        run: npx playwright install --with-deps chromium
+      - name: Walking and cart audit in the browser
+        run: npm run audit:circulation
+      - name: Keep the audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circulation-report
+          path: test-results/circulation.json
+          if-no-files-found: ignore
+
+  journeys:
+    env:
+      PARK_RENDER_QUALITY: low
+      PARK_RENDER_MAX_PIXEL_RATIO: "0.7"
+      PARK_RENDER_MIN_PIXEL_RATIO: "0.5"
+    name: Journeys (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: walking
+            audits: walkthrough operators point point-touch
+          - group: transport
+            audits: roads shuttle shuttle-touch drive drive-touch
+          - group: visitor
+            audits: map-layout crew touch unstuck perimeter
+          - group: campuses
+            audits: arrival arrival-touch regional-journey regional-journey-touch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run visitor journeys
+        run: node tools/run-audits.mjs ${{ matrix.audits }}
+      - name: Keep journey reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journeys-${{ matrix.group }}
+          path: |
+            test-results/*.json
+            test-results/*.png
+            test-results/*.jpg
+          if-no-files-found: warn

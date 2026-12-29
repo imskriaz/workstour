@@ -1,0 +1,210 @@
+/* One shell for the subject and conversations. Tabs stay in reach while
+   the subject, controls and reading material scroll together. */
+#info-panel {
+  --panel-gap: 10px;
+  --panel-target: 44px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#info-panel .talk-top {
+  flex: none;
+  background: #122f39;
+}
+#info-panel .talk-tabs button {
+  flex: 1 0 auto;
+  justify-content: center;
+  font-size: 13px;
+  padding: 0 6px;
+}
+#info-panel .talk-tabs button[aria-selected="true"] {
+  color: var(--accent);
+  background: #ffffff08;
+}
+#info-panel .talk-close {
+  width: var(--panel-target);
+}
+#info-panel :is(button, summary) {
+  min-height: var(--panel-target);
+}
+#info-panel [role="tabpanel"] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#info-panel [role="tabpanel"][hidden],
+#info-panel .info-tools[hidden] {
+  display: none;
+}
+#info-panel #info-object {
+  display: block;
+  padding: 0 var(--panel-gap) 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff40 transparent;
+  outline-offset: -3px;
+}
+#info-panel #info-object[hidden] {
+  display: none;
+}
+#info-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.info-head h2 {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.info-actions {
+  display: flex;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+#info-panel .info-actions button {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#info-panel .info-actions button + button {
+  border-left: 1px solid var(--line);
+}
+#info-panel .info-actions button[aria-pressed="true"] {
+  background: var(--go);
+  color: var(--go-text);
+}
+#info-panel .info-actions button:disabled {
+  cursor: default;
+  color: var(--soft);
+}
+.info-ranges label {
+  display: block;
+  position: relative;
+}
+.info-ranges label > span {
+  position: absolute;
+  inset: 4px 1px auto;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 15px;
+  pointer-events: none;
+  color: var(--soft);
+}
+.info-ranges strong {
+  color: var(--accent);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+/* The caption is inside the hit area. Padding lowers the track without
+   reducing the space available to a finger or to the keyboard outline. */
+#info-panel .info-ranges input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--panel-target);
+  margin: 0;
+  padding: 16px 0 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--go);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+/* Chrome paints native range rails at the centre of the border box even
+   with padding. Give the rail and thumb the same content-box centre. */
+@media (forced-colors: none) {
+  #info-panel .info-ranges input {
+    appearance: none;
+    --rail: linear-gradient(
+      to right,
+      var(--go) var(--fill),
+      #779095 var(--fill)
+    );
+  }
+  .info-ranges input::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--rail);
+  }
+  .info-ranges input::-webkit-slider-thumb {
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--go);
+  }
+  .info-ranges input::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--rail);
+  }
+  .info-ranges input::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border: none;
+    border-radius: 50%;
+    background: var(--go);
+  }
+}
+#info-panel .info-body {
+  padding: 5px 0 0;
+}
+#info-panel .info-body :is(p, ul, ol, dl) {
+  margin-bottom: 6px;
+}
+#info-panel .info-body .info-lead {
+  font-size: 13px;
+  line-height: 1.35;
+}
+#info-panel .info-body h3 {
+  margin: 8px 0 3px;
+  font-size: 13px;
+}
+#info-panel .info-figures {
+  gap: 3px;
+}
+#info-panel .info-figures > div {
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+#info-panel .info-parts button {
+  padding: 5px 0;
+}
+#info-panel .talk-person {
+  padding: 4px var(--panel-gap);
+}
+#info-panel .talk-compose {
+  gap: 4px;
+  padding: 4px var(--panel-gap) 6px;
+}
+#info-panel .talk-compose input {
+  min-height: var(--panel-target);
+}
+@media (max-height: 520px) {
+  #info-panel:has(.info-tools:not([hidden]) input) {
+    height: min(320px, calc(100% - 82px));
+  }
+}
+/* In portrait the panel takes the navigation space until it closes. */
+@media (orientation: portrait) {
+  body[data-touch-walking] #info-panel.talk-window {
+    bottom: var(--touch-bottom);
+    max-height: calc(100% - var(--touch-bottom) - var(--touch-top) - 82px);
+  }
+  body[data-touch-walking]:has(#info-panel:not([hidden]))
+    :is(#touch-controls, #radar #open-minimap) {
+    visibility: hidden;
+  }
+}

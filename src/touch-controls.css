@@ -1,0 +1,230 @@
+/* The touch pad and its choices. Keep the thumb areas and the visitor bar inside the same safe area. */
+body[data-touch-walking] {
+  --touch-left: max(8px, calc(env(safe-area-inset-left) + 4px));
+  --touch-right: max(8px, calc(env(safe-area-inset-right) + 4px));
+  --touch-top: max(4px, env(safe-area-inset-top));
+  --touch-bottom: max(10px, calc(env(safe-area-inset-bottom) + 4px));
+  --touch-target: 44px;
+  --touch-tile: clamp(76px, 20vmin, 82px);
+  --touch-pad: clamp(88px, 24vmin, 96px);
+}
+#touch-controls {
+  --pad-rim: #d7dfd3;
+  --pad-paper: #f5f2e2;
+  --pad-amber: #eec889;
+  --cap-size: 45%;
+  --choice: 48px;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#move-stick,
+#pad-choices button {
+  pointer-events: auto;
+  touch-action: none;
+  color: var(--pad-paper);
+  border: 1px solid var(--pad-rim);
+  border-radius: 50%;
+  background: rgb(18 43 48 / 91%);
+  box-shadow:
+    0 2px 6px #13292c6b,
+    inset 0 1px #f5f2e227;
+}
+#move-stick {
+  position: absolute;
+  width: var(--touch-pad);
+  aspect-ratio: 1;
+  bottom: var(--touch-bottom);
+  left: var(--touch-left);
+  background: rgb(18 43 48 / 83%);
+}
+#move-stick::before {
+  position: absolute;
+  inset: 17%;
+  border: 1px solid #b9c8c064;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+.stick-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stick-marks path,
+.stick-cap svg,
+#pad-choices svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stick-marks path {
+  opacity: 0.8;
+}
+.stick-cap {
+  width: var(--cap-size);
+  aspect-ratio: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(
+    calc(-50% + var(--stick-x, 0px)),
+    calc(-50% + var(--stick-y, 0px))
+  );
+  border-radius: 50%;
+  background: #c3cebb;
+  border: 2px solid #edf1de;
+  box-shadow:
+    0 2px 5px #0c1c20a8,
+    inset 0 0 0 4px #6281783b;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+/* The cap shows what a tap on the pad does now. */
+.stick-cap svg {
+  width: 58%;
+  color: #29474a;
+}
+.stick-cap [data-does] {
+  display: none;
+}
+.stick-cap [data-does="menu"] {
+  fill: currentColor;
+}
+#move-stick[data-tap="menu"] [data-does="menu"],
+#move-stick[data-tap="use"] [data-does="use"],
+#move-stick[data-tap="stop"] [data-does="stop"] {
+  display: inline;
+}
+#move-stick[data-mode="drive"] [data-does="menu"] {
+  display: none;
+}
+#move-stick[data-mode="drive"][data-tap="menu"] [data-does="drive"] {
+  display: inline;
+}
+#move-stick[data-tap="use"] .stick-cap,
+#move-stick[data-held] .stick-cap {
+  background: var(--pad-amber);
+}
+#move-stick[data-running] {
+  color: var(--pad-amber);
+  border-color: var(--pad-amber);
+  box-shadow: inset 0 0 0 2px var(--pad-amber);
+}
+/* The choices stand round the pad, from straight above it to its right. */
+#pad-choices button {
+  --turn: calc(90deg - var(--place, 0) * 30deg);
+  --reach: calc(var(--touch-pad) / 2 + var(--choice) / 2 + 34px);
+  position: absolute;
+  left: calc(
+    var(--touch-left) + (var(--touch-pad) - var(--choice)) / 2 +
+      cos(var(--turn)) * var(--reach)
+  );
+  bottom: calc(
+    var(--touch-bottom) + (var(--touch-pad) - var(--choice)) / 2 +
+      sin(var(--turn)) * var(--reach)
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--choice);
+  height: var(--choice);
+  padding: 0;
+  font:
+    650 12px/1.1 "Segoe UI",
+    sans-serif;
+  animation: pad-choice 0.14s ease-out;
+}
+#pad-choices button[hidden] {
+  display: none;
+}
+@keyframes pad-choice {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pad-choices button {
+    animation: none;
+  }
+}
+#pad-choices svg {
+  width: 21px;
+  height: 21px;
+}
+#pad-choices :is(svg, span) {
+  pointer-events: none;
+}
+#pad-choices button[aria-pressed="true"],
+#pad-choices button:active {
+  background: #efd18d;
+  border-color: #ffedbf;
+  color: #193b44;
+}
+#move-stick:focus-visible,
+#pad-choices button:focus-visible {
+  outline: 2px solid var(--pad-amber);
+  outline-offset: 3px;
+}
+/* The line that names what is ahead stands clear of the pad and the atlas,
+   and gives way to the open choices. */
+body[data-touch-walking] #prompt {
+  bottom: calc(var(--touch-bottom) + var(--touch-pad) + 10px);
+}
+body:has(#pad-choices:not([hidden])) #prompt {
+  visibility: hidden;
+}
+
+/* Keep navigation under one thumb and reserve the right edge for reading.
+   The expanded pad already has an Atlas action in every mode. */
+body[data-touch-walking] #radar button#open-minimap {
+  left: calc(var(--touch-left) + var(--touch-pad) + 8px);
+  right: auto;
+  bottom: var(--touch-bottom);
+}
+body[data-touch-walking] #radar #open-minimap > span {
+  font-size: 12px;
+}
+body:has(#pad-choices:not([hidden])) #radar #open-minimap {
+  visibility: hidden;
+}
+body[data-touch-walking] .talk-window.together-glass {
+  right: var(--touch-right);
+  bottom: var(--touch-bottom);
+  width: min(
+    380px,
+    calc(
+      100% - var(--touch-left) - var(--touch-right) - var(--touch-pad) -
+        var(--touch-tile) - 24px
+    )
+  );
+}
+@media (orientation: portrait) {
+  body[data-touch-walking] {
+    --atlas-bottom: calc(var(--touch-bottom) + var(--touch-pad) + 8px);
+    --above-atlas: calc(var(--atlas-bottom) + var(--touch-tile) + 14px);
+  }
+  body[data-touch-walking] #radar button#open-minimap {
+    left: calc(var(--touch-left) + (var(--touch-pad) - var(--touch-tile)) / 2);
+    bottom: var(--atlas-bottom);
+  }
+  body[data-touch-walking] #prompt {
+    bottom: var(--above-atlas);
+  }
+  body[data-touch-walking] .talk-window.together-glass {
+    width: min(380px, calc(100% - var(--touch-left) - var(--touch-right)));
+    bottom: var(--above-atlas);
+    max-height: calc(100% - var(--above-atlas) - var(--touch-top) - 82px);
+  }
+}

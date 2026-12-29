@@ -1,0 +1,2763 @@
+{
+  "campus": 4,
+  "slug": "accessories-estate",
+  "name": "Accessories and packaging estate",
+  "size": "ten small units sharing one gate, one product each; counts per unit per shift (design values)",
+  "handles": [
+    "yarn",
+    "fabric",
+    "chemicals"
+  ],
+  "sections": [
+    {
+      "id": "estate-planning",
+      "name": "Estate planning and buyer orders",
+      "kind": "planning",
+      "in": "Buyer orders for the ten units",
+      "out": "Unit loading and approved orders",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Buyer order board",
+          "count": 1
+        },
+        {
+          "name": "Order file",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Estate manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the ten units and signs each buyer order"
+        },
+        {
+          "role": "Merchandiser",
+          "level": "officer",
+          "count": 2,
+          "does": "Holds each buyer order and its approvals"
+        },
+        {
+          "role": "Production planner",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans units against buyer orders"
+        }
+      ],
+      "records": [
+        "Buyer order sheet",
+        "Production plan"
+      ]
+    },
+    {
+      "id": "estate-incoming-inspection",
+      "name": "Estate incoming inspection",
+      "kind": "inspection",
+      "in": "Lots from suppliers by van",
+      "out": "Lots released to stock or held",
+      "machines": [
+        {
+          "name": "Incoming inspection table with lamp",
+          "count": 2,
+          "basis": "design",
+          "does": "Checks each incoming lot against the buyer's order and sample"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Approval hold cage",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Incoming inspection supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the incoming decision"
+        },
+        {
+          "role": "Incoming inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Checks each lot against the order and the sample"
+        }
+      ],
+      "records": [
+        "Incoming inspection report",
+        "Approval hold tag"
+      ]
+    },
+    {
+      "id": "estate-duty-paid-store",
+      "name": "Duty-paid store",
+      "kind": "store",
+      "in": "Released lots from receiving",
+      "out": "Stock issued to the units",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Duty-paid rack",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Duty-paid store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps stock by unit and lot"
+        },
+        {
+          "role": "Estate store officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Checks the duty-paid stock against the ledger"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves stock"
+        }
+      ],
+      "records": [
+        "Stock ledger",
+        "Issue note"
+      ]
+    },
+    {
+      "id": "estate-bonded-store",
+      "name": "Bonded store",
+      "kind": "store",
+      "in": "Imported inputs under bond",
+      "out": "Bonded stock to export production only",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Bonded store rack",
+          "count": 20
+        },
+        {
+          "name": "Bond register cage",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Bonded store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps bonded stock apart from duty-paid stock"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves bonded stock"
+        }
+      ],
+      "records": [
+        "Bond stock register",
+        "Bond transfer note"
+      ]
+    },
+    {
+      "id": "label-receiving",
+      "name": "Label unit: receiving",
+      "kind": "receiving",
+      "in": "Yarn, label tape and artwork by van",
+      "out": "Label unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 6
+        },
+        {
+          "name": "Scale",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Yarn lot card",
+        "Artwork approval card"
+      ]
+    },
+    {
+      "id": "label-woven-label-weaving",
+      "name": "Label unit: Woven label weaving",
+      "kind": "production",
+      "in": "Yarn cones and bobbins",
+      "out": "Woven label rolls",
+      "machines": [
+        {
+          "name": "Jacquard label loom (Muller NG3 or NFMJ type)",
+          "count": 10,
+          "basis": "design",
+          "does": "Weaves woven labels with a jacquard pattern; maker series named, speeds not found"
+        },
+        {
+          "name": "Jacquard card punching machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Punches jacquard cards from the approved artwork"
+        },
+        {
+          "name": "Label cutting and folding machine",
+          "count": 2,
+          "basis": "design",
+          "does": "Cuts woven tape to length and folds it"
+        },
+        {
+          "name": "Hot-cut sealer",
+          "count": 2,
+          "basis": "design",
+          "does": "Seals and cuts synthetic tape ends"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bobbin creel",
+          "count": 10
+        },
+        {
+          "name": "Label box",
+          "count": 40
+        }
+      ],
+      "people": [
+        {
+          "role": "Label weaving supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns loom orders and signs the run"
+        },
+        {
+          "role": "Label loom operator",
+          "level": "operator",
+          "count": 10,
+          "does": "Watches picks, changes bobbins and stops at faults"
+        },
+        {
+          "role": "Loom helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Changes bobbins and carries cones"
+        },
+        {
+          "role": "Jacquard card puncher",
+          "level": "operator",
+          "count": 1,
+          "does": "Punches and checks cards against the artwork"
+        },
+        {
+          "role": "Label cutter and folder",
+          "level": "operator",
+          "count": 2,
+          "does": "Cuts, folds and counts labels"
+        }
+      ],
+      "records": [
+        "Loom production card",
+        "Jacquard card log",
+        "Label count sheet"
+      ]
+    },
+    {
+      "id": "label-printed-label",
+      "name": "Label unit: Printed label and tape printing",
+      "kind": "production",
+      "in": "Woven or plain tape",
+      "out": "Printed tape to slitting",
+      "machines": [
+        {
+          "name": "Rotary label screen printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints artwork onto tape in colour passes"
+        },
+        {
+          "name": "Curing oven for printed tape",
+          "count": 1,
+          "basis": "design",
+          "does": "Cures ink on the tape"
+        },
+        {
+          "name": "Label slitter",
+          "count": 1,
+          "basis": "design",
+          "does": "Slits wide tape into label widths"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Screen store rack",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Printing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the approved colour and runs"
+        },
+        {
+          "role": "Printing operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Sets screens and runs the printer"
+        },
+        {
+          "role": "Slitter operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Slits and winds tape"
+        },
+        {
+          "role": "Printing helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Feeds tape and moves rolls"
+        }
+      ],
+      "records": [
+        "Print run card",
+        "Shade approval record",
+        "Curing temperature log"
+      ]
+    },
+    {
+      "id": "label-quality",
+      "name": "Label unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Label inspection table with magnifier",
+          "count": 2,
+          "basis": "design",
+          "does": "Checks weave, print and size against the approved card"
+        },
+        {
+          "name": "Colour comparison booth",
+          "count": 1,
+          "basis": "design",
+          "does": "Compares label shade under standard light"
+        }
+      ],
+      "equipment": [],
+      "people": [
+        {
+          "role": "Label quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks weave, print and size"
+        },
+        {
+          "role": "Label quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release and handles rejects"
+        }
+      ],
+      "records": [
+        "Label inline inspection report",
+        "Approved card record"
+      ]
+    },
+    {
+      "id": "label-packing",
+      "name": "Label unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Label counting and bagging machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts labels and seals them in bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 3
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the pack count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the counting machine"
+        },
+        {
+          "role": "Label packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Folds, counts and packs labels"
+        }
+      ],
+      "records": [
+        "Pack count sheet",
+        "Carton label"
+      ]
+    },
+    {
+      "id": "button-receiving",
+      "name": "Button unit: receiving",
+      "kind": "receiving",
+      "in": "Resin granules, shell and metal by van",
+      "out": "Button unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Resin bin",
+          "count": 6
+        },
+        {
+          "name": "Scale",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Resin lot card"
+      ]
+    },
+    {
+      "id": "button-button-moulding",
+      "name": "Button unit: Button moulding",
+      "kind": "production",
+      "in": "Resin granules",
+      "out": "Moulded button blanks",
+      "machines": [
+        {
+          "name": "Button moulding press",
+          "count": 3,
+          "basis": "design",
+          "does": "Moulds resin buttons in a heated mould"
+        },
+        {
+          "name": "Button sheet-turning machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Turns sheet resin into button blanks (alternative process)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Mould set",
+          "count": 6
+        },
+        {
+          "name": "Blank tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Moulding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets temperature and time for each mould"
+        },
+        {
+          "role": "Moulding operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Loads and runs the presses"
+        },
+        {
+          "role": "Moulding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Carries blanks"
+        }
+      ],
+      "records": [
+        "Moulding record",
+        "Mould change log"
+      ]
+    },
+    {
+      "id": "button-button-polish-sort",
+      "name": "Button unit: Polishing and sorting",
+      "kind": "production",
+      "in": "Moulded blanks",
+      "out": "Polished, sorted buttons",
+      "machines": [
+        {
+          "name": "Button polishing tumbler",
+          "count": 2,
+          "basis": "design",
+          "does": "Polishes buttons in a tumbling drum"
+        },
+        {
+          "name": "Button drilling machine (hole and shank)",
+          "count": 2,
+          "basis": "design",
+          "does": "Drills the holes of resin buttons after moulding"
+        },
+        {
+          "name": "Vibratory button sorting machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Sorts buttons by size and removes flaws"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Button bin",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Finishing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs polish and sort"
+        },
+        {
+          "role": "Polisher",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads and runs the tumblers"
+        },
+        {
+          "role": "Sorter helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Sorts by hand what the machine misses"
+        }
+      ],
+      "records": [
+        "Polish record",
+        "Sort count sheet"
+      ]
+    },
+    {
+      "id": "button-quality",
+      "name": "Button unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Button pull-test rig",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls each button against a set force to test attachment"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Button inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Button quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks shape, colour and attachment"
+        },
+        {
+          "role": "Button quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Button pull-test report",
+        "Button inline inspection report"
+      ]
+    },
+    {
+      "id": "button-packing",
+      "name": "Button unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Button counting and bagging machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts buttons and bags them"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the counter"
+        },
+        {
+          "role": "Button packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs buttons into cards and bags"
+        }
+      ],
+      "records": [
+        "Pack count sheet",
+        "Carton label"
+      ]
+    },
+    {
+      "id": "zipper-receiving",
+      "name": "Zipper unit: receiving",
+      "kind": "receiving",
+      "in": "Zipper tape, chain wire and sliders by van",
+      "out": "Zipper unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Tape reel rack",
+          "count": 6
+        },
+        {
+          "name": "Scale",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Zipper lot card"
+      ]
+    },
+    {
+      "id": "zipper-tape-dyeing",
+      "name": "Zipper unit: Tape dyeing and heat setting",
+      "kind": "production",
+      "in": "Woven zipper tape in packages",
+      "out": "Dyed, heat-set tape to chain forming",
+      "machines": [
+        {
+          "name": "Tape dyeing machine (package type)",
+          "count": 2,
+          "basis": "design",
+          "does": "Dyes zipper tape packages with a set liquor and shade"
+        },
+        {
+          "name": "Tape heat setter",
+          "count": 1,
+          "basis": "design",
+          "does": "Sets tape width and shrinkage with dry heat"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dye package trolley",
+          "count": 4
+        },
+        {
+          "name": "Tape reel rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Tape dye supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the recipe and time for each tape lot"
+        },
+        {
+          "role": "Tape dyer",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads and runs the dyeing machines"
+        },
+        {
+          "role": "Tape setting operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the heat setter"
+        },
+        {
+          "role": "Tape dye helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves packages and adds chemicals"
+        }
+      ],
+      "records": [
+        "Tape dye batch card",
+        "Tape shade approval card",
+        "Tape setting record"
+      ]
+    },
+    {
+      "id": "zipper-zipper-tape-chain",
+      "name": "Zipper unit: Zipper tape weaving and chain forming",
+      "kind": "production",
+      "in": "Yarn and metal wire",
+      "out": "Woven tape with formed chain",
+      "machines": [
+        {
+          "name": "Zipper tape loom",
+          "count": 1,
+          "basis": "design",
+          "does": "Weaves zipper tape"
+        },
+        {
+          "name": "Chain forming machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Forms teeth onto the tape"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reel rack",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Zipper line supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Zipper operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the loom and chain former"
+        },
+        {
+          "role": "Zipper helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Changes reels"
+        }
+      ],
+      "records": [
+        "Zipper run record",
+        "Tape count sheet"
+      ]
+    },
+    {
+      "id": "zipper-zipper-slider-stop",
+      "name": "Zipper unit: Slider and stop attaching",
+      "kind": "production",
+      "in": "Chain tape and sliders",
+      "out": "Finished zippers",
+      "machines": [
+        {
+          "name": "Slider assembly machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Fits sliders onto the chain"
+        },
+        {
+          "name": "Chain-end stopper press",
+          "count": 1,
+          "basis": "design",
+          "does": "Attaches top and bottom stops"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Slider box",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Slider line supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Slider operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the slider machine"
+        },
+        {
+          "role": "Stop presser",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the stopper press"
+        }
+      ],
+      "records": [
+        "Slider count record"
+      ]
+    },
+    {
+      "id": "zipper-quality",
+      "name": "Zipper unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Zipper cycle-test machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Runs a slider through a set number of open and close cycles"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Zipper inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Zipper quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks teeth, slider action and length"
+        },
+        {
+          "role": "Zipper quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Zipper cycle test report",
+        "Zipper inline report"
+      ]
+    },
+    {
+      "id": "zipper-packing",
+      "name": "Zipper unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Zipper counting and bagging machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts zippers and bags them"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the counter"
+        },
+        {
+          "role": "Zipper packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs zippers"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "elastic-receiving",
+      "name": "Elastic unit: receiving",
+      "kind": "receiving",
+      "in": "Yarn and rubber thread by van",
+      "out": "Elastic unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 6
+        },
+        {
+          "name": "Rubber reel rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Rubber lot card",
+        "Yarn lot card"
+      ]
+    },
+    {
+      "id": "elastic-elastic-weaving",
+      "name": "Elastic unit: Elastic needle looms and covering",
+      "kind": "production",
+      "in": "Yarn and rubber core",
+      "out": "Elastic tape and covered elastic",
+      "machines": [
+        {
+          "name": "Elastic needle loom",
+          "count": 6,
+          "basis": "design",
+          "does": "Weaves elastic tape on needle looms"
+        },
+        {
+          "name": "Covering machine (rubber core)",
+          "count": 2,
+          "basis": "design",
+          "does": "Covers a rubber core with yarn"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bobbin creel",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Elastic supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Loom operator",
+          "level": "operator",
+          "count": 6,
+          "does": "Watches the needle looms and changes bobbins"
+        },
+        {
+          "role": "Covering operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs covering machines"
+        },
+        {
+          "role": "Loom helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Changes bobbins"
+        }
+      ],
+      "records": [
+        "Loom production card",
+        "Covering run record"
+      ]
+    },
+    {
+      "id": "elastic-elastic-setting-winding",
+      "name": "Elastic unit: Heat setting and winding",
+      "kind": "production",
+      "in": "Elastic tape",
+      "out": "Wound reels",
+      "machines": [
+        {
+          "name": "Elastic heat-setting oven",
+          "count": 1,
+          "basis": "design",
+          "does": "Sets width and recovery with heat"
+        },
+        {
+          "name": "Reel winder",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds elastic onto reels"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reel rack",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Setting supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets temperature and speed"
+        },
+        {
+          "role": "Setting operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the oven"
+        },
+        {
+          "role": "Reel winder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Winds reels"
+        }
+      ],
+      "records": [
+        "Setting record"
+      ]
+    },
+    {
+      "id": "elastic-quality",
+      "name": "Elastic unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Elastic stretch tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Stretches a sample to a set length and reads recovery"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Elastic inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Elastic quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks width, stretch and colour"
+        },
+        {
+          "role": "Elastic quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Stretch test report",
+        "Elastic inline report"
+      ]
+    },
+    {
+      "id": "elastic-packing",
+      "name": "Elastic unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Reel packing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Packs reels with bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs packing"
+        },
+        {
+          "role": "Elastic packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs reels"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "thread-receiving",
+      "name": "Sewing thread unit: receiving",
+      "kind": "receiving",
+      "in": "Raw yarn and dyes by road",
+      "out": "Sewing thread unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 6
+        },
+        {
+          "name": "Dye stock tank",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Yarn lot card",
+        "Dye lot card"
+      ]
+    },
+    {
+      "id": "thread-thread-dyeing",
+      "name": "Sewing thread unit: Thread dyeing and lubricating",
+      "kind": "production",
+      "in": "Raw yarn packages",
+      "out": "Dyed thread packages",
+      "machines": [
+        {
+          "name": "Package dyeing machine (thread)",
+          "count": 2,
+          "basis": "design",
+          "does": "Dyes thread packages under pressure with liquor"
+        },
+        {
+          "name": "Thread lubricating oiler",
+          "count": 1,
+          "basis": "design",
+          "does": "Applies a silicone or oil finish to thread"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Dye tank",
+          "count": 4
+        },
+        {
+          "name": "Package trolley",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Dye house supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets recipe and time for each batch"
+        },
+        {
+          "role": "Thread dyer",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads and runs the dyeing machines"
+        },
+        {
+          "role": "Dye helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Adds chemicals and moves packages"
+        }
+      ],
+      "records": [
+        "Dye batch card",
+        "Thread shade card"
+      ]
+    },
+    {
+      "id": "thread-thread-winding",
+      "name": "Sewing thread unit: Thread winding",
+      "kind": "production",
+      "in": "Dyed packages",
+      "out": "Cones of thread",
+      "machines": [
+        {
+          "name": "Cone winder (thread)",
+          "count": 4,
+          "basis": "design",
+          "does": "Winds dyed thread onto cones"
+        },
+        {
+          "name": "Shade check lamp",
+          "count": 1,
+          "basis": "design",
+          "does": "Checks shade under standard light"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Cone rack",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Winding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Winder operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs the winders"
+        },
+        {
+          "role": "Winding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves packages and cones"
+        }
+      ],
+      "records": [
+        "Winding record",
+        "Shade check record"
+      ]
+    },
+    {
+      "id": "thread-thread-chemical-store",
+      "name": "Sewing thread unit: Thread dye chemical store",
+      "kind": "store",
+      "in": "Dyes and chemicals on pallets by road",
+      "out": "Chemicals issued to the dye tanks",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Chemical rack, drum",
+          "count": 6
+        },
+        {
+          "name": "Chemical spill bund",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        },
+        {
+          "name": "Bunded chemical cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives and issues dyes against a voucher"
+        }
+      ],
+      "records": [
+        "Chemical stock register",
+        "Chemical issue voucher"
+      ]
+    },
+    {
+      "id": "thread-thread-dye-effluent",
+      "name": "Sewing thread unit: Thread dye effluent",
+      "kind": "effluent",
+      "in": "Dye liquor and rinse water from the thread dyeing",
+      "out": "Neutralised effluent to discharge",
+      "machines": [
+        {
+          "name": "Thread dye effluent neutraliser",
+          "count": 1,
+          "basis": "design",
+          "does": "Neutralises dye effluent before discharge"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Effluent holding tank",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Effluent operator",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the neutraliser"
+        }
+      ],
+      "records": [
+        "Effluent discharge log"
+      ]
+    },
+    {
+      "id": "thread-quality",
+      "name": "Sewing thread unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Thread strength tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Breaks thread at a set load to read strength"
+        },
+        {
+          "name": "Thread count balance (wrap reel)",
+          "count": 1,
+          "basis": "design",
+          "does": "Winds a set length and weighs it to read the count"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Shade booth",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Thread quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Tests strength and count and reads shade"
+        },
+        {
+          "role": "Thread quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Thread test report",
+        "Shade approval card"
+      ]
+    },
+    {
+      "id": "thread-packing",
+      "name": "Sewing thread unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Cone wrapping and bagging machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Wraps and bags cones"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the wrapper"
+        },
+        {
+          "role": "Thread packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs cones into cartons"
+        }
+      ],
+      "records": [
+        "Pack count sheet",
+        "Carton label"
+      ]
+    },
+    {
+      "id": "polybag-receiving",
+      "name": "Polybag unit: receiving",
+      "kind": "receiving",
+      "in": "Polymer granules and print ink by road",
+      "out": "Polybag unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Granule silo",
+          "count": 1
+        },
+        {
+          "name": "Scale",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Resin lot card"
+      ]
+    },
+    {
+      "id": "polybag-film-extrusion",
+      "name": "Polybag unit: Film extrusion",
+      "kind": "production",
+      "in": "Granules",
+      "out": "Blown film",
+      "machines": [
+        {
+          "name": "Blown film extruder",
+          "count": 1,
+          "basis": "design",
+          "does": "Melts granules and blows a film bubble"
+        },
+        {
+          "name": "Film slitter-rewinder",
+          "count": 1,
+          "basis": "design",
+          "does": "Slits the blown film tube and rewinds it onto reels"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Film roll stand",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Extrusion supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets melt and haul-off"
+        },
+        {
+          "role": "Extruder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the extruder"
+        },
+        {
+          "role": "Film helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Changes rolls"
+        }
+      ],
+      "records": [
+        "Extrusion log",
+        "Film gauge record"
+      ]
+    },
+    {
+      "id": "polybag-bag-making-printing",
+      "name": "Polybag unit: Bag making and printing",
+      "kind": "production",
+      "in": "Blown film",
+      "out": "Printed bags",
+      "machines": [
+        {
+          "name": "Bag making machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Seals and cuts bags from film"
+        },
+        {
+          "name": "Flexo printer for bags",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints warning text on bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bag box",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Bag line supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Bag machine operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the bag maker and printer"
+        },
+        {
+          "role": "Bag helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries rolls and boxes"
+        }
+      ],
+      "records": [
+        "Bag run record",
+        "Warning print check"
+      ]
+    },
+    {
+      "id": "polybag-quality",
+      "name": "Polybag unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Bag seal tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Pulls a seal to read its strength"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bag inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Polybag quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks seal, warning print and size"
+        },
+        {
+          "role": "Polybag quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Seal test report",
+        "Polybag inline report"
+      ]
+    },
+    {
+      "id": "polybag-packing",
+      "name": "Polybag unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Bag counting and packing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts bags and packs them into cartons"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the counter"
+        },
+        {
+          "role": "Bag packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs bags"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "carton-receiving",
+      "name": "Carton unit: receiving",
+      "kind": "receiving",
+      "in": "Paper reels, liner and flute board by truck",
+      "out": "Carton unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Paper reel stand",
+          "count": 4
+        },
+        {
+          "name": "Pallet truck",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Paper reel card"
+      ]
+    },
+    {
+      "id": "carton-corrugating",
+      "name": "Carton unit: Corrugating",
+      "kind": "production",
+      "in": "Paper reels",
+      "out": "Corrugated board",
+      "machines": [
+        {
+          "name": "Single facer (corrugator, BHS type)",
+          "count": 1,
+          "basis": "design",
+          "does": "Glues flute to liner; maker lists up to about 500 m/min (search snippet, not confirmed)"
+        },
+        {
+          "name": "Double backer",
+          "count": 1,
+          "basis": "design",
+          "does": "Bonds the board sheets"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Board stack",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Corrugator supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets glue and speed"
+        },
+        {
+          "role": "Corrugator operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the single facer and double backer"
+        },
+        {
+          "role": "Board helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Changes reels"
+        }
+      ],
+      "records": [
+        "Corrugator log",
+        "Board test record"
+      ]
+    },
+    {
+      "id": "carton-carton-printing-slotting",
+      "name": "Carton unit: Printing, slotting and stitching",
+      "kind": "production",
+      "in": "Board sheets",
+      "out": "Flat cartons",
+      "machines": [
+        {
+          "name": "Printer-slotter",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints and slots carton blanks"
+        },
+        {
+          "name": "Box stitcher",
+          "count": 1,
+          "basis": "design",
+          "does": "Stitches carton flaps"
+        },
+        {
+          "name": "Rotary die cutter",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts carton blanks to shape"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Flat carton stack",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Carton line supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Printer-slotter operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the printer-slotter"
+        },
+        {
+          "role": "Stitcher operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the stitcher and die cutter"
+        },
+        {
+          "role": "Carton helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Stacks flat cartons"
+        }
+      ],
+      "records": [
+        "Carton run record"
+      ]
+    },
+    {
+      "id": "carton-quality",
+      "name": "Carton unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Carton compression tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Crushes a box to read its strength"
+        },
+        {
+          "name": "Carton burst tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Bursts board to read its strength"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Carton inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Carton quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks print, slots and size"
+        },
+        {
+          "role": "Carton quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Board test report",
+        "Carton inline report"
+      ]
+    },
+    {
+      "id": "carton-packing",
+      "name": "Carton unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Strapping machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Straps bundles of flat cartons"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Pallet stack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the strapper"
+        },
+        {
+          "role": "Carton packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Stacks and counts cartons"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "hang-tag-receiving",
+      "name": "Hang tag unit: receiving",
+      "kind": "receiving",
+      "in": "Board, paper and string by van",
+      "out": "Hang tag unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Board stack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Board lot card"
+      ]
+    },
+    {
+      "id": "hang-tag-tag-print-cut",
+      "name": "Hang tag unit: Tag printing and die-cutting",
+      "kind": "production",
+      "in": "Board sheets",
+      "out": "Printed, cut tags",
+      "machines": [
+        {
+          "name": "Hang tag printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints tag faces by offset or digital print"
+        },
+        {
+          "name": "Die-cutting press",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts tag shapes"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Tag tray",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Tag line supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the artwork against the approved card"
+        },
+        {
+          "role": "Tag printer",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the printer"
+        },
+        {
+          "role": "Die cutter operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the die press"
+        },
+        {
+          "role": "Tag helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries sheets"
+        }
+      ],
+      "records": [
+        "Tag run record",
+        "Approved card record"
+      ]
+    },
+    {
+      "id": "hang-tag-tag-stringing",
+      "name": "Hang tag unit: Tag stringing",
+      "kind": "production",
+      "in": "Cut tags and string",
+      "out": "Strung tags",
+      "machines": [
+        {
+          "name": "Tag stringing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Fits a string or plastic fastener to each tag"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "String reel",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Stringing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the fastener on each tag"
+        },
+        {
+          "role": "Stringing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the stringer"
+        },
+        {
+          "role": "Stringing helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Feeds string"
+        }
+      ],
+      "records": [
+        "Stringing count"
+      ]
+    },
+    {
+      "id": "hang-tag-quality",
+      "name": "Hang tag unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Tag inspection light box",
+          "count": 1,
+          "basis": "design",
+          "does": "Compares printed tags with the artwork under standard light"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Tag inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Tag quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks print and fastener"
+        },
+        {
+          "role": "Tag quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Tag inline report"
+      ]
+    },
+    {
+      "id": "hang-tag-packing",
+      "name": "Hang tag unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Tag counting machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts tags into packs"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the counter"
+        },
+        {
+          "role": "Tag packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs tags"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "hanger-receiving",
+      "name": "Hanger unit: receiving",
+      "kind": "receiving",
+      "in": "Granules and mould steel by van",
+      "out": "Hanger unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Granule silo",
+          "count": 1
+        },
+        {
+          "name": "Mould store rack",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Resin lot card",
+        "Mould record"
+      ]
+    },
+    {
+      "id": "hanger-hanger-moulding",
+      "name": "Hanger unit: Injection moulding",
+      "kind": "production",
+      "in": "Granules",
+      "out": "Moulded hangers",
+      "machines": [
+        {
+          "name": "Injection moulding machine (hanger)",
+          "count": 2,
+          "basis": "design",
+          "does": "Moulds hangers in a closing mould"
+        },
+        {
+          "name": "Granulator (runner regrind)",
+          "count": 1,
+          "basis": "design",
+          "does": "Regrinds runner scrap into granules"
+        },
+        {
+          "name": "Gate-cutting press",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts the runner gate off each moulded hanger"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Hanger mould set",
+          "count": 2
+        },
+        {
+          "name": "Hanger tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Moulding supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets temperature, pressure and cycle"
+        },
+        {
+          "role": "Moulding operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs and checks each press"
+        },
+        {
+          "role": "Moulding helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Removes hangers and carries trays"
+        }
+      ],
+      "records": [
+        "Moulding cycle log",
+        "Regrind record"
+      ]
+    },
+    {
+      "id": "hanger-quality",
+      "name": "Hanger unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Hanger strength tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Loads a hanger to a set weight and reads the bend"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Hanger size gauge",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Hanger quality inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Checks size and mould marks"
+        },
+        {
+          "role": "Hanger quality controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Hanger test report",
+        "Hanger inline report"
+      ]
+    },
+    {
+      "id": "hanger-packing",
+      "name": "Hanger unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Hanger counting and packing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Counts hangers and packs them into bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the packer"
+        },
+        {
+          "role": "Hanger packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs hangers"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "lace-narrow-receiving",
+      "name": "Lace and narrow fabric unit: receiving",
+      "kind": "receiving",
+      "in": "Yarn and rubber thread by van",
+      "out": "Lace and narrow fabric unit stock to the line",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Yarn cone rack",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives material against the buyer's order"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Unloads and counts"
+        }
+      ],
+      "records": [
+        "Goods receipt note",
+        "Yarn lot card"
+      ]
+    },
+    {
+      "id": "lace-narrow-narrow-fabric-weaving",
+      "name": "Lace and narrow fabric unit: Narrow fabric and lace weaving",
+      "kind": "production",
+      "in": "Yarn",
+      "out": "Woven narrow fabric and lace",
+      "machines": [
+        {
+          "name": "Narrow fabric loom",
+          "count": 6,
+          "basis": "design",
+          "does": "Weaves webbing and narrow fabric on shuttle or needle looms"
+        },
+        {
+          "name": "Lace machine (warp knitting)",
+          "count": 2,
+          "basis": "design",
+          "does": "Knits lace on a warp-knitting machine"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Bobbin creel",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Narrow fabric supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the run"
+        },
+        {
+          "role": "Narrow loom operator",
+          "level": "operator",
+          "count": 6,
+          "does": "Watches the looms and changes bobbins"
+        },
+        {
+          "role": "Lace operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs lace machines"
+        },
+        {
+          "role": "Loom helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Changes bobbins"
+        }
+      ],
+      "records": [
+        "Loom production card",
+        "Lace run record"
+      ]
+    },
+    {
+      "id": "lace-narrow-narrow-fabric-finishing",
+      "name": "Lace and narrow fabric unit: Heat setting and winding of narrow fabric",
+      "kind": "production",
+      "in": "Woven or knitted narrow fabric",
+      "out": "Finished narrow fabric on reels",
+      "machines": [
+        {
+          "name": "Narrow fabric heat setter",
+          "count": 1,
+          "basis": "design",
+          "does": "Sets width and tension with heat"
+        },
+        {
+          "name": "Narrow fabric winder",
+          "count": 2,
+          "basis": "design",
+          "does": "Winds finished fabric onto reels"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Reel rack",
+          "count": 8
+        }
+      ],
+      "people": [
+        {
+          "role": "Setting supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets temperature and speed"
+        },
+        {
+          "role": "Setter operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the setter"
+        },
+        {
+          "role": "Winder operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Winds reels"
+        }
+      ],
+      "records": [
+        "Setting record"
+      ]
+    },
+    {
+      "id": "lace-narrow-quality",
+      "name": "Lace and narrow fabric unit: quality",
+      "kind": "quality",
+      "in": "Lines output of the unit",
+      "out": "Released stock, or rework",
+      "machines": [
+        {
+          "name": "Fabric inspection machine, narrow fabric",
+          "count": 2,
+          "basis": "design",
+          "does": "Rolls narrow fabric past a light and reads faults and length"
+        },
+        {
+          "name": "Weight per metre cutter and balance",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts a set length and weighs it to read weight per metre"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Inspection table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Narrow fabric inspector",
+          "level": "quality",
+          "count": 2,
+          "does": "Scores faults and measures width"
+        },
+        {
+          "role": "Narrow fabric controller",
+          "level": "quality",
+          "count": 1,
+          "does": "Signs release"
+        }
+      ],
+      "records": [
+        "Narrow fabric inspection report",
+        "Weight per metre record"
+      ]
+    },
+    {
+      "id": "lace-narrow-packing",
+      "name": "Lace and narrow fabric unit: packing",
+      "kind": "finishing",
+      "in": "Released stock in counts",
+      "out": "Packed cartons to the unit store",
+      "machines": [
+        {
+          "name": "Reel packing machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Packs reels with bags"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Packing table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Packing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks the count"
+        },
+        {
+          "role": "Packing operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs packing"
+        },
+        {
+          "role": "Lace packer",
+          "level": "helper",
+          "count": 2,
+          "does": "Packs reels and lace"
+        }
+      ],
+      "records": [
+        "Pack count sheet"
+      ]
+    },
+    {
+      "id": "estate-sample-room",
+      "name": "Estate sample room",
+      "kind": "sample",
+      "in": "Approved buyer sample brief",
+      "out": "Sample trims for approval",
+      "machines": [
+        {
+          "name": "Sample label loom",
+          "count": 1,
+          "basis": "design",
+          "does": "Weaves a small label sample"
+        },
+        {
+          "name": "Sample moulding press",
+          "count": 1,
+          "basis": "design",
+          "does": "Moulds a sample button or hanger"
+        },
+        {
+          "name": "Sample zipper machine",
+          "count": 1,
+          "basis": "design",
+          "does": "Makes a sample zipper"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs each sample"
+        },
+        {
+          "role": "Sample operator",
+          "level": "operator",
+          "count": 3,
+          "does": "Makes samples on each machine"
+        }
+      ],
+      "records": [
+        "Sample request",
+        "Sample approval record",
+        "Buyer approval"
+      ]
+    },
+    {
+      "id": "estate-work-study",
+      "name": "Estate work study and line balance",
+      "kind": "planning",
+      "in": "Approved buyer orders and each unit's machine list",
+      "out": "SMV bulletins and line balance charts for the ten units",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Stopwatch timing device",
+          "count": 2
+        },
+        {
+          "name": "Video time-study camera",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Work study officer",
+          "level": "officer",
+          "count": 1,
+          "does": "Times operations and sets standard minute values for each unit"
+        },
+        {
+          "role": "Industrial engineer",
+          "level": "officer",
+          "count": 1,
+          "does": "Sets line layouts and balances each unit's line"
+        }
+      ],
+      "records": [
+        "SMV bulletin",
+        "Operation breakdown",
+        "Line balance chart"
+      ]
+    },
+    {
+      "id": "estate-quality-audit",
+      "name": "Estate quality audit",
+      "kind": "quality",
+      "in": "Released lots from the ten units",
+      "out": "Audit report per unit and a rating to the estate manager",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Audit report file",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Estate quality auditor",
+          "level": "quality",
+          "count": 1,
+          "does": "Audits each unit's releases, returns and rework records against the buyer standard"
+        }
+      ],
+      "records": [
+        "Estate quality audit report",
+        "Unit quality rating sheet"
+      ]
+    },
+    {
+      "id": "estate-maintenance",
+      "name": "Estate mechanic workshop",
+      "kind": "maintenance",
+      "in": "Machines reported with a fault",
+      "out": "Machines back in service",
+      "machines": [
+        {
+          "name": "Loom service bench",
+          "count": 2,
+          "basis": "design",
+          "does": "Repairs looms, heads and drives across the units"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts cabinet",
+          "count": 6
+        }
+      ],
+      "people": [
+        {
+          "role": "Estate mechanic",
+          "level": "technician",
+          "count": 3,
+          "does": "Repairs machines across the units"
+        },
+        {
+          "role": "Estate electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs motors, starters and wiring across the units"
+        },
+        {
+          "role": "Mechanic helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Fetches parts"
+        }
+      ],
+      "records": [
+        "Machine breakdown ticket",
+        "Preventive maintenance log"
+      ]
+    },
+    {
+      "id": "estate-despatch",
+      "name": "Estate despatch",
+      "kind": "despatch",
+      "in": "Packed cartons from the units",
+      "out": "Small vans to garment campuses against a buyer's order",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Small van loading bay",
+          "count": 2
+        },
+        {
+          "name": "Pallet truck",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the loading and the challan"
+        },
+        {
+          "role": "Despatch clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Writes the challan"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads vans"
+        }
+      ],
+      "records": [
+        "Challan",
+        "Packing list"
+      ]
+    }
+  ]
+}

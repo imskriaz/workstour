@@ -1,0 +1,91 @@
+#practice-pass-dialog {
+  box-sizing: border-box;
+  width: min(27rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 16px 20px;
+  overflow: auto;
+  border: 1px solid #b4bfb1;
+  border-radius: 12px;
+  background: #f7f3e8;
+  color: #183b3d;
+  font:
+    1rem/1.45 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+
+#practice-pass-dialog::backdrop {
+  background: #0b202865;
+}
+
+#practice-pass-dialog header {
+  position: sticky;
+  top: -16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  background: #f7f3e8;
+}
+
+#practice-pass-dialog h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+#practice-pass-dialog h2:focus {
+  outline: none;
+}
+
+#practice-pass-close {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #6e837b;
+  border-radius: 8px;
+  background: #fffaf1;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+#practice-pass-dialog dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 8px 0 0;
+}
+
+#practice-pass-dialog dt {
+  color: #475c55;
+}
+
+#practice-pass-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+#practice-pass-dialog p {
+  margin: 10px 0 0;
+  color: #475c55;
+}
+
+#practice-pass-details + #practice-pass-briefing,
+#practice-pass-briefing:not([hidden]) + #practice-pass-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #b4bfb1;
+}
+
+#practice-pass-briefing h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+#practice-pass-rules {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}

@@ -1,0 +1,81 @@
+/* Shared look for every promotion piece: the park's teal, gold, paper and ink,
+   and one signage face. Edit here, then render. Text sits on flat colour, never
+   on a photograph, so a photograph is never washed out to carry it. */
+:root {
+  --teal: #123a46;
+  --deep: #0d2c36;
+  --gold: #f2b45f;
+  --cream: #f7efd6;
+  --paper: #f4f2ea;
+  --ink: #132f38;
+  --quiet: #47606a; /* ink for small print on paper: 6 to 1 */
+  --rust: #8a5413; /* gold's partner on paper: 5.6 to 1 */
+  --display: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  --sans: "Segoe UI", "Nirmala UI", "Noto Sans Bengali", system-ui, sans-serif;
+  --bangla: "Nirmala UI", "Noto Sans Bengali", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+h1,
+h2,
+.display {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+.bn {
+  font-family: var(--bangla);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+/* The taka sign, which the signage face does not have. */
+.sign {
+  font: 700 0.82em/1 var(--bangla);
+  margin-right: 0.04em;
+}
+
+.photo {
+  position: absolute;
+  background-size: cover;
+  background-position: center;
+}
+
+/* The mark and the name, set as one. Everything follows the font size. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.lockup img {
+  width: 1.5em;
+  height: 1.5em;
+  display: block;
+}
+
+/* Shown only when src/site.json has a web address. */
+[data-address]:empty {
+  display: none !important;
+}

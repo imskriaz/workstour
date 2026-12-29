@@ -1,0 +1,526 @@
+{
+  "campus": 17,
+  "slug": "silk",
+  "name": "Silk: sericulture, reeling, throwing and weaving",
+  "size": "a mulberry plot and rearing house, a reeling shed, a throwing room and a weaving shed of 19 power looms (the number the Rajshahi state factory reopened with)",
+  "handles": ["fibre", "yarn", "fabric", "chemicals"],
+  "sections": [
+    {
+      "id": "mulberry-plot",
+      "name": "Mulberry plot",
+      "kind": "production",
+      "in": "Mulberry plants, water and fertiliser from the plot store",
+      "out": "Mulberry leaves in baskets to the rearing house",
+      "machines": [
+        { "name": "Leaf shredder", "count": 1, "basis": "design", "does": "Cuts leaves into the size the young worms need" },
+        { "name": "Power sprayer", "count": 1, "basis": "design", "does": "Sprays the plot with fertiliser and pest control" },
+        { "name": "Plot irrigation pump", "count": 1, "basis": "design", "does": "Waters the plot in dry weather" }
+      ],
+      "equipment": [
+        { "name": "Mulberry plant row", "count": 2000 },
+        { "name": "Leaf basket", "count": 50 }
+      ],
+      "people": [
+        { "role": "Sericulture supervisor", "level": "supervisor", "count": 1, "does": "Plans pruning and harvest by the rearing schedule" },
+        { "role": "Mulberry labourer", "level": "operator", "count": 4, "does": "Prunes, weeds and picks leaves" },
+        { "role": "Leaf carrier", "level": "helper", "count": 2, "does": "Carries baskets of leaves to the rearing house" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears plot debris and cut stems" }
+      ],
+      "records": ["Plot register (plant count, leaf harvest kg)", "Leaf harvest sheet"]
+    },
+    {
+      "id": "rearing-house",
+      "name": "Rearing house: silkworms from chawki to cocoon",
+      "kind": "production",
+      "in": "Silkworm eggs and young worms; mulberry leaves from the plot",
+      "out": "Cocoons on mounting frames to the cocoon store",
+      "machines": [
+        { "name": "Rearing house humidifier", "count": 1, "basis": "design", "does": "Holds humidity in the rearing house at the set range" },
+        { "name": "Rearing house heater and fan", "count": 1, "basis": "design", "does": "Holds temperature and moves air through the trays" },
+        { "name": "Disinfection sprayer", "count": 1, "basis": "design", "does": "Sprays disinfectant on trays and floors between crops" }
+      ],
+      "equipment": [
+        { "name": "Chawki tray", "count": 60 },
+        { "name": "Rearing tray", "count": 120 },
+        { "name": "Mounting frame", "count": 20 }
+      ],
+      "people": [
+        { "role": "Rearing supervisor", "level": "supervisor", "count": 1, "does": "Sets the instar schedule and checks worm health" },
+        { "role": "Silkworm rearer", "level": "operator", "count": 3, "does": "Feeds leaves, cleans trays and mounts worms to spin" },
+        { "role": "Rearing helper", "level": "helper", "count": 2, "does": "Carries leaves and trays" },
+        { "role": "Cocoon checker", "level": "quality", "count": 1, "does": "Checks worm health and the spinning on the frames" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the rearing house clean between trays" }
+      ],
+      "records": ["Rearing register (day, instar, leaf kg, disease)", "Mounting record", "Cocoon harvest register"]
+    },
+    {
+      "id": "cocoon-receiving",
+      "name": "Cocoon receiving and weighing",
+      "kind": "receiving",
+      "in": "Cocoons on trays from the rearing house and from the state cocoon market",
+      "out": "Weighed cocoon lots to stifling",
+      "machines": [
+        { "name": "Cocoon weighing scale", "count": 2, "basis": "design", "does": "Weighs each cocoon lot on receipt" }
+      ],
+      "equipment": [
+        { "name": "Cocoon crate", "count": 40 },
+        { "name": "Cocoon tray", "count": 60 }
+      ],
+      "people": [
+        { "role": "Cocoon store supervisor", "level": "supervisor", "count": 1, "does": "Signs each lot into the store" },
+        { "role": "Cocoon grader", "level": "quality", "count": 2, "does": "Grades cocoons by shell and defects" },
+        { "role": "Tray carrier", "level": "helper", "count": 2, "does": "Carries trays to the scales and the stifling chamber" },
+        { "role": "Cocoon store keeper", "level": "store", "count": 1, "does": "Keeps the cocoon ledger by lot" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears cocoon dust from the store" }
+      ],
+      "records": ["Cocoon receipt (weight, lot, variety)", "Cocoon grade card"]
+    },
+    {
+      "id": "stifling-sorting",
+      "name": "Stifling and sorting",
+      "kind": "preparation",
+      "in": "Cocoon lots on trays",
+      "out": "Stifled and sorted cocoons to cooking",
+      "machines": [
+        { "name": "Stifling chamber", "count": 1, "basis": "design", "does": "Kills the pupae with hot air so the cocoons keep" }
+      ],
+      "equipment": [
+        { "name": "Sorting table", "count": 4 },
+        { "name": "Cocoon tray (stifling)", "count": 40 }
+      ],
+      "people": [
+        { "role": "Stifling supervisor", "level": "supervisor", "count": 1, "does": "Sets the stifling time and temperature" },
+        { "role": "Stifling operator", "level": "operator", "count": 1, "does": "Loads and unloads the chamber" },
+        { "role": "Tray handler", "level": "helper", "count": 2, "does": "Moves trays to and from the sorting tables" },
+        { "role": "Cocoon sorter", "level": "quality", "count": 4, "does": "Sorts good, double and flimsy cocoons" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears waste cocoons" }
+      ],
+      "records": ["Stifling log (temperature, time)", "Cocoon sort record (good, double, flimsy)"]
+    },
+    {
+      "id": "cooking-basins",
+      "name": "Cooking",
+      "kind": "preparation",
+      "in": "Sorted cocoons in trays",
+      "out": "Softened cocoons with the ends loose, to reeling",
+      "machines": [
+        { "name": "Cooking basin", "count": 2, "basis": "design", "does": "Cooks cocoons in hot water with steam to loosen the silk ends" }
+      ],
+      "equipment": [
+        { "name": "Cooking tray", "count": 10 },
+        { "name": "Steam valve", "count": 2 }
+      ],
+      "people": [
+        { "role": "Cooking supervisor", "level": "supervisor", "count": 1, "does": "Sets the cooking time and temperature" },
+        { "role": "Cook", "level": "operator", "count": 2, "does": "Cooks cocoons and checks each batch by test" },
+        { "role": "Cocoon carrier", "level": "helper", "count": 2, "does": "Carries trays to and from the basins" },
+        { "role": "Cook checker", "level": "quality", "count": 1, "does": "Checks the softening of each batch by a test" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the wet floor" }
+      ],
+      "records": ["Cooking log (temperature, time, batch)"]
+    },
+    {
+      "id": "reeling-multi-end",
+      "name": "Reeling: multi-end basins",
+      "kind": "production",
+      "in": "Cooked cocoons in the basins",
+      "out": "Raw silk on reels to re-reeling",
+      "machines": [
+        { "name": "Reeling basin, multi-end (about 20 ends)", "count": 10, "basis": "design", "does": "Draws about 20 ends from cooked cocoons onto reels; 800 to 1,000 g a basin in 8 hours in the reference" }
+      ],
+      "equipment": [
+        { "name": "Silk reel", "count": 100 },
+        { "name": "Basin water heater", "count": 10 }
+      ],
+      "people": [
+        { "role": "Reeling master", "level": "manager", "count": 1, "does": "Runs the reeling shed and signs the production" },
+        { "role": "Reeling jobber", "level": "supervisor", "count": 1, "does": "Assigns basins and watches water temperature" },
+        { "role": "Reeler", "level": "operator", "count": 10, "does": "Runs one basin, finds and feeds the ends" },
+        { "role": "End finder", "level": "helper", "count": 3, "does": "Finds loose ends and carries cocoons to the basins" },
+        { "role": "Reeling checker", "level": "quality", "count": 2, "does": "Checks the evenness and neatness of the silk" },
+        { "role": "Reeling mechanic", "level": "technician", "count": 1, "does": "Repairs the reels and guides" },
+        { "role": "Cleaner", "level": "cleaner", "count": 2, "does": "Keeps the basin floor and drains clear" }
+      ],
+      "records": ["Reeling production report (grams per basin)", "Reel test (denier)"]
+    },
+    {
+      "id": "reeling-automatic",
+      "name": "Reeling: automatic set",
+      "kind": "production",
+      "in": "Cooked cocoons",
+      "out": "Raw silk on reels to re-reeling",
+      "machines": [
+        { "name": "Automatic reeling machine (about 400 ends)", "count": 1, "basis": "design", "does": "Reels about 400 ends with end feeders that travel along the basins" }
+      ],
+      "equipment": [
+        { "name": "Automatic reel", "count": 2 }
+      ],
+      "people": [
+        { "role": "Automatic reeling supervisor", "level": "supervisor", "count": 1, "does": "Sets the machine and reads the output" },
+        { "role": "Automatic reeling operator", "level": "operator", "count": 2, "does": "Corrects breaks by hand" },
+        { "role": "Cocoon feeder", "level": "helper", "count": 2, "does": "Feeds cocoons to the basins" },
+        { "role": "Automatic reel checker", "level": "quality", "count": 1, "does": "Checks the silk on each reel" },
+        { "role": "Automatic reel fitter", "level": "technician", "count": 1, "does": "Sets the feeders and the guides" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the floor" }
+      ],
+      "records": ["Automatic reeling log (breaks, grams)"]
+    },
+    {
+      "id": "re-reeling-skein-test",
+      "name": "Re-reeling and skein testing",
+      "kind": "finishing",
+      "in": "Raw silk on small reels",
+      "out": "Raw silk skeins and books tested for size, to throwing",
+      "machines": [
+        { "name": "Re-reeling machine", "count": 4, "basis": "design", "does": "Transfers silk from small reels onto standard skeins" },
+        { "name": "Yarn count and denier skein balance", "count": 1, "basis": "design", "does": "Weighs a skein to set its denier" }
+      ],
+      "equipment": [
+        { "name": "Small reel", "count": 200 },
+        { "name": "Skein book", "count": 20 }
+      ],
+      "people": [
+        { "role": "Re-reeling jobber", "level": "supervisor", "count": 1, "does": "Assigns the machines and signs the skein book" },
+        { "role": "Re-reeler", "level": "operator", "count": 4, "does": "Runs one re-reeling machine each" },
+        { "role": "Reel carrier", "level": "helper", "count": 2, "does": "Moves small reels and skeins" },
+        { "role": "Skein tester", "level": "quality", "count": 1, "does": "Weighs skeins for size and runs the denier test" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the dry room clean" }
+      ],
+      "records": ["Skein test book (denier, weight)", "Re-reel log"]
+    },
+    {
+      "id": "floss-waste-silk",
+      "name": "Waste silk (floss) carding and spinning",
+      "kind": "production",
+      "in": "Floss from cocoon cooking and reeling, and broken ends from the basins",
+      "out": "Waste silk yarn to the throwing line or sale; floss bales to the store",
+      "machines": [
+        { "name": "Floss opener (waste silk)", "count": 1, "basis": "design", "does": "Opens the floss and the broken ends into a fleece" },
+        { "name": "Waste silk spinning frame", "count": 2, "basis": "design", "does": "Spins the waste fibre into a coarse yarn on a frame" }
+      ],
+      "equipment": [
+        { "name": "Floss bale", "count": 20 },
+        { "name": "Waste silk bobbin", "count": 40 }
+      ],
+      "people": [
+        { "role": "Floss section supervisor", "level": "supervisor", "count": 1, "does": "Sets the frames and checks each lot" },
+        { "role": "Floss spinner", "level": "operator", "count": 2, "does": "Pieces up and watches the frames" },
+        { "role": "Floss helper", "level": "helper", "count": 2, "does": "Carries floss bales and bobbins" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears floss from the floor and the frames" }
+      ],
+      "records": ["Floss production report (kg)", "Waste silk lot sheet"]
+    },
+    {
+      "id": "throwing",
+      "name": "Throwing: winding, doubling and twisting",
+      "kind": "production",
+      "in": "Raw silk skeins",
+      "out": "Twisted silk yarn on bobbins to warping",
+      "machines": [
+        { "name": "Silk winding machine", "count": 1, "basis": "design", "does": "Winds silk from skeins onto bobbins" },
+        { "name": "Silk doubling frame", "count": 1, "basis": "design", "does": "Doubles two or more ends into one yarn" },
+        { "name": "Silk twisting frame", "count": 1, "basis": "design", "does": "Gives the yarn its twist, in turns per metre" }
+      ],
+      "equipment": [
+        { "name": "Bobbin (silk)", "count": 200 }
+      ],
+      "people": [
+        { "role": "Throwing supervisor", "level": "supervisor", "count": 1, "does": "Sets the twist and the doubling for each lot" },
+        { "role": "Throwster", "level": "operator", "count": 2, "does": "Runs the winding, doubling and twisting frames" },
+        { "role": "Bobbin carrier", "level": "helper", "count": 1, "does": "Carries bobbins between frames" },
+        { "role": "Twist checker", "level": "quality", "count": 1, "does": "Counts turns per metre" },
+        { "role": "Throwing mechanic", "level": "technician", "count": 1, "does": "Sets the spindles and the twist gears" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the room" }
+      ],
+      "records": ["Throwing batch sheet (twist, count)"]
+    },
+    {
+      "id": "degumming-dyeing",
+      "name": "Degumming and dyeing",
+      "kind": "production",
+      "in": "Yarn or cloth with its sericin, and the dye recipe",
+      "out": "Soft, dyed silk to warping or to the finished goods store",
+      "machines": [
+        { "name": "Degumming bath", "count": 2, "basis": "design", "does": "Removes sericin in soap and alkali liquor; the silk loses about a quarter of its weight" },
+        { "name": "Dye bath", "count": 2, "basis": "design", "does": "Dyes the silk at set temperature" },
+        { "name": "Liquor pump", "count": 2, "basis": "design", "does": "Circulates liquor through each bath" }
+      ],
+      "equipment": [
+        { "name": "Soap and alkali drum", "count": 10 },
+        { "name": "Dye stock drum", "count": 10 },
+        { "name": "Eye-wash station", "count": 1 },
+        { "name": "Spill containment bund", "count": 1 }
+      ],
+      "people": [
+        { "role": "Dye house supervisor", "level": "supervisor", "count": 1, "does": "Checks each recipe and approves the shade" },
+        { "role": "Dye operator", "level": "operator", "count": 2, "does": "Loads the baths and starts each cycle" },
+        { "role": "Chemical handler", "level": "helper", "count": 2, "does": "Weighs and carries chemicals under the supervisor" },
+        { "role": "Shade checker", "level": "quality", "count": 1, "does": "Matches each batch to the approved shade" },
+        { "role": "Dye chemist", "level": "technician", "count": 1, "does": "Weighs dyes for each recipe" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears spills from the wet bay" }
+      ],
+      "records": ["Degumming log (weight lost, temperature)", "Dye recipe card", "Shade approval"]
+    },
+    {
+      "id": "warping",
+      "name": "Warping and beaming",
+      "kind": "preparation",
+      "in": "Dyed or raw thrown silk bobbins",
+      "out": "Warp beams to the weaving shed",
+      "machines": [
+        { "name": "Warping machine", "count": 1, "basis": "design", "does": "Winds the warp ends from bobbins onto a beam in a set length" }
+      ],
+      "equipment": [
+        { "name": "Warp beam", "count": 19 }
+      ],
+      "people": [
+        { "role": "Warping jobber", "level": "supervisor", "count": 1, "does": "Sets the warp length and checks the end count" },
+        { "role": "Warper", "level": "operator", "count": 1, "does": "Runs the warping machine and ties in broken ends" },
+        { "role": "Beam carrier", "level": "helper", "count": 1, "does": "Moves beams to the looms" },
+        { "role": "Warp checker", "level": "quality", "count": 1, "does": "Checks end count and beam tension" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the warping floor" }
+      ],
+      "records": ["Warp beam card (ends, length, count)"]
+    },
+    {
+      "id": "weaving-shed",
+      "name": "Weaving shed with jacquard looms",
+      "kind": "production",
+      "in": "Warp beams and weft pirns",
+      "out": "Silk cloth rolls to inspection",
+      "machines": [
+        { "name": "Power loom with jacquard", "count": 19, "basis": "sourced", "source": "other-factories-and-coverage.md, section 2.4: state silk factory at Rajshahi reopened on trial in 2018 with 19 looms (press)", "does": "Weaves silk cloth; the jacquard lifts the warp for each motif from a pattern card" }
+      ],
+      "equipment": [
+        { "name": "Weft pirn", "count": 200 },
+        { "name": "Pattern card", "count": 19 }
+      ],
+      "people": [
+        { "role": "Weaving master", "level": "manager", "count": 1, "does": "Runs the shed and signs the loom output" },
+        { "role": "Weaving jobber", "level": "supervisor", "count": 1, "does": "Assigns looms and checks each pattern card" },
+        { "role": "Weaver", "level": "operator", "count": 10, "does": "Runs two looms, mends breaks and changes pirns" },
+        { "role": "Pirn winder", "level": "helper", "count": 2, "does": "Winds weft pirns for the looms" },
+        { "role": "Cloth inspector", "level": "quality", "count": 1, "does": "Checks the cloth as it comes off the loom" },
+        { "role": "Loom fitter", "level": "technician", "count": 2, "does": "Sets the jacquard and repairs the looms" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears fibre from the shed" }
+      ],
+      "records": ["Loom production report (metres per loom)", "Pattern card log"]
+    },
+    {
+      "id": "silk-cloth-finishing",
+      "name": "Silk cloth finishing: washing, drying and calendering",
+      "kind": "finishing",
+      "in": "Woven silk cloth rolls from the weaving shed",
+      "out": "Washed, dried and calendered cloth to inspection",
+      "machines": [
+        { "name": "Cloth washing machine (silk)", "count": 1, "basis": "design", "does": "Washes woven silk cloth to remove size and dirt" },
+        { "name": "Cloth drying tenter (silk)", "count": 1, "basis": "design", "does": "Dries the cloth to width on pins" },
+        { "name": "Silk calender", "count": 1, "basis": "design", "does": "Presses the cloth between heated rollers to give it its lustre" }
+      ],
+      "equipment": [
+        { "name": "Cloth roll trolley (finishing)", "count": 2 }
+      ],
+      "people": [
+        { "role": "Finishing supervisor", "level": "supervisor", "count": 1, "does": "Sets the wash, the width and the calender pressure" },
+        { "role": "Finishing operator", "level": "operator", "count": 2, "does": "Runs the washer, the tenter and the calender" },
+        { "role": "Roll handler", "level": "helper", "count": 2, "does": "Loads and unloads rolls" },
+        { "role": "Finish checker", "level": "quality", "count": 1, "does": "Checks width, lustre and shrinkage" },
+        { "role": "Finishing mechanic", "level": "technician", "count": 1, "does": "Repairs the tenter chain and the calender rollers" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the finishing floor clear" }
+      ],
+      "records": ["Silk finishing batch card (time, temperature, width)"]
+    },
+    {
+      "id": "fabric-inspection",
+      "name": "Silk cloth inspection and fabric weight",
+      "kind": "inspection",
+      "in": "Silk cloth rolls from the weaving shed",
+      "out": "Graded rolls to packing; held rolls to the hold bay",
+      "machines": [
+        { "name": "Fabric inspection machine (lit table)", "count": 1, "basis": "design", "does": "Unrolls silk cloth over a lit table and reads faults" },
+        { "name": "GSM sample cutter and balance", "count": 1, "basis": "design", "does": "Cuts a set area of cloth and weighs it for grams per square metre" }
+      ],
+      "equipment": [
+        { "name": "Roll trolley", "count": 2 }
+      ],
+      "people": [
+        { "role": "Inspection supervisor", "level": "supervisor", "count": 1, "does": "Assigns rolls and signs the grade" },
+        { "role": "Silk cloth inspector", "level": "quality", "count": 1, "does": "Reads faults and grades each roll" },
+        { "role": "Roll helper", "level": "helper", "count": 1, "does": "Loads and doffs rolls" }
+      ],
+      "records": ["Cloth inspection report", "GSM weight record"]
+    },
+    {
+      "id": "silk-effluent",
+      "name": "Effluent and sericin recovery",
+      "kind": "effluent",
+      "in": "Degumming liquor and dye washings",
+      "out": "Treated water to the drain; recovered sericin and sludge to disposal",
+      "machines": [
+        { "name": "Sericin recovery filter", "count": 1, "basis": "design", "does": "Recovers sericin from the degumming liquor" },
+        { "name": "Effluent neutraliser tank", "count": 1, "basis": "design", "does": "Neutralises the alkali before the drain" },
+        { "name": "Effluent pump", "count": 2, "basis": "design", "does": "Moves effluent to the tank and the drain" }
+      ],
+      "equipment": [
+        { "name": "Sludge bed", "count": 1 },
+        { "name": "Spill sump", "count": 1 }
+      ],
+      "people": [
+        { "role": "Effluent in-charge", "level": "supervisor", "count": 1, "does": "Signs the discharge log and decides on holds" },
+        { "role": "Effluent operator", "level": "operator", "count": 1, "does": "Runs the filter and the pumps" },
+        { "role": "Effluent technician", "level": "technician", "count": 1, "does": "Reads pH and oxygen before discharge" },
+        { "role": "Effluent helper", "level": "helper", "count": 1, "does": "Clears screens and carries sludge" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the plant clear" }
+      ],
+      "records": ["Effluent log (pH, COD, flow)", "Sericin recovery record"]
+    },
+    {
+      "id": "silk-laboratory",
+      "name": "Silk laboratory",
+      "kind": "laboratory",
+      "in": "Skeins, yarn and cloth samples from each stage",
+      "out": "Test reports and release or hold to the lines",
+      "machines": [
+        { "name": "Yarn strength tester (tensile)", "count": 1, "basis": "design", "does": "Breaks a silk yarn specimen and reads its tenacity" },
+        { "name": "Yarn count and denier skein balance", "count": 1, "basis": "design", "does": "Weighs skeins to read denier" },
+        { "name": "Fibre microscope", "count": 1, "basis": "design", "does": "Identifies silk and other fibres from a mount" }
+      ],
+      "equipment": [
+        { "name": "Conditioning room (20 C, 65% relative humidity)", "count": 1 }
+      ],
+      "people": [
+        { "role": "Silk laboratory officer", "level": "officer", "count": 1, "does": "Signs test reports and releases or holds lots" },
+        { "role": "Laboratory technician", "level": "technician", "count": 1, "does": "Runs denier, strength and fibre tests" },
+        { "role": "Lab assistant", "level": "quality", "count": 1, "does": "Prepares specimens and mounts" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the lab clean" }
+      ],
+      "records": ["Denier and strength report", "Fibre identification sheet"]
+    },
+    {
+      "id": "sample-reeling",
+      "name": "Sample reeling and buyer approval",
+      "kind": "sample",
+      "in": "Buyer's sample request and approved specification",
+      "out": "Sample skeins and cloth for the buyer's approval",
+      "machines": [
+        { "name": "Sample reeling unit", "count": 1, "basis": "design", "does": "Reels a small trial lot of silk from cooked cocoons" }
+      ],
+      "equipment": [
+        { "name": "Sample reel", "count": 2 }
+      ],
+      "people": [
+        { "role": "Sample reeler", "level": "operator", "count": 1, "does": "Reels and labels the sample" },
+        { "role": "Sample checker", "level": "quality", "count": 1, "does": "Checks the sample against the buyer's specification" }
+      ],
+      "records": ["Sample register", "Buyer approval note"]
+    },
+    {
+      "id": "humidification-utilities",
+      "name": "Humidification plant for the weaving shed",
+      "kind": "utilities",
+      "in": "Water from the tank and air from the plant room",
+      "out": "Humidified air by duct to the weaving shed",
+      "machines": [
+        { "name": "Shed humidifier", "count": 1, "basis": "design", "does": "Holds the shed humidity so the silk does not dry and break" }
+      ],
+      "equipment": [
+        { "name": "Humidity sensor", "count": 2 }
+      ],
+      "people": [
+        { "role": "Utilities technician", "level": "technician", "count": 1, "does": "Runs the humidifier and reads the shed humidity" },
+        { "role": "Utilities helper", "level": "helper", "count": 1, "does": "Cleans the nozzles and the water tank" }
+      ],
+      "records": ["Humidity log (shed)"]
+    },
+    {
+      "id": "silk-store",
+      "name": "Raw silk and finished yarn store",
+      "kind": "store",
+      "in": "Raw silk skeins, thrown yarn and cloth from each stage",
+      "out": "Stock by lot to warping, the weaving shed and despatch",
+      "equipment": [
+        { "name": "Yarn reel store rack", "count": 20 },
+        { "name": "Carton", "count": 50 }
+      ],
+      "people": [
+        { "role": "Silk store keeper", "level": "store", "count": 1, "does": "Keeps the stock card by lot" },
+        { "role": "Store helper", "level": "helper", "count": 2, "does": "Stacks and issues lots" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Keeps the store dry and clean" }
+      ],
+      "records": ["Stock ledger (lot, skeins, weight)"]
+    },
+    {
+      "id": "silk-maintenance",
+      "name": "Silk mill maintenance",
+      "kind": "maintenance",
+      "in": "Breakdown calls and preventive maintenance cards from each section",
+      "out": "Repaired machines back to the section, with a log",
+      "machines": [
+        { "name": "Bench grinder", "count": 1, "basis": "design", "does": "Sharpens small tools and guides" }
+      ],
+      "equipment": [
+        { "name": "Spanner set", "count": 4 }
+      ],
+      "people": [
+        { "role": "Maintenance in-charge", "level": "supervisor", "count": 1, "does": "Assigns breakdown calls and signs the log" },
+        { "role": "Mechanical fitter", "level": "technician", "count": 1, "does": "Repairs reels, looms and throwing frames" },
+        { "role": "Maintenance helper", "level": "helper", "count": 1, "does": "Carries parts and tools" },
+        { "role": "Machine oiler", "level": "helper", "count": 1, "does": "Oils the reels, the throwing frames and the looms" }
+      ],
+      "records": ["Breakdown log", "Preventive maintenance card"]
+    },
+    {
+      "id": "in-process-quality",
+      "name": "In-process quality control",
+      "kind": "quality",
+      "in": "Cocoons, skeins, yarn and cloth from each stage",
+      "out": "Stage clearance to the next process, or a hold",
+      "equipment": [
+        { "name": "Sample tray", "count": 10 }
+      ],
+      "people": [
+        { "role": "Quality in-charge", "level": "supervisor", "count": 1, "does": "Signs stage clearances and decides holds" },
+        { "role": "Process quality checker", "level": "quality", "count": 2, "does": "Samples each stage for size, twist and shade" }
+      ],
+      "records": ["In-process quality report", "Stage clearance sheet", "Hold note"]
+    },
+    {
+      "id": "production-planning-office",
+      "name": "Production planning office",
+      "kind": "planning",
+      "in": "Orders from the buying office and the factory manager",
+      "out": "Daily production plan and lot allocation to each section",
+      "equipment": [
+        { "name": "Planning board", "count": 1 }
+      ],
+      "people": [
+        { "role": "Production officer", "level": "officer", "count": 1, "does": "Plans each lot and sets the daily target" },
+        { "role": "Shift in-charge", "level": "supervisor", "count": 2, "does": "Runs the floor for one shift, hands over to the next and reports stoppages and output" },
+        { "role": "Tally clerk", "level": "admin", "count": 2, "does": "Counts the shift's skeins, lots and cloth rolls from each section's reports" },
+        { "role": "Planning clerk", "level": "admin", "count": 1, "does": "Keeps the production schedule" }
+      ],
+      "records": ["Daily production plan", "Lot allocation sheet"]
+    },
+    {
+      "id": "packing-despatch",
+      "name": "Packing and despatch of silk",
+      "kind": "despatch",
+      "in": "Silk yarn and cloth from the finished goods store",
+      "out": "Packed lots on the van with a delivery challan",
+      "machines": [
+        { "name": "Packing press", "count": 1, "basis": "design", "does": "Presses folded cloth and skeins into cartons" }
+      ],
+      "equipment": [
+        { "name": "Pallet", "count": 10 }
+      ],
+      "people": [
+        { "role": "Despatch in-charge", "level": "supervisor", "count": 1, "does": "Matches each lot to its order" },
+        { "role": "Despatch helper", "level": "helper", "count": 2, "does": "Packs and loads cartons" },
+        { "role": "Despatch clerk", "level": "store", "count": 1, "does": "Writes the challan and gate pass" },
+        { "role": "Despatch checker", "level": "quality", "count": 1, "does": "Checks each lot against the order" },
+        { "role": "Cleaner", "level": "cleaner", "count": 1, "does": "Clears the loading bay" }
+      ],
+      "records": ["Delivery challan", "Lot label"]
+    }
+  ]
+}

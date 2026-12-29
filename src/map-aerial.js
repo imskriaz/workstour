@@ -1,0 +1,151 @@
+import {
+  ACESFilmicToneMapping,
+  Color,
+  DirectionalLight,
+  FogExp2,
+  HemisphereLight,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene,
+  WebGLRenderer,
+} from "three";
+import { createMapLandscape } from "./map-landscape.js";
+import { mapFieldOfView } from "./map-projection.js";
+
+export function mapAerial(
+  host,
+  { render, trucks, fetchFloor, onChange },
+  unavailable,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.dataset.mapAerial = "";
+  canvas.dataset.quality = render.tier ?? "medium";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.hidden = true;
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: render.tier !== "low",
+    powerPreference: render.tier === "high" ? "high-performance" : "low-power",
+  });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1, render.maxPixelRatio ?? 1.25),
+  );
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const scene = new Scene(),
+    camera = new PerspectiveCamera(mapFieldOfView, 1, 1, 24000),
+    sun = new DirectionalLight(0xffe9ca, 2.15);
+  scene.background = new Color("#bbcdd4");
+  scene.fog = new FogExp2("#bbcdd4", 0.0008);
+  scene.add(new HemisphereLight(0xf0f7ff, 0x969487, 1.55), sun, sun.target);
+  sun.shadow.mapSize.setScalar(render.shadowMapSize ?? 512);
+  sun.shadow.bias = -0.00085;
+  sun.shadow.normalBias = 0.32;
+  sun.castShadow = true;
+  let landscape;
+  try {
+    landscape = createMapLandscape(scene, { trucks, fetchFloor, onChange });
+  } catch (error) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw error;
+  }
+  host.prepend(canvas);
+  canvas.addEventListener("webglcontextlost", unavailable);
+  let width,
+    height,
+    shadowX,
+    shadowZ,
+    shadowReach,
+    frame = 0;
+  return {
+    draw(view, mpp, slug, dt, selection) {
+      const distance = Math.hypot(
+        ...view.eye.map((point, i) => point - view.target[i]),
+      );
+      const near = Math.max(0.15, distance * 0.07);
+      const far = Math.max(1800, distance * 4);
+      if (width !== view.width || height !== view.height) {
+        width = view.width;
+        height = view.height;
+        renderer.setSize(width, height, false);
+      }
+      if (
+        camera.near !== near ||
+        camera.far !== far ||
+        camera.aspect !== width / height
+      ) {
+        camera.aspect = width / height;
+        camera.near = near;
+        camera.far = far;
+        camera.updateProjectionMatrix();
+      }
+      camera.position.set(...view.eye);
+      camera.up.set(...view.up);
+      camera.lookAt(...view.target);
+      scene.fog.density = Math.min(0.00078, 0.00055 / mpp);
+      const [x, , z] = view.target;
+      const changed = landscape.update(
+        mpp,
+        view.footprint,
+        slug,
+        dt,
+        selection,
+      );
+      const shadows = mpp < 1.42;
+      const reach = Math.max(
+        75,
+        Math.ceil((mpp * Math.max(width, height)) / 90) * 30,
+      );
+      if (
+        shadows &&
+        (changed ||
+          !sun.castShadow ||
+          shadowReach !== reach ||
+          Math.hypot(x - shadowX, z - shadowZ) > 35 ||
+          shadowX === undefined)
+      ) {
+        shadowX = x;
+        shadowZ = z;
+        shadowReach = reach;
+        sun.target.position.set(x, 0, z);
+        sun.position.set(x - 180, 325, z + 180);
+        Object.assign(sun.shadow.camera, {
+          left: -reach,
+          right: reach,
+          bottom: -reach,
+          top: reach,
+          near: 80,
+          far: 760,
+        });
+        sun.shadow.camera.updateProjectionMatrix();
+        renderer.shadowMap.needsUpdate = true;
+      }
+      sun.castShadow = shadows;
+      renderer.render(scene, camera);
+      canvas.hidden = false;
+      canvas.dataset.frame = String(++frame);
+      canvas.dataset.cutaway = landscape.cutaway ?? "";
+    },
+    hide() {
+      canvas.hidden = true;
+    },
+    get floorStatus() {
+      return landscape.floorStatus;
+    },
+    retryFloor() {
+      landscape.retryCutaway();
+    },
+    dispose() {
+      canvas.removeEventListener("webglcontextlost", unavailable);
+      landscape.dispose();
+      sun.shadow.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}

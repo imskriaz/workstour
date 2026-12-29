@@ -1,0 +1,339 @@
+/* Logging in and making an account (request 220): one dialog, a brand panel
+   beside the form on wide screens, two tabs for the two ways in. Loaded after
+   the older dialog rules in style.css and polish.css, which it replaces. */
+#signin-dialog.entry {
+  --ink: #12262c;
+  --muted: #4b6268;
+  --deep: #10333c;
+  --gold-soft: #f3e2bd;
+  --line: #dcd8cc;
+  --action: #174e52;
+  width: min(940px, 100vw - 24px);
+  max-width: none;
+  max-height: min(760px, 100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 30px 80px #0b273055;
+  overflow: hidden;
+}
+#signin-dialog.entry[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+#signin-dialog.entry::backdrop {
+  background: #0b2730a6;
+  backdrop-filter: blur(4px);
+}
+
+#signin-dialog .entry-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 36px 32px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, #1f5a63 0%, transparent 60%),
+    linear-gradient(160deg, #10333c, #0b2730);
+  color: #dfe9e6;
+}
+#signin-dialog .entry-brand {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+#signin-dialog .entry-pitch {
+  margin: 4px 0 6px;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+#signin-dialog .entry-side ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+#signin-dialog .entry-side li {
+  position: relative;
+  padding-inline-start: 26px;
+}
+#signin-dialog .entry-side li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold-soft)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%2310333c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+}
+#signin-dialog .entry-gate {
+  margin: auto 0 0;
+  color: #9fb8b3;
+  font-size: 13px;
+}
+
+#signin-dialog .entry-main {
+  position: relative;
+  padding: 28px 32px 0;
+  overflow-y: auto;
+}
+#signin-dialog #signin-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1efe8;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+#signin-dialog .entry-tabs {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1efe8;
+}
+#signin-dialog .entry-tabs [role="tab"] {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-decoration: none;
+  margin: 0;
+  cursor: pointer;
+}
+#signin-dialog .entry-tabs [role="tab"][hidden] {
+  display: none;
+}
+#signin-dialog .entry-tabs [aria-selected="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #10333c26;
+}
+#signin-dialog h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+#signin-dialog .intro {
+  margin: 6px 0 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+/* Two columns of fields (request 223): the name across the top, then email
+   beside phone and username beside password. The contact fields join the
+   form's own grid; the privacy line follows the fields, and the error, the
+   button and the note span both columns below them. */
+#signin-dialog form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+#signin-dialog form > * {
+  grid-column: 1 / -1;
+  order: 2;
+}
+/* The privacy line stays with the contact fields it speaks of. */
+#signin-dialog .contact > p {
+  grid-column: 1 / -1;
+  order: 1;
+}
+#signin-dialog form .field {
+  grid-column: auto;
+  order: 1;
+}
+#signin-dialog form .field.wide {
+  grid-column: 1 / -1;
+}
+#signin-dialog .contact {
+  display: contents;
+}
+#signin-dialog .contact[hidden] {
+  display: none;
+}
+#signin-dialog .contact > p {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+#signin-dialog .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#signin-dialog label {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+#signin-dialog input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfaf7;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#signin-dialog input:focus {
+  outline: none;
+  border-color: var(--action);
+  background: #fff;
+  box-shadow: 0 0 0 3px #174e5226;
+}
+#signin-dialog input:user-invalid {
+  border-color: #b5452f;
+}
+#signin-dialog .pw {
+  position: relative;
+  display: block;
+}
+#signin-dialog .pw input {
+  padding-inline-end: 76px;
+}
+#signin-dialog #reveal {
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #ece9e0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#signin-dialog #error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fbeae6;
+  color: #8a2f1e;
+  font-size: 14px;
+}
+#signin-dialog #error[hidden] {
+  display: none;
+}
+/* The way in stays at the foot of the form however far it scrolls, on a
+   short laptop screen or a phone. */
+#signin-dialog .entry-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -32px;
+  padding: 12px 32px 14px;
+  background: linear-gradient(#fff0, #fff 14px);
+}
+#signin-dialog .enter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--action);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#signin-dialog .enter:hover {
+  background: #0f3a3e;
+}
+#signin-dialog .enter:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+/* A finger gets targets of 44 px, and no word about a keyboard it lacks. */
+@media (pointer: coarse) {
+  #signin-dialog #signin-close {
+    width: 44px;
+    height: 44px;
+  }
+  #signin-dialog .entry-tabs [role="tab"] {
+    min-height: 44px;
+  }
+  #signin-dialog .pw input {
+    min-height: 54px;
+  }
+  #signin-dialog #reveal {
+    min-height: 44px;
+  }
+  #signin-dialog .with-keyboard {
+    display: none;
+  }
+}
+#signin-dialog .entry-note {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* A narrow window: the form alone, full width, so its two columns keep room
+   for an email address and a password with its Show button. */
+@media (max-width: 859px) {
+  #signin-dialog.entry[open] {
+    grid-template-columns: 1fr;
+  }
+  #signin-dialog .entry-side {
+    display: none;
+  }
+}
+/* A phone: one field to a row. */
+@media (max-width: 699px) {
+  #signin-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #signin-dialog .entry-main {
+    padding: 22px 20px 0;
+  }
+  #signin-dialog .entry-actions {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  #signin-dialog h2 {
+    font-size: 26px;
+  }
+}

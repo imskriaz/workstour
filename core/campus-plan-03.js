@@ -1,0 +1,237 @@
+export default {
+  slug: "man-made-fibre",
+  name: "Man-made fibre: melt-spun and wet-spun",
+  campus: 3,
+  size: "one filament spinning line and one draw-texturing machine of 288 positions in use (design); one viscose and one acrylic wet-spinning line (design)",
+  shares: {
+    "packing-despatch": {
+      name: "Grading, packing and despatch",
+      basis:
+        "Design value until compared with a Bangladesh site plan: graded packages are packed and despatch is the loading end of the finished goods godown, not a building of its own: goods leave from the dock where they are stored.",
+      gather: true,
+    },
+    "melt-spinning": {
+      name: "Melt spinning building",
+      basis:
+        "Design value until compared with a Bangladesh site plan: chip drying, extrusion and take-up winding are one line; real plants stack it as a spinning tower, a later stage.",
+    },
+    "fibre-workshop": {
+      name: "Spin pack and maintenance workshop",
+      basis:
+        "Design value until compared with a Bangladesh site plan: the spin pack room and the department's maintenance share one workshop.",
+    },
+  },
+  sections: [
+    {
+      name: "Polymer chip receipt and weighing",
+      id: "chip-receipt",
+      equipment: [["Chip silo", 2]],
+      kind: "receiving",
+      machines: [
+        ["Chip weigh hopper", 1],
+        ["Pneumatic chip conveyor", 1],
+      ],
+    },
+    {
+      name: "Incoming chip inspection",
+      id: "chip-inspection",
+      kind: "inspection",
+      machines: [
+        ["Chip moisture analyser", 1],
+        ["Chip viscosity tester", 1],
+      ],
+    },
+    {
+      name: "Chip drying and feeding",
+      id: "chip-drying",
+      equipment: [["Dry chip hopper", 1]],
+      share: "melt-spinning",
+      kind: "preparation",
+      machines: [
+        ["Chip crystalliser", 1],
+        ["Chip dryer (hopper dryer)", 1],
+      ],
+    },
+    {
+      name: "Melt spinning",
+      id: "melt-spinning",
+      equipment: [["Spin finish tank with dosing pump", 2]],
+      share: "melt-spinning",
+      kind: "production",
+      machines: [
+        ["Extruder", 1],
+        ["Spin beam with metering pumps", 1],
+        ["Quench chamber", 1],
+        ["Take-up godets", 1],
+        ["Spin finish applicator (kiss roll)", 2],
+      ],
+    },
+    {
+      name: "Take-up winding",
+      id: "take-up-winding",
+      equipment: [["Doff trolley", 6]],
+      share: "melt-spinning",
+      kind: "production",
+      machines: [["Winder bank", 6]],
+    },
+    {
+      name: "Quarantine and ageing store",
+      id: "quarantine-ageing",
+      equipment: [["Ageing rack", 20]],
+      kind: "store",
+    },
+    {
+      name: "Draw-texturing",
+      id: "draw-texturing",
+      equipment: [
+        ["Creel position", 288],
+        ["Creel section", 6],
+      ],
+      kind: "production",
+      machines: [
+        ["Draw-texturing machine (eAFK type, 288 positions in use)", 1],
+      ],
+    },
+    {
+      name: "Grading and packing",
+      id: "grading-packing",
+      share: "packing-despatch",
+      kind: "finishing",
+      machines: [
+        ["Knit-and-dye test machine", 1],
+        ["Carton sealer", 1],
+      ],
+    },
+    {
+      name: "Viscose wet-spinning line",
+      id: "viscose-wet-spinning",
+      equipment: [
+        ["Sulphuric acid tank", 2],
+        ["Caustic soda tank", 2],
+        ["Spill containment bund", 2],
+      ],
+      kind: "production",
+      machines: [
+        ["Steeping press", 1],
+        ["Ageing vessel", 2],
+        ["Xanthation vessel", 1],
+        ["Dissolver", 1],
+        ["Viscose filter press", 1],
+        ["Spin bath with godets", 1],
+        ["Cutter", 1],
+        ["Extraction fan (carbon disulphide)", 4],
+        ["Carbon disulphide scrubber", 1],
+        ["Tow washing and desulphurising bath", 3],
+        ["Stuffer-box crimper (viscose)", 1],
+        ["Tow dryer (viscose)", 1],
+        ["Staple finish applicator (viscose)", 1],
+        ["Staple bale press (viscose)", 1],
+      ],
+    },
+    {
+      name: "Acrylic wet-spinning line",
+      id: "acrylic-wet-spinning",
+      equipment: [
+        ["Solvent tank (acrylic solvent)", 2],
+        ["Spill containment bund", 2],
+      ],
+      kind: "production",
+      machines: [
+        ["Solution preparation vessel", 1],
+        ["Coagulation bath", 1],
+        ["Wet stretch bath", 3],
+        ["Washing bath", 2],
+        ["Tow dryer", 1],
+        ["Tow crimper and cutter", 1],
+        ["Staple finish applicator (acrylic)", 1],
+        ["Staple bale press (acrylic)", 1],
+        ["Solvent vapour extraction", 2],
+      ],
+    },
+    {
+      name: "Caustic, acid, carbon disulphide and solvent store (hazardous, apart from the central store)",
+      id: "viscose-solvent-store",
+      equipment: [
+        ["Chemical drum", 40],
+        ["Chemical store rack", 20],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Solvent, carbon disulphide and acid recovery, and effluent treatment",
+      id: "solvent-recovery-effluent",
+      kind: "effluent",
+      machines: [
+        ["Acid recovery evaporator", 1],
+        ["Carbon disulphide recovery condenser", 1],
+        ["Solvent recovery column", 1],
+        ["Effluent neutralising tank", 1],
+        ["Biological aeration tank", 1],
+      ],
+    },
+    {
+      name: "Quench air and cooling plant",
+      id: "quench-cooling-utilities",
+      kind: "utilities",
+      machines: [
+        ["Quench air conditioner", 1],
+        ["Cooling tower", 1],
+      ],
+    },
+    {
+      name: "Fibre and yarn laboratory",
+      id: "fibre-laboratory",
+      kind: "laboratory",
+      machines: [
+        ["Denier and tenacity tester", 1],
+        ["Yarn count balance and wrap reel", 1],
+        ["Yarn strength tester (tensile)", 1],
+        ["Shrinkage oven", 1],
+        ["Melt flow index tester", 1],
+      ],
+    },
+    {
+      name: "Pilot and sample spinning",
+      id: "pilot-sample-spinning",
+      kind: "sample",
+      machines: [["Pilot melt spinner", 1]],
+    },
+    {
+      name: "In-process quality control",
+      id: "in-process-quality",
+      equipment: [["Package test rack", 4]],
+      kind: "quality",
+    },
+    {
+      name: "Production planning office",
+      id: "production-planning-office",
+      kind: "planning",
+    },
+    {
+      name: "Spin pack assembly and cleaning room",
+      id: "spin-pack-room",
+      equipment: [["Spin pack rack", 8]],
+      share: "fibre-workshop",
+      kind: "maintenance",
+      machines: [
+        ["Spin pack cleaning furnace", 1],
+        ["Spinneret inspection microscope", 1],
+      ],
+    },
+    {
+      name: "Man-made fibre department maintenance",
+      id: "department-maintenance",
+      share: "fibre-workshop",
+      kind: "maintenance",
+      machines: [["Bench drill and grinder", 2]],
+    },
+    {
+      name: "Packing and despatch bay for yarn",
+      id: "packing-despatch",
+      equipment: [["Pallet", 40]],
+      share: "packing-despatch",
+      kind: "despatch",
+      machines: [["Pallet strapper", 1]],
+    },
+  ],
+};

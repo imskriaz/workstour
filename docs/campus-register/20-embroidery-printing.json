@@ -1,0 +1,1057 @@
+{
+  "campus": 20,
+  "slug": "embroidery-printing",
+  "name": "Embroidery and garment printing unit",
+  "size": "four embroidery machines of 20 heads and two print lines (one carousel, one oval); counts per shift (design values unless marked)",
+  "handles": [
+    "garments",
+    "chemicals"
+  ],
+  "sections": [
+    {
+      "id": "panel-receiving",
+      "name": "Panel receiving and counting",
+      "kind": "receiving",
+      "in": "Cut panels by van from garment factories against a challan",
+      "out": "Counted panels to the job card and the inspection",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Panel count tray",
+          "count": 12
+        },
+        {
+          "name": "Challan book station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Receiving clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Counts panels in against the challan"
+        },
+        {
+          "role": "Panel counter",
+          "level": "helper",
+          "count": 2,
+          "does": "Counts and tallies each bundle"
+        }
+      ],
+      "records": [
+        "Panel receipt",
+        "Challan",
+        "Count sheet",
+        "Job card"
+      ]
+    },
+    {
+      "id": "panel-inspection",
+      "name": "Panel inspection",
+      "kind": "inspection",
+      "in": "Counted panels",
+      "out": "Panels passed to print or embroidery, or returned",
+      "machines": [
+        {
+          "name": "Panel inspection frame, lit",
+          "count": 2,
+          "basis": "design",
+          "does": "Lays a cut panel over light to check cut faults, holes and shade"
+        },
+        {
+          "name": "Shade light box (panel)",
+          "count": 1,
+          "basis": "design",
+          "does": "Compares panel shade under standard light"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Panel tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Panel inspection supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the panel acceptance"
+        },
+        {
+          "role": "Panel inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Checks each panel against the buyer's sample"
+        }
+      ],
+      "records": [
+        "Panel inspection report",
+        "Defect marking record"
+      ]
+    },
+    {
+      "id": "design-room",
+      "name": "Design room and digitising",
+      "kind": "design",
+      "in": "Artwork and logos from the buyer",
+      "out": "Stitch files and screen separations",
+      "machines": [
+        {
+          "name": "Digitising workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Converts artwork into a stitch file for the embroidery heads"
+        },
+        {
+          "name": "Artwork CAD workstation",
+          "count": 2,
+          "basis": "design",
+          "does": "Prepares colour separations for screens"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Artwork file cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Digitiser",
+          "level": "technician",
+          "count": 2,
+          "does": "Digitises logos into stitch files"
+        },
+        {
+          "role": "Artwork designer",
+          "level": "officer",
+          "count": 1,
+          "does": "Prepares separations and approves artwork with the buyer"
+        }
+      ],
+      "records": [
+        "Stitch file record",
+        "Artwork approval record",
+        "Screen separation file"
+      ]
+    },
+    {
+      "id": "screen-making-reclaim",
+      "name": "Screen making and reclaim",
+      "kind": "preparation",
+      "in": "Separations and bare screens",
+      "out": "Coated, exposed and reclaimed screens",
+      "machines": [
+        {
+          "name": "Screen coater",
+          "count": 1,
+          "basis": "design",
+          "does": "Coats a bare screen with emulsion evenly"
+        },
+        {
+          "name": "Screen exposure unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Exposes the emulsion through the separation film"
+        },
+        {
+          "name": "Screen washout and reclaim unit, high pressure",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes out exposed screens and reclaims used ones"
+        },
+        {
+          "name": "Screen degreasing and drying cabinet",
+          "count": 1,
+          "basis": "design",
+          "does": "Degreases and dries screens before coating"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Screen rack",
+          "count": 30
+        },
+        {
+          "name": "Chemical spill bund",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Screen room supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns screens and checks the exposure"
+        },
+        {
+          "role": "Screen maker",
+          "level": "technician",
+          "count": 2,
+          "does": "Coats, exposes and checks each screen"
+        },
+        {
+          "role": "Screen reclaim operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the reclaim unit"
+        },
+        {
+          "role": "Screen room helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Moves screens and carries chemicals"
+        }
+      ],
+      "records": [
+        "Screen register",
+        "Emulsion log",
+        "Reclaim log"
+      ]
+    },
+    {
+      "id": "ink-kitchen",
+      "name": "Ink kitchen",
+      "kind": "preparation",
+      "in": "Ink recipes and base colours",
+      "out": "Weighed and mixed inks to the print lines",
+      "machines": [
+        {
+          "name": "Planetary ink mixer",
+          "count": 2,
+          "basis": "design",
+          "does": "Mixes base colour, binder and additives to the recipe"
+        },
+        {
+          "name": "Ink viscosity cup and balance",
+          "count": 2,
+          "basis": "design",
+          "does": "Checks ink viscosity and weight before a run"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Ink stock tank",
+          "count": 8
+        },
+        {
+          "name": "Chemical spill bund",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Ink kitchen supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Approves each ink batch against the recipe"
+        },
+        {
+          "role": "Ink mixer",
+          "level": "operator",
+          "count": 2,
+          "does": "Weighs and mixes inks"
+        },
+        {
+          "role": "Ink helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries drums and cleans tanks"
+        },
+        {
+          "role": "Ink chemist",
+          "level": "officer",
+          "count": 1,
+          "does": "Writes and checks ink recipes"
+        }
+      ],
+      "records": [
+        "Ink formula card",
+        "Batch weigh record",
+        "Viscosity check record"
+      ]
+    },
+    {
+      "id": "chemical-store",
+      "name": "Chemical store for inks, emulsion and solvents",
+      "kind": "store",
+      "in": "Inks, emulsion and solvents on pallets by road",
+      "out": "Chemicals issued to the screen room and the ink kitchen",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Chemical rack, drum",
+          "count": 12
+        },
+        {
+          "name": "Chemical spill bund",
+          "count": 2
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 2
+        },
+        {
+          "name": "Bunded chemical cabinet",
+          "count": 4
+        },
+        {
+          "name": "Safety data sheet folder",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Chemical store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Receives and issues chemicals against a voucher"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves drums and cleans spills"
+        }
+      ],
+      "records": [
+        "Chemical stock register",
+        "Chemical issue voucher",
+        "Safety data sheet register"
+      ]
+    },
+    {
+      "id": "thread-needle-store",
+      "name": "Embroidery thread and needle store",
+      "kind": "store",
+      "in": "Embroidery thread cones and needles from the supplier",
+      "out": "Thread and needles issued to the heads and the sample room",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Embroidery thread cone rack",
+          "count": 20
+        },
+        {
+          "name": "Sewing needle cabinet",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Thread store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Issues thread cones and needles against the job card"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves cones and collects broken needles"
+        }
+      ],
+      "records": [
+        "Thread issue slip",
+        "Needle issue register"
+      ]
+    },
+    {
+      "id": "embroidery",
+      "name": "In-house embroidery",
+      "kind": "production",
+      "in": "Hooped panels from the inspection",
+      "out": "Embroidered panels to the quality table",
+      "machines": [
+        {
+          "name": "Multi-head embroidery machine, 20 heads",
+          "count": 4,
+          "basis": "design",
+          "does": "Embroiders logos and panels from a stitch file (Tajima and Barudan type; maker rating 1,100 to 1,200 rpm, not confirmed)"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Embroidery hoop",
+          "count": 40
+        },
+        {
+          "name": "Hooping jig",
+          "count": 4
+        },
+        {
+          "name": "Thread tree",
+          "count": 4
+        },
+        {
+          "name": "Broken-needle control box",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Embroidery supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Assigns jobs and checks the stitch file"
+        },
+        {
+          "role": "Embroidery operator",
+          "level": "operator",
+          "count": 4,
+          "does": "Runs one head set each and changes colours"
+        },
+        {
+          "role": "Embroidery helper",
+          "level": "helper",
+          "count": 2,
+          "does": "Hoops panels and changes thread"
+        }
+      ],
+      "records": [
+        "Embroidery production card",
+        "Stitch count log",
+        "Thread change log",
+        "Broken-needle log",
+        "Machine stop log"
+      ]
+    },
+    {
+      "id": "embroidery-finishing-devices",
+      "name": "Sequin, cording and laser cutting devices",
+      "kind": "production",
+      "in": "Embroidered panels and appliqué pieces from the embroidery",
+      "out": "Sequinned, corded and laser-cut parts to the quality table",
+      "machines": [
+        {
+          "name": "Sequin attaching device",
+          "count": 2,
+          "basis": "design",
+          "does": "Attaches sequins to a panel in a set pattern"
+        },
+        {
+          "name": "Cording device",
+          "count": 1,
+          "basis": "design",
+          "does": "Feeds and sews a cord onto the panel edge"
+        },
+        {
+          "name": "Laser cutting machine (appliqué and label)",
+          "count": 1,
+          "basis": "design",
+          "does": "Cuts appliqué and label shapes without a die"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sequin feeder tray",
+          "count": 4
+        },
+        {
+          "name": "Cord spool stand",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Embroidery finishing supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs the device run and checks the pattern"
+        },
+        {
+          "role": "Sequin and cording operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Runs the sequin and cording devices"
+        },
+        {
+          "role": "Laser operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Runs the laser cutter from the cut file"
+        },
+        {
+          "role": "Finishing helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Feeds panels and removes cut parts"
+        }
+      ],
+      "records": [
+        "Sequin run record",
+        "Laser cut program record"
+      ]
+    },
+    {
+      "id": "screen-printing",
+      "name": "Screen printing",
+      "kind": "production",
+      "in": "Panels on pallets from the inspection",
+      "out": "Printed, cured panels to the quality table",
+      "machines": [
+        {
+          "name": "Carousel screen printing press, with flash and dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Indexes pallets station to station through print and flash cure"
+        },
+        {
+          "name": "Oval screen printing press, with flash and dryer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints on panels in a fixed oval path and dries them"
+        },
+        {
+          "name": "Flash curing unit",
+          "count": 2,
+          "basis": "design",
+          "does": "Partly cures print before the next colour"
+        },
+        {
+          "name": "Print dryer, tunnel",
+          "count": 1,
+          "basis": "design",
+          "does": "Fully cures print on the panel"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Print pallet",
+          "count": 30
+        },
+        {
+          "name": "Screen on rack",
+          "count": 40
+        }
+      ],
+      "people": [
+        {
+          "role": "Print supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs each print run and the registration"
+        },
+        {
+          "role": "Screen printer",
+          "level": "operator",
+          "count": 4,
+          "does": "Sets screens and runs each press"
+        },
+        {
+          "role": "Print helper",
+          "level": "helper",
+          "count": 4,
+          "does": "Loads pallets and moves panels"
+        }
+      ],
+      "records": [
+        "Print run record",
+        "Registration check",
+        "Curing temperature log"
+      ]
+    },
+    {
+      "id": "heat-transfer-sublimation",
+      "name": "Heat transfer and sublimation",
+      "kind": "production",
+      "in": "Transfer paper and panels",
+      "out": "Pressed transfers to the quality table",
+      "machines": [
+        {
+          "name": "Heat transfer and sublimation press",
+          "count": 2,
+          "basis": "design",
+          "does": "Presses a transfer onto a panel with set time, heat and pressure"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Transfer paper rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Transfer supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Checks each press setting against the transfer card"
+        },
+        {
+          "role": "Heat press operator",
+          "level": "operator",
+          "count": 2,
+          "does": "Loads and presses each transfer"
+        },
+        {
+          "role": "Transfer helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Carries panels and transfers"
+        }
+      ],
+      "records": [
+        "Press setting record (time, heat, pressure)",
+        "Transfer test sheet"
+      ]
+    },
+    {
+      "id": "direct-to-garment",
+      "name": "Direct-to-garment printing",
+      "kind": "production",
+      "in": "Garments from the quality table",
+      "out": "Printed garments to the curing test",
+      "machines": [
+        {
+          "name": "Digital garment printer",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a full colour image straight onto a garment; one model prints 150 to 300 garments an hour (maker figure, not confirmed)"
+        },
+        {
+          "name": "Pretreatment spray unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Sprays pretreatment onto the garment before printing"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Garment rack",
+          "count": 8
+        },
+        {
+          "name": "Pretreatment tank",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Direct-to-garment supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs output and checks the image"
+        },
+        {
+          "role": "Garment printer operator",
+          "level": "operator",
+          "count": 1,
+          "does": "Loads and runs the printer"
+        },
+        {
+          "role": "Print helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Loads garments onto the platen"
+        }
+      ],
+      "records": [
+        "Garment print record",
+        "Pretreatment log"
+      ]
+    },
+    {
+      "id": "curing-test",
+      "name": "Curing and fastness test",
+      "kind": "laboratory",
+      "in": "Printed samples and panels",
+      "out": "Test report that releases or holds the batch",
+      "machines": [
+        {
+          "name": "Print curing test oven",
+          "count": 1,
+          "basis": "design",
+          "does": "Cures sample prints at set time and temperature"
+        },
+        {
+          "name": "Wash fastness tester",
+          "count": 1,
+          "basis": "design",
+          "does": "Washes sample prints to test fastness"
+        },
+        {
+          "name": "Crock meter (rubbing fastness)",
+          "count": 1,
+          "basis": "design",
+          "does": "Rubs a print to test colour transfer"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample tray",
+          "count": 10
+        }
+      ],
+      "people": [
+        {
+          "role": "Print lab in-charge",
+          "level": "officer",
+          "count": 1,
+          "does": "Approves the curing test result"
+        },
+        {
+          "role": "Print lab technician",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the curing and fastness tests"
+        }
+      ],
+      "records": [
+        "Curing test report",
+        "Wash fastness report"
+      ]
+    },
+    {
+      "id": "print-quality",
+      "name": "Print and embroidery quality",
+      "kind": "quality",
+      "in": "Printed and embroidered panels and garments",
+      "out": "Passed panels, or misprints rejected",
+      "machines": [
+        {
+          "name": "Metal detector (conveyor)",
+          "count": 1,
+          "basis": "design",
+          "does": "Detects needles in printed garments before release"
+        },
+        {
+          "name": "Spot gun booth",
+          "count": 1,
+          "basis": "design",
+          "does": "Removes ink and stains with a spot gun in an enclosed booth"
+        },
+        {
+          "name": "Steam press table",
+          "count": 2,
+          "basis": "design",
+          "does": "Presses and folds printed panels before counting"
+        },
+        {
+          "name": "Steam boiler, mini",
+          "count": 1,
+          "basis": "design",
+          "does": "Supplies steam to the press tables"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Inspection table",
+          "count": 4
+        },
+        {
+          "name": "Misprint reject bin",
+          "count": 4
+        },
+        {
+          "name": "Piece counter",
+          "count": 2
+        },
+        {
+          "name": "Folding table",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Quality supervisor",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Sets the misprint limits"
+        },
+        {
+          "role": "Print quality inspector",
+          "level": "quality",
+          "count": 4,
+          "does": "Checks each panel for misprint, register and stitch faults"
+        },
+        {
+          "role": "Print quality auditor",
+          "level": "quality",
+          "count": 1,
+          "does": "Audits the misprint limits and the reject record"
+        }
+      ],
+      "records": [
+        "Print inspection report",
+        "Misprint reject record",
+        "Counted return note"
+      ]
+    },
+    {
+      "id": "send-out-return",
+      "name": "Panel send-out and return",
+      "kind": "despatch",
+      "in": "Counted panels back to the garment factory",
+      "out": "Counted panels on a van",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Van loading cage",
+          "count": 2
+        },
+        {
+          "name": "Panel count tray",
+          "count": 12
+        }
+      ],
+      "people": [
+        {
+          "role": "Despatch clerk",
+          "level": "store",
+          "count": 1,
+          "does": "Counts panels out against the challan"
+        },
+        {
+          "role": "Loader",
+          "level": "helper",
+          "count": 2,
+          "does": "Loads panels onto the van"
+        }
+      ],
+      "records": [
+        "Return challan",
+        "Panel count sheet"
+      ]
+    },
+    {
+      "id": "finished-panel-store",
+      "name": "Finished panel store",
+      "kind": "store",
+      "in": "Passed panels awaiting despatch",
+      "out": "Panels on racks to despatch",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Finished panel rack",
+          "count": 20
+        }
+      ],
+      "people": [
+        {
+          "role": "Finished panel store keeper",
+          "level": "store",
+          "count": 1,
+          "does": "Keeps panels by order and lot"
+        },
+        {
+          "role": "Store helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Moves panels"
+        }
+      ],
+      "records": [
+        "Finished panel stock ledger",
+        "Bin card"
+      ]
+    },
+    {
+      "id": "embroidery-printing-maintenance",
+      "name": "Embroidery and print maintenance",
+      "kind": "maintenance",
+      "in": "Machines reported with a fault",
+      "out": "Machines back in service",
+      "machines": [
+        {
+          "name": "Embroidery head service bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs embroidery heads, hooks and tension"
+        },
+        {
+          "name": "Screen press service bench",
+          "count": 1,
+          "basis": "design",
+          "does": "Repairs the press, the carousel indexing and the dryer"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Spare parts cabinet",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Embroidery mechanic",
+          "level": "technician",
+          "count": 2,
+          "does": "Repairs embroidery heads"
+        },
+        {
+          "role": "Print press mechanic",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs presses and dryers"
+        },
+        {
+          "role": "Mechanic helper",
+          "level": "helper",
+          "count": 1,
+          "does": "Fetches parts"
+        },
+        {
+          "role": "Electrician",
+          "level": "technician",
+          "count": 1,
+          "does": "Repairs drives, heaters and panels on the embroidery and print lines"
+        }
+      ],
+      "records": [
+        "Machine breakdown log",
+        "Preventive maintenance schedule",
+        "Needle change log"
+      ]
+    },
+    {
+      "id": "screen-reclaim-effluent",
+      "name": "Screen reclaim effluent",
+      "kind": "effluent",
+      "in": "Reclaim and washout water from the screen room",
+      "out": "Treated water to discharge, sludge to the drying bed",
+      "machines": [
+        {
+          "name": "Screen reclaim effluent treatment unit",
+          "count": 1,
+          "basis": "design",
+          "does": "Settles and neutralises ink and emulsion effluent"
+        },
+        {
+          "name": "Effluent pH meter",
+          "count": 1,
+          "basis": "design",
+          "does": "Reads pH at discharge"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Effluent holding tank",
+          "count": 1
+        },
+        {
+          "name": "Sludge drying bed",
+          "count": 1
+        },
+        {
+          "name": "Eye-wash station",
+          "count": 1
+        }
+      ],
+      "people": [
+        {
+          "role": "Effluent in-charge",
+          "level": "officer",
+          "count": 1,
+          "does": "Signs the discharge log"
+        },
+        {
+          "role": "Effluent operator",
+          "level": "technician",
+          "count": 1,
+          "does": "Runs the treatment unit"
+        }
+      ],
+      "records": [
+        "Effluent discharge log",
+        "Sludge disposal record"
+      ]
+    },
+    {
+      "id": "sample-room",
+      "name": "Print sample room",
+      "kind": "sample",
+      "in": "Approved artwork and garment",
+      "out": "Strike-offs and samples for approval",
+      "machines": [
+        {
+          "name": "Print strike-off table",
+          "count": 1,
+          "basis": "design",
+          "does": "Prints a single strike-off to check colour and registration"
+        },
+        {
+          "name": "Heat press, sample",
+          "count": 1,
+          "basis": "design",
+          "does": "Presses sample transfers"
+        },
+        {
+          "name": "Sample embroidery machine, single head",
+          "count": 1,
+          "basis": "design",
+          "does": "Embroiders sample logos"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Sample rack",
+          "count": 4
+        }
+      ],
+      "people": [
+        {
+          "role": "Sample master",
+          "level": "supervisor",
+          "count": 1,
+          "does": "Signs each sample"
+        },
+        {
+          "role": "Sample printer",
+          "level": "operator",
+          "count": 2,
+          "does": "Makes strike-offs and samples"
+        }
+      ],
+      "records": [
+        "Strike-off sheet",
+        "Sample approval card"
+      ]
+    },
+    {
+      "id": "order-planning",
+      "name": "Order planning and job cards",
+      "kind": "planning",
+      "in": "Garment factory orders and panel counts",
+      "out": "Job cards and daily plan",
+      "machines": [],
+      "equipment": [
+        {
+          "name": "Job card board",
+          "count": 1
+        },
+        {
+          "name": "Order file",
+          "count": 2
+        }
+      ],
+      "people": [
+        {
+          "role": "Unit manager",
+          "level": "manager",
+          "count": 1,
+          "does": "Runs the unit and signs customer approvals"
+        },
+        {
+          "role": "Production planner",
+          "level": "officer",
+          "count": 1,
+          "does": "Plans jobs across the heads and presses"
+        },
+        {
+          "role": "Merchandiser",
+          "level": "officer",
+          "count": 1,
+          "does": "Holds each order and its approvals"
+        }
+      ],
+      "records": [
+        "Job card",
+        "Order sheet",
+        "Buyer approval"
+      ]
+    }
+  ]
+}

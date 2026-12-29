@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102f3c" />
+    <meta
+      name="description"
+      content="Live delivery status for the Works Tour project, sourced from its project records."
+    />
+    <meta name="robots" content="noindex" />
+    <title>Works Tour — Project status</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/status.css" />
+    <link rel="stylesheet" href="/src/status-overview.css" />
+    <link rel="stylesheet" href="/src/info-blocks.css" />
+  </head>
+  <body>
+    <main class="shell" id="status-app" aria-label="Project status">
+      <div class="sr-only">
+        <span id="source-state">Loading status…</span>
+        <span>Record version <code id="source-revision">—</code></span>
+      </div>
+      <div class="board-bar">
+        <div class="tabs" role="tablist" aria-label="Tracking views">
+          <button
+            class="tab is-active"
+            id="tab-overview"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-overview"
+            type="button"
+            data-view="overview"
+          >
+            Status
+          </button>
+          <button
+            class="tab"
+            id="tab-tasks"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-tasks"
+            type="button"
+            tabindex="-1"
+            data-view="tasks"
+          >
+            Tasks
+          </button>
+          <button
+            class="tab"
+            id="tab-campuses"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-campuses"
+            type="button"
+            tabindex="-1"
+            data-view="campuses"
+          >
+            Campuses
+          </button>
+        </div>
+        <div class="bar-actions">
+          <button
+            id="filter-toggle"
+            type="button"
+            popovertarget="task-filters"
+            aria-controls="task-filters"
+            hidden
+          >
+            Filters
+          </button>
+          <button
+            id="latest-progress"
+            type="button"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <span class="latest-dot" aria-hidden="true"></span>
+            <span class="sr-only">Latest progress: </span>
+            <span class="latest-short" aria-hidden="true">Latest</span>
+            <span class="latest-text"
+              ><strong id="latest-progress-title"></strong
+              ><span id="latest-progress-result"></span
+            ></span>
+          </button>
+        </div>
+      </div>
+      <div class="notice sr-only" id="status-notice" role="status"></div>
+
+      <section
+        class="view"
+        id="view-overview"
+        role="tabpanel"
+        aria-labelledby="tab-overview"
+      >
+        <div id="overview-root">
+          <p class="empty-state">Loading live app status…</p>
+        </div>
+      </section>
+      <section
+        class="view"
+        id="view-campuses"
+        role="tabpanel"
+        aria-labelledby="tab-campuses"
+        hidden
+      >
+        <div id="campus-board-root">
+          <p class="empty-state">Loading campus inventory…</p>
+        </div>
+      </section>
+      <section
+        class="view"
+        id="view-tasks"
+        role="tabpanel"
+        aria-labelledby="tab-tasks"
+        hidden
+      >
+        <div class="filters" id="task-filters" popover="auto">
+          <label class="search-field">
+            <span class="sr-only">Search tasks</span>
+            <input
+              id="task-search"
+              type="search"
+              autofocus
+              placeholder="Search by ID or keyword"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span class="sr-only">Board view</span>
+            <select id="task-type">
+              <option value="plan" selected>Project tasks</option>
+              <option value="current">Current owner requests</option>
+              <option value="archive">Archived owner requests</option>
+              <option value="requests">All owner requests</option>
+              <option value="all">All work</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Task status</span>
+            <select id="task-filter">
+              <option value="all">All statuses</option>
+              <option value="plan">Plan</option>
+              <option value="running">Running</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+          <button
+            id="filter-clear"
+            class="detail-button filter-clear"
+            type="button"
+            hidden
+          >
+            Clear filters
+          </button>
+        </div>
+        <div class="sr-only">
+          <h2 id="task-heading">Project tasks</h2>
+          <span class="result-count" id="task-count" role="status"></span>
+        </div>
+        <div class="kanban" id="task-board">
+          <p class="empty-state">Loading the task board…</p>
+        </div>
+      </section>
+    </main>
+    <noscript>
+      <p class="notice shell">
+        Enable JavaScript to load the current project status.
+      </p>
+    </noscript>
+    <footer class="shell park-version">
+      <span data-release-version>Works Tour v{{releaseVersion}}</span>
+    </footer>
+    <script type="module" src="/src/status.js"></script>
+  </body>
+</html>

@@ -1,0 +1,603 @@
+import { cuttingFitOut } from "./cutting-fit-out.js";
+
+export default {
+  slug: "knit-composite",
+  name: "Knit composite",
+  campus: 8,
+  size: "1.2 tonnes of fabric a day, about 4,500 garments a day on four sewing lines of about 43 machines and 33 operators each; counts per shift (design values unless marked)",
+  shares: {
+    "finished-goods": {
+      name: "Finished goods warehouse and loading bay",
+      basis:
+        "Design value until compared with a Bangladesh site plan: cartons are stacked in the finished goods warehouse beside the carton store, and despatch is the loading end of the finished goods godown, not a building of its own: goods leave from the dock where they are stored.",
+      gather: true,
+    },
+    "grey-inspection": {
+      name: "Grey fabric inspection and batching",
+      basis:
+        "Design value until compared with a Bangladesh site plan: grey fabric is inspected and batched for the dye house in one room.",
+    },
+    "dye-house": {
+      name: "Knit dyeing and finishing shed",
+      basis:
+        "Design value until compared with a Bangladesh site plan: a knit dye house runs scouring, dyeing, dewatering, slitting, stenter, compaction and raising in one shed.",
+    },
+  },
+  sections: [
+    {
+      name: "Yarn receiving and inspection",
+      id: "yarn-receiving",
+      equipment: [
+        ["Pallet truck", 4],
+        ["Sampling bench", 2],
+      ],
+      kind: "receiving",
+    },
+    {
+      name: "Yarn testing",
+      id: "yarn-testing",
+      equipment: [["Lot sample bin", 4]],
+      kind: "laboratory",
+      machines: [
+        ["Yarn count balance (wrap reel)", 1],
+        ["Yarn strength tester (tensile)", 1],
+        ["Yarn twist tester", 1],
+        ["Yarn evenness tester", 1],
+        ["Conditioning cabinet", 1],
+      ],
+    },
+    {
+      name: "Yarn store and cone issue",
+      id: "yarn-store",
+      equipment: [
+        ["Yarn rack, cone and cheese", 20],
+        ["Cone trolley", 6],
+        ["Yarn lot bin", 12],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Yarn winding for knitting",
+      id: "yarn-winding",
+      equipment: [
+        ["Yarn cone rack", 12],
+        ["Cone trolley", 8],
+      ],
+      kind: "preparation",
+      machines: [
+        ["Cone winder, electronic with yarn clearer", 6],
+        ["Hank winder (swift)", 2],
+      ],
+    },
+    {
+      name: "Knitting floor",
+      id: "knitting",
+      equipment: [
+        ["Cone creel and tension unit", 13],
+        ["Fabric roll doffing trolley", 13],
+      ],
+      kind: "production",
+      machines: [
+        ["Single jersey circular knitting machine", 8],
+        ["Rib circular knitting machine", 2],
+        ["Fleece circular knitting machine", 3],
+        ["Jacquard circular knitting machine", 2],
+        ["Interlock circular knitting machine", 2],
+        ["Flat knitting machine, collar and cuff", 3],
+      ],
+    },
+    {
+      name: "Needle and sinker store",
+      id: "needle-sinker-store",
+      equipment: [
+        ["Needle and sinker cabinet", 6],
+        ["Broken-needle control box", 2],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Knitting quality control",
+      id: "knit-quality",
+      equipment: [["Knit inspection table with light", 4]],
+      kind: "quality",
+    },
+    {
+      name: "Knitting machine maintenance",
+      id: "knit-maintenance",
+      equipment: [["Spare parts cabinet", 6]],
+      kind: "maintenance",
+      machines: [
+        ["Needle cleaning machine", 1],
+        ["Knitting machine service bench", 1],
+      ],
+    },
+    {
+      name: "Grey fabric inspection",
+      id: "grey-inspection",
+      equipment: [
+        ["Roll trolley", 8],
+        ["Four-point marking station", 2],
+      ],
+      share: "grey-inspection",
+      kind: "inspection",
+      machines: [
+        ["Fabric inspection machine, grey", 2],
+        ["Fabric weight (GSM) cutter and balance", 1],
+      ],
+    },
+    {
+      name: "Grey store and batching",
+      id: "grey-store-batching",
+      equipment: [
+        ["A-frame rack", 12],
+        ["Roll trolley", 8],
+        ["Batch card box", 1],
+      ],
+      share: "grey-inspection",
+      kind: "store",
+      machines: [["Batch stitching machine", 2]],
+    },
+    {
+      name: "Knit pre-treatment: scouring and bleaching",
+      id: "knit-pretreatment",
+      equipment: [["Pre-treatment chemical tank", 2]],
+      share: "dye-house",
+      kind: "preparation",
+      machines: [["Jet pre-treatment machine, scour and bleach", 2]],
+    },
+    {
+      name: "Fabric turning and loading",
+      id: "fabric-turning",
+      equipment: [["Batch trolley", 16]],
+      share: "dye-house",
+      kind: "preparation",
+      machines: [["Fabric turning and sewing unit (rope loader)", 2]],
+    },
+    {
+      name: "Knit dyeing",
+      id: "dyeing",
+      equipment: [
+        ["Dye liquor tank", 5],
+        ["Dye batch trolley", 10],
+      ],
+      share: "dye-house",
+      kind: "production",
+      machines: [
+        ["Jet dyeing machine, 120 kg chamber", 2],
+        ["Jet dyeing machine, 450 kg chamber", 2],
+        ["Soft-flow dyeing machine, 1,000 kg chamber", 1],
+      ],
+    },
+    {
+      name: "Dewatering and slitting",
+      id: "dewatering-slitting",
+      equipment: [["Wet batch trolley", 8]],
+      share: "dye-house",
+      kind: "finishing",
+      machines: [
+        ["Fabric squeezer", 1],
+        ["Hydro-extractor", 1],
+        ["Tubular slitting machine", 2],
+      ],
+    },
+    {
+      name: "Relax drying and stenter",
+      id: "drying-stenter",
+      equipment: [["A-frame rack", 10]],
+      share: "dye-house",
+      kind: "finishing",
+      machines: [
+        ["Relax dryer", 1],
+        ["Stenter for knit fabric", 1],
+      ],
+    },
+    {
+      name: "Compaction",
+      id: "compaction",
+      equipment: [["A-frame rack", 6]],
+      share: "dye-house",
+      kind: "finishing",
+      machines: [
+        ["Open-width compactor (Santex type)", 2],
+        ["Tubular compactor (Ferraro type)", 1],
+      ],
+    },
+    {
+      name: "Raising, brushing and sueding",
+      id: "raising-sueding",
+      equipment: [["A-frame rack", 4]],
+      share: "dye-house",
+      kind: "finishing",
+      machines: [
+        ["Fleece raising and brushing machine", 1],
+        ["Sueding machine", 1],
+      ],
+    },
+    {
+      name: "All-over print",
+      id: "all-over-print",
+      equipment: [
+        ["Print paste kitchen tank", 2],
+        ["Screen rack", 12],
+      ],
+      kind: "production",
+      machines: [
+        ["Rotary screen printer, all-over", 1],
+        ["Flat-bed screen table", 1],
+        ["Print curing oven", 1],
+      ],
+    },
+    {
+      name: "Colour kitchen",
+      id: "colour-kitchen",
+      equipment: [
+        ["Stock solution tank", 6],
+        ["Chemical spill bund", 2],
+      ],
+      kind: "preparation",
+      machines: [
+        ["Automatic dosing unit", 2],
+        ["Precision balance", 2],
+      ],
+    },
+    {
+      name: "Chemical store",
+      id: "chemical-store",
+      equipment: [
+        ["Chemical rack, drum", 12],
+        ["Chemical spill bund", 2],
+        ["Bunded chemical cabinet", 4],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Lab-dip and shade matching",
+      id: "lab-dip",
+      kind: "laboratory",
+      machines: [
+        ["Lab-dip sample dyeing machine", 2],
+        ["Spectrophotometer", 1],
+        ["Light booth, daylight", 1],
+        ["Laboratory padder", 1],
+        ["Colour fastness tester (rubbing and washing)", 1],
+        ["Analytical balance", 1],
+      ],
+    },
+    {
+      name: "Dye effluent treatment",
+      id: "dye-effluent",
+      equipment: [["Effluent equalisation tank", 2]],
+      kind: "effluent",
+      machines: [
+        ["Effluent treatment plant, biological and chemical", 1],
+        ["Sludge filter press", 1],
+        ["Effluent pH and flow meter", 2],
+      ],
+    },
+    {
+      name: "Dye house maintenance",
+      id: "dye-maintenance",
+      equipment: [["Spare parts bin", 20]],
+      kind: "maintenance",
+      machines: [["Pump and valve repair bench", 1]],
+    },
+    {
+      name: "Finished fabric store",
+      id: "finished-fabric-store",
+      equipment: [
+        ["Finished fabric rack", 24],
+        ["Fabric trolley", 8],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Finished fabric inspection",
+      id: "finished-fabric-inspection",
+      equipment: [["Roll tag printer", 1]],
+      kind: "inspection",
+      machines: [
+        ["Fabric inspection machine, finished", 2],
+        ["Shade light box, fabric", 2],
+        ["Shrinkage test machine (wash and dry)", 1],
+      ],
+    },
+    {
+      name: "Fabric relaxation",
+      id: "fabric-relaxation",
+      equipment: [["Relaxing roll rack", 6]],
+      kind: "preparation",
+      machines: [["Fabric relaxation conveyor", 2]],
+    },
+    {
+      name: "Spreading",
+      id: "spreading",
+      equipment: [
+        ["Spreading trolley", 6],
+        ["Cloth roll stand", 4],
+      ],
+      kind: "preparation",
+      machines: [
+        ["Automatic fabric spreader", 1],
+        ["Manual spreading table, 2 m wide", 2],
+      ],
+    },
+    {
+      name: "Cutting",
+      id: "cutting",
+      fitOut: cuttingFitOut,
+      equipment: [["Cutting table, about 2 m wide", 4]],
+      kind: "production",
+      machines: [
+        ["Automatic CNC cutter (Lectra Vector iX type)", 1],
+        ["Band knife cutter", 1],
+        ["Straight knife cutter", 2],
+        ["Die cutting press", 1],
+        ["Hand-held end cutter", 4],
+        ["Knife sharpener", 1],
+      ],
+    },
+    {
+      name: "Fusing of collars and cuffs",
+      id: "fusing",
+      kind: "production",
+      machines: [
+        ["Straight linear fusing press, 600 mm (Hashima HP-600LF type)", 1],
+      ],
+    },
+    {
+      name: "Numbering and stickering",
+      id: "numbering-stickering",
+      equipment: [["Numbering table", 2]],
+      kind: "production",
+      machines: [
+        ["Bundle numbering machine", 2],
+        ["Sticker printer", 1],
+      ],
+    },
+    {
+      name: "Bundling",
+      id: "bundling",
+      equipment: [
+        ["Bundle trolley", 16],
+        ["Bundle tag gun", 4],
+      ],
+      kind: "production",
+      machines: [
+        ["Bundle tying machine", 1],
+        ["Bundle ticket printer", 1],
+      ],
+    },
+    {
+      name: "Cut-panel inspection and replacement",
+      id: "cut-panel-inspection",
+      kind: "inspection",
+      machines: [
+        ["Cut panel inspection table with light", 2],
+        ["Panel replacement bench", 1],
+      ],
+    },
+    {
+      name: "Cut panel store",
+      id: "cut-panel-store",
+      equipment: [
+        ["Cut panel rack", 16],
+        ["Bundle trolley", 6],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Trims and accessories store",
+      id: "trims-store",
+      equipment: [
+        ["Trims rack", 20],
+        ["Trims inspection table", 2],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Embroidery and print send-out",
+      id: "embroidery-send-out",
+      equipment: [["Van loading cage", 2]],
+      kind: "despatch",
+    },
+    {
+      name: "Embroidery and print return",
+      id: "embroidery-return",
+      equipment: [["Return inspection table", 2]],
+      kind: "receiving",
+    },
+    {
+      name: "In-house embroidery",
+      id: "in-house-embroidery",
+      equipment: [["Hooping station", 1]],
+      kind: "production",
+      machines: [["Multi-head embroidery machine, 12 heads", 1]],
+    },
+    {
+      name: "Sewing lines (four lines of knit garments)",
+      id: "sewing-lines",
+      equipment: [
+        ["Sewing centre table", 4],
+        ["Thread stand", 164],
+        ["Line trolley", 16],
+      ],
+      kind: "production",
+      machines: [
+        ["Single-needle lockstitch machine", 80],
+        ["Overlock, 3-thread", 8],
+        ["Overlock, 4-thread", 12],
+        ["Overlock, 5-thread", 8],
+        ["Flatlock machine, 3-thread", 12],
+        ["Chain stitch (coverstitch) machine", 8],
+        ["Kansai special machine", 4],
+        ["Buttonhole machine", 4],
+        ["Button sewing machine", 4],
+        ["Bartack machine", 4],
+        ["Snap fastener press", 4],
+        ["Pocket setting machine", 4],
+        ["Hemming machine (folder)", 4],
+        ["Feed-off-the-arm machine", 4],
+        ["Waistband attaching machine", 4],
+        ["Steam iron press", 8],
+      ],
+    },
+    {
+      name: "Sewing needle store",
+      id: "sewing-needle-store",
+      equipment: [
+        ["Sewing needle cabinet", 4],
+        ["Broken-needle control box", 2],
+      ],
+      kind: "store",
+    },
+    {
+      name: "Sewing mechanics",
+      id: "sewing-mechanics",
+      kind: "maintenance",
+      machines: [
+        ["Sewing machine repair bench", 2],
+        ["Test stitch station", 2],
+      ],
+    },
+    {
+      name: "Inline and end-line quality",
+      id: "inline-end-line-quality",
+      equipment: [
+        ["Inline inspection table", 4],
+        ["End-line inspection table", 4],
+        ["Measurement table", 2],
+      ],
+      kind: "quality",
+    },
+    {
+      name: "Thread trimming, sucking and spotting",
+      id: "finishing-trimming-spotting",
+      equipment: [
+        ["Garment trolley", 12],
+        ["Spot chemical cabinet", 1],
+      ],
+      kind: "finishing",
+      machines: [
+        ["Thread sucking machine", 2],
+        ["Spot gun booth", 2],
+      ],
+    },
+    {
+      name: "Ironing and form finishing",
+      id: "finishing-pressing-forms",
+      equipment: [["Hanger rail", 12]],
+      kind: "finishing",
+      machines: [
+        ["Ironing table with vacuum and boiler", 4],
+        ["Mini steam boiler for iron tables", 2],
+        ["Form finisher", 4],
+      ],
+    },
+    {
+      name: "Metal detection, folding and poly-bagging",
+      id: "finishing-detection-folding",
+      equipment: [["Reject bin", 2]],
+      kind: "finishing",
+      machines: [
+        ["Metal detector (conveyor)", 2],
+        ["Folding table", 2],
+        ["Poly-bagging table with sealer", 2],
+      ],
+    },
+    {
+      name: "Measurement and quality table",
+      id: "measurement-quality",
+      equipment: [
+        ["Measurement table with scale", 2],
+        ["Garment quality table", 4],
+      ],
+      kind: "quality",
+    },
+    {
+      name: "Hang-tagging and assortment",
+      id: "hang-tag-assortment",
+      equipment: [["Assortment table", 4]],
+      kind: "finishing",
+      machines: [["Hang-tag attaching station", 4]],
+    },
+    {
+      name: "Packing and carton erecting",
+      id: "packing-cartons",
+      equipment: [["Packing table", 8]],
+      kind: "finishing",
+      machines: [
+        ["Carton erector", 2],
+        ["Carton sealer", 2],
+        ["Carton weighing scale", 2],
+        ["Strapping machine", 1],
+        ["Barcode scanner station", 2],
+      ],
+    },
+    {
+      name: "Carton store",
+      id: "carton-store",
+      equipment: [["Flat carton stack", 12]],
+      share: "finished-goods",
+      kind: "store",
+    },
+    {
+      name: "Finished goods warehouse",
+      id: "finished-goods-warehouse",
+      equipment: [
+        ["Pallet rack", 40],
+        ["Pallet truck", 4],
+      ],
+      share: "finished-goods",
+      kind: "store",
+    },
+    {
+      name: "Final inspection room",
+      id: "final-inspection",
+      equipment: [
+        ["Final inspection table with light", 4],
+        ["Shade light box (garment)", 2],
+      ],
+      kind: "quality",
+    },
+    {
+      name: "Loading bay",
+      id: "loading-bay",
+      equipment: [["Van lashing kit", 2]],
+      share: "finished-goods",
+      kind: "despatch",
+    },
+    {
+      name: "Merchandising",
+      id: "merchandising",
+      kind: "planning",
+    },
+    {
+      name: "Production planning",
+      id: "production-planning",
+      kind: "planning",
+    },
+    {
+      name: "Industrial engineering and work study",
+      id: "industrial-engineering",
+      kind: "planning",
+    },
+    {
+      name: "Sample room",
+      id: "sample-room",
+      equipment: [
+        ["Sample cutting table", 1],
+        ["Pattern storage cabinet", 2],
+      ],
+      kind: "sample",
+      machines: [
+        ["Sample flat-knitting machine", 1],
+        ["Sample single-jersey knitting machine", 1],
+        ["Sample lockstitch machine", 4],
+        ["Sample overlock machine", 2],
+        ["Pattern plotter (A0)", 1],
+        ["CAD pattern workstation", 2],
+        ["Marker-making CAD station", 1],
+      ],
+    },
+  ],
+};

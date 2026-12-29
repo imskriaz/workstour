@@ -1,0 +1,15 @@
+{
+  "source": "https://www.alkhairdyeing.com/factory/stenter-grey-fabric.mp4",
+  "duration": 1.87,
+  "frames": [
+    0.09350000000000001,
+    0.37400000000000005,
+    0.6545,
+    0.935,
+    1.2155,
+    1.4586000000000001,
+    1.6456000000000002,
+    1.8139
+  ],
+  "decoder": "ffmpeg"
+}
