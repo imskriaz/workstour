@@ -20,6 +20,13 @@ const AXIS_M3067_P = {
     "https://www.axis.com/dam/public/dc/16/23/datasheet-axis-m3067-p-network-camera-en-US-443287.pdf#page=3",
 };
 
+const RFL_COAT_HANGER = {
+  model:
+    "RFL 42 cm polypropylene coat hanger, Bangladesh. Individual frame 415 × 220 × 10 mm.",
+  citation:
+    "https://www.rokomari.com/product/318198/rfl-coat-hanger-42cm-6-pcs-set-sm-881110",
+};
+
 const ITEMS = [
   [
     "cctv-camera",
@@ -76,6 +83,7 @@ const ITEMS = [
     "hanger-bundle",
     [0.43, 0.13, 0.24],
     "Showroom staff take hangers from the stack to put approved samples on the rail. Spares return to the storage bay.",
+    { basis: RFL_COAT_HANGER },
   ],
   [
     "visitor-badge-holder",

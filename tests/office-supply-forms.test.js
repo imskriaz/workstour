@@ -18,3 +18,10 @@ test("Buying Office CCTV uses the cited fixed-dome envelope", () => {
   assert.ok(size.z <= 0.101 + 1e-8);
   assert.ok(size.y >= 0.049 * 0.6);
 });
+
+test("sample hanger names a Bangladesh reference while keeping its bundle envelope", () => {
+  const kind = objectKinds.get("sample-hanger");
+  assert.match(kind.basis.model, /RFL 42 cm polypropylene/);
+  assert.match(kind.basis.citation, /rokomari\.com/);
+  assert.deepEqual(kind.size, [0.43, 0.13, 0.24]);
+});
