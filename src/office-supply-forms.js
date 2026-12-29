@@ -37,6 +37,37 @@ export const officeSupplyForms = {
       "glazing",
     );
   },
+  "order-file-folder-box"({ size: [w, h, d] }, put) {
+    const box = "#435b5f";
+    const folderColours = ["#d8c394", "#b8c7b1", "#c4a884", "#a9b9c4"];
+    put("box", 0, h * 0.06, 0, w, h * 0.12, d, box);
+    for (const x of [-w * 0.46, w * 0.46])
+      put("box", x, h * 0.5, 0, w * 0.08, h * 0.88, d * 0.96, box);
+    put("box", 0, h * 0.94, 0, w, h * 0.08, d, box);
+    for (let i = 0; i < 6; i++) {
+      const z = d * (i - 2.5) * 0.13;
+      put(
+        "box",
+        0,
+        h * 0.5,
+        z,
+        w * 0.78,
+        h * 0.72,
+        d * 0.1,
+        folderColours[i % folderColours.length],
+      );
+      put(
+        "box",
+        -w * 0.34,
+        h * 0.82,
+        z,
+        w * 0.1,
+        h * 0.08,
+        d * 0.11,
+        "#6c7880",
+      );
+    }
+  },
   extinguisher: visitorObject("extinguisher"),
   "water-dispenser": visitorObject("water-dispenser"),
   "first-aid": visitorObject("first-aid"),

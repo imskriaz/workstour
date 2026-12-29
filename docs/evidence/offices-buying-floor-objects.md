@@ -29,7 +29,7 @@ The 174 new selectable props provide 106 statuses, covering 78 record groups, 27
 | Showroom | Range presentation record | 0.27 × 0.05 × 0.32 | Dedicated range binder form; envelope remains design | 1 / 1 | Binder construction, range-card tabs and review placement |
 | Showroom | Visitor badge holder | 0.20 × 0.075 × 0.22 | Design | 1 tray / 20 sleeves | Sleeve storage and return practice |
 | Merchandising | Time-and-action board and production calendar wall chart | 0.90 × 0.64 × 0.025 each | Design | 4 boards and 2 charts / 4 and 2 | Calendar fields, review cadence and display size |
-| Merchandising | Order file folder | 0.30 × 0.24 × 0.38 | Design | 6 boxes / 120 folders | Folder and box format, capacity and filing position |
+| Merchandising | Order file folder | 0.30 × 0.24 × 0.38 | Dedicated folder box form; envelope remains design | 6 boxes / 120 folders | Folder and box format, capacity and filing position |
 | Costing and sourcing | Price list binder | 0.27 × 0.05 × 0.32 | Design | 4 / 4 | Binder size and quote revision control |
 | Fabric and trims sourcing | Fabric swatch book | 0.29 × 0.16 × 0.31 | Design | 4 packs / 40 books | Swatch card folding, binding and allocation by fabric |
 | Fabric and trims sourcing | Trim card, buttons and zips | 0.28 × 0.14 × 0.30 | Design | 4 packs / 200 cards | Card size, trim attachment and packing density |
@@ -66,3 +66,7 @@ All 38 tests passed across the ten requested files, one file at a time with `--t
 Browser input and render-tier inspection, publication and physical comparisons remain open. The next comparison is a measured Bangladesh buying-office plan and photographs of working desks, sample stock, review points and backstage support spaces, together with anonymised examples of actual forms.
 
 The dedicated E245 audit passed in Chrome 159 on Windows. Mouse and direct-touch runs each walked to C23F2E245, opened its range-presentation record card, and repeated the read by keyboard. Reports are `test-results/floor-objects-C23F2-C23F2E245.json` and `test-results/floor-objects-C23F2-C23F2E245-touch.json`, with screenshots at the audit desktop and touch tiers. This is software interaction and render evidence only. Binder construction, dimensions, tab arrangement, placement and the Bangladesh review practice remain design or open physical comparisons.
+
+The six order-file-folder installations E256 through E261 now use a dedicated folder-box form with six visible folder spines inside the registered 0.30 × 0.24 × 0.38 m envelope. Their `lot(20)` quantity and table placement remain unchanged. This is a software and design comparison. The Bangladesh filing-box format, folder capacity and actual table arrangement still need measured photographs and a plan.
+
+The E256 and E257 audits passed in Chrome 159 on Windows. Mouse and direct-touch runs each reached and read one order-file-folder box, then repeated the read by keyboard. The four reports are `test-results/floor-objects-C23F2-C23F2E256.json`, `floor-objects-C23F2-C23F2E256-touch.json`, `floor-objects-C23F2-C23F2E257.json` and `floor-objects-C23F2-C23F2E257-touch.json`. This confirms software selection, routing and rendering at the audit tiers. It does not establish the physical box format, folder capacity or table arrangement.

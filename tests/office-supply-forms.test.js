@@ -46,3 +46,12 @@ test("range presentation binder emits four range-card cues inside its envelope",
   assert.equal(parts.filter((part) => part[0] === "cyl").length, 3);
   assert.ok(parts.every((part) => Math.abs(part[2]) <= 0.05));
 });
+
+test("order file folder has its own box form while keeping six twenty-folder packs", () => {
+  const kind = objectKinds.get("order-file-folder");
+  assert.equal(kind.form, "order-file-folder-box");
+  assert.deepEqual(kind.size, [0.3, 0.24, 0.38]);
+  const parts = [];
+  objectForms[kind.form](kind, (...part) => parts.push(part));
+  assert.equal(parts.filter((part) => part[0] === "box").length, 16);
+});

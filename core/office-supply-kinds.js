@@ -4,6 +4,7 @@ import { DOCUMENT_SIZE, defineWorkRecord } from "./work-record-kinds.js";
 export const OFFICE_SUPPLY_FORMS = [
   "cctv",
   "fixed-dome-cctv",
+  "order-file-folder-box",
   "extinguisher",
   "water-dispenser",
   "first-aid",
@@ -112,7 +113,7 @@ const ITEMS = [
   [
     "order-file-folder",
     "Order file folder",
-    "stock-box",
+    "order-file-folder-box",
     [0.3, 0.24, 0.38],
     "Merchandising retrieves folders by order reference. Each file keeps the brief, approvals and planned handoff together.",
   ],
