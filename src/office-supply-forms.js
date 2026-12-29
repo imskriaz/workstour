@@ -5,6 +5,38 @@ const DARK = "#253034";
 
 export const officeSupplyForms = {
   cctv: visitorObject("cctv"),
+  // The Buying Office uses a compact fixed dome. Visitor-centre and teaching
+  // cameras keep their separate scene forms and dimensions.
+  "fixed-dome-cctv"({ size: [w, h, d] }, put) {
+    const white = "#e7e6dc";
+    const black = "#202527";
+    const glass = "#28434a";
+    const plate = h * 0.08;
+    put("cyl", 0, plate / 2, 0, w, plate, d, white, "enamel");
+    put(
+      "sphere",
+      0,
+      h * 0.45,
+      0,
+      w * 0.96,
+      h * 0.75,
+      d * 0.96,
+      white,
+      "enamel",
+    );
+    put("sphere", 0, h * 0.27, 0, w * 0.42, h * 0.34, d * 0.42, black, "metal");
+    put(
+      "sphere",
+      0,
+      h * 0.22,
+      d * 0.2,
+      w * 0.2,
+      h * 0.16,
+      d * 0.2,
+      glass,
+      "glazing",
+    );
+  },
   extinguisher: visitorObject("extinguisher"),
   "water-dispenser": visitorObject("water-dispenser"),
   "first-aid": visitorObject("first-aid"),

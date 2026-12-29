@@ -6,10 +6,10 @@ import { inside, rayBox } from "../core/boxes.js";
 import { STOREY_HEIGHT } from "../core/world.js";
 import { R } from "../shared/traversal.js";
 import { lineHallOf } from "../core/line-layout.js";
-import { lineCrewPosts } from "../shared/line-crew.js";
 import { floorDetail } from "../server/floors.js";
 import { campusWorld } from "../src/campus-world.js";
-import { floorWorkerBox } from "../src/floor-people.js";
+import { createFloorPeople } from "../src/floor-people.js";
+import { createLineFloor } from "../src/line-floor.js";
 import { canvas } from "../tests/kit.js";
 
 const EYE = 1.61,
@@ -28,21 +28,42 @@ export function floorRoute(site, floor) {
   };
   canvas({ after: (f) => undo.push(f) }, () => {});
   stub(GLTFLoader.prototype, "loadAsync", () => new Promise(() => {}));
-  const world = campusWorld(new Scene(), site, [], { trucks: false });
+  const base = floor.level * STOREY_HEIGHT,
+    d = site.building(floor.division),
+    detail = floorDetail(floor.id),
+    world = campusWorld(new Scene(), site, [], { trucks: false });
+  // Build the same floor and crew collision sources used after the browser
+  // loads a sector. A route that sees only the campus shell can choose a leg
+  // through a worktop or a staff bench, then stop in the real engine.
+  const interior = createLineFloor(detail);
+  interior.group.position.set(d.x, base, d.z);
+  interior.group.traverse((object) => object.layers.enable(1));
+  world.root.add(interior.group);
+  const people = createFloorPeople(
+    interior.group,
+    detail,
+    interior.stations,
+    interior.boxes,
+  );
   world.root.updateMatrixWorld(true);
   const solid = [];
   world.root.traverseVisible((o) => {
     if (o.isMesh && o.layers.isEnabled(1) && o.material?.visible !== false)
       solid.push(o);
   });
-  const base = floor.level * STOREY_HEIGHT,
-    d = site.building(floor.division),
-    crew = lineCrewPosts(floorDetail(floor.id)).map(({ x, z }) =>
-      floorWorkerBox(d.x + x, base, d.z + z, false),
-    ),
+  const crew = people.allBoxes(),
     boxes = [
       ...world.boxes.filter((b) => b.y0 < base + 1.5 && b.y1 > base + 0.1),
       ...crew,
+      ...interior.boxes.map((b) => ({
+        x0: b.x0 + d.x,
+        x1: b.x1 + d.x,
+        y0: b.y0 + base,
+        y1: b.y1 + base,
+        z0: b.z0 + d.z,
+        z1: b.z1 + d.z,
+      })),
+      ...(interior.roomDoors?.blocks() ?? []),
     ],
     clear = (x, z, room = BODY) => !boxes.some((b) => inside(x, z, b, room));
 
@@ -187,6 +208,8 @@ export function floorRoute(site, floor) {
     },
     path,
     dispose() {
+      people.dispose();
+      interior.dispose();
       world.dispose();
       for (const f of undo.reverse()) f();
     },

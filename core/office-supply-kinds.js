@@ -3,6 +3,7 @@ import { DOCUMENT_SIZE, defineWorkRecord } from "./work-record-kinds.js";
 
 export const OFFICE_SUPPLY_FORMS = [
   "cctv",
+  "fixed-dome-cctv",
   "extinguisher",
   "water-dispenser",
   "first-aid",
@@ -12,14 +13,21 @@ export const OFFICE_SUPPLY_FORMS = [
   "computer-tower",
 ];
 
+const AXIS_M3067_P = {
+  model:
+    "AXIS M3067-P fixed dome network camera, 101 mm diameter and 49 mm height, Sweden",
+  citation:
+    "https://www.axis.com/dam/public/dc/16/23/datasheet-axis-m3067-p-network-camera-en-US-443287.pdf#page=3",
+};
+
 const ITEMS = [
   [
     "cctv-camera",
     "CCTV camera",
-    "cctv",
-    [0.17, 0.42, 0.17],
+    "fixed-dome-cctv",
+    [0.101, 0.049, 0.101],
     "Security reviews the entry view when an incident is reported. The recording check goes into the retention log.",
-    { mount: "ceiling", category: "machine" },
+    { mount: "ceiling", category: "machine", basis: AXIS_M3067_P },
   ],
   [
     "dry-powder-extinguisher",

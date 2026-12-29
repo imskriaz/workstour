@@ -296,6 +296,30 @@ export function createFloorPeople(
         w.elapsed = 0;
       }
     },
+    allBoxes() {
+      const result = [];
+      for (const { person } of workers) {
+        const g = person.group,
+          at = g.position,
+          x = group.position.x + at.x,
+          z = group.position.z + at.z;
+        result.push(floorWorkerBox(x, group.position.y, z, g.userData.seated));
+      }
+      for (const b of furniture) {
+        const gx = group.position.x,
+          gz = group.position.z,
+          gy = group.position.y;
+        result.push({
+          x0: gx + b.x0,
+          x1: gx + b.x1,
+          y0: gy + b.y0,
+          y1: gy + b.y1,
+          z0: gz + b.z0,
+          z1: gz + b.z1,
+        });
+      }
+      return result;
+    },
     boxes(p) {
       const result = [];
       for (const { person } of workers) {

@@ -245,6 +245,21 @@ test("every Buying office prop has a selection approach and a return path to the
       book = work.find(({ code }) => code === "C23F2E231"),
       stand = route.approach(book)?.stand;
     assert.ok(stand, `${book.code} has a reading position`);
+    // The security post has a desk in front of its standing worker. The route
+    // must reject the straight crossing through that furniture and find a
+    // detour when one is available, matching the browser's collision boxes.
+    const guardFurnitureStart = [building.x - 14, building.z + 10.6],
+      guardFurniture = [building.x - 18, building.z + 10.6],
+      guardFurnitureDetour = [building.x - 18, building.z + 11.4];
+    assert.equal(
+      route.path(guardFurnitureStart, guardFurniture),
+      null,
+      "the route does not cross the security post furniture",
+    );
+    assert.ok(
+      route.path(guardFurnitureStart, guardFurnitureDetour)?.length > 1,
+      "the route can go around the security post furniture",
+    );
     assert.equal(
       blocked({ x: stand[0], y: 0, z: stand[1] }, [
         floorWorkerBox(
