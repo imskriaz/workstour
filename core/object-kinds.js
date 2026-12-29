@@ -30,6 +30,7 @@ export const OBJECT_FORMS = Object.freeze([
   "tray",
   "bound-book",
   "binder",
+  "range-presentation-binder",
   "stock-box",
   "tile-set",
   "ruler-set",

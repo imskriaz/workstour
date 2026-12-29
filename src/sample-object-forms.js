@@ -104,6 +104,32 @@ export const sampleObjectForms = {
       PAPER,
     );
   },
+  "range-presentation-binder"({ size: [w, h, d] }, put) {
+    const cover = "#36556d";
+    put("box", 0, h * 0.06, 0, w, h * 0.12, d, cover);
+    put("box", 0, h * 0.94, 0, w, h * 0.12, d, cover);
+    put("rounded", -w * 0.44, h / 2, 0, w * 0.12, h, d, cover);
+    put("box", w * 0.03, h * 0.39, 0, w * 0.85, h * 0.58, d * 0.92, PAPER);
+    put(
+      "box",
+      w * 0.08,
+      h * 0.86,
+      -d * 0.12,
+      w * 0.56,
+      h * 0.08,
+      d * 0.24,
+      "#d7c391",
+    );
+    for (const [x, colour] of [
+      [-w * 0.24, "#c88d61"],
+      [-w * 0.04, "#7fa7a6"],
+      [w * 0.16, "#c1a85f"],
+      [w * 0.36, "#8c9cba"],
+    ])
+      put("box", x, h * 0.95, -d * 0.09, w * 0.12, h * 0.1, d * 0.2, colour);
+    for (const z of [-d * 0.28, 0, d * 0.28])
+      put("cyl", -w * 0.31, h * 0.63, z, w * 0.08, h * 0.35, d * 0.04, STEEL);
+  },
   "stock-box"({ size: [w, h, d], style }, put) {
     const tag = style === "tags";
     const contents = {

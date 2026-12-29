@@ -3,6 +3,7 @@ import test from "node:test";
 import { Box3, Vector3 } from "three";
 import { objectKinds, placeKind } from "../core/object-kinds.js";
 import { pieceMesh } from "../src/object-model.js";
+import { objectForms } from "../src/object-forms.js";
 
 test("Buying Office CCTV uses the cited fixed-dome envelope", () => {
   const kind = objectKinds.get("cctv-camera");
@@ -24,4 +25,24 @@ test("sample hanger names a Bangladesh reference while keeping its bundle envelo
   assert.match(kind.basis.model, /RFL 42 cm polypropylene/);
   assert.match(kind.basis.citation, /rokomari\.com/);
   assert.deepEqual(kind.size, [0.43, 0.13, 0.24]);
+});
+
+test("range presentation record has its own binder form and envelope", () => {
+  const range = objectKinds.get("range-presentation-record");
+  const generic = objectKinds.get("price-list-binder");
+  assert.equal(range.form, "range-presentation-binder");
+  assert.deepEqual(range.size, [0.27, 0.05, 0.32]);
+  assert.equal(generic.form, "binder");
+});
+
+test("range presentation binder emits four range-card cues inside its envelope", () => {
+  const parts = [];
+  objectForms["range-presentation-binder"](
+    { size: [0.27, 0.05, 0.32] },
+    (...part) => parts.push(part),
+  );
+  const cues = new Set(["#c88d61", "#7fa7a6", "#c1a85f", "#8c9cba"]);
+  assert.equal(parts.filter((part) => cues.has(part[7])).length, 4);
+  assert.equal(parts.filter((part) => part[0] === "cyl").length, 3);
+  assert.ok(parts.every((part) => Math.abs(part[2]) <= 0.05));
 });
