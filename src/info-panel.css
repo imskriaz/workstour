@@ -1,25 +1,33 @@
-/* One shell for the subject and conversations. Tabs stay in reach while
-   the subject, controls and reading material scroll together. */
+/* Unified in-park information & conversation shell — crisp game-grade
+   industrial styling matching /status and HUD bars. */
 #info-panel {
-  --panel-gap: 10px;
+  --panel-gap: 8px;
   --panel-target: 44px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 13px;
   line-height: 1.35;
 }
 #info-panel .talk-top {
   flex: none;
-  background: #122f39;
+  background: #08171c;
 }
 #info-panel .talk-tabs button {
   flex: 1 0 auto;
   justify-content: center;
-  font-size: 13px;
-  padding: 0 6px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0 7px;
+  transition:
+    color 0.14s ease,
+    background-color 0.14s ease;
 }
 #info-panel .talk-tabs button[aria-selected="true"] {
   color: var(--accent);
-  background: #ffffff08;
+  background: rgba(244, 185, 86, 0.08);
 }
 #info-panel .talk-close {
   width: var(--panel-target);
@@ -33,6 +41,15 @@
   display: flex;
   flex-direction: column;
 }
+#info-panel [role="tabpanel"]:not([hidden]) {
+  animation: info-panel-tab 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes info-panel-tab {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
 #info-panel [role="tabpanel"][hidden],
 #info-panel .info-tools[hidden] {
   display: none;
@@ -43,7 +60,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #ffffff40 transparent;
+  scrollbar-color: rgba(244, 185, 86, 0.35) transparent;
   outline-offset: -3px;
 }
 #info-panel #info-object[hidden] {
@@ -51,20 +68,24 @@
 }
 #info-panel :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 .info-head h2 {
-  margin: 6px 0;
+  margin: 6px 0 5px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 14px;
-  line-height: 1.25;
-  font-weight: 650;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   overflow-wrap: anywhere;
 }
 .info-actions {
   display: flex;
   overflow: hidden;
-  border-radius: 8px;
-  background: #ffffff14;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(16, 38, 46, 0.72);
 }
 #info-panel .info-actions button {
   flex: 1;
@@ -73,11 +94,21 @@
   border-radius: 0;
   background: none;
   padding: 0 4px;
-  font-size: 13px;
-  font-weight: 600;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 #info-panel .info-actions button + button {
   border-left: 1px solid var(--line);
+}
+#info-panel .info-actions button:hover:not(:disabled) {
+  background: rgba(154, 210, 222, 0.12);
 }
 #info-panel .info-actions button[aria-pressed="true"] {
   background: var(--go);
@@ -86,6 +117,7 @@
 #info-panel .info-actions button:disabled {
   cursor: default;
   color: var(--soft);
+  opacity: 0.55;
 }
 .info-ranges label {
   display: block;
@@ -103,11 +135,10 @@
 }
 .info-ranges strong {
   color: var(--accent);
-  font-weight: 650;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* The caption is inside the hit area. Padding lowers the track without
-   reducing the space available to a finger or to the keyboard outline. */
 #info-panel .info-ranges input {
   display: block;
   box-sizing: border-box;
@@ -121,39 +152,39 @@
   cursor: pointer;
   touch-action: pan-y;
 }
-/* Chrome paints native range rails at the centre of the border box even
-   with padding. Give the rail and thumb the same content-box centre. */
 @media (forced-colors: none) {
   #info-panel .info-ranges input {
     appearance: none;
     --rail: linear-gradient(
       to right,
       var(--go) var(--fill),
-      #779095 var(--fill)
+      rgba(154, 210, 222, 0.24) var(--fill)
     );
   }
   .info-ranges input::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: 4px;
+    border-radius: 999px;
     background: var(--rail);
   }
   .info-ranges input::-webkit-slider-thumb {
     appearance: none;
-    height: 16px;
-    width: 16px;
-    margin-top: -6px;
+    height: 15px;
+    width: 15px;
+    margin-top: -5.5px;
+    border: 2px solid #08171c;
     border-radius: 50%;
     background: var(--go);
+    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.65);
   }
   .info-ranges input::-moz-range-track {
     height: 4px;
-    border-radius: 4px;
+    border-radius: 999px;
     background: var(--rail);
   }
   .info-ranges input::-moz-range-thumb {
-    height: 16px;
-    width: 16px;
-    border: none;
+    height: 13px;
+    width: 13px;
+    border: 2px solid #08171c;
     border-radius: 50%;
     background: var(--go);
   }
@@ -162,7 +193,7 @@
   padding: 5px 0 0;
 }
 #info-panel .info-body :is(p, ul, ol, dl) {
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 #info-panel .info-body .info-lead {
   font-size: 13px;
@@ -170,17 +201,17 @@
 }
 #info-panel .info-body h3 {
   margin: 8px 0 3px;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 #info-panel .info-figures {
   gap: 3px;
 }
 #info-panel .info-figures > div {
-  padding: 4px 7px;
-  border-radius: 5px;
+  padding: 4px 6px;
+  border-radius: 4px;
 }
 #info-panel .info-parts button {
-  padding: 5px 0;
+  padding: 5px 2px;
 }
 #info-panel .talk-person {
   padding: 4px var(--panel-gap);
@@ -197,7 +228,6 @@
     height: min(320px, calc(100% - 82px));
   }
 }
-/* In portrait the panel takes the navigation space until it closes. */
 @media (orientation: portrait) {
   body[data-touch-walking] #info-panel.talk-window {
     bottom: var(--touch-bottom);

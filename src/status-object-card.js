@@ -14,7 +14,7 @@ export function objectCard(object, { floor, location, inventory }) {
   card.dataset.campusFocus = key;
   card.dataset.objectId = object.id;
   const models = installations(object, floor);
-  const code = shortCode(object, floor);
+  const code = shortCode(object, floor, inventory);
   card.append(
     completionIcon(lane, status),
     element("span", "card-id", code),
@@ -27,9 +27,11 @@ export function objectCard(object, { floor, location, inventory }) {
     const locations = otherLocations(inventory, object, location);
     openStatusDetail({
       kind: "object",
+      code: models[0]?.code ?? code,
+      badge: { label: status, lane },
       view: { object, status, models },
       title: object.title,
-      pages: objectPages(object, location, locations),
+      pages: objectPages(object, location, locations, models),
       rows: [
         ["Status", status],
         ["Category", object.category],

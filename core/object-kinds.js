@@ -10,7 +10,7 @@ import {
   defineOfficeSupplyKinds,
   OFFICE_SUPPLY_FORMS,
 } from "./office-supply-kinds.js";
-import { RECORD_PAGES } from "./record-pages.js";
+import { RECORD_PAGES, recordUseFor } from "./record-pages.js";
 import { defineSampleObjectKinds } from "./sample-object-kinds.js";
 import { defineStudentServiceKinds } from "./student-service-kinds.js";
 
@@ -350,7 +350,7 @@ export function placeKind(id, placement = {}) {
     ...(registeredAs[0] !== name && { registeredAs: registeredAs[0] }),
     size: [...size],
     basis: basisText(kind),
-    note: use,
+    note: recordUseFor(id, placement.recordVariant) ?? use,
     ...own,
     ...placement,
   };

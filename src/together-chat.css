@@ -1,29 +1,26 @@
-/* The information panel's window, bottom right, in the together-glass look
-   of together.css, and the two conversations in it: with other visitors
-   (#visitor-talk) and with the crew (#crew-radio). What it adds for objects
-   is in info-panel.css. */
+/* Conversations window (#visitor-talk & #crew-radio) — dark-steel game HUD. */
 .talk-window {
   position: absolute;
   z-index: 5;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(12px, env(safe-area-inset-bottom));
-  width: min(380px, calc(100% - 24px));
-  height: min(350px, 54vh);
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: min(352px, calc(100% - 16px));
+  height: min(328px, 52dvh);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-top: 2px solid var(--accent);
 }
-/* The keys that drive stay in reach beside a chat. */
 @media (min-width: 900px) and (min-height: 560px) {
   body:has(#cart-drive:not([hidden])) .talk-window {
-    bottom: 150px;
+    bottom: 146px;
   }
 }
 .talk-window .talk-top {
   display: flex;
   align-items: stretch;
   border-bottom: 1px solid var(--line);
-  background: #0f262f80;
+  background: #08171c;
 }
 .talk-window .talk-tabs {
   flex: 1;
@@ -32,15 +29,15 @@
   scrollbar-width: none;
 }
 .talk-window .talk-tabs button {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex: none;
   max-width: 9.5em;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 8px;
   border: 0;
-  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: none;
   color: var(--soft);
@@ -49,24 +46,32 @@
   text-overflow: ellipsis;
 }
 .talk-window .talk-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--accent);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
+}
+.talk-window .talk-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent);
 }
 .talk-window .talk-close {
   flex: none;
-  width: 42px;
+  width: 40px;
   border: 0;
   border-left: 1px solid var(--line);
   border-radius: 0;
   background: none;
 }
+.talk-window .talk-close:hover {
+  background: rgba(239, 118, 107, 0.18);
+}
 .talk-window .talk-person {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px 4px;
+  gap: 7px;
+  padding: 5px 8px 4px;
 }
 .talk-window .talk-who {
   flex: 1;
@@ -75,86 +80,94 @@
 }
 .talk-window .talk-who small {
   color: var(--soft);
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .talk-window .talk-more-button {
-  width: 38px;
+  width: 36px;
   padding: 0;
   font-size: 18px;
+  border-color: transparent;
+  background: transparent;
 }
 .talk-window .talk-more {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: calc(100% - 2px);
-  right: 10px;
+  right: 8px;
   display: grid;
-  min-width: 9em;
+  min-width: 9.5em;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #10282f;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+  border-radius: 6px;
+  background: #0b1c22;
+  box-shadow: 0 12px 26px rgb(0 0 0 / 55%);
+  animation: glass-panel-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .talk-window .talk-more[hidden] {
   display: none;
 }
 .talk-window .talk-more button {
   border: 0;
+  border-radius: 4px;
   text-align: left;
   background: none;
 }
 .talk-window .talk-more [data-do="block"],
 .talk-window .talk-more [data-do="report"] {
-  color: #f2a49c;
+  color: #ef766b;
 }
 .talk-window .talk-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px 10px 8px;
+  gap: 5px;
+  padding: 4px 8px 6px;
   border-bottom: 1px solid var(--line);
 }
 .talk-window .talk-actions[hidden] {
   display: none;
 }
 .talk-window .talk-actions button {
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: 16px;
-  font-size: 13px;
+  min-height: 30px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 12px;
 }
 .talk-window .talk-scope {
   margin: 0;
-  padding: 7px 12px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--line);
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .talk-window .talk-scope[hidden] {
   display: none;
 }
 .talk-window .talk-history {
   flex: 1;
-  min-height: 60px;
-  padding: 6px 12px;
+  min-height: 56px;
+  padding: 6px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 86, 0.35) transparent;
 }
 .talk-window .talk-history p {
-  margin: 0 0 7px;
+  margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 .talk-window .talk-history p::after {
   display: inline-block;
   content: attr(data-time);
-  margin-left: 7px;
-  color: #c3d0c699;
+  margin-left: 6px;
+  color: rgba(154, 210, 222, 0.55);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 11px;
 }
 .talk-window .talk-history b {
-  color: #cfe3d8;
+  color: #c8dce0;
 }
 .talk-window .talk-history .me b {
   color: var(--accent);
@@ -164,76 +177,87 @@
   font-style: italic;
 }
 .talk-window .talk-history .error {
-  color: #f2a49c;
+  color: #ef766b;
 }
 .talk-window .talk-history .offer {
-  padding: 7px 9px;
-  border-left: 3px solid var(--accent);
-  border-radius: 6px;
-  background: #ffffff0f;
+  padding: 6px 8px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  background: rgba(154, 210, 222, 0.08);
 }
 .talk-window .talk-history .offer-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 5px;
+  margin-top: 5px;
 }
 .talk-window .talk-history p button {
   min-height: 30px;
   margin: 0;
-  padding: 3px 10px;
+  padding: 2px 9px;
   font-style: normal;
 }
 .talk-window .talk-history .offer button:first-of-type {
-  border-color: transparent;
+  border-color: var(--accent);
   background: var(--go);
   color: var(--go-text);
+  font-weight: 700;
 }
 .talk-window .talk-emotes {
   display: flex;
-  gap: 4px;
-  padding: 6px 10px 0;
+  gap: 3px;
+  padding: 4px 8px 0;
   border-top: 1px solid var(--line);
 }
 .talk-window .talk-emotes button {
-  width: 38px;
-  min-height: 34px;
+  width: 36px;
+  min-height: 32px;
   padding: 0;
-  font-size: 18px;
+  font-size: 17px;
+  border-color: transparent;
+  background: transparent;
+}
+.talk-window .talk-emotes button:hover {
+  background: rgba(154, 210, 222, 0.14);
 }
 .talk-window .talk-compose {
   display: flex;
-  gap: 6px;
-  padding: 6px 10px 10px;
+  gap: 4px;
+  padding: 4px 8px 7px;
 }
 .talk-window .talk-compose input {
   flex: 1;
   min-width: 0;
-  min-height: 38px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 4px 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #0b1e24b0;
+  border-radius: 4px;
+  background: #071317;
   color: var(--text);
   font: inherit;
 }
+.talk-window .talk-compose input:focus-visible {
+  border-color: var(--accent);
+}
 .talk-window .talk-compose input::placeholder {
-  color: #c3d0c6a0;
+  color: rgba(154, 210, 222, 0.52);
 }
 .talk-window .talk-compose button {
-  border-color: transparent;
+  border-color: var(--accent);
   background: var(--go);
   color: var(--go-text);
-  font-weight: 600;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* While walking by touch the panel stands clear of the pad and the atlas
-   tile: beside the tile on a wide screen, above both on a narrow one. */
 body[data-touch-walking] .talk-window {
   right: calc(var(--touch-left) + var(--touch-tile) + 8px);
   bottom: var(--touch-bottom);
   width: min(380px, 46vw);
-  height: min(300px, calc(100% - var(--bar-top) - var(--bar-height) - 24px));
+  height: min(300px, calc(100% - var(--bar-top) - var(--bar-height) - 20px));
 }
 body[data-touch-walking] .talk-window .talk-tabs button {
   min-height: 44px;
@@ -243,57 +267,57 @@ body[data-touch-walking] .talk-window .talk-tabs button {
     right: 8px;
     bottom: calc(var(--touch-bottom) + var(--touch-pad) + 8px);
     width: calc(100% - 16px);
-    height: min(310px, 40vh);
+    height: min(310px, 40dvh);
   }
   .talk-window .talk-tabs button {
     padding: 0 7px;
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 .talk-window .talk-typing {
   margin: 0;
-  padding: 0 12px 4px;
+  padding: 0 10px 4px;
   color: var(--accent);
-  font-size: 12.5px;
+  font-size: 12px;
   font-style: italic;
 }
 .talk-window .talk-typing[hidden] {
   display: none;
 }
 
-/* The crew's own parts: their voice, and the visitor's. */
 #crew-radio .talk-person {
-  padding: 0 0 0 12px;
+  padding: 0 0 0 10px;
   border-bottom: 1px solid var(--line);
-  background: #0f262f80;
+  background: #08171c;
 }
 #crew-radio .talk-who {
-  padding: 7px 0;
+  padding: 6px 0;
 }
 #crew-radio .radio-end {
   flex: none;
-  margin-right: 8px;
-  font-size: 13px;
+  margin-right: 6px;
+  font-size: 12px;
 }
 #crew-radio .radio-sound {
   flex: none;
-  font-size: 13px;
+  font-size: 12px;
 }
 #crew-radio .radio-sound[aria-pressed="true"] {
-  background: #f6d49a2e;
+  background: rgba(244, 185, 86, 0.16);
+  border-color: rgba(244, 185, 86, 0.5);
   color: var(--accent);
 }
 #crew-radio .radio-status:empty {
   display: none;
 }
 #crew-radio .radio-play {
-  margin: 0 12px 4px;
+  margin: 0 10px 4px;
 }
 #crew-radio .radio-play[hidden] {
   display: none;
 }
 #crew-radio .radio-mic {
-  border-color: transparent;
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--line);
+  background: rgba(16, 38, 46, 0.85);
   color: var(--text);
 }

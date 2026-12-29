@@ -6,20 +6,20 @@
    No text is under 14 px, and every control can be pressed over 44 px. */
 :root {
   color-scheme: light;
-  --ink: #172f38;
-  --soft: #4c5f58;
-  --paper: #f2f1e8;
-  --card: #fcfcf7;
-  --line: #cfd8cd;
+  --ink: #102a33;
+  --soft: #3e5760;
+  --paper: #f5f4ef;
+  --card: #ffffff;
+  --line: #d2dcd9;
   /* The edge of a box to write in: 3.4 to 1 on the paper. */
-  --edge: #74877b;
-  --hover: #f3f5ee;
-  --teal: #204e51;
-  --deep: #1c3f49;
+  --edge: #6f8680;
+  --hover: #eef2f0;
+  --teal: #123a46;
+  --deep: #0c2a33;
   --good: #1d6b3c;
   --warn: #8a5000;
   --bad: #a3301f;
-  --focus: #b57f2c;
+  --focus: #9a6310;
   --target: 44px;
 }
 * {

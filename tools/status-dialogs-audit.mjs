@@ -35,7 +35,7 @@ await audit(
       );
     }
     mark(
-      `Three tabs and release footer matched the feed at ${snapshot.revision} · ${snapshot.checks[0].check}`,
+      `Three tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
     );
     const dialog = page.locator("#status-detail[open]");
     const tabList = dialog.getByRole("tablist");
@@ -79,8 +79,17 @@ await audit(
       const first = page.locator('[data-building-select^="D01 "]');
       await press(first);
       await close(first);
-      const search = page.locator("#campus-object-search");
-      assert.ok(await page.locator("#latest-progress").isHidden());
+      const search = page.locator(
+        "#status-global-search:visible, #campus-object-search:visible",
+      );
+      assert.ok(
+        await page
+          .locator(
+            "#status-global-search:visible, #campus-object-search:visible",
+          )
+          .count(),
+        "campus search is available",
+      );
       await search.fill("e107");
       const cards = page.locator("[data-object-id]");
       assert.equal(await cards.count(), 1);
@@ -93,31 +102,22 @@ await audit(
       assert.equal(await cards.count(), 0);
       await press(page.locator("#campus-filter-clear"));
       await shot("objects", width);
-      const viewer = page.locator("#status-object-view[open]");
-      const view = dialog.locator(".detail-view");
       const open = async (text) => {
         const row = cards.filter({ hasText: text }).first();
         await press(row);
-        await press(view);
-        await viewer.waitFor();
+        await dialog.waitFor();
         return async () => {
-          const x = viewer.locator("[data-detail-close]");
-          await checkCloseIcon(x);
-          if (width === 1152) await page.keyboard.press("Escape");
-          else await press(x);
-          await viewer.waitFor({ state: "hidden" });
-          assert.ok(await view.evaluate((n) => n === document.activeElement));
           await close(row);
         };
       };
-      const canvas = viewer.locator("canvas");
+      const canvas = dialog.locator("canvas");
       const role = await open("Security supervisor");
-      assert.match(await viewer.innerText(), /Unverified\s+No 3D model/);
+      assert.match(await dialog.innerText(), /3D view pending/);
       assert.equal(await canvas.count(), 0);
       await role();
       const camera = await open("CCTV camera");
       await canvas.waitFor({ timeout: 12000 });
-      const unit = viewer.locator("select");
+      const unit = dialog.locator(".viewer-camera select");
       assert.equal(await unit.locator("option").count(), 6);
       await unit.selectOption("C23F1E108");
       assert.match(await canvas.getAttribute("aria-label"), /C23F1E108/);
@@ -126,9 +126,9 @@ await audit(
       await canvas.waitFor({ timeout: 12000 });
       await shot("desk", width);
       const initial = await canvas.screenshot();
-      await press(viewer.getByRole("button", { name: "Zoom in" }));
+      await press(dialog.getByRole("button", { name: "Zoom in" }));
       assert.ok(!initial.equals(await canvas.screenshot()));
-      await press(viewer.getByRole("button", { name: "Reset view" }));
+      await press(dialog.getByRole("button", { name: "Reset view" }));
       await desk();
       const second = page.locator('[data-building-select^="D02 "]');
       await press(second);
@@ -138,8 +138,8 @@ await audit(
       await close(sample);
       const finish = await open("Single-needle lockstitch sewing head");
       await canvas.waitFor({ timeout: 12000 });
-      const control = (id) => viewer.locator('[data-control="' + id + '"]');
-      const slider = (id) => viewer.locator('[data-range="' + id + '"]');
+      const control = (id) => dialog.locator('[data-control="' + id + '"]');
+      const slider = (id) => dialog.locator('[data-range="' + id + '"]');
       await press(control("xray"));
       assert.equal(await control("run").getAttribute("aria-pressed"), "true");
       await slider("run").press("End");
@@ -164,7 +164,7 @@ await audit(
       assert.ok(await control("run").isDisabled());
       assert.equal(await slider("apart").inputValue(), "100");
       await shot("split", width);
-      for (const el of [canvas, slider("apart"), control("xray"), viewer]) {
+      for (const el of [canvas, slider("apart"), control("xray"), dialog]) {
         const box = await el.boundingBox();
         assert.ok(
           box.height >= 44 &&
@@ -209,13 +209,14 @@ await audit(
             exact: true,
           });
           await press(notes);
-          assert.match(await panel.innerText(), /Next check/);
-          if (kind === "campus")
-            assert.match(await panel.innerText(), /C1F1 · /);
+          assert.match(await panel.innerText(), /Next check/i);
+          if (kind === "campus") assert.match(await panel.innerText(), /C1F1/);
           await notes.press("Home");
           assert.equal(
-            await dialog.locator("[aria-selected=true]").innerText(),
-            "Status",
+            (
+              await dialog.locator("[aria-selected=true]").innerText()
+            ).toLowerCase(),
+            "status",
           );
           await page.keyboard.press("End");
           assert.equal(
@@ -262,8 +263,10 @@ await audit(
       }
       await page.keyboard.press("ArrowRight");
       assert.equal(
-        await dialog.locator("[aria-selected=true]").innerText(),
-        "Status",
+        (
+          await dialog.locator("[aria-selected=true]").innerText()
+        ).toLowerCase(),
+        "status",
       );
       await close(pallet);
       const reader = page.locator(
@@ -291,7 +294,7 @@ await audit(
       await close(reader);
       mark(
         width +
-          " × " +
+          " Ã— " +
           height +
           " selected C1, D03, C1F3 and checked pallet tabs and shared reader locations. All four tabs stayed aligned and restored focus.",
       );

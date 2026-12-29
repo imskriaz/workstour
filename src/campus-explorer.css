@@ -49,9 +49,9 @@
 .park-drawing[data-aerial]
   .map-near-target:is(:hover, :focus-visible)
   > .map-building-hit {
-  fill: #efde8e32;
-  stroke: #f2df94;
-  stroke-width: 2px;
+  fill: #f2b45f3d;
+  stroke: #f2b45f;
+  stroke-width: 2.2px;
   vector-effect: non-scaling-stroke;
 }
 .campus-explorer > [data-map-drawing]:active {
@@ -64,13 +64,13 @@
   display: none;
 }
 .park-drawing .map-place-name {
-  fill: #19352a;
+  fill: #0c2a33;
   font:
-    650 12px "Segoe UI",
+    700 12px "Segoe UI",
     system-ui,
     sans-serif;
-  stroke: #fbfbea;
-  stroke-width: 3.25px;
+  stroke: #fcfcf8;
+  stroke-width: 3.5px;
   stroke-linejoin: round;
   paint-order: stroke fill;
 }
@@ -123,19 +123,19 @@
   opacity: 0.18;
 }
 .park-drawing[data-mode="layout"] .map-earth {
-  fill: #e7ecdc;
+  fill: #e6ece9;
 }
 .park-drawing[data-mode="layout"] .map-road-surface {
-  stroke: #faf8ef;
+  stroke: #fbfcf9;
 }
 .park-drawing[data-mode="layout"] .map-regional-roads .map-road-edge {
-  stroke: #a9a58c;
+  stroke: #8c9f9b;
 }
 .park-drawing[data-mode="layout"] .map-river-water {
-  stroke: #a9c9cb;
+  stroke: #569eaf;
 }
 .park-drawing[data-mode="layout"] .map-site-ground {
-  fill: #d5dfcd;
+  fill: #cddad5;
 }
 /* Campus markers: a coded pin coloured by the campus's place in the movement
    of material, its name below, and the lot outlined in the same colour. */
@@ -169,9 +169,9 @@
 }
 .park-drawing .map-place-pin circle {
   fill: var(--stage);
-  stroke: #fffdf2;
-  stroke-width: 2.2px;
-  filter: drop-shadow(0 1px 1.5px #1c2a2266);
+  stroke: #fdfdf9;
+  stroke-width: 2.4px;
+  filter: drop-shadow(0 2px 3px #081e2580);
 }
 .park-drawing .map-place-code {
   fill: #fff;

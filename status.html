@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#102f3c" />
+    <meta name="theme-color" content="#071317" />
     <meta
       name="description"
       content="Live delivery status for the Works Tour project, sourced from its project records."
@@ -26,7 +26,11 @@
         <span id="source-state">Loading status…</span>
         <span>Record version <code id="source-revision">—</code></span>
       </div>
-      <div class="board-bar">
+      <header class="board-bar">
+        <span class="board-brand" aria-hidden="true">
+          <span class="board-mark">WT</span>
+          <span class="board-brand-text">Ops</span>
+        </span>
         <div class="tabs" role="tablist" aria-label="Tracking views">
           <button
             class="tab is-active"
@@ -65,35 +69,122 @@
           </button>
         </div>
         <div class="bar-actions">
-          <div id="campus-object-tools" class="campus-object-tools" hidden>
-            <label>
-              <span class="sr-only">Search objects on the selected floor</span>
+          <div class="cmd-search-group" role="search">
+            <label class="cmd-search-label">
+              <span class="sr-only" id="global-search-label"
+                >Search status overview</span
+              >
+              <svg
+                class="cmd-search-ico"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="8.5"
+                  cy="8.5"
+                  r="5.25"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="m12.6 12.6 4.1 4.1"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
               <input
-                id="campus-object-search"
+                id="status-global-search"
                 type="search"
                 placeholder="Search"
                 autocomplete="off"
-                aria-controls="campus-board-root"
+                aria-labelledby="global-search-label"
               />
             </label>
             <button
+              id="status-search-clear"
+              class="cmd-clear-btn"
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              ×
+            </button>
+            <button
+              id="overview-filter-toggle"
+              class="cmd-filter-btn"
+              type="button"
+              popovertarget="overview-filters"
+              aria-controls="overview-filters"
+            >
+              <svg
+                class="cmd-filter-ico"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 5h14M6 10h8M8.5 15h3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="cmd-filter-text">Filters</span>
+              <span class="cmd-filter-badge" data-filter-badge hidden></span>
+            </button>
+            <button
+              id="filter-toggle"
+              class="cmd-filter-btn"
+              type="button"
+              popovertarget="task-filters"
+              aria-controls="task-filters"
+              hidden
+            >
+              <svg
+                class="cmd-filter-ico"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 5h14M6 10h8M8.5 15h3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="cmd-filter-text">Filters</span>
+              <span class="cmd-filter-badge" data-filter-badge hidden></span>
+            </button>
+            <button
               id="campus-filter-toggle"
+              class="cmd-filter-btn"
               type="button"
               popovertarget="campus-filters"
               aria-controls="campus-filters"
+              hidden
             >
-              Filters
+              <svg
+                class="cmd-filter-ico"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 5h14M6 10h8M8.5 15h3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="cmd-filter-text">Filters</span>
+              <span class="cmd-filter-badge" data-filter-badge hidden></span>
             </button>
           </div>
-          <button
-            id="filter-toggle"
-            type="button"
-            popovertarget="task-filters"
-            aria-controls="task-filters"
-            hidden
-          >
-            Filters
-          </button>
           <button
             id="latest-progress"
             type="button"
@@ -102,15 +193,71 @@
           >
             <span class="latest-dot" aria-hidden="true"></span>
             <span class="sr-only">Latest progress: </span>
-            <span class="latest-short" aria-hidden="true">Latest</span>
-            <span class="latest-text"
+            <span class="latest-status" aria-hidden="true" data-live-state
+              >Live</span
+            >
+            <span class="latest-ver" aria-hidden="true"
+              >v{{releaseVersion}}</span
+            >
+            <span class="sr-only"
               ><strong id="latest-progress-title"></strong
               ><span id="latest-progress-result"></span
             ></span>
           </button>
         </div>
-      </div>
+      </header>
       <div class="notice sr-only" id="status-notice" role="status"></div>
+
+      <!-- Status Overview Filter Panel -->
+      <div class="filters filter-drawer" id="overview-filters" popover="auto">
+        <div class="filter-head">
+          <span class="filter-title">Filter status</span>
+          <button
+            id="overview-filter-clear"
+            class="filter-reset-link"
+            type="button"
+          >
+            Reset all
+          </button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Section</span>
+          <div class="filter-pills" data-ov-section-pills>
+            <button type="button" data-value="all" aria-pressed="true">
+              All
+            </button>
+            <button type="button" data-value="milestones" aria-pressed="false">
+              Milestones
+            </button>
+            <button type="button" data-value="queue" aria-pressed="false">
+              Queue
+            </button>
+            <button type="button" data-value="checks" aria-pressed="false">
+              Checks
+            </button>
+            <button type="button" data-value="features" aria-pressed="false">
+              Features
+            </button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Milestone state</span>
+          <div class="filter-pills" data-ov-lane-pills>
+            <button type="button" data-value="all" aria-pressed="true">
+              All
+            </button>
+            <button type="button" data-value="running" aria-pressed="false">
+              Running
+            </button>
+            <button type="button" data-value="plan" aria-pressed="false">
+              Plan
+            </button>
+            <button type="button" data-value="completed" aria-pressed="false">
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
 
       <section
         class="view"
@@ -118,10 +265,12 @@
         role="tabpanel"
         aria-labelledby="tab-overview"
       >
+        <p class="sr-only" id="overview-filter-result" role="status"></p>
         <div id="overview-root">
           <p class="empty-state">Loading live app status…</p>
         </div>
       </section>
+
       <section
         class="view"
         id="view-campuses"
@@ -129,35 +278,87 @@
         aria-labelledby="tab-campuses"
         hidden
       >
-        <div class="filters campus-filters" id="campus-filters" popover="auto">
-          <label>
-            Category
-            <select id="campus-category" autofocus>
+        <div class="filters filter-drawer" id="campus-filters" popover="auto">
+          <div class="filter-head">
+            <span class="filter-title">Filter floor objects</span>
+            <button
+              id="campus-filter-clear"
+              class="filter-reset-link"
+              type="button"
+            >
+              Reset all
+            </button>
+          </div>
+          <label class="sr-only" for="campus-object-search"
+            >Search objects</label
+          >
+          <input
+            id="campus-object-search"
+            class="sr-only"
+            type="search"
+            tabindex="-1"
+          />
+          <div class="filter-group">
+            <span class="filter-label">Category</span>
+            <div class="filter-pills" data-bind-select="campus-category">
+              <button type="button" data-value="all" aria-pressed="true">
+                All
+              </button>
+              <button type="button" data-value="machine" aria-pressed="false">
+                Machines
+              </button>
+              <button type="button" data-value="equipment" aria-pressed="false">
+                Equipment
+              </button>
+              <button type="button" data-value="role" aria-pressed="false">
+                Roles
+              </button>
+              <button type="button" data-value="record" aria-pressed="false">
+                Records
+              </button>
+            </div>
+            <select id="campus-category" class="sr-only" tabindex="-1">
               <option value="all">All categories</option>
               <option value="machine">Machines</option>
               <option value="equipment">Equipment</option>
               <option value="role">Roles</option>
               <option value="record">Records</option>
             </select>
-          </label>
-          <label>
-            Status
-            <select id="campus-status">
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Verification status</span>
+            <div class="filter-pills" data-bind-select="campus-status">
+              <button type="button" data-value="all" aria-pressed="true">
+                All
+              </button>
+              <button
+                type="button"
+                data-value="unverified"
+                aria-pressed="false"
+              >
+                Unverified
+              </button>
+              <button type="button" data-value="software" aria-pressed="false">
+                Software checked
+              </button>
+              <button type="button" data-value="completed" aria-pressed="false">
+                Accepted
+              </button>
+            </div>
+            <select id="campus-status" class="sr-only" tabindex="-1">
               <option value="all">All statuses</option>
               <option value="unverified">Unverified</option>
               <option value="software">Software checked</option>
               <option value="completed">Fully accepted</option>
             </select>
-          </label>
-          <button id="campus-filter-clear" class="filter-clear" type="button">
-            Reset
-          </button>
+          </div>
         </div>
         <p class="sr-only" id="campus-filter-result" role="status"></p>
         <div id="campus-board-root">
           <p class="empty-state">Loading campus inventory…</p>
         </div>
       </section>
+
       <section
         class="view"
         id="view-tasks"
@@ -165,44 +366,64 @@
         aria-labelledby="tab-tasks"
         hidden
       >
-        <div class="filters" id="task-filters" popover="auto">
-          <label class="search-field">
-            <span class="sr-only">Search tasks</span>
-            <input
-              id="task-search"
-              type="search"
-              autofocus
-              placeholder="Search by ID or keyword"
-              autocomplete="off"
-            />
-          </label>
-          <label>
-            <span class="sr-only">Board view</span>
-            <select id="task-type">
+        <div class="filters filter-drawer" id="task-filters" popover="auto">
+          <div class="filter-head">
+            <span class="filter-title">Filter tasks</span>
+            <button id="filter-clear" class="filter-reset-link" type="button">
+              Reset all
+            </button>
+          </div>
+          <input id="task-search" class="sr-only" type="search" tabindex="-1" />
+          <div class="filter-group">
+            <span class="filter-label">Board view</span>
+            <div class="filter-pills" data-bind-select="task-type">
+              <button type="button" data-value="plan" aria-pressed="true">
+                Project tasks
+              </button>
+              <button type="button" data-value="current" aria-pressed="false">
+                Current
+              </button>
+              <button type="button" data-value="archive" aria-pressed="false">
+                Archive
+              </button>
+              <button type="button" data-value="requests" aria-pressed="false">
+                All requests
+              </button>
+              <button type="button" data-value="all" aria-pressed="false">
+                All work
+              </button>
+            </div>
+            <select id="task-type" class="sr-only" tabindex="-1">
               <option value="plan" selected>Project tasks</option>
               <option value="current">Current owner requests</option>
               <option value="archive">Archived owner requests</option>
               <option value="requests">All owner requests</option>
               <option value="all">All work</option>
             </select>
-          </label>
-          <label>
-            <span class="sr-only">Task status</span>
-            <select id="task-filter">
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Status lane</span>
+            <div class="filter-pills" data-bind-select="task-filter">
+              <button type="button" data-value="all" aria-pressed="true">
+                All
+              </button>
+              <button type="button" data-value="plan" aria-pressed="false">
+                Plan
+              </button>
+              <button type="button" data-value="running" aria-pressed="false">
+                Running
+              </button>
+              <button type="button" data-value="completed" aria-pressed="false">
+                Completed
+              </button>
+            </div>
+            <select id="task-filter" class="sr-only" tabindex="-1">
               <option value="all">All statuses</option>
               <option value="plan">Plan</option>
               <option value="running">Running</option>
               <option value="completed">Completed</option>
             </select>
-          </label>
-          <button
-            id="filter-clear"
-            class="detail-button filter-clear"
-            type="button"
-            hidden
-          >
-            Clear filters
-          </button>
+          </div>
         </div>
         <div class="sr-only">
           <h2 id="task-heading">Project tasks</h2>
@@ -219,6 +440,7 @@
       </p>
     </noscript>
     <footer class="shell park-version">
+      <span>© 2026 Works Tour</span>
       <span data-release-version>Works Tour v{{releaseVersion}}</span>
     </footer>
     <script type="module" src="/src/status.js"></script>

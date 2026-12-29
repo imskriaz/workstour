@@ -26,7 +26,8 @@ const CONTACT = {
 };
 
 const PAGES = ["index.html", "404.html"],
-  SHARED = ["free-time.js", "say-time.js"];
+  SHARED = ["free-time.js", "say-time.js"],
+  THREE_FILES = ["three.module.min.js", "three.core.min.js"];
 
 // Visitors type passwords at the park, so its address must be a whole, secure
 // one. Only this machine may go without, for trying things out.
@@ -66,6 +67,12 @@ export async function buildWebsite({ env = process.env, out } = {}) {
   // The few helpers the website shares with the park.
   for (const name of SHARED)
     await cp(resolve(here, "shared", name), resolve(out, "shared", name));
+  // Self-hosted Three.js for the interactive hero scene (no external CDN).
+  for (const name of THREE_FILES)
+    await cp(
+      resolve(here, "node_modules/three/build", name),
+      resolve(out, "vendor", name),
+    );
   const named = Object.fromEntries(
     Object.entries(ADDRESSES).map(([name, written]) => [written, used[name]]),
   );

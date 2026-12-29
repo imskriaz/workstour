@@ -1,159 +1,565 @@
-.detail-header-actions,
-.viewer-camera {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
+/* Integrated large Object Modal: the 3D View IS the object modal itself. */
+dialog.status-detail[data-detail-kind="object"] {
+  display: none;
 }
-.status-detail-header:has(.detail-header-actions),
-.status-object-view .status-detail-header {
-  padding: 0 3px 0 10px;
-  gap: 4px;
-}
-.detail-header-actions .detail-button,
-.status-object-view .detail-button {
-  min-width: 44px;
-  border: 0;
-  background: transparent;
-  padding: 0 6px;
-}
-.detail-header-actions .detail-button:hover,
-.status-object-view .detail-button:hover {
-  background: var(--panel);
-}
-.detail-view {
-  font-size: 14px;
-  color: var(--accent);
-}
-.status-object-view {
-  max-width: min(calc(100vw - 16px), 46rem);
-}
-.status-object-view[open] {
+
+dialog.status-detail[data-detail-kind="object"][open] {
   display: flex;
   flex-direction: column;
-}
-.status-object-view .status-detail-title {
-  white-space: nowrap;
+  width: min(1180px, calc(100vw - 24px));
+  max-width: min(1180px, calc(100vw - 24px));
+  height: min(760px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
   overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 15px;
 }
-.viewer-body {
+
+dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
+  width: min(760px, calc(100vw - 24px));
+  max-width: min(760px, calc(100vw - 24px));
+  height: min(420px, calc(100dvh - 24px));
+}
+
+dialog.status-detail[data-detail-kind="object"] .status-detail-body {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  padding: 1.5rem;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.viewer-body strong {
-  color: var(--ink);
-}
-.viewer-body:has(canvas) {
-  padding: 0 6px 6px;
-  height: min(36rem, calc(100dvh - 68px));
-  gap: 0;
-}
-.viewer-body canvas {
-  width: 100%;
-  height: 0;
   flex: 1 1 auto;
   min-height: 0;
-  border-radius: 6px;
-  touch-action: none;
-  cursor: grab;
+  padding: 0;
+  overflow: hidden;
 }
-.viewer-body canvas:active {
+
+.object-modal-layout {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1.48fr) minmax(340px, 430px);
+  min-height: 0;
+  width: 100%;
+}
+
+dialog.status-detail[data-has-model="false"] .object-modal-layout {
+  grid-template-columns: minmax(190px, 0.62fr) minmax(0, 1.38fr);
+}
+
+dialog.status-detail.is-expanded .object-modal-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+dialog.status-detail.is-expanded .object-info-pane {
+  display: none;
+}
+
+.object-stage {
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(92, 194, 242, 0.08),
+      transparent 65%
+    ),
+    #061115;
+  border-inline-end: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+dialog.status-detail.is-expanded .object-stage {
+  border-inline-end: 0;
+}
+
+.viewer-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewer-camera {
+  align-items: center;
+  background: #08171c;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex: none;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 4px 0 8px;
+}
+
+.viewer-camera select,
+.viewer-code {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-inline-end: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-camera select {
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  height: 36px;
+  min-height: 36px;
+  max-width: 14rem;
+  padding: 0 8px;
+}
+
+.viewer-camera option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.viewer-camera .detail-button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted-strong);
+  flex: none;
+  font-size: 1.15rem;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  width: 44px;
+}
+
+.viewer-camera .detail-button:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--accent);
+}
+
+.viewer-expand {
+  border-inline-start: 1px solid var(--line);
+  margin-inline-start: 3px;
+}
+
+.viewer-expand[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(244, 185, 86, 0.5);
+  color: var(--accent);
+}
+
+.viewer-canvas-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px;
+  position: relative;
+}
+
+.viewer-canvas-wrap canvas {
+  background: #cfdce0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  display: block;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  touch-action: none;
+  width: 100%;
+  animation: viewer-canvas-in 0.24s var(--ease-out);
+}
+
+@keyframes viewer-canvas-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+.object-info-pane .status-info > * {
+  animation: status-info-in 0.16s var(--ease-out);
+}
+
+@keyframes status-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.viewer-canvas-wrap canvas:active {
   cursor: grabbing;
 }
-.viewer-camera,
+
+.viewer-hint {
+  background: rgba(7, 19, 23, 0.58);
+  border: 1px solid rgba(154, 210, 222, 0.16);
+  border-radius: 3px;
+  bottom: 12px;
+  color: rgba(238, 246, 247, 0.85);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  left: 12px;
+  padding: 2px 7px;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* ---- Control Slider Deck (label + live readout above full-width slider) ---- */
 .viewer-adjustments {
-  width: 100%;
-}
-.viewer-camera :is(select, span) {
-  margin-right: auto;
-  min-width: 0;
-  font: 13px monospace;
-  color: var(--accent);
-  background: transparent;
-  border: 0;
-  padding: 0 5px;
-}
-.viewer-camera option {
-  background: var(--canvas);
-}
-.viewer-camera button {
-  font-size: 21px;
-}
-.viewer-adjustments {
+  background: #08171c;
+  border-top: 1px solid var(--line-strong);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
   flex: none;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 8px 4px;
 }
+
+.viewer-slider-field {
+  background: rgba(16, 38, 46, 0.42);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 4px 0;
+}
+
 .viewer-adjustments .detail-button {
-  width: 100%;
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
   color: var(--muted-strong);
   display: flex;
-  align-items: center;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  gap: 4px;
   justify-content: space-between;
-  font-size: 13px;
+  letter-spacing: 0.04em;
+  min-height: 44px;
+  padding: 0 6px;
+  text-transform: uppercase;
+  width: 100%;
 }
+
+.viewer-adjustments .detail-button strong {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-slider-field:has(.detail-button[aria-pressed="true"]) {
+  background: rgba(244, 185, 86, 0.08);
+  border-color: rgba(244, 185, 86, 0.48);
+}
+
 .viewer-adjustments .detail-button[aria-pressed="true"] {
   color: var(--accent);
-  background: var(--accent-soft);
 }
+
+.viewer-adjustments .detail-button[aria-pressed="true"] strong {
+  color: var(--accent);
+}
+
 .viewer-adjustments .detail-button:disabled {
-  opacity: 0.55;
+  cursor: not-allowed;
+  opacity: 0.45;
 }
-.viewer-adjustments input {
-  display: block;
-  width: 100%;
-  margin: 0;
-  cursor: pointer;
+
+.viewer-adjustments input[type="range"] {
   accent-color: var(--accent);
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: block;
+  height: 44px;
+  margin: 0;
+  min-height: 44px;
+  width: 100%;
+  --fill: 0%;
 }
-@media (max-width: 480px) {
-  .viewer-adjustments {
-    grid-template-columns: 1fr;
+
+.viewer-adjustments input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: none) {
+  .viewer-adjustments input[type="range"] {
+    appearance: none;
+    --rail: linear-gradient(
+      to right,
+      var(--accent) var(--fill),
+      rgba(154, 210, 222, 0.24) var(--fill)
+    );
   }
-  .viewer-adjustments > div {
-    display: flex;
-    align-items: center;
+  .viewer-adjustments input[type="range"]::-webkit-slider-runnable-track {
+    background: var(--rail);
+    border-radius: 999px;
+    height: 4px;
   }
-  .viewer-adjustments .detail-button {
-    width: 6.7rem;
+  .viewer-adjustments input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--accent);
+    border: 2px solid #08171c;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.65);
+    height: 16px;
+    margin-top: -6px;
+    width: 16px;
+  }
+  .viewer-adjustments input[type="range"]::-moz-range-track {
+    background: var(--rail);
+    border-radius: 999px;
+    height: 4px;
+  }
+  .viewer-adjustments input[type="range"]::-moz-range-thumb {
+    background: var(--accent);
+    border: 2px solid #08171c;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.65);
+    height: 14px;
+    width: 14px;
+  }
+}
+
+.viewer-empty-icon {
+  color: var(--muted);
+  height: 36px;
+  opacity: 0.72;
+  width: 36px;
+}
+
+/* ---- Missing Model / Loading States ---- */
+.viewer-empty {
+  align-items: center;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(154, 210, 222, 0.03) 0 1px,
+      transparent 1px 28px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(154, 210, 222, 0.03) 0 1px,
+      transparent 1px 28px
+    ),
+    #061115;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  padding: 18px;
+  text-align: center;
+}
+
+.viewer-status-pill {
+  background: rgba(142, 170, 178, 0.14);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  text-transform: uppercase;
+}
+
+.viewer-status-pill[data-lane="completed"] {
+  background: rgba(71, 209, 140, 0.14);
+  border-color: rgba(71, 209, 140, 0.45);
+  color: var(--good);
+}
+
+.viewer-status-pill[data-lane="software"] {
+  background: rgba(92, 194, 242, 0.14);
+  border-color: rgba(92, 194, 242, 0.45);
+  color: var(--info);
+}
+
+.viewer-empty-text {
+  color: var(--muted-strong);
+  font-size: 0.875rem;
+}
+
+.viewer-empty-meta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  max-width: 24ch;
+}
+
+.viewer-spinner {
+  animation: viewer-spin 0.8s linear infinite;
+  border: 2px solid rgba(154, 210, 222, 0.22);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  height: 24px;
+  width: 24px;
+}
+
+@keyframes viewer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Right Info Pane Inside Unified Object Modal ---- */
+.object-info-pane {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.object-info-pane .status-pages {
+  margin: 0;
+  padding-inline: 6px;
+}
+
+.object-info-pane .status-info {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 12px 12px;
+}
+
+/* ---- Phone Portrait (Stack View above Info Tabs) ---- */
+@media (max-width: 819px) {
+  dialog.status-detail[data-detail-kind="object"][open],
+  dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
+    border-radius: 8px;
+    height: calc(100dvh - 8px);
+    max-height: calc(100dvh - 8px);
+    max-width: calc(100vw - 8px);
+    width: calc(100vw - 8px);
+  }
+
+  .object-modal-layout,
+  dialog.status-detail[data-has-model="false"] .object-modal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  dialog.status-detail.is-expanded .object-modal-layout {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .object-stage {
+    border-block-end: 1px solid var(--line-strong);
+    border-inline-end: 0;
+  }
+
+  dialog.status-detail[data-has-model="true"]:not(.is-expanded)
+    .viewer-canvas-wrap {
+    flex: 0 0 clamp(175px, 31dvh, 270px);
+    height: clamp(175px, 31dvh, 270px);
+  }
+
+  dialog.status-detail.is-expanded .viewer-canvas-wrap {
+    flex: 1 1 auto;
+    height: auto;
+  }
+
+  .viewer-empty {
     flex: none;
+    gap: 4px;
+    padding: 12px;
   }
-  .viewer-adjustments input {
-    min-width: 0;
+
+  .viewer-empty-meta {
+    display: none;
+  }
+
+  .viewer-hint {
+    display: none;
+  }
+
+  .viewer-camera select {
+    height: 44px;
+    min-height: 44px;
+    max-width: 10rem;
+  }
+
+  .viewer-adjustments {
+    gap: 4px;
+    padding: 4px 6px 2px;
+  }
+
+  .viewer-adjustments .detail-button {
+    font-size: 0.75rem;
+    padding: 0 6px;
   }
 }
-@media (max-height: 440px) and (min-width: 481px) {
-  .viewer-body:has(.viewer-adjustments) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 30%);
-    grid-template-rows: minmax(0, 1fr) 44px;
-    column-gap: 6px;
+
+/* ---- Phone Landscape (e.g. 844x390 — Split Side by Side) ---- */
+@media (max-height: 480px) and (min-width: 481px) {
+  dialog.status-detail[data-detail-kind="object"][open],
+  dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
+    border-radius: 6px;
+    height: calc(100dvh - 8px);
+    max-height: calc(100dvh - 8px);
+    max-width: calc(100vw - 8px);
+    width: calc(100vw - 8px);
   }
-  .viewer-body:has(.viewer-adjustments) canvas {
-    height: 100%;
-    grid-column: 1;
-    grid-row: 1/3;
+
+  .object-modal-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 41%);
+    grid-template-rows: minmax(0, 1fr);
   }
+
+  dialog.status-detail[data-has-model="false"] .object-modal-layout {
+    grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .object-stage {
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--line-strong);
+  }
+
+  dialog.status-detail[data-has-model="true"]:not(.is-expanded)
+    .viewer-canvas-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    padding: 4px;
+  }
+
+  .viewer-hint {
+    display: none;
+  }
+
   .viewer-adjustments {
-    grid-column: 2;
-    grid-row: 1;
-    grid-template-columns: 1fr;
-    gap: 0;
-    overflow: auto;
-    max-height: 100%;
+    gap: 4px;
+    padding: 3px 4px 0;
   }
-  .viewer-body:has(.viewer-adjustments) .viewer-camera {
-    grid-column: 2;
-    grid-row: 2;
+
+  .viewer-adjustments .detail-button {
+    min-height: 44px;
+    padding: 0 5px;
+  }
+
+  .viewer-adjustments input[type="range"] {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .object-info-pane .status-info {
+    padding: 6px 10px 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .viewer-camera select {
+    height: 44px;
+    min-height: 44px;
   }
 }

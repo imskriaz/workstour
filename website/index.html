@@ -2,8 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#123a46" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c2a33" />
     <title>Works Tour: working textile factories in 3D</title>
     <meta
       name="description"
@@ -49,12 +52,13 @@
   </head>
   <body data-park="checking">
     <a class="skip" href="#main">Skip to the page</a>
-    <header>
-      <div class="rail">
-        <!-- "#top" is the top of any page; nothing here carries the name. -->
-        <a class="brand" href="#top"
-          ><img src="logo.svg" width="34" height="34" alt="" />Works Tour</a
-        >
+
+    <header class="site-header">
+      <div class="rail header-inner">
+        <a class="brand" href="#top">
+          <img src="logo.svg" width="30" height="30" alt="" />
+          <span>Works Tour</span>
+        </a>
         <nav aria-label="On this page">
           <a href="#work">What we do</a>
           <a href="#for">Who it is for</a>
@@ -62,76 +66,298 @@
           <a href="#contact" data-contact hidden>Contact</a>
         </nav>
         <a
-          class="button small"
+          class="button small header-cta"
           href="https://app.workstour.com/"
           data-way-in
           hidden
           >Open the app</a
         >
       </div>
+      <div class="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="hero">
-        <div class="hero-text">
-          <h1>Factories you can learn by walking through</h1>
-          <p>
-            Works Tour makes working 3D models of textile and garment factories.
-            They open in a browser, so people can see how a factory runs before
-            they stand in one.
-          </p>
-          <div class="actions">
-            <a
-              class="button"
-              href="https://app.workstour.com/"
-              data-way-in
-              hidden
-              >Open the app</a
-            >
-            <a class="button line" href="#work">What we do</a>
-          </div>
-          <p class="state" role="status" data-state></p>
-          <noscript>
-            <p class="state">
-              The app is at
-              <a href="https://app.workstour.com/">app.workstour.com</a>. It
-              needs JavaScript.
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="rail hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">Factories you can learn by walking through</h1>
+            <p class="hero-lead">
+              Working 3D textile and garment factories in your browser—see how
+              every floor runs before you stand on one.
             </p>
-          </noscript>
+            <div class="actions">
+              <a
+                class="button primary"
+                href="https://app.workstour.com/"
+                data-way-in
+                hidden
+                >Open the app</a
+              >
+              <a class="button line" href="#work">What we do</a>
+            </div>
+            <p class="state" role="status" data-state></p>
+            <noscript>
+              <p class="state">
+                The app is at
+                <a href="https://app.workstour.com/">app.workstour.com</a>. It
+                needs JavaScript.
+              </p>
+            </noscript>
+          </div>
+
+          <div class="hero-stage" aria-label="Interactive 3D park preview">
+            <div class="stage-frame">
+              <div id="hero-canvas-wrap" class="stage-canvas" hidden></div>
+              <img
+                class="stage-fallback"
+                src="images/loom.jpg"
+                width="1080"
+                height="1200"
+                alt="A jacquard loom in the app, with its warp threads lifted and its control panel in front"
+              />
+            </div>
+          </div>
         </div>
-        <img
-          class="hero-picture"
-          src="images/loom.jpg"
-          width="1080"
-          height="1200"
-          alt="A jacquard loom in the app, with its warp threads lifted and its control panel in front"
-        />
+      </section>
+
+      <section class="reel" aria-label="Inside the park">
+        <div class="rail spec-strip">
+          <span><strong>21</strong> Campuses</span>
+          <span><strong>489</strong> Floors</span>
+          <span><strong>3D</strong> Browser-native</span>
+          <span><strong>Live</strong> Controls &amp; crew</span>
+        </div>
+        <div class="rail reel-head">
+          <span class="reel-label">Inside the park</span>
+          <div class="reel-controls">
+            <button
+              type="button"
+              class="slide-btn"
+              id="reel-prev"
+              aria-label="Previous floor views"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              class="slide-btn"
+              id="reel-next"
+              aria-label="Next floor views"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+        <div class="reel-track-wrap" id="reel-scroller">
+          <ul class="reel-track">
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/gate.jpg"
+                data-preview-title="01 · Gate & reception"
+                data-preview-text="Visitors arrive at the guarded entrance, check in at reception and receive their pass before entering the park."
+              >
+                <img
+                  src="images/gate.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Visitor gate and reception counter in the app"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">01</span>
+                  <span>Gate &amp; reception</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/cart.jpg"
+                data-preview-title="02 · Campus shuttle"
+                data-preview-text="Electric shuttle carts connect buildings and campuses along the park roads, keeping left with working speed ranges."
+              >
+                <img
+                  src="images/cart.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Electric campus shuttle cart parked along the park road"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">02</span>
+                  <span>Campus shuttle</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/grade.jpg"
+                data-preview-title="03 · Bale grading"
+                data-preview-text="Inspect raw bales with moisture probes, compare purchase samples and log grade readings at the receiving bench."
+              >
+                <img
+                  src="images/grade.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Raw-jute moisture grading bench with operator and probes"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">03</span>
+                  <span>Bale grading</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/spin.jpg"
+                data-preview-title="04 · Ring spinning"
+                data-preview-text="Walk the spinning aisles between active ring frames and talk with operators supervising yarn formation."
+              >
+                <img
+                  src="images/spin.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Operator between two long ring spinning frames"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">04</span>
+                  <span>Ring spinning</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/knit.jpg"
+                data-preview-title="05 · Circular knitting"
+                data-preview-text="Observe overhead creels feeding circular knitting machines with operators monitoring fabric rolls and machine controls."
+              >
+                <img
+                  src="images/knit.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Two workers beside circular knitting machines"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">05</span>
+                  <span>Circular knitting</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/dye.jpg"
+                data-preview-title="06 · Wet dyeing"
+                data-preview-text="Step inside the wet-processing hall to view pressure vessels, piping routes and safety routines around steam equipment."
+              >
+                <img
+                  src="images/dye.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Dyeing vessel and operators in the wet processing hall"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">06</span>
+                  <span>Wet dyeing</span>
+                </span>
+              </button>
+            </li>
+            <li class="reel-card">
+              <button
+                type="button"
+                class="reel-open"
+                data-preview="images/sew.jpg"
+                data-preview-title="07 · Garment sewing"
+                data-preview-text="Follow panels down the sewing line with seated operators, start/stop controls and process order markings."
+              >
+                <img
+                  src="images/sew.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="Rows of sewing operators at their machines"
+                />
+                <span class="reel-cap">
+                  <span class="reel-num">07</span>
+                  <span>Garment sewing</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section id="work" class="work">
         <div class="rail">
-          <div>
+          <div class="section-head" data-reveal>
             <h2>What we do</h2>
-            <p>
-              Our product is the Works Tour app: an industrial park of textile
-              factories, each laid out in the order the material moves.
-            </p>
-            <dl>
-              <div>
+          </div>
+          <div class="work-bento">
+            <figure class="bento-hero" data-reveal>
+              <div class="media-frame">
+                <img
+                  src="images/campus.jpg"
+                  width="1080"
+                  height="810"
+                  loading="lazy"
+                  alt="Long factory sheds and two taller buildings, seen from the air"
+                />
+              </div>
+              <figcaption>
+                A factory campus in the app. Every picture on this page was
+                taken inside it.
+              </figcaption>
+            </figure>
+            <dl class="bento-cards">
+              <div class="feature-card" data-reveal>
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M3 20V10l6 3.5V10l6 3.5V5h6v15H3z" />
+                  </svg>
+                </span>
                 <dt>Whole factories</dt>
                 <dd>
                   From the opened bale to the packed garment, with the
                   laboratories, stores and utilities around it.
                 </dd>
               </div>
-              <div>
+              <div class="feature-card" data-reveal>
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12" />
+                    <circle cx="16" cy="7" r="2" />
+                    <circle cx="10" cy="12" r="2" />
+                    <circle cx="18" cy="17" r="2" />
+                  </svg>
+                </span>
                 <dt>Machines that run</dt>
                 <dd>
                   Each is worked from its own buttons and switches, and refuses
                   an unsafe order as a real one would.
                 </dd>
               </div>
-              <div>
+              <div class="feature-card" data-reveal>
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M4 5h16v11H10l-5 4v-4H4z" />
+                    <path d="M8 9h8M8 12.5h5" />
+                  </svg>
+                </span>
                 <dt>People to ask</dt>
                 <dd>
                   Operators, supervisors and guards explain the work on their
@@ -140,87 +366,95 @@
               </div>
             </dl>
           </div>
-          <figure>
-            <img
-              src="images/campus.jpg"
-              width="1080"
-              height="810"
-              loading="lazy"
-              alt="Long factory sheds and two taller buildings, seen from the air"
-            />
-            <figcaption>
-              A factory campus in the app. Every picture on this page was taken
-              inside it.
-            </figcaption>
-          </figure>
         </div>
       </section>
 
       <section id="for" class="for">
         <div class="rail">
-          <h2>Who it is for</h2>
-          <ul>
-            <li>
-              <img
-                src="images/spin.jpg"
-                width="720"
-                height="720"
-                loading="lazy"
-                alt="In the app, an operator walking between two long ring spinning frames"
-              />
-              <h3>Students and teachers</h3>
-              <p>
-                See a process running, next to the textbook that explains it.
-              </p>
+          <div class="section-head" data-reveal>
+            <h2>Who it is for</h2>
+          </div>
+          <ul class="audience-grid">
+            <li class="audience-card" data-reveal>
+              <div class="media-frame">
+                <img
+                  src="images/spin.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="In the app, an operator walking between two long ring spinning frames"
+                />
+              </div>
+              <div class="audience-body">
+                <h3>Students and teachers</h3>
+                <p>
+                  See a process running, next to the textbook that explains it.
+                </p>
+              </div>
             </li>
-            <li>
-              <img
-                src="images/sew.jpg"
-                width="720"
-                height="720"
-                loading="lazy"
-                alt="In the app, rows of sewing operators at their machines"
-              />
-              <h3>Factories and trainers</h3>
-              <p>
-                Show new staff the floor, the machines and who does what before
-                their first day.
-              </p>
+            <li class="audience-card" data-reveal>
+              <div class="media-frame">
+                <img
+                  src="images/sew.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="In the app, rows of sewing operators at their machines"
+                />
+              </div>
+              <div class="audience-body">
+                <h3>Factories and trainers</h3>
+                <p>
+                  Show new staff the floor, the machines and who does what
+                  before their first day.
+                </p>
+              </div>
             </li>
-            <li>
-              <img
-                src="images/knit.jpg"
-                width="720"
-                height="720"
-                loading="lazy"
-                alt="In the app, two workers beside circular knitting machines fed from cones of yarn"
-              />
-              <h3>Anyone who wears clothes</h3>
-              <p>Find out where they come from, and how many hands it takes.</p>
+            <li class="audience-card" data-reveal>
+              <div class="media-frame">
+                <img
+                  src="images/knit.jpg"
+                  width="720"
+                  height="720"
+                  loading="lazy"
+                  alt="In the app, two workers beside circular knitting machines fed from cones of yarn"
+                />
+              </div>
+              <div class="audience-body">
+                <h3>Anyone who wears clothes</h3>
+                <p>
+                  Find out where they come from, and how many hands it takes.
+                </p>
+              </div>
             </li>
           </ul>
         </div>
       </section>
 
       <section id="how" class="how">
-        <div class="rail">
-          <h2>How we work</h2>
-          <dl>
-            <div>
+        <div class="rail how-grid">
+          <div class="section-head" data-reveal>
+            <h2>How we work</h2>
+          </div>
+          <dl class="principle-grid">
+            <div class="principle-card" data-reveal>
+              <span class="principle-num" aria-hidden="true">01</span>
               <dt>Real factories first</dt>
               <dd>
                 Layouts, machines and crews follow published records, machine
                 manuals and photographs, starting with Bangladesh.
               </dd>
             </div>
-            <div>
+            <div class="principle-card" data-reveal>
+              <span class="principle-num" aria-hidden="true">02</span>
               <dt>Honest numbers</dt>
               <dd>
                 A size or a quantity that nobody has measured is marked as a
                 design value.
               </dd>
             </div>
-            <div>
+            <div class="principle-card" data-reveal>
+              <span class="principle-num" aria-hidden="true">03</span>
               <dt>Our own factories</dt>
               <dd>
                 The factories in the app are models of how the work is done.
@@ -232,9 +466,9 @@
       </section>
 
       <section id="contact" class="contact-us" data-contact hidden>
-        <div class="rail">
+        <div class="rail contact-card" data-reveal>
           <h2>Contact</h2>
-          <p>
+          <p class="contact-links">
             <a id="contact-email" hidden></a>
             <a id="contact-phone" hidden></a>
           </p>
@@ -243,10 +477,17 @@
     </main>
 
     <footer>
-      <div class="rail">
-        <span data-release-version>Works Tour v{{releaseVersion}}</span>
-        <span data-state="short"></span>
-        <span class="ways-in">
+      <div class="rail footer-grid">
+        <div class="footer-brand-col">
+          <span class="footer-logo">
+            <img src="logo.svg" width="22" height="22" alt="" />
+            <span>Works Tour</span>
+          </span>
+          <div class="footer-badges">
+            <span class="footer-pill footer-state" data-state="short"></span>
+          </div>
+        </div>
+        <div class="footer-col ways-in">
           <a href="https://app.workstour.com/" data-way-in hidden
             >Open the app</a
           >
@@ -260,8 +501,43 @@
             hidden
             >Sign up</a
           >
-        </span>
+        </div>
+      </div>
+      <div class="rail footer-base">
+        <span>© 2026 Works Tour</span>
+        <span data-release-version>Works Tour v{{releaseVersion}}</span>
       </div>
     </footer>
+
+    <dialog
+      id="preview-dialog"
+      class="preview-dialog"
+      aria-labelledby="preview-title"
+    >
+      <div class="preview-head">
+        <h2 id="preview-title">Factory view</h2>
+        <button
+          type="button"
+          class="preview-close"
+          id="preview-close"
+          aria-label="Close preview"
+        >
+          ×
+        </button>
+      </div>
+      <div class="preview-media">
+        <img id="preview-img" src="images/gate.jpg" alt="" />
+      </div>
+      <p id="preview-desc" class="preview-desc"></p>
+      <div class="preview-foot">
+        <button type="button" class="preview-nav" id="preview-prev">
+          ← Prev
+        </button>
+        <span class="preview-count" id="preview-count">1 / 7</span>
+        <button type="button" class="preview-nav" id="preview-next">
+          Next →
+        </button>
+      </div>
+    </dialog>
   </body>
 </html>

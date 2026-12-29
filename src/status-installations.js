@@ -5,10 +5,33 @@ import { objectKinds } from "../core/object-kinds.js";
 import { WORLD } from "../core/world.js";
 // Match the selected installation, never a similar name in another room.
 export function installations(object, entry) {
-  if (!entry || object.category === "role" || !object.target) return [];
+  if (!entry || !object.target) return [];
   const floor = WORLD.floors[Number(entry.id) - 1];
   if (!floor || floor.code !== entry.code) return [];
   const building = WORLD.buildings[floor.division - 1];
+  if (
+    object.category === "role" &&
+    ["crew", "door-guard"].includes(object.target) &&
+    (object.title === "Floor security guard" ||
+      floor.programme === "line" ||
+      floor.fitOut) &&
+    Number.isInteger(object.count) &&
+    object.count > 0
+  ) {
+    const pieces = Array.from({ length: object.count }, (_, index) => ({
+      form: "person",
+      name: object.title,
+      registeredAs: object.title,
+      basis: "design",
+      size: [0.52, 1.8, 0.4],
+      x: (index - (object.count - 1) / 2) * 0.72,
+      y: 0,
+      z: 0,
+      variant: index % 3,
+    }));
+    const guard = object.title === "Floor security guard";
+    return [{ pieces, code: `${floor.code}-${guard ? "GUARD" : "CREW"}` }];
+  }
   const { post, work } = floorObjectsOf(floor, building);
   const matches = (section) =>
     object.id.startsWith(`${floor.code}-${section}-${object.category}-`);
@@ -61,10 +84,16 @@ export function installations(object, entry) {
   }));
 }
 
-export function shortCode(object, floor) {
-  return (
-    installations(object, floor)[0]?.code.match(/E\d+/)?.[0] ??
-    floor?.code ??
-    "GLOBAL"
-  );
+const typePrefix = { machine: "M", equipment: "E", role: "R", record: "D" };
+
+export function shortCode(object, floor, inventory) {
+  const installed = installations(object, floor)[0]?.code.match(/E(\d+)/);
+  if (installed) return `E${installed[1].padStart(3, "0")}`;
+  const rows = floor?.objects ?? inventory?.commons?.[0]?.objects ?? [];
+  const ordinal =
+    rows
+      .filter((row) => row.category === object.category)
+      .findIndex((row) => row.id === object.id) + 1;
+  const prefix = typePrefix[object.category] ?? "O";
+  return `${prefix}${String(ordinal > 0 ? ordinal : 1).padStart(3, "0")}`;
 }

@@ -28,7 +28,7 @@ export function defineStudentServiceKinds(define) {
     registeredAs: ["Visitor register book"],
     form: "bound-book",
     size: DOCUMENT_SIZE["bound-book"],
-    use: "The coordinator records the visiting group and arrival before induction. The departure entry closes the session.",
+    use: "Staff use the visitor register to record arrivals, the purpose of each visit and departures.",
     page: RECORD_PAGES["visitor-sign-in-book"],
   });
   define("current-standards-file", {

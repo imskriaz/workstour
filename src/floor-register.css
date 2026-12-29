@@ -1,105 +1,105 @@
-/* A short line stands where the information panel opens. */
+/* Floor entry register & short visit notices — compact industrial ledger. */
 body .talk-window.visit-notices,
 body[data-touch-walking] .talk-window.visit-notices {
   position: fixed;
   width: auto;
-  max-width: min(380px, calc(100% - 24px));
+  max-width: min(360px, calc(100% - 20px));
   height: auto;
   z-index: 7;
 }
-
 body .visit-notices {
   pointer-events: none;
 }
-
 #access-note {
   margin: 0;
-  padding: 10px 14px;
-  font-size: 14px;
+  padding: 8px 12px;
+  font-size: 13px;
   color: var(--text);
   overflow-wrap: anywhere;
   overflow-y: auto;
 }
-
 .floor-register {
   min-height: 0;
   overflow: auto;
-  padding: 0 12px 12px;
+  padding: 0 8px 8px;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 86, 0.35) transparent;
 }
-
 .floor-register:focus {
   outline: 0;
 }
 .floor-register p {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--soft);
+  font-size: 12.5px;
 }
 .floor-register-scroll {
   overflow: auto;
   max-height: min(180px, 28dvh);
-  margin-top: 10px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   overscroll-behavior: contain;
 }
-
 .register-marks:not([hidden]) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  padding-top: 12px;
-  font-size: 0.875rem;
+  gap: 6px 14px;
+  padding-top: 8px;
+  font-size: 12.5px;
 }
-
 .register-marks span {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-
 .register-marks canvas {
   width: 86px;
   height: 22px;
   background: #f7f3e8;
-  border-radius: 4px;
+  border-radius: 3px;
 }
-
 .floor-register table {
   width: 100%;
   min-width: 46rem;
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   border-collapse: collapse;
   text-align: left;
 }
-
 .floor-register :is(td, th) {
-  padding: 6px;
+  padding: 4px 6px;
   color: var(--text);
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
-
 .floor-register th {
   white-space: nowrap;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-
 .floor-register thead {
   position: sticky;
   top: 0;
   color: var(--accent);
-  background: #21434e;
+  background: #0d2229;
 }
 .floor-register thead th {
   color: var(--accent);
 }
-
+.floor-register tbody tr:hover {
+  background: rgba(154, 210, 222, 0.06);
+}
 .floor-register td {
   overflow-wrap: anywhere;
 }
-
-/* Keep the floor code and the short visit status intact on a phone. */
 .floor-register td:is(:nth-child(3), :nth-child(7)) {
   white-space: nowrap;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
 }

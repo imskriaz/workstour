@@ -108,7 +108,7 @@ function keyboardOn() {
     ),
     style = getComputedStyle(on);
   return {
-    name: on.textContent.trim(),
+    name: on.textContent.replace(/\s+/g, " ").trim(),
     href: on.getAttribute("href"),
     seen:
       box.top >= 0 &&
@@ -116,9 +116,16 @@ function keyboardOn() {
       box.bottom <= innerHeight + 1 &&
       box.right <= innerWidth + 1 &&
       on.contains(top),
+    box: {
+      top: Math.round(box.top),
+      left: Math.round(box.left),
+      right: Math.round(box.right),
+      bottom: Math.round(box.bottom),
+      hit: top?.tagName,
+    },
     ring: style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2,
     gold: style.outlineColor === "rgb(242, 180, 95)",
-    onTeal: Boolean(on.closest("header, .hero, footer, .skip")),
+    onTeal: Boolean(on.closest("header, .hero, .reel, footer, .skip")),
   };
 }
 
@@ -378,8 +385,8 @@ await audit(
         [],
         `${at}: words too faint to read`,
       );
-      // Every picture is loaded when it is reached.
-      for (const picture of await page.locator("img").all()) {
+      // Every visible picture is loaded when it is reached.
+      for (const picture of await page.locator("img:visible").all()) {
         await picture.scrollIntoViewIfNeeded();
         await picture.evaluate((img) => img.decode());
       }
@@ -397,7 +404,11 @@ await audit(
         await press(page.locator(`nav a[href="#${id}"]`));
         await arrived(id);
       }
-      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.evaluate(() => {
+        scrollTo({ top: 0, behavior: "instant" });
+        const scroller = document.getElementById("reel-scroller");
+        if (scroller) scroller.scrollLeft = 0;
+      });
       await rest();
       await shot(`page-${width}`, { fullPage: true });
     }
@@ -418,14 +429,17 @@ await audit(
         await page.keyboard.press("Tab");
         await rest();
         const on = await page.evaluate(keyboardOn);
-        if (!on || order.length > 20 || (order.length && on.href === "#main"))
+        if (!on || order.length > 30 || (order.length && on.href === "#main"))
           break;
-        assert.ok(on.seen, `${width} px: ${on.name} is not in sight`);
+        assert.ok(
+          on.seen,
+          `${width} px: ${on.name} is not in sight (${JSON.stringify(on.box)})`,
+        );
         assert.ok(on.ring, `${width} px: ${on.name} has no ring`);
         assert.equal(on.gold, on.onTeal, `${width} px: the ring of ${on.name}`);
         order.push(on.name);
       }
-      assert.deepEqual(order, [
+      const expectedOrder = [
         "Skip to the page",
         "Works Tour",
         "What we do",
@@ -435,11 +449,55 @@ await audit(
         "Open the app",
         "Open the app",
         "What we do",
+        ...(width < 1200 ? ["›"] : []),
+        "01 Gate & reception",
+        "02 Campus shuttle",
+        "03 Bale grading",
+        "04 Ring spinning",
+        "05 Circular knitting",
+        "06 Wet dyeing",
+        "07 Garment sewing",
         "hello@example.com",
         "Open the app",
         "Log in",
         "Sign up",
-      ]);
+      ];
+      assert.deepEqual(order, expectedOrder);
+      // Compact floor-preview modal opens, cycles with Next/Prev and arrows,
+      // and restores focus when dismissed with Escape.
+      const firstReel = page.locator(".reel-open").first();
+      await press(firstReel);
+      const preview = page.locator("#preview-dialog[open]");
+      await preview.waitFor({ state: "visible" });
+      assert.equal(
+        await preview.locator("#preview-count").innerText(),
+        "1 / 7",
+      );
+      await press(preview.locator("#preview-next"));
+      assert.equal(
+        await preview.locator("#preview-count").innerText(),
+        "2 / 7",
+      );
+      await page.keyboard.press("ArrowRight");
+      assert.equal(
+        await preview.locator("#preview-count").innerText(),
+        "3 / 7",
+      );
+      const pbox = await preview.boundingBox();
+      assert.ok(
+        pbox.x >= 0 &&
+          pbox.y >= 0 &&
+          pbox.x + pbox.width <= width &&
+          pbox.y + pbox.height <= height,
+        `${width} px: preview modal fits viewport`,
+      );
+      await shot(`preview-${width}`);
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      assert.ok(
+        await firstReel.evaluate((n) => n === document.activeElement),
+        `${width} px: preview restores focus`,
+      );
       // Reached from further down, the name comes back with its line.
       await page.locator("#contact-email").focus();
       await page.locator("nav a").first().focus();

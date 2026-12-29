@@ -11,7 +11,12 @@ import {
   placeKind,
   USE_LENGTH,
 } from "../core/object-kinds.js";
-import { PRACTICE_MARK, RECORD_PAGES } from "../core/record-pages.js";
+import {
+  PRACTICE_MARK,
+  RECORD_PAGES,
+  recordPageFor,
+  recordUseFor,
+} from "../core/record-pages.js";
 import {
   disposeObjectModels,
   pieceMesh,
@@ -157,6 +162,73 @@ test("different register sizes share the page artwork and fit their own book", (
   assert.equal(sizeOf(wideLeaf).z, sizeOf(leaf).z / 2);
   assert.ok(sizeOf(wideLeaf).x < width * 2);
   assert.ok(sizeOf(wideLeaf).z < depth / 2);
+});
+
+test("visitor books keep their desk context in the page artwork and card", (t) => {
+  const rendered = fakeCanvas(t);
+  const security = placeKind("visitor-sign-in-book", {
+      recordVariant: "security",
+    }),
+    reception = placeKind("visitor-sign-in-book", {
+      recordVariant: "reception",
+    }),
+    seminar = placeKind("visitor-sign-in-book", {
+      recordVariant: "seminar",
+    });
+  assert.equal(security.note, recordUseFor("visitor-sign-in-book", "security"));
+  assert.equal(
+    reception.note,
+    recordUseFor("visitor-sign-in-book", "reception"),
+  );
+  assert.notEqual(security.note, reception.note);
+  assert.notDeepEqual(
+    recordPageFor("visitor-sign-in-book", "security"),
+    recordPageFor("visitor-sign-in-book", "reception"),
+  );
+  const securityMesh = pieceMesh(security),
+    receptionMesh = pieceMesh(reception),
+    seminarMesh = pieceMesh(seminar),
+    [securityLeaf] = securityMesh.children,
+    [receptionLeaf] = receptionMesh.children,
+    [seminarLeaf] = seminarMesh.children;
+  assert.notEqual(securityLeaf.material.map, receptionLeaf.material.map);
+  assert.notEqual(receptionLeaf.material.map, seminarLeaf.material.map);
+  assert.ok(rendered.includes("SECURITY VISITOR LOG"));
+  assert.ok(rendered.includes("RECEPTION VISITOR LOG"));
+  assert.ok(rendered.includes("INDUCTION VISITOR LOG"));
+  assert.ok(!rendered.includes(undefined));
+  for (const label of [
+    "Visitor name",
+    "Badge no.",
+    "ID checked",
+    "Purpose",
+    "Group",
+    "Office tour",
+    "Induction",
+    "Departure",
+  ])
+    assert.ok(rendered.includes(label), label);
+  assert.ok(!rendered.some((text) => text.includes("?")));
+  assert.throws(
+    () => placeKind("visitor-sign-in-book", { recordVariant: "unknown" }),
+    /Unknown record variant/,
+  );
+  assert.equal(securityMesh.geometry, receptionMesh.geometry);
+  assert.equal(securityLeaf.geometry, seminarLeaf.geometry);
+  assert.notEqual(
+    securityLeaf.material,
+    pieceMesh(placeKind("floor-entry-register")).children[0].material,
+  );
+  const surfaces = new Set([
+    securityLeaf.material,
+    receptionLeaf.material,
+    seminarLeaf.material,
+  ]);
+  for (const material of [...surfaces]) surfaces.add(material.map);
+  for (const resource of surfaces)
+    resource.addEventListener("dispose", () => surfaces.delete(resource));
+  disposeObjectModels();
+  assert.equal(surfaces.size, 0);
 });
 
 test("the EK0 pane is shared and the key sits behind it in the case", (t) => {

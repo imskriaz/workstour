@@ -1,112 +1,152 @@
-/* What to do next: the small panel under the bar at the top left. */
+/* Next-step objective flyout — crisp tactical card anchored under top bar. */
 #next-panel {
   position: fixed;
   z-index: 8;
-  width: min(320px, calc(100vw - 16px));
+  width: min(296px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
-  padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  background: #173642f2;
-  color: #f4f4e8;
-  font-size: 14px;
-  line-height: 1.45;
+  padding: 10px 12px;
+  border: 1px solid rgba(154, 210, 222, 0.24);
+  border-top: 2px solid #f4b956;
+  border-radius: 8px;
+  background: rgba(7, 19, 23, 0.94);
+  backdrop-filter: blur(12px);
+  color: #eef6f7;
+  font-size: 13px;
+  line-height: 1.38;
   overflow: auto;
-  box-shadow: var(--lift);
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.8);
 }
 #next-panel[hidden] {
   display: none;
 }
+#next-panel:not([hidden]) {
+  animation: next-panel-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes next-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
 #next-panel strong {
   display: block;
-  padding-right: 34px;
-  font-size: 17px;
-  line-height: 1.25;
+  padding-right: 36px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.22;
 }
 #next-panel p {
   margin: 4px 0 0;
+  color: #c8dce0;
 }
 #next-panel .here {
-  margin: 0 34px 8px 0;
-  color: #c9d3c8;
-  font-size: 13px;
+  margin: 2px 36px 6px 0;
+  color: #8eaab2;
+  font-size: 12px;
 }
 #next-panel .note {
-  color: #f2c4a4;
+  color: #f4c867;
 }
 #next-panel ol {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   counter-reset: step;
   list-style: none;
 }
 #next-panel li {
   display: flex;
-  gap: 10px;
-  padding: 5px 8px;
-  border-radius: 8px;
-  color: #c9d3c8;
+  gap: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: #8eaab2;
+  font-size: 12.5px;
   counter-increment: step;
 }
 #next-panel li::before {
   content: counter(step);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-weight: 700;
+  color: #9bb6be;
 }
 #next-panel li[aria-current] {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: rgba(244, 185, 86, 0.14);
+  box-shadow: inset 2px 0 #f4b956;
+  color: #eef6f7;
   font-weight: 600;
+}
+#next-panel li[aria-current]::before {
+  color: #f4b956;
 }
 #next-panel progress {
   display: block;
   width: 100%;
-  height: 6px;
-  margin: 12px 0 4px;
-  accent-color: #f6d49a;
+  height: 4px;
+  margin: 10px 0 3px;
+  accent-color: #f4b956;
 }
 #next-panel small {
-  color: #c9d3c8;
+  color: #8eaab2;
+  font-size: 12px;
 }
 #next-panel footer {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 10px;
 }
 #next-panel footer button {
   flex: 1;
   min-height: 44px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 10px;
+  border: 1px solid rgba(154, 210, 222, 0.22);
+  border-radius: 5px;
+  background: #10262e;
   color: inherit;
   font:
-    600 14px/1.2 "Segoe UI",
-    system-ui,
+    700 12.5px/1.2 "Bahnschrift",
+    "DIN Alternate",
+    "Segoe UI",
     sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+#next-panel footer button:hover {
+  background: #173440;
+  border-color: rgba(244, 185, 86, 0.55);
 }
 #next-panel footer .go-next {
-  background: #f6d49a;
-  color: #173642;
+  border-color: #f4b956;
+  background: #f4b956;
+  color: #08171c;
+}
+#next-panel footer .go-next:hover {
+  background: #ffcf7d;
 }
 #next-panel button:focus-visible {
-  outline: 3px solid #f6d49a;
+  outline: 2px solid #f4b956;
   outline-offset: 2px;
 }
 #next-close {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 5px;
   background: none;
-  color: inherit;
-  font-size: 22px;
+  color: #9bb6be;
+  font-size: 20px;
   cursor: pointer;
 }
 #next-close:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(239, 118, 107, 0.16);
+  color: #eef6f7;
 }

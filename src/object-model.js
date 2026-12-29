@@ -11,13 +11,15 @@ import {
   SRGBColorSpace,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { objectKinds, placeKind } from "../core/object-kinds.js";
+import { placeKind } from "../core/object-kinds.js";
+import { visitorRegisterPage } from "./visitor-register-page.js";
 import { samplePage } from "./door-post-pages.js";
 import { objectForms } from "./object-forms.js";
 import { unitGeometry } from "./render-kit.js";
 
 const geometries = new Map();
-let surface, glass, leafGeometry, leafMaterial;
+let surface, glass, leafGeometry;
+const leafMaterials = new Map();
 
 export function disposeObjectModels() {
   for (const { geometry, pane } of geometries.values()) {
@@ -28,9 +30,12 @@ export function disposeObjectModels() {
   surface?.dispose();
   glass?.dispose();
   leafGeometry?.dispose();
-  leafMaterial?.map.dispose();
-  leafMaterial?.dispose();
-  surface = glass = leafGeometry = leafMaterial = undefined;
+  for (const material of leafMaterials.values()) {
+    material.map?.dispose();
+    material.dispose();
+  }
+  leafMaterials.clear();
+  surface = glass = leafGeometry = undefined;
 }
 
 function build(piece) {
@@ -71,24 +76,35 @@ function build(piece) {
 }
 
 // Register sizes share the artwork and scale the plane to the page they hold.
-function sampleLeaf([height, width, depth]) {
+function sampleLeaf([height, width, depth, x = 0], piece) {
+  const artwork = piece.recordVariant ?? "floor-entry";
+  let leafMaterial = leafMaterials.get(artwork);
   if (!leafMaterial) {
-    const [bookWidth, , bookDepth] = objectKinds.get(
-      "floor-entry-register",
-    ).size;
+    const [bookWidth, , bookDepth] = piece.size;
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = Math.round((canvas.width * bookDepth) / bookWidth);
-    samplePage(canvas.getContext("2d"), canvas.width, canvas.height);
+    const context = canvas.getContext("2d");
+    if (piece.recordVariant)
+      visitorRegisterPage(
+        context,
+        canvas.width,
+        canvas.height,
+        piece.recordVariant,
+      );
+    else samplePage(context, canvas.width, canvas.height);
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 4;
-    leafMaterial = new MeshBasicMaterial({ map, toneMapped: false });
-    leafGeometry = new PlaneGeometry();
+    leafMaterial = piece.recordVariant
+      ? new MeshStandardMaterial({ map, roughness: 0.89, metalness: 0 })
+      : new MeshBasicMaterial({ map, toneMapped: false });
+    leafMaterials.set(artwork, leafMaterial);
+    leafGeometry ??= new PlaneGeometry();
   }
   const leaf = new Mesh(leafGeometry, leafMaterial);
   leaf.scale.set(width, depth, 1);
-  leaf.position.y = height;
+  leaf.position.set(x, height, 0);
   leaf.rotation.x = -Math.PI / 2;
   return leaf;
 }
@@ -106,6 +122,7 @@ export function pieceMesh(piece) {
     piece.upperSlatTopGap,
     piece.bodyHeight,
     piece.barrelDiameter,
+    Boolean(piece.recordVariant),
   ]);
   if (!geometries.has(key)) geometries.set(key, build(piece));
   const { geometry, page, pane } = geometries.get(key);
@@ -116,7 +133,7 @@ export function pieceMesh(piece) {
   });
   const mesh = new Mesh(geometry, surface);
   mesh.position.set(piece.x ?? 0, piece.y ?? 0, piece.z ?? 0);
-  if (page) mesh.add(sampleLeaf(page));
+  if (page) mesh.add(sampleLeaf(page, piece));
   if (pane) {
     glass ??= new MeshStandardMaterial({
       vertexColors: true,

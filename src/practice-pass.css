@@ -1,37 +1,52 @@
+/* Practice pass card (#practice-pass-dialog) — compact dark-steel HUD modal. */
 #practice-pass-dialog {
   box-sizing: border-box;
-  width: min(27rem, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 16px 20px;
+  width: min(23rem, calc(100% - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 10px 14px 12px;
   overflow: auto;
-  border: 1px solid #b4bfb1;
-  border-radius: 12px;
-  background: #f7f3e8;
-  color: #183b3d;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-top: 2px solid #f4b956;
+  border-radius: 8px;
+  background: rgba(7, 19, 23, 0.94);
+  backdrop-filter: blur(12px);
+  color: #eef6f7;
   font:
-    1rem/1.45 "Segoe UI",
+    0.875rem/1.38 "Segoe UI",
     system-ui,
     sans-serif;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.85);
 }
 
 #practice-pass-dialog::backdrop {
-  background: #0b202865;
+  background: rgba(3, 10, 13, 0.72);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 #practice-pass-dialog header {
   position: sticky;
-  top: -16px;
+  top: -10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  background: #f7f3e8;
+  gap: 8px;
+  padding: 6px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(154, 210, 222, 0.16);
+  background: rgba(7, 19, 23, 0.96);
 }
 
 #practice-pass-dialog h2 {
   margin: 0;
-  font-size: 1.375rem;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 #practice-pass-dialog h2:focus {
@@ -40,52 +55,78 @@
 
 #practice-pass-close {
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #6e837b;
-  border-radius: 8px;
-  background: #fffaf1;
-  color: inherit;
+  padding: 0 12px;
+  border: 1px solid rgba(154, 210, 222, 0.24);
+  border-radius: 5px;
+  background: #10262e;
+  color: #eef6f7;
   cursor: pointer;
-  font: inherit;
+  font:
+    700 12.5px/1 "Bahnschrift",
+    "DIN Alternate",
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+#practice-pass-close:hover {
+  background: #173440;
+  border-color: #f4b956;
+  color: #f4b956;
 }
 
 #practice-pass-dialog dl {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 14px;
-  margin: 8px 0 0;
+  gap: 4px 12px;
+  margin: 6px 0 0;
 }
 
 #practice-pass-dialog dt {
-  color: #475c55;
+  color: #8eaab2;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 #practice-pass-dialog dd {
   margin: 0;
   overflow-wrap: anywhere;
-  font-weight: 700;
+  font-weight: 650;
+  color: #eef6f7;
 }
 
 #practice-pass-dialog p {
-  margin: 10px 0 0;
-  color: #475c55;
+  margin: 8px 0 0;
+  color: #9bb6be;
+  font-size: 12.5px;
 }
 
 #practice-pass-details + #practice-pass-briefing,
 #practice-pass-briefing:not([hidden]) + #practice-pass-details {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #b4bfb1;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(154, 210, 222, 0.16);
 }
 
 #practice-pass-briefing h3 {
   margin: 0;
-  font-size: 1.125rem;
+  color: #f4b956;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 #practice-pass-rules {
   display: grid;
-  gap: 5px;
-  margin: 8px 0 0;
-  padding-left: 20px;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #c8dce0;
 }

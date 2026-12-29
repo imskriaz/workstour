@@ -4,16 +4,16 @@
    to do at the foot. Every button of the map is in one column at the right.
    The map itself is in campus-explorer.css. */
 :is(#atlas, .campus-explorer) {
-  --map-control: 38px;
-  --map-head: 48px;
-  --map-gap: 10px;
-  --map-paper: #fdfdf6;
-  --map-ink: #253c32;
-  --map-soft: #52674f;
-  --map-rule: #dfe4d5;
-  --map-plate: #173642;
-  --map-amber: #f3c877;
-  --map-shadow: 0 6px 20px #1c2f2333, 0 1px 3px #1c2f232e;
+  --map-control: 36px;
+  --map-head: 44px;
+  --map-gap: 8px;
+  --map-paper: #fdfdf9;
+  --map-ink: #102a33;
+  --map-soft: #435d64;
+  --map-rule: #dce3e0;
+  --map-plate: #0c2a33;
+  --map-amber: #f2b45f;
+  --map-shadow: 0 10px 28px -8px #081e2545, 0 2px 6px #081e2524;
 }
 @media (pointer: coarse), (max-width: 660px) {
   :is(#atlas, .campus-explorer) {
@@ -267,11 +267,12 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  max-height: min(280px, var(--map-panel-room));
-  border-radius: 12px;
+  max-height: min(260px, var(--map-panel-room));
+  border-radius: 11px;
+  border: 1px solid rgba(12, 42, 51, 0.14);
 }
 #atlas .map-index {
-  max-height: min(400px, var(--map-panel-room));
+  max-height: min(370px, var(--map-panel-room));
 }
 .map-detail-header {
   flex: none;
@@ -281,7 +282,7 @@
   height: var(--map-head);
   padding-right: var(--map-head);
   background: var(--map-plate);
-  color: #fff;
+  color: #f7efd6;
 }
 :is(#desk, #atlas) .campus-explorer .map-detail-header button {
   flex: none;
@@ -705,7 +706,8 @@
   z-index: 2;
   right: var(--map-gap);
   overflow: hidden;
-  border-radius: 11px;
+  border: 1px solid rgba(12, 42, 51, 0.14);
+  border-radius: 10px;
   background: var(--map-paper);
   color: var(--map-ink);
   box-shadow: var(--map-shadow);
@@ -890,6 +892,175 @@
 
 /* The live map is switched off: the panel stands alone, and the search with
    it, since both still lead to every floor. */
+#atlas,
+#atlas .campus-explorer {
+  --map-paper: rgba(7, 22, 28, 0.86);
+  --map-ink: #eef6f7;
+  --map-soft: #9bb6be;
+  --map-rule: rgba(118, 222, 240, 0.2);
+  --map-plate: rgba(7, 19, 23, 0.94);
+  --map-amber: #f4b956;
+  --map-shadow:
+    inset 0 1px 0 rgba(168, 240, 255, 0.14),
+    0 14px 34px -14px rgba(0, 0, 0, 0.8);
+}
+#atlas #map-next strong {
+  color: #eef6f7;
+}
+#atlas #map-next small {
+  color: #9bb6be;
+}
+#atlas .map-search,
+#atlas .map-index,
+#atlas .map-directory-pop,
+#atlas #map-key,
+#atlas .map-mode,
+#atlas .map-zoom-controls,
+#atlas > button {
+  background: rgba(7, 22, 28, 0.86);
+  color: #eef6f7;
+  backdrop-filter: blur(8px);
+  border-radius: 6px;
+}
+#atlas .map-zoom-controls,
+#atlas .map-mode,
+#atlas > #map-key-open,
+#atlas > #closemap {
+  border: 1px solid rgba(118, 222, 240, 0.34);
+}
+#atlas .map-search {
+  border: 1px solid rgba(118, 222, 240, 0.34);
+}
+#atlas .campus-explorer:has(.map-directory-pop:not([hidden])) .map-search {
+  border-radius: 6px 6px 0 0;
+}
+#atlas .map-directory-pop {
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+#atlas .map-search input::placeholder {
+  color: #8eaab2;
+}
+#atlas .campus-explorer .map-result-kinds button {
+  background: rgba(16, 38, 46, 0.85);
+  color: #c8dce0;
+  border: 1px solid rgba(154, 210, 222, 0.18);
+  border-radius: 4px;
+}
+#atlas .campus-explorer .map-result-kinds button[aria-pressed="true"] {
+  background: var(--map-amber);
+  border-color: var(--map-amber);
+  color: #08171c;
+}
+#atlas .map-index {
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-top: 2px solid var(--map-amber);
+  animation: map-hud-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#atlas #map-key {
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-top: 2px solid var(--map-amber);
+  animation: map-hud-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes map-hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+  }
+}
+#atlas
+  .campus-explorer
+  :is([data-map-directory], [data-map-content], .map-rows)
+  > button:is(:hover, [aria-selected="true"]) {
+  background: rgba(244, 185, 86, 0.14);
+}
+#atlas .campus-explorer button > b {
+  background: rgba(244, 185, 86, 0.16);
+  border: 1px solid rgba(244, 185, 86, 0.36);
+  color: var(--map-amber);
+  border-radius: 4px;
+}
+#atlas .campus-explorer button:has(> .map-locked) > b {
+  background: rgba(142, 170, 178, 0.14);
+  border-color: rgba(142, 170, 178, 0.25);
+  color: #8eaab2;
+}
+#atlas .map-equipment-match,
+#atlas #map-next {
+  background: rgba(16, 38, 46, 0.85);
+}
+#atlas .map-you,
+#atlas #cart-state,
+#atlas .map-layer,
+#atlas #follow-row,
+#atlas #map-next p,
+#atlas #map-next .note {
+  color: #c8dce0;
+}
+#atlas #map-next .note {
+  color: #f4c867;
+}
+#atlas select {
+  background: #10262e;
+  border-color: rgba(118, 222, 240, 0.3);
+  border-radius: 4px;
+  color: #eef6f7;
+}
+#atlas .campus-explorer .map-detail-actions > button,
+#atlas .campus-explorer #links .map-floor-actions > button,
+#atlas .campus-explorer .map-you button,
+#atlas .campus-explorer #trace-stops button,
+#atlas #map-key button {
+  background: rgba(16, 38, 46, 0.9);
+  border: 1px solid rgba(118, 222, 240, 0.26);
+  border-radius: 5px;
+  color: #eef6f7;
+}
+#atlas
+  .campus-explorer
+  .map-detail-actions
+  > :is([data-map-visit], #go-to-door),
+#atlas .campus-explorer .go-next {
+  background: var(--map-amber);
+  border-color: var(--map-amber);
+  color: #08171c;
+}
+#atlas
+  .campus-explorer
+  :is(.map-mode, .map-zoom-controls)
+  button:hover:not(:disabled),
+#atlas > button:hover {
+  background: rgba(244, 185, 86, 0.16);
+  color: var(--map-amber);
+}
+#atlas .campus-explorer .map-mode button[aria-pressed="true"] {
+  background: var(--map-amber);
+  color: #08171c;
+}
+#atlas .map-mode {
+  border-radius: 6px 6px 0 0;
+}
+#atlas > #map-key-open {
+  border-radius: 0 0 6px 6px;
+}
+#atlas > #map-key-open[aria-expanded="true"] {
+  background: rgba(244, 185, 86, 0.2);
+  color: var(--map-amber);
+}
+#atlas .map-attribution {
+  background: rgba(7, 19, 23, 0.72);
+  border: 1px solid rgba(118, 222, 240, 0.25);
+  color: #c8dce0;
+  backdrop-filter: blur(4px);
+}
+#atlas .map-scale {
+  border-color: #9bb6be;
+}
+#atlas .campus-explorer summary::before {
+  border-color: var(--map-amber);
+}
+
 #atlas
   [data-list-only]
   :is([data-map-drawing], .map-zoom-controls, .map-mode, .map-attribution) {

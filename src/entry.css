@@ -2,21 +2,21 @@
    beside the form on wide screens, two tabs for the two ways in. Loaded after
    the older dialog rules in style.css and polish.css, which it replaces. */
 #signin-dialog.entry {
-  --ink: #12262c;
-  --muted: #4b6268;
-  --deep: #10333c;
-  --gold-soft: #f3e2bd;
-  --line: #dcd8cc;
-  --action: #174e52;
-  width: min(940px, 100vw - 24px);
+  --ink: #102a33;
+  --muted: #3e5760;
+  --deep: #0c2a33;
+  --gold-soft: #f7efd6;
+  --line: #cfd9d6;
+  --action: #123a46;
+  width: min(820px, 100vw - 20px);
   max-width: none;
-  max-height: min(760px, 100dvh - 24px);
+  max-height: min(680px, 100dvh - 20px);
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 14px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 30px 80px #0b273055;
+  box-shadow: 0 28px 70px #081e2566;
   overflow: hidden;
 }
 #signin-dialog.entry[open] {
@@ -31,11 +31,11 @@
 #signin-dialog .entry-side {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 36px 32px;
+  gap: 10px;
+  padding: 24px 22px;
   background:
-    radial-gradient(120% 80% at 0% 0%, #1f5a63 0%, transparent 60%),
-    linear-gradient(160deg, #10333c, #0b2730);
+    radial-gradient(120% 80% at 0% 0%, #1c5360 0%, transparent 60%),
+    linear-gradient(160deg, #0c2a33, #081e25);
   color: #dfe9e6;
 }
 #signin-dialog .entry-brand {
@@ -46,9 +46,10 @@
 }
 #signin-dialog .entry-pitch {
   margin: 4px 0 6px;
-  color: #fff;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 26px;
+  color: #f7f5f0;
+  font-family: "Georgia", "Cambria", "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
   line-height: 1.18;
   letter-spacing: -0.015em;
 }
@@ -85,18 +86,18 @@
 
 #signin-dialog .entry-main {
   position: relative;
-  padding: 28px 32px 0;
+  padding: 20px 24px 0;
   overflow-y: auto;
 }
 #signin-dialog #signin-close {
   position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
+  top: 10px;
+  inset-inline-end: 10px;
   width: 40px;
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: #f1efe8;
+  background: #eef1ef;
   color: var(--ink);
   font-size: 22px;
   line-height: 1;
@@ -105,11 +106,11 @@
 #signin-dialog .entry-tabs {
   display: inline-grid;
   grid-auto-flow: column;
-  gap: 4px;
-  margin-bottom: 20px;
-  padding: 4px;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 3px;
   border-radius: 999px;
-  background: #f1efe8;
+  background: #eef1ef;
 }
 #signin-dialog .entry-tabs [role="tab"] {
   min-height: 38px;
@@ -135,17 +136,17 @@
 }
 #signin-dialog h2 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 30px;
+  font-family: "Georgia", "Cambria", "Times New Roman", serif;
+  font-size: 26px;
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 #signin-dialog .intro {
-  margin: 6px 0 18px;
+  margin: 4px 0 12px;
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 /* Two columns of fields (request 223): the name across the top, then email
    beside phone and username beside password. The contact fields join the
@@ -154,7 +155,7 @@
 #signin-dialog form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
+  gap: 10px 12px;
 }
 #signin-dialog form > * {
   grid-column: 1 / -1;
@@ -256,9 +257,9 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin: 0 -32px;
-  padding: 12px 32px 14px;
-  background: linear-gradient(#fff0, #fff 14px);
+  margin: 0 -24px;
+  padding: 10px 24px 12px;
+  background: linear-gradient(#fff0, #fff 12px);
 }
 #signin-dialog .enter {
   display: flex;
@@ -266,14 +267,14 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 50px;
+  min-height: 46px;
   margin: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--action);
   color: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
 }

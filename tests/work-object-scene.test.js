@@ -14,6 +14,7 @@ import { pointerRoute } from "../shared/pointer-walk.js";
 import { siteOf } from "../shared/site.js";
 import { blocked } from "../shared/traversal.js";
 import { floorDetail } from "../server/floors.js";
+import { recordPageFor } from "../core/record-pages.js";
 import { campusWorld } from "../src/campus-world.js";
 import { floorWorkerBox } from "../src/floor-people.js";
 import { createLineFloor } from "../src/line-floor.js";
@@ -106,8 +107,10 @@ test("every placed floor object has a clear approach, its own hit and a shared c
           : 0,
         item.code,
       );
+      const owned = new Set();
+      target.traverse((mesh) => owned.add(mesh));
       const nearby = sceneMeshes.filter(
-        (mesh) => mesh !== target && mesh.material?.visible !== false,
+        (mesh) => !owned.has(mesh) && mesh.material?.visible !== false,
       );
       if (
         kind.mount === "desk" ||
@@ -165,24 +168,29 @@ test("every placed floor object has a clear approach, its own hit and a shared c
               4.25,
             );
             const [hit] = ray.intersectObjects(world.targets);
-            if (hit?.object !== target) continue;
-            ray.far = hit.distance + 0.015;
-            if (ray.intersectObjects(sceneMeshes)[0]?.object !== target)
+            if (
+              !owned.has(hit?.object) ||
+              hit.object.userData.use !== target.userData.use
+            )
               continue;
-            selected = { point: hit.point, eye };
+            ray.far = hit.distance + 0.015;
+            if (ray.intersectObjects(sceneMeshes)[0]?.object !== hit.object)
+              continue;
+            selected = { point: hit.point, eye, object: hit.object };
             break;
           }
         }
       }
       assert.ok(selected, item.code + " selection");
-      const { subject } = target.userData.use(selected);
+      const { subject } = selected.object.userData.use(selected);
       assert.equal(subject.code, item.code);
       assert.equal(subject.floor, floor.id);
       assert.equal(subject.section, item.section);
       assert.equal(subject.use, item.note);
-      assert.equal(subject.page, kind.page);
-      if (kind.page && code === "C23F2")
-        assert.ok(pageTable(kind.page)?.length >= 2, item.code);
+      const expectedPage = recordPageFor(item.kind, item.recordVariant);
+      assert.deepEqual(subject.page, expectedPage);
+      if (expectedPage && code === "C23F2")
+        assert.ok(pageTable(expectedPage)?.length >= 2, item.code);
       if (item.stock)
         assert.equal(
           subject.holds,

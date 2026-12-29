@@ -1,6 +1,5 @@
 import { LINE_FLOOR_FINISH } from "./line-layout.js";
 import { at, on } from "./object-placements.js";
-
 const SECURITY = "office-gate-and-security";
 const GATE = "gate-reception";
 const SHOW = "reception-and-showroom";
@@ -111,18 +110,45 @@ export const BUYING_OBJECTS = [
     [223, "dry-powder-extinguisher", -8.0, 1.12, -1, lot(1)],
   ]),
   ...on(SECURITY, "Security desk", 0, [
-    [224, "visitor-sign-in-book", -0.56, 0.08, lot(1)],
+    [
+      224,
+      "visitor-sign-in-book",
+      -0.56,
+      0.08,
+      {
+        ...lot(1),
+        recordVariant: "security",
+      },
+    ],
     [226, "visitor-pass-stock", 0.56, 0.1, lot(30)],
     [227, "visitor-register", 0, 0.1],
   ]),
   ...on(SECURITY, "Security records desk", 0, [
-    [225, "visitor-sign-in-book", -0.59, 0.1, lot(1)],
+    [
+      225,
+      "visitor-sign-in-book",
+      -0.59,
+      0.1,
+      {
+        ...lot(1),
+        recordVariant: "security",
+      },
+    ],
     [228, "courier-log", -0.21, 0.1],
     [229, "access-card-log", 0.21, 0.1],
     [230, "cctv-retention-log", 0.59, 0.1],
   ]),
   ...on(GATE, "Reception counter", 0, [
-    [231, "visitor-sign-in-book", -0.63, 0.13],
+    [
+      231,
+      "visitor-sign-in-book",
+      -0.63,
+      0.13,
+      {
+        recordVariant: "reception",
+        faceOpposite: true,
+      },
+    ],
     [234, "visitor-register", -0.21, 0.13],
     [235, "visitor-pass-record", 0.2, 0.18],
     [236, "safety-kit-log", 0.62, 0.13],

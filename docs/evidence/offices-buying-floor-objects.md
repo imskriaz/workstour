@@ -21,6 +21,7 @@ The 174 new selectable props provide 106 statuses, covering 78 record groups, 27
 | Office gate | Fire extinguisher, dry powder | 0.15 × 0.52 × 0.1875 | NP6 cylinder and height. Depth is design. | 2 / 2 | Wall fixings, hose and office placement |
 | Gate reception | Safety induction board | 0.90 × 0.64 × 0.025 | Design | 1 / 1 | Briefing detail, board size and display |
 | Gate reception | Drinking water dispenser | 0.32 × 1.05 × 0.36 | Design | 1 / 1 | Selected model, cup provision and clearance |
+
 | Showroom | Sample hanger | 0.43 × 0.13 × 0.24 | Design | 3 nested bundles / 60 hangers | Hanger profile and ratio of spares to hanging stock |
 | Showroom | Visitor badge holder | 0.20 × 0.075 × 0.22 | Design | 1 tray / 20 sleeves | Sleeve storage and return practice |
 | Merchandising | Time-and-action board and production calendar wall chart | 0.90 × 0.64 × 0.025 each | Design | 4 boards and 2 charts / 4 and 2 | Calendar fields, review cadence and display size |
@@ -41,6 +42,12 @@ The 174 new selectable props provide 106 statuses, covering 78 record groups, 27
 | Artwork and print | Print approval sheet | 0.23 × 0.044 × 0.33 | Design | 1 stack / 200 sheets and 1 record | Stock storage, paper size and proof procedure |
 | Prayer room | Prayer mat | 0.73 × 0.016 × 1.18 | Design | 30 / 30 | Mat size, direction, separation and capacity |
 | Prayer room | Ablution tap | 0.68 × 0.98 × 0.78 per basin and tap | Design | 4 / 4 | Tap and basin design, plumbing and drainage |
+
+## Visitor register book variants
+
+The four installed bound books remain separate records. C23F2E224 and C23F2E225 use the security visitor log, C23F2E231 uses the reception visitor log and C23F5E160 uses the induction visitor log. Each page has anonymised practice values and the same variant is used by the park model, the Status panel and the viewer sheet. The binding, page surface and spine stay inside the registered 0.23 × 0.035 × 0.315 m envelope. Chrome 159 passed the dedicated visitor-books audit at 1152 × 720, 390 × 844 and 844 × 390, including zoom and reset. E231 passed mouse, direct-touch and keyboard selection. These are software and design checks. The dimensions, binding construction and reception arrangement need measured Bangladesh evidence before factory acceptance.
+
+The Bangladesh comparison is a named practice reference, not a measurement of this installation. A 2024 SCAN audit report for a Bangladesh factory requires photo identification, an arrival log with the visitor's name, reason, badge number and arrival date, and a departure entry under the factory's visitor policy. That supports the security and reception fields in the two contextual pages. Bangladesh register listings describe hardbound, ruled khata books, which supports the bound-book form while leaving this book's dimensions and paper stock open for measurement. [SCAN Audit Report 2024, p. 38](https://newasiabd.com/wp-content/uploads/2025/01/6.-SCAN-Audit-Report-2024.pdf#page=38) · [Rokomari 500-page register khata](https://www.rokomari.com/product/460225/register-khata-500-page) · [Rokomari 200-page register khata](https://www.rokomari.com/product/460224/register-khata-200-page)
 
 The other record props use shared design sizes of 0.23 × 0.035 × 0.315 for bound books, 0.27 × 0.05 × 0.32 for binders, 0.23 × 0.013 × 0.33 for clipboards, and 0.16 × 0.02 × 0.23 for pads. The forms and fields are examples for learning, with fictional references and a practice mark. The register lists a Visitor register record in both gate sections. The artwork register lists each working file or sheet under both equipment and records, so each stock card links the matching pair. Compliance and HR retain their separately titled records.
 

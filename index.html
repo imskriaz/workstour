@@ -114,8 +114,8 @@
             <img
               class="brand-mark"
               src="/favicon.svg"
-              width="28"
-              height="28"
+              width="26"
+              height="26"
               alt=""
             /><span>Works Tour</span>
           </a>
@@ -130,10 +130,10 @@
             <svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg>
           </button>
           <nav class="mast-nav" id="landing-nav" aria-label="On this page">
-            <a href="#visit">The visit</a>
-            <a href="#how">How it works</a>
+            <a href="#visit">Explore</a>
+            <a href="#how">Steps</a>
             <a href="#passes">Passes</a>
-            <a href="#questions">Questions</a>
+            <a href="#questions">FAQ</a>
           </nav>
           <div class="mast-end">
             <button
@@ -204,7 +204,13 @@
             </div>
           </dl>
         </div>
-        <div id="home-map"></div>
+        <div class="hero-map-frame">
+          <div id="home-map"></div>
+          <p class="map-caption">
+            Interactive park map · Drag to pan · Scroll to zoom · Click any
+            campus
+          </p>
+        </div>
       </section>
 
       <section
@@ -258,6 +264,228 @@
               </p>
             </article>
           </div>
+          <div class="cap-showcase" id="capabilities">
+            <div
+              class="cap-tabs"
+              role="tablist"
+              aria-label="Platform capabilities"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-watch"
+                aria-selected="true"
+                aria-controls="cap-panel-watch"
+              >
+                <span>01</span> Watch live
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-operate"
+                aria-selected="false"
+                aria-controls="cap-panel-operate"
+                tabindex="-1"
+              >
+                <span>02</span> Operate safely
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-trace"
+                aria-selected="false"
+                aria-controls="cap-panel-trace"
+                tabindex="-1"
+              >
+                <span>03</span> Trace the flow
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-park"
+                aria-selected="false"
+                aria-controls="cap-panel-park"
+                tabindex="-1"
+              >
+                <span>04</span> 21-campus park
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-crew"
+                aria-selected="false"
+                aria-controls="cap-panel-crew"
+                tabindex="-1"
+              >
+                <span>05</span> Meet the crew
+              </button>
+            </div>
+
+            <div class="cap-panels">
+              <div
+                class="cap-panel"
+                role="tabpanel"
+                id="cap-panel-watch"
+                aria-labelledby="cap-tab-watch"
+              >
+                <div class="cap-media">
+                  <img
+                    src="/landing/plate-sew.jpg"
+                    width="720"
+                    height="720"
+                    loading="lazy"
+                    alt="Rows of seated garment operators running sewing machines along the line"
+                  />
+                </div>
+                <div class="cap-copy">
+                  <p class="eyebrow">Live production lines</p>
+                  <h3>Real quantities, running in process order</h3>
+                  <p>
+                    Walk beside full rows of seated operators, handling carts
+                    and floor supervisors instead of isolated textbook diagrams.
+                  </p>
+                  <ul class="cap-specs">
+                    <li>Working counts</li>
+                    <li>Process aisles</li>
+                    <li>Mouse &amp; touch</li>
+                  </ul>
+                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
+                </div>
+              </div>
+
+              <div
+                class="cap-panel"
+                role="tabpanel"
+                id="cap-panel-operate"
+                aria-labelledby="cap-tab-operate"
+                hidden
+              >
+                <div class="cap-media">
+                  <img
+                    src="/landing/plate-loom.jpg"
+                    width="1080"
+                    height="1200"
+                    loading="lazy"
+                    alt="A jacquard rapier loom with lifted warp threads and front control panel"
+                  />
+                </div>
+                <div class="cap-copy">
+                  <p class="eyebrow">Controls &amp; X-ray</p>
+                  <h3>Operate, isolate, split and inspect inside</h3>
+                  <p>
+                    Run machine switches, open X-ray layers to watch internal
+                    motion, slide housings apart, and hit real interlocks on
+                    unsafe orders.
+                  </p>
+                  <ul class="cap-specs">
+                    <li>Run &amp; speed</li>
+                    <li>Live X-ray</li>
+                    <li>Split sliders</li>
+                  </ul>
+                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
+                </div>
+              </div>
+
+              <div
+                class="cap-panel"
+                role="tabpanel"
+                id="cap-panel-trace"
+                aria-labelledby="cap-tab-trace"
+                hidden
+              >
+                <div class="cap-media">
+                  <img
+                    src="/landing/plate-dye.jpg"
+                    width="720"
+                    height="720"
+                    loading="lazy"
+                    alt="Wet-processing vessel with piping and operators in the dyeing hall"
+                  />
+                </div>
+                <div class="cap-copy">
+                  <p class="eyebrow">Material flow</p>
+                  <h3>Follow every batch from floor to floor</h3>
+                  <p>
+                    Read process boards, trace inputs and outputs across wet
+                    processing, testing labs, stores and packing halls in one
+                    connected atlas.
+                  </p>
+                  <ul class="cap-specs">
+                    <li>Input → Output</li>
+                    <li>Process boards</li>
+                    <li>3D &amp; Layout map</li>
+                  </ul>
+                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
+                </div>
+              </div>
+
+              <div
+                class="cap-panel"
+                role="tabpanel"
+                id="cap-panel-park"
+                aria-labelledby="cap-tab-park"
+                hidden
+              >
+                <div class="cap-media">
+                  <img
+                    src="/landing/plate-campus.jpg"
+                    width="1080"
+                    height="810"
+                    loading="lazy"
+                    alt="Aerial view of single-storey sheds and multi-storey factory blocks"
+                  />
+                </div>
+                <div class="cap-copy">
+                  <p class="eyebrow">Continuous world</p>
+                  <h3>One park connecting spinning, weaving &amp; garments</h3>
+                  <p>
+                    Zoom seamlessly from the riverside regional map into any
+                    campus, building or floor—and travel between sites by road.
+                  </p>
+                  <ul class="cap-specs">
+                    <li>21 campuses</li>
+                    <li>489 floors</li>
+                    <li>Shuttle roads</li>
+                  </ul>
+                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
+                </div>
+              </div>
+
+              <div
+                class="cap-panel"
+                role="tabpanel"
+                id="cap-panel-crew"
+                aria-labelledby="cap-tab-crew"
+                hidden
+              >
+                <div class="cap-media">
+                  <img
+                    src="/landing/plate-spin.jpg"
+                    width="720"
+                    height="720"
+                    loading="lazy"
+                    alt="Operators standing between long ring spinning frames"
+                  />
+                </div>
+                <div class="cap-copy">
+                  <p class="eyebrow">People on post</p>
+                  <h3>Ask guards, operators and supervisors directly</h3>
+                  <p>
+                    Click any visible person on the floor to ask about their
+                    station, safety checks or records, and visit together with
+                    other visitors.
+                  </p>
+                  <ul class="cap-specs">
+                    <li>Floor crew</li>
+                    <li>RFID gate entry</li>
+                    <li>Multiplayer</li>
+                  </ul>
+                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="feature-groups" id="features" tabindex="-1">
             <h2 class="visually-hidden">What you can do</h2>
             <ul id="landing-features">
@@ -367,9 +595,9 @@
         aria-labelledby="questions-title"
         tabindex="-1"
       >
-        <div class="landing-rail">
+        <div class="landing-rail faq-split">
           <div class="band-head">
-            <p class="eyebrow">Questions</p>
+            <p class="eyebrow">FAQ</p>
             <h2 id="questions-title">Before you visit</h2>
           </div>
           <div class="faq">
@@ -381,7 +609,7 @@
                 picture; the park fits its picture to what your device can do.
               </p>
             </details>
-            <details>
+            <details data-pay-only>
               <summary>How do I pay?</summary>
               <p>
                 Choose a pass, send its price by Send Money to the park's number
@@ -391,7 +619,7 @@
                 checkout.
               </p>
             </details>
-            <details>
+            <details data-pay-only>
               <summary>How long does a pass last?</summary>
               <p>
                 <span data-pass-duration="sentence">One month</span> from the
@@ -400,7 +628,7 @@
                 for every campus opens them all.
               </p>
             </details>
-            <details>
+            <details data-pay-only>
               <summary>Can I look around before I buy?</summary>
               <p>
                 Yes.
@@ -436,7 +664,11 @@
         <div class="landing-rail">
           <div>
             <h2 id="closing-title">The gate is open.</h2>
-            <p class="lead">Go in now, and choose a pass when you want one.</p>
+            <p class="lead">
+              Go in now<span data-pay-only
+                >, and choose a pass when you want one</span
+              >.
+            </p>
           </div>
           <div class="hero-actions">
             <button type="button" class="cta" data-join hidden></button>
@@ -446,10 +678,40 @@
       </section>
 
       <footer class="desk-foot">
-        <div class="landing-rail foot-inner">
-          <span data-release-version>Works Tour v{{releaseVersion}}</span>
-          <a href="/status" data-feature="status" hidden>Project status</a>
-          <span><span id="public-campus-count"></span> public campuses</span>
+        <div class="landing-rail foot-grid">
+          <div class="foot-brand-col">
+            <a class="foot-brand" href="#top">
+              <img src="/favicon.svg" width="24" height="24" alt="" />
+              <span>Works Tour</span>
+            </a>
+            <p class="foot-tagline">
+              Interactive 3D textile and garment factories in your browser.
+            </p>
+            <div class="foot-badges">
+              <span class="foot-pill"
+                ><span id="public-campus-count"></span> public campuses</span
+              >
+            </div>
+          </div>
+          <div class="foot-col">
+            <h3>Explore</h3>
+            <a href="#visit">Four ways to learn</a>
+            <a href="#how">How it works</a>
+            <a href="#passes">Passes</a>
+            <a href="#questions">FAQ</a>
+          </div>
+          <div class="foot-col">
+            <h3>Platform</h3>
+            <a href="#top">Live campus map</a>
+            <a href="/status" data-feature="status" hidden>Project status</a>
+            <a href="https://www.workstour.com/">Company site</a>
+          </div>
+        </div>
+        <div class="landing-rail foot-base">
+          <span>© 2026 Works Tour</span>
+          <span class="foot-ver" data-release-version
+            >Works Tour v{{releaseVersion}}</span
+          >
         </div>
       </footer>
     </main>

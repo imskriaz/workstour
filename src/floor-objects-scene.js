@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { DESIGN_VALUE, objectBox, objectKinds } from "../core/object-kinds.js";
+import { recordPageFor } from "../core/record-pages.js";
 import { workObjectEntries } from "../core/floor-objects.js";
 import { placeObject } from "./object-model.js";
 
@@ -12,7 +13,8 @@ export function drawFloorObject(group, targets, item, about = {}, floor) {
   mesh.receiveShadow = true;
   mesh.userData.title = `${item.code} · ${item.name}`;
   mesh.userData.prompt = `${item.code} · Read about the ${item.name.toLowerCase()}`;
-  const { registeredAs, size, basis, page } = objectKinds.get(item.kind);
+  const { registeredAs, size, basis } = objectKinds.get(item.kind);
+  const page = recordPageFor(item.kind, item.recordVariant);
   mesh.userData.use = () => ({
     subject: {
       code: item.code,

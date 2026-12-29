@@ -2,7 +2,11 @@
 // separate facts. Only the selected row supplies installation evidence.
 import { noteFor } from "../core/notes/index.js";
 import { objectKinds, basisText } from "../core/object-kinds.js";
-import { PRACTICE_MARK } from "../core/record-pages.js";
+import {
+  PRACTICE_MARK,
+  recordPageFor,
+  recordVariantFor,
+} from "../core/record-pages.js";
 import { tabsOf } from "../core/object-tabs.js";
 import { drawBlocks, node } from "./info-blocks.js";
 import { globalRegister, objectInteractions } from "./status-object.js";
@@ -103,7 +107,7 @@ export function placePages(floors, tasks) {
   ];
 }
 
-function modelNotes(object) {
+function modelNotes(object, models = []) {
   const candidates = objectKinds
     .all()
     .filter(
@@ -117,36 +121,57 @@ function modelNotes(object) {
       "p",
       "These models share the register name. Confirm the variant and its location on site.",
     ),
-    ...candidates.map((k) => {
-      const source = node(
-        "span",
-        basisText(k) === "design" ? "Design dimensions" : basisText(k),
-      );
-      if (k.basis.citation) {
-        const link = node("a", source.textContent);
-        link.href = k.basis.citation;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        source.replaceChildren(link);
-      }
-      return node("details", [
-        node("summary", k.name + " · " + k.size.join(" × ") + " m"),
-        node("p", "Width × height × depth"),
-        node("p", k.use),
-        source,
-        ...(k.page
-          ? [
-              heading(PRACTICE_MARK),
-              node("p", k.page.heading),
-              ...k.page.lines.map((line) => node("p", line)),
-            ]
-          : []),
-      ]);
+    ...candidates.flatMap((k) => {
+      const variants = [
+        ...new Set(
+          models
+            .flatMap(({ pieces }) => pieces ?? [])
+            .filter((piece) => piece.kind === k.id)
+            .map((piece) => piece.recordVariant)
+            .filter(Boolean),
+        ),
+      ];
+      return (variants.length ? variants : [undefined]).map((variant) => {
+        const page = recordPageFor(k.id, variant);
+        const form = recordVariantFor(k.id, variant);
+        const source = node(
+          "span",
+          basisText(k) === "design" ? "Design dimensions" : basisText(k),
+        );
+        if (k.basis.citation) {
+          const link = node("a", source.textContent);
+          link.href = k.basis.citation;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          source.replaceChildren(link);
+        }
+        return node("details", [
+          node(
+            "summary",
+            k.name +
+              (variant ? " · " + variant : "") +
+              " · " +
+              k.size.join(" × ") +
+              " m",
+          ),
+          node("p", "Width × height × depth"),
+          node("p", form?.use ?? k.use),
+          source,
+          ...(page
+            ? [
+                heading(PRACTICE_MARK),
+                ...(form ? [node("p", form.title)] : []),
+                node("p", page.heading),
+                ...page.lines.map((line) => node("p", line)),
+              ]
+            : []),
+        ]);
+      });
     }),
   ];
 }
 
-export function objectPages(object, location, locations) {
+export function objectPages(object, location, locations, models = []) {
   const { review, acceptance } = object;
   return [
     page("Actions", () => {
@@ -174,7 +199,7 @@ export function objectPages(object, location, locations) {
         ["Evidence", review?.evidence],
         ["Sign-off", acceptance?.source],
       ]),
-      ...modelNotes(object),
+      ...modelNotes(object, models),
     ]),
     page("Locations", () => {
       // otherLocations already deduplicates sections on the same floor.

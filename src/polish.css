@@ -1,84 +1,142 @@
-/* One look for everything that floats over the park and for every dialog:
-   larger type, room to breathe, rounded surfaces with depth, and the same
-   buttons and fields everywhere. It is loaded last and restates what the
-   older rules in style.css set for these parts. */
+/* Unified holographic / dark-steel game UI for in-park dialogs, menus,
+   prompts and tooltips. Leaves #signin-dialog.entry on the artistic corporate
+   landing page untouched. */
 :root {
-  --surface: #fffdf7;
-  --edge: #c9d3c8;
-  --accent: #1f5a57;
-  --accent-deep: #17474a;
-  --glass: rgba(19, 44, 52, 0.86);
-  --lift: 0 30px 80px -24px rgba(10, 30, 36, 0.6);
+  --surface: #0b1c22;
+  --edge: rgba(154, 210, 222, 0.24);
+  --accent: #f4b956;
+  --accent-deep: #d99d3b;
+  --holo-bg: rgba(6, 24, 32, 0.44);
+  --holo-bg-active: rgba(7, 26, 34, 0.84);
+  --holo-rim: rgba(118, 222, 240, 0.36);
+  --glass: rgba(7, 22, 28, 0.88);
+  --lift: 0 24px 64px -18px rgba(0, 0, 0, 0.85);
 }
 
-/* ---- Inside the park ----
-   The bars at the top are in park-bars.css. */
+/* ---- Subtle Non-Distracting Hologram Glass on Live In-Park HUD ---- */
+:is(#id-card, #ride-actions, #together-bar)::before {
+  background: var(--holo-bg);
+  border-color: var(--holo-rim);
+  backdrop-filter: blur(5px);
+  box-shadow:
+    inset 0 1px 0 rgba(168, 240, 255, 0.14),
+    0 6px 18px -10px rgba(0, 0, 0, 0.65);
+}
+:is(#id-card, #ride-actions, #together-bar):is(
+    :hover,
+    :focus-within,
+    [aria-expanded="true"]
+  )::before {
+  background: var(--holo-bg-active);
+  border-color: rgba(244, 185, 86, 0.65);
+}
+#radar #id-card,
+#park-tools button,
+#trip-feedback,
+#prompt,
 #hud-hint {
-  position: fixed;
-  left: 50%;
-  z-index: 4;
-  margin: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82);
+}
+#radar #open-minimap {
+  background: rgba(6, 24, 32, 0.6);
+  border-color: var(--holo-rim);
+  backdrop-filter: blur(4px);
+}
+#radar #open-minimap > span {
+  background: rgba(6, 22, 28, 0.9);
+  color: #eef6f7;
+  border-top: 1px solid rgba(118, 222, 240, 0.25);
+  text-shadow: none;
+}
+#radar #open-minimap kbd {
+  background: #10262e;
+  border-color: rgba(244, 185, 86, 0.48);
+  color: #f4b956;
+}
+#radar #open-minimap:is(:hover, :focus-visible) {
+  background: rgba(7, 26, 34, 0.86);
+  border-color: var(--accent);
+}
+.together-glass {
+  background: rgba(6, 24, 32, 0.52);
+  border-color: var(--holo-rim);
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.together-glass:is(:hover, :focus-within) {
+  background: rgba(7, 24, 31, 0.88);
+  border-color: rgba(118, 222, 240, 0.58);
+}
+#trip-feedback,
+#cart-drive {
+  background: rgba(6, 24, 32, 0.5);
+  border-color: var(--holo-rim);
+  backdrop-filter: blur(5px);
+}
+#trip-feedback:hover,
+#cart-drive:is(:hover, :focus-within) {
+  background: rgba(7, 26, 34, 0.86);
+}
+#move-stick,
+#pad-choices button {
+  background: rgba(6, 24, 32, 0.44);
+  border-color: var(--holo-rim);
+  backdrop-filter: blur(4px);
+}
+#move-stick:is([data-held], :focus-visible),
+#pad-choices button:is(:hover, :active, [aria-pressed="true"]) {
+  background: rgba(7, 26, 34, 0.82);
 }
 #prompt {
-  padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: var(--glass);
-  font-size: 14.5px;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+  padding: 6px 13px;
+  border: 1px solid var(--holo-rim);
+  border-radius: 5px;
+  background: rgba(6, 24, 32, 0.6);
+  backdrop-filter: blur(5px);
+  color: #eef6f7;
+  font-size: 13.5px;
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.72);
 }
 
-/* ---- Every dialog ---- */
+/* ---- In-Park Game Dialogs (compact dark-steel; leaves #signin-dialog.entry alone) ---- */
 dialog:is(
-  #signin-dialog,
   #buy-dialog,
   #figure-dialog,
   #access-dialog,
   #profile-dialog,
   #help-dialog
 ) {
-  --dialog-inset: clamp(16px, 4vw, 24px);
+  --dialog-inset: clamp(10px, 2.5vw, 14px);
   --control-height: 44px;
-  --control-edge: #788e84;
-}
-dialog:is(
-  #signin-dialog,
-  #buy-dialog,
-  #figure-dialog,
-  #access-dialog,
-  #profile-dialog,
-  #help-dialog
-) {
-  border: 0;
-  border-radius: 18px;
-  background: var(--surface);
-  color: #172f38;
+  --control-edge: rgba(154, 210, 222, 0.28);
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-top: 2px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(8, 22, 28, 0.94);
+  backdrop-filter: blur(12px);
+  color: #eef6f7;
   font:
-    15px/1.5 "Segoe UI",
+    13.5px/1.4 "Segoe UI",
     system-ui,
     sans-serif;
   box-shadow: var(--lift);
   overscroll-behavior: contain;
 }
 dialog:is(
-    #signin-dialog,
     #buy-dialog,
     #figure-dialog,
     #access-dialog,
     #profile-dialog,
     #help-dialog
   )::backdrop {
-  background: rgba(12, 28, 33, 0.62);
-  backdrop-filter: blur(3px);
+  background: rgba(3, 10, 13, 0.72);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
-dialog:is(
-  #signin-dialog,
-  #buy-dialog,
-  #access-dialog,
-  #profile-dialog,
-  #help-dialog
-) {
+dialog:is(#buy-dialog, #access-dialog, #profile-dialog, #help-dialog) {
   padding: var(--dialog-inset);
 }
 dialog:is(
@@ -89,54 +147,83 @@ dialog:is(
     #help-dialog
   )
   h2 {
-  margin: 0 0 12px;
-  font:
-    500 24px/1.2 Georgia,
-    serif;
-  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
-dialog:is(#signin-dialog, #buy-dialog, #profile-dialog, #help-dialog) h2 {
+dialog:is(#buy-dialog, #profile-dialog, #help-dialog) h2 {
   padding-inline-end: var(--control-height);
 }
 dialog:is(#buy-dialog, #access-dialog, #profile-dialog, #help-dialog) h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-:is(#signin-close, #buy-close, #profile-close, #help-close) {
+:is(#buy-close, #profile-close, #help-close) {
   position: absolute;
-  inset-block-start: calc(var(--dialog-inset) - 8px);
-  inset-inline-end: calc(var(--dialog-inset) - 8px);
+  inset-block-start: calc(var(--dialog-inset) - 6px);
+  inset-inline-end: calc(var(--dialog-inset) - 6px);
   display: grid;
   place-items: center;
   inline-size: var(--control-height);
   block-size: var(--control-height);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 5px;
   background: none;
-  color: #45625e;
-  font-size: 24px;
+  color: #9bb6be;
+  font-size: 22px;
   line-height: 1;
+  cursor: pointer;
 }
-:is(#signin-close, #buy-close, #profile-close, #help-close):hover {
-  background: #eef1e8;
+:is(#buy-close, #profile-close, #help-close):hover {
+  background: rgba(239, 118, 107, 0.16);
+  color: #eef6f7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:is(
+      #signin-dialog,
+      #buy-dialog,
+      #figure-dialog,
+      #access-dialog,
+      #profile-dialog,
+      #help-dialog,
+      #practice-pass-dialog
+    )[open] {
+    animation: dialog-elevate 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes dialog-elevate {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
 }
 
 /* Fields */
-dialog:is(#signin-dialog, #buy-dialog, #figure-dialog, #access-dialog)
+dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   :is(input:not([type="radio"], [type="checkbox"]), select) {
   min-height: var(--control-height);
-  padding: 8px 12px;
+  padding: 6px 10px;
   border: 1px solid var(--control-edge);
-  border-radius: 10px;
-  background: #fff;
-  color: inherit;
+  border-radius: 5px;
+  background: #0d2229;
+  color: #eef6f7;
 }
-dialog:is(#signin-dialog, #buy-dialog, #figure-dialog, #access-dialog)
+dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   :is(input:not([type="radio"], [type="checkbox"]), select):focus-visible {
   border-color: var(--accent);
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 dialog:is(#buy-dialog, #access-dialog)
   :is(
@@ -146,24 +233,14 @@ dialog:is(#buy-dialog, #access-dialog)
     #buy-account > label,
     #access-how > label
   ) {
-  font-size: 13.5px;
-  font-weight: 650;
-  color: #33525a;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9bb6be;
 }
-
-#signin-dialog .gate-label {
-  padding-inline-end: var(--control-height);
-}
-#signin-dialog .gate-label span {
-  color: inherit;
-}
-#signin-dialog .intro {
-  margin-bottom: 20px;
-}
-#signin {
-  gap: 4px;
-}
-/* Who a visitor is, in either form while an account is being made. */
 .contact:not([hidden]) {
   display: grid;
   gap: 4px;
@@ -174,37 +251,8 @@ dialog:is(#buy-dialog, #access-dialog)
 }
 .contact p {
   margin: 0 0 4px;
-  color: #4c5f58;
-  font-size: 13.5px;
-}
-#signin .pw {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-#signin #reveal {
-  position: static;
-  min-width: 64px;
-  min-height: var(--control-height);
-  padding: 0 12px;
-  border: 1px solid var(--control-edge);
-  border-radius: 10px;
-  background: #fff;
-  font-size: 13px;
-}
-#signin #reveal:hover {
-  background: #f1f4ec;
-}
-#signin-dialog .controls {
-  margin-top: 12px;
-  border-top: 1px solid var(--edge);
-  font-size: 14px;
-}
-#signin-dialog .controls summary {
-  min-height: var(--control-height);
-  padding-block: 10px;
-  font-size: inherit;
-  font-weight: 650;
+  color: #9bb6be;
+  font-size: 12.5px;
 }
 
 /* Buttons */
@@ -218,13 +266,22 @@ dialog:is(
   :is(footer, .figure-turn, .access-coupon, .profile-log)
   button {
   min-height: var(--control-height);
-  padding: 8px 16px;
+  padding: 6px 14px;
   border: 1px solid var(--control-edge);
-  border-radius: 10px;
-  background: #fff;
-  color: #1f4f52;
-  font: inherit;
-  font-weight: 650;
+  border-radius: 5px;
+  background: #10262e;
+  color: #eef6f7;
+  font:
+    700 13px/1.2 "Bahnschrift",
+    "DIN Alternate",
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
 }
 dialog:is(
     #buy-dialog,
@@ -235,7 +292,8 @@ dialog:is(
   )
   :is(footer, .figure-turn, .access-coupon, .profile-log)
   button:hover {
-  background: #f1f4ec;
+  background: #173440;
+  border-color: var(--accent);
 }
 dialog:is(
     #buy-dialog,
@@ -252,12 +310,10 @@ dialog:is(
     #access-pay,
     #help-done
   ),
-#signin-dialog .enter,
 dialog#figure-dialog #figure-walk[aria-pressed="true"] {
   border-color: var(--accent);
-  border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: #08171c;
 }
 dialog:is(
     #buy-dialog,
@@ -273,9 +329,8 @@ dialog:is(
     #access-checkout,
     #access-pay,
     #help-done
-  ):hover,
-#signin-dialog .enter:hover {
-  background: var(--accent-deep);
+  ):hover {
+  background: #ffcf7d;
 }
 dialog:is(
     #buy-dialog,
@@ -286,10 +341,10 @@ dialog:is(
   )
   footer {
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #e3e8df;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(154, 210, 222, 0.16);
 }
 #figure-dialog footer {
   margin-top: 0;
@@ -317,8 +372,9 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   label {
   min-height: var(--control-height);
   border: 1px solid var(--control-edge);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 5px;
+  background: #0d2229;
+  color: #eef6f7;
 }
 dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   :is(
@@ -330,74 +386,78 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   )
   label:has(input:checked) {
   border-color: var(--accent);
-  background: #e7f1ec;
+  background: rgba(244, 185, 86, 0.14);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 /* Notes */
 :is(#buy-price, #buy-signed) {
-  border: 0;
-  border-radius: 10px;
-  background: #e7f1ec;
+  border: 1px solid rgba(71, 209, 140, 0.35);
+  border-radius: 5px;
+  background: rgba(71, 209, 140, 0.12);
+  color: #c6f0da;
 }
-:is(#buy-answer, #access-status, #signin-dialog #error) {
-  border: 0;
-  border-radius: 10px;
-  background: #fbe9e4;
-  color: #7a2317;
-}
-#signin-dialog #error {
-  padding: 10px 12px;
+:is(#buy-answer, #access-status) {
+  border: 1px solid rgba(239, 118, 107, 0.4);
+  border-radius: 5px;
+  background: rgba(239, 118, 107, 0.14);
+  color: #ffbeb8;
 }
 #figure-dialog #figure-stage {
-  border: 0;
-  border-radius: 14px;
+  border: 1px solid rgba(154, 210, 222, 0.22);
+  border-radius: 6px;
 }
 
-/* Help */
+/* Help dialog */
 #help-dialog {
-  width: min(620px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
+  width: min(600px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
   overflow: auto;
 }
 #help-dialog .visitor-context {
-  margin-block: 16px 20px;
-  padding: 12px 14px;
-  border: 1px solid #b9cbbd;
-  border-radius: 10px;
-  background: #eaf0e6;
+  margin-block: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(118, 222, 240, 0.26);
+  border-left: 2px solid var(--accent);
+  border-radius: 5px;
+  background: rgba(16, 38, 46, 0.72);
   overflow-wrap: anywhere;
 }
 #visitor-location {
   margin: 0;
-  color: #305c50;
-  font-weight: 650;
+  color: var(--accent);
+  font-weight: 700;
 }
 #visitor-lesson > p {
-  margin-block: 8px 0;
+  margin-block: 6px 0;
+  color: #c8dce0;
 }
 #help-dialog dl {
   display: grid;
-  grid-template-columns: minmax(120px, auto) 1fr;
-  gap: 8px 18px;
-  margin: 0 0 18px;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 6px 14px;
+  margin: 0 0 12px;
 }
 #help-dialog dt {
   font-weight: 650;
+  color: #eef6f7;
 }
 #help-dialog dd {
   margin: 0;
-  color: #3b575e;
+  color: #9bb6be;
 }
 #help-dialog kbd {
   padding: 1px 6px;
-  border: 1px solid var(--edge);
+  border: 1px solid rgba(154, 210, 222, 0.34);
   border-bottom-width: 2px;
-  border-radius: 5px;
-  background: #fff;
+  border-radius: 4px;
+  background: #10262e;
+  color: #f4b956;
   font:
-    600 12.5px "Segoe UI",
-    sans-serif;
+    700 12px ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
 }
 #help-dialog footer {
   display: flex;
@@ -409,11 +469,10 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
     gap: 2px 0;
   }
   #help-dialog dd {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 }
 
-/* The three passes share a row where there is room. */
 @media (min-width: 600px) {
   #buy-dialog .buy-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -425,7 +484,7 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
     flex-wrap: wrap;
     align-content: center;
     gap: 4px 8px;
-    padding: 8px 12px;
+    padding: 7px 10px;
     line-height: 1.3;
   }
   #buy-dialog .buy-list b {
@@ -441,7 +500,7 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   gap: 4px;
 }
 :is(#buy-form, #buy-account, #access-order, #access-how) > label {
-  margin-top: 4px;
+  margin-top: 3px;
 }
 #buy-dialog :is(p, fieldset),
 #access-dialog fieldset {
@@ -457,7 +516,6 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   margin-top: 0;
   overflow-wrap: anywhere;
 }
-/* A wallet's name is never broken to fit. */
 #access-dialog #access-modes label {
   flex: none;
   white-space: nowrap;
@@ -475,7 +533,7 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
 @media (min-width: 480px) {
   #buy-account {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 12px;
+    column-gap: 10px;
   }
   #buy-account > :is(fieldset, .buy-hint) {
     grid-column: 1 / -1;
@@ -483,7 +541,7 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   #buy-account > .contact {
     grid-row: 4;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 12px;
+    column-gap: 10px;
   }
   #buy-account > .contact > :is([id="buy-name"], [for="buy-name"], p) {
     grid-column: 1 / -1;
@@ -500,56 +558,64 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   }
 }
 @media (pointer: coarse) {
-  dialog:is(#signin-dialog, #buy-dialog, #access-dialog) :is(input, select) {
+  dialog:is(#buy-dialog, #access-dialog) :is(input, select) {
     font-size: 16px;
   }
 }
 
-/* ---- The account menu, and the menu on a thing ---- */
+/* ---- Holographic Context Menus (#account-menu & #object-menu) ---- */
 :is(#account-menu, #object-menu) {
   position: fixed;
   z-index: 8;
   min-width: 176px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
-  background: var(--glass);
-  color: #f4f4e8;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--holo-rim);
+  border-top: 2px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(7, 22, 28, 0.9);
+  backdrop-filter: blur(10px);
+  color: #eef6f7;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.8);
   font:
-    14px/1.35 "Segoe UI",
+    13px/1.35 "Segoe UI",
     system-ui,
     sans-serif;
 }
 :is(#account-menu, #object-menu)[hidden] {
   display: none;
 }
-#object-menu {
-  max-width: min(320px, calc(100vw - 16px));
+:is(#account-menu, #object-menu):not([hidden]) {
+  animation: glass-panel-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* What the thing is, above what can be done with it. */
+#object-menu {
+  max-width: min(300px, calc(100vw - 16px));
+}
 #object-menu p {
   margin: 0;
-  padding: 2px 10px;
+  padding: 2px 9px;
 }
 #object-menu .menu-title {
-  padding-top: 5px;
+  padding-top: 4px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 13.5px;
   font-weight: 700;
 }
 #object-menu .menu-about {
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(244, 244, 232, 0.72);
-  font-size: 12.5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(154, 210, 222, 0.16);
+  color: #9bb6be;
+  font-size: 12px;
 }
 #object-menu button:first-of-type {
   font-weight: 650;
+  color: var(--accent);
 }
 #account-menu p {
   margin: 0;
-  padding: 5px 10px 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(244, 244, 232, 0.72);
+  padding: 4px 9px 5px;
+  border-bottom: 1px solid rgba(154, 210, 222, 0.16);
+  color: #9bb6be;
   font-size: 12px;
 }
 :is(#account-menu, #object-menu) button {
@@ -557,93 +623,97 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   width: 100%;
   min-height: 32px;
   margin-top: 2px;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 :is(#account-menu, #object-menu) button:is(:hover, :focus-visible) {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(244, 185, 86, 0.16);
+  color: #eef6f7;
 }
 :is(#account-menu, #object-menu) button:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 #menu-signout {
-  color: #ffb9a8;
+  color: #ef9c93;
 }
-/* A finger changes the view with the touch pad. */
 body[data-touch-walking] #menu-view {
   display: none;
 }
-/* A finger needs a taller row than a mouse does. */
 body[data-touch-walking] :is(#account-menu, #object-menu) button {
   min-height: 44px;
 }
 
-/* ---- One toast ----
-   Every short message that goes by itself looks the same, in the park and in
-   the administration: a small dark pill at the top of the screen. */
+/* ---- First-Minute Holographic Guide Card (#hud-hint) ---- */
 #hud-hint {
-  top: 60px;
-  width: max-content;
-  max-width: min(520px, calc(100vw - 24px));
-  padding: 7px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
-  background: var(--glass);
-  color: #f4f4e8;
-  font-size: 13.5px;
-  line-height: 1.4;
-  text-align: center;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+  position: fixed;
+  left: 50%;
+  top: 52px;
+  z-index: 4;
+  margin: 0;
+  transform: translateX(-50%);
+  width: min(336px, calc(100vw - 20px));
+  padding: 8px 10px 9px;
+  border: 1px solid var(--holo-rim);
+  border-left: 2px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(6, 24, 32, 0.56);
+  backdrop-filter: blur(6px);
+  color: #eef6f7;
+  font-size: 12.5px;
+  line-height: 1.38;
+  text-align: start;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
 }
 #hud-hint b {
-  color: #e5c38a;
-}
-/* The first-minute guide: a small card that lets the park be clicked through
-   it, except for its own Skip button. */
-#hud-hint {
-  width: min(360px, calc(100vw - 24px));
-  padding: 10px 12px 11px;
-  text-align: start;
+  color: var(--accent);
 }
 #hud-hint header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 #hud-hint h2 {
   margin: 0;
-  color: #f4f4e8;
-  font-size: 13px;
+  color: var(--accent);
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 #guide-skip {
   pointer-events: auto;
-  min-height: 32px;
-  padding: 2px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
-  background: transparent;
-  color: #f4f4e8;
+  min-height: 30px;
+  padding: 2px 10px;
+  border: 1px solid var(--holo-rim);
+  border-radius: 4px;
+  background: rgba(7, 19, 23, 0.6);
+  color: #eef6f7;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   cursor: pointer;
 }
 #guide-skip:hover {
-  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 #hud-hint ol {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -651,7 +721,7 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
 }
 #hud-hint li {
   position: relative;
-  padding-inline-start: 28px;
+  padding-inline-start: 26px;
   counter-increment: guide;
 }
 #hud-hint li::before {
@@ -660,22 +730,23 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
   inset: 0 auto auto 0;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid rgba(229, 195, 138, 0.7);
-  border-radius: 50%;
-  color: #e5c38a;
-  font-size: 11.5px;
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgba(244, 185, 86, 0.7);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
   font-weight: 700;
 }
 #hud-hint li[data-done] {
-  color: rgba(244, 244, 232, 0.62);
+  color: rgba(200, 220, 224, 0.62);
 }
 #hud-hint li[data-done]::before {
   content: "✓";
-  border-color: #6fbf8e;
-  background: #2f7d54;
-  color: #fff;
+  border-color: #47d18c;
+  background: rgba(71, 209, 140, 0.34);
+  color: #eef6f7;
 }
 #hud-hint .guide-brief,
 #hud-hint .guide-done {
@@ -683,32 +754,29 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
 }
 #hud-hint li[data-done] .guide-brief {
   display: block;
-  margin-top: 4px;
-  padding: 6px 8px;
-  border-inline-start: 2px solid #e5c38a;
-  border-radius: 0 6px 6px 0;
-  background: rgba(255, 255, 255, 0.07);
-  color: #f4f4e8;
+  margin-top: 3px;
+  padding: 5px 7px;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  background: rgba(7, 19, 23, 0.48);
+  color: #eef6f7;
 }
 #hud-hint[data-complete] .guide-done {
   display: block;
-  margin: 8px 0 0;
-  color: #bfe6cb;
-  font-weight: 600;
+  margin: 6px 0 0;
+  color: #47d18c;
+  font-weight: 650;
 }
 @media (pointer: coarse) {
   #guide-skip {
-    min-height: 40px;
+    min-height: 44px;
   }
 }
-/* On a phone held upright the guide sits above the touch controls and shows
-   only the step to do now in full. */
 @media (max-width: 600px) and (orientation: portrait) {
   #hud-hint {
     top: auto;
-    bottom: 150px;
+    bottom: 162px;
   }
-  /* A conversation takes the same place; the guide returns when it ends. */
   body:has(.talk-window:not([hidden])) #hud-hint {
     display: none;
   }
@@ -722,15 +790,15 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
 }
 @media (prefers-reduced-motion: no-preference) {
   #hud-hint:not([hidden]) {
-    animation: guide-in 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation: guide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #hud-hint li::before {
     transition:
-      background-color 0.25s ease,
-      border-color 0.25s ease;
+      background-color 0.2s ease,
+      border-color 0.2s ease;
   }
   #hud-hint li[data-done]::before {
-    animation: guide-tick 0.35s cubic-bezier(0.2, 0.7, 0.3, 1.5);
+    animation: guide-tick 0.3s cubic-bezier(0.2, 0.7, 0.3, 1.5);
   }
 }
 @keyframes guide-in {

@@ -36,25 +36,39 @@ function selectionRow({
   progress.setAttribute("aria-haspopup", "dialog");
   const name = reference === "GLOBAL" ? title : `${reference} ${title}`;
   progress.setAttribute("aria-label", `Details for ${name} · ${label}`);
+  progress.title = `Open details for ${name}`;
   progress.append(completionIcon(lane, label));
-  function selectAndOpen(event) {
-    const restore = returnTo(event.currentTarget.dataset.campusFocus);
+
+  function openModal(focusKey) {
+    const restore = returnTo(focusKey);
     onSelect();
     openStatusDetail({ ...detail(), returnTo: restore });
   }
-  progress.addEventListener("click", selectAndOpen);
+  progress.addEventListener("click", () =>
+    openModal(progress.dataset.campusFocus),
+  );
 
   const button = element("button", "campus-select");
   button.type = "button";
   button.dataset[data] = value;
   button.dataset.campusFocus = key;
   button.setAttribute("aria-pressed", String(selected));
+  const idBadge = element("span", "card-id campus-id-trigger", reference);
+  idBadge.title = `Open details for ${name}`;
   const nameBlock = element("span", "campus-card-name");
-  button.title = title;
+  button.title = `Select ${title}`;
   nameBlock.append(element("span", "card-title", title));
-  button.append(element("span", "card-id", reference), nameBlock);
-  button.setAttribute("aria-haspopup", "dialog");
-  button.addEventListener("click", selectAndOpen);
+  button.append(idBadge, nameBlock);
+
+  // Clicking the ID chip opens the detail modal; clicking anywhere else on
+  // the row only selects it so the next column updates in place.
+  button.addEventListener("click", (event) => {
+    if (event.target.closest(".campus-id-trigger")) {
+      openModal(key);
+      return;
+    }
+    onSelect();
+  });
   row.append(progress, button);
   return row;
 }

@@ -9,11 +9,30 @@ import { equipmentPiece } from "./line-equipment.js";
 import { machine } from "./line-machines.js";
 import { inspectMachine } from "./object-inspection.js";
 import { Batch, disposeGroup, solid } from "./render-kit.js";
+import { makeBody } from "./people.js";
+import { cardFor } from "../core/identity.js";
 
-function draw(root, model, frames) {
+function draw(root, model, frames, people, disposePeople) {
   if (model.pieces) {
     const finish = model.pieces.some((p) => p.form === "chair") && postFinish();
     for (const piece of model.pieces) {
+      if (piece.form === "person") {
+        const body = makeBody(root, {
+          variant: piece.variant ?? 0,
+          helmet: false,
+          cover: "none",
+          uniform: 1,
+          postUniforms: true,
+          card: cardFor({ job: "guard" }).colour,
+          task: null,
+        });
+        body.group.position.set(piece.x ?? 0, piece.y ?? 0, piece.z ?? 0);
+        body.group.scale.setScalar((piece.size?.[1] ?? 1.8) / 1.8);
+        body.group.rotation.y = (piece.turn ?? 0) + Math.PI;
+        people.push(body);
+        disposePeople.push(() => body.dispose());
+        continue;
+      }
       if (finish) {
         objectForms[piece.form](
           piece,
@@ -70,24 +89,42 @@ export function showModel(canvas, model) {
     root = new T.Group();
   scene.add(root);
   let step, inspection, orbit, renderer, resize, frame, last;
+  const people = [],
+    disposePeople = [];
   function dispose() {
     cancelAnimationFrame(frame);
     resize?.disconnect();
     orbit?.dispose();
     inspection?.release();
+    for (const disposePerson of disposePeople) disposePerson();
     disposeGroup(scene);
     renderer?.dispose();
     renderer?.forceContextLoss();
   }
   try {
-    inspection = draw(root, model, (tick) => {
-      step = tick;
-      return () => {
-        step = null;
-      };
-    });
+    inspection = draw(
+      root,
+      model,
+      (tick) => {
+        step = tick;
+        return () => {
+          step = null;
+        };
+      },
+      people,
+      disposePeople,
+    );
     const bounds = new T.Box3().setFromObject(root);
-    const radius = bounds.getBoundingSphere(new T.Sphere()).radius;
+    const modelRadius =
+      model.pieces?.reduce(
+        (largest, piece) =>
+          Math.max(largest, Math.hypot(...(piece.size ?? [0, 0, 0])) / 2),
+        0,
+      ) ?? 0;
+    const radius = Math.max(
+      bounds.getBoundingSphere(new T.Sphere()).radius,
+      modelRadius,
+    );
     if (!Number.isFinite(radius) || radius <= 0)
       throw Error("No model geometry");
     root.position.sub(bounds.getCenter(new T.Vector3()));
@@ -132,16 +169,30 @@ export function showModel(canvas, model) {
     orbit.maxDistance = radius * 16;
     orbit.enablePan = false;
     const direction = new T.Vector3(0.58, 0.38, 1);
+    const personHeight =
+      model.pieces?.reduce(
+        (height, piece) =>
+          piece.form === "person"
+            ? Math.max(height, piece.size?.[1] ?? 0)
+            : height,
+        0,
+      ) ?? 0;
+    if (personHeight) orbit.target.set(0, personHeight / 2, 0);
     if (model.pieces?.some((p) => p.form === "desk"))
       direction.set(1, 0.6, -0.7);
     if (inspection && model.item.along !== "x")
       direction.applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
     if (model.pieces?.every((p) => p.size[1] < p.size[0] * 0.4))
       direction.y = 1.65;
+    const book = model.pieces?.find((piece) => piece.recordVariant);
+    if (book)
+      direction
+        .set(0.14, 2.9, 1)
+        .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
     let distance;
     const render = () => renderer.render(scene, camera);
     function reset() {
-      camera.position.copy(direction).setLength(distance);
+      camera.position.copy(direction).setLength(distance).add(orbit.target);
       orbit.update();
       render();
     }
@@ -156,6 +207,14 @@ export function showModel(canvas, model) {
         Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect),
       );
       distance = (radius * 1.09) / Math.sin(half);
+      if (book) {
+        const [w, h, d] = book.size;
+        const vertical = Math.tan((camera.fov * Math.PI) / 360);
+        distance =
+          (Math.max((w + d * 0.08) / camera.aspect, d + h * 0.3) * 0.55) /
+            vertical +
+          h;
+      }
       reset();
     }
     resize = new ResizeObserver(fit);
@@ -164,20 +223,21 @@ export function showModel(canvas, model) {
     orbit.addEventListener("change", render);
     let previous;
     function animate(now) {
-      step(Math.min((now - last) / 1000, 0.1));
+      if (step) step(Math.min((now - last) / 1000, 0.1));
       last = now;
-      const state = inspection.state();
+      const state = inspection?.state();
       if (
+        people.length ||
         !previous ||
-        state.turn !== previous.turn ||
-        state.apart !== previous.apart ||
-        state.transparency !== previous.transparency
+        state?.turn !== previous.turn ||
+        state?.apart !== previous.apart ||
+        state?.transparency !== previous.transparency
       )
         render();
       previous = state;
       frame = requestAnimationFrame(animate);
     }
-    if (step) {
+    if (step || people.length) {
       last = performance.now();
       frame = requestAnimationFrame(animate);
     }

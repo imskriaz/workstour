@@ -1,47 +1,58 @@
-/* Visiting together: the conversation window, the people list, their two
-   buttons and the notices, in the look of the row at the top left (#radar in
-   polish.css): dark glass, a faint border, 13 px corners and borderless
-   buttons that light on hover, the same with a mouse and with a finger. Gold
-   marks actions and focus. */
+/* Visiting together: people list & toast cards — unified dark-steel game HUD. */
 .together-glass {
-  --glass: #173642ed;
-  --line: rgba(255, 255, 255, 0.16);
-  --text: #f4f4e8;
-  --soft: #c9d3c8;
-  --accent: #f6d49a;
-  --go: #f6d49a;
-  --go-text: #173642;
+  --glass: rgba(7, 19, 23, 0.92);
+  --line: rgba(154, 210, 222, 0.2);
+  --text: #eef6f7;
+  --soft: #8eaab2;
+  --accent: #f4b956;
+  --go: #f4b956;
+  --go-text: #08171c;
   box-sizing: border-box;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: 8px;
   background: var(--glass);
+  backdrop-filter: blur(12px);
   color: var(--text);
   font:
-    14px / 1.35 "Segoe UI",
+    13px / 1.35 "Segoe UI",
     system-ui,
     sans-serif;
-  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.8);
   touch-action: manipulation;
 }
 .together-glass[hidden] {
   display: none;
 }
+.together-glass:not([hidden]) {
+  animation: glass-panel-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes glass-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+  }
+}
 .together-glass button,
 #together-toasts button {
   font: inherit;
-  min-height: 34px;
-  padding: 5px 11px;
-  border: 0;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid rgba(154, 210, 222, 0.16);
+  border-radius: 5px;
+  background: rgba(16, 38, 46, 0.85);
   color: var(--text);
   cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
 }
 .together-glass button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+  background: #173440;
+  border-color: rgba(244, 185, 86, 0.5);
 }
 .together-glass :is(button, select, input):focus-visible {
-  outline: 3px solid #f6d49a;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .together-glass button:disabled {
@@ -50,7 +61,7 @@
 }
 body[data-touch-walking] .together-glass button,
 body[data-touch-walking] #together-toasts button {
-  min-height: 40px;
+  min-height: 44px;
 }
 .together-glass .badge,
 #together-bar .badge {
@@ -60,103 +71,130 @@ body[data-touch-walking] #together-toasts button {
   height: 18px;
   padding: 0 4px;
   box-sizing: border-box;
-  border-radius: 9px;
-  background: #d0453c;
-  color: white;
+  border-radius: 4px;
+  background: #cf4338;
+  color: #fff;
   font:
-    700 11px / 1 "Segoe UI",
-    sans-serif;
+    700 11px / 1 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
 }
 .together-glass .id-chip {
   flex: none;
-  width: 11px;
-  height: 16px;
-  border-radius: 3px;
+  width: 10px;
+  height: 15px;
+  border-radius: 2px;
 }
 
-/* The people list, under its button. */
+/* People drawer */
 #people-panel {
   position: absolute;
   z-index: 5;
-  top: calc(max(10px, env(safe-area-inset-top)) + 62px);
-  right: max(10px, env(safe-area-inset-right));
-  width: min(340px, calc(100% - 20px));
-  max-height: calc(100% - 230px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 44px);
+  right: max(8px, env(safe-area-inset-right));
+  width: min(306px, calc(100% - 16px));
+  max-height: calc(100% - 200px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-top: 2px solid var(--accent);
 }
 #people-panel header {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 10px 10px 8px 14px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 10px;
   border-bottom: 1px solid var(--line);
+  background: #08171c;
 }
 #people-panel h2 {
   margin: 0;
-  font-size: 16px;
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 #people-panel .people-count {
   flex: 1;
   color: var(--soft);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
 }
 #people-panel .people-close {
   width: 36px;
   padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+#people-panel .people-close:hover {
+  background: rgba(239, 118, 107, 0.18);
+  border-color: rgba(239, 118, 107, 0.45);
 }
 #people-panel .people-me {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 6px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
 }
 #people-panel .people-me label {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   color: var(--soft);
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 #people-panel select {
   min-height: 34px;
-  padding: 4px 6px;
+  padding: 3px 6px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #0b1e24;
+  border-radius: 4px;
+  background: #10262e;
   color: var(--text);
   font:
-    14px "Segoe UI",
+    13px "Segoe UI",
     sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
 }
 #people-panel .people-link {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--accent);
+  color: #47d18c;
   font-size: 12px;
 }
 #people-panel .people-link[data-ok="false"] {
-  color: #e6b85a;
+  color: #f4c867;
 }
 #people-panel .people-lists {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 8px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 86, 0.35) transparent;
+  padding: 4px 6px 8px;
 }
 #people-panel h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 10px 6px 4px;
+  margin: 8px 4px 3px;
   color: var(--soft);
+  font-family:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 #people-panel h3 button {
   min-height: 28px;
-  padding: 2px 9px;
+  padding: 2px 8px;
   font-size: 12px;
   text-transform: none;
   letter-spacing: 0;
@@ -171,12 +209,16 @@ body[data-touch-walking] #together-toasts button {
   grid-template-columns: auto 1fr auto;
   grid-template-areas: "chip name dot" "chip where dot";
   align-items: center;
-  column-gap: 10px;
+  column-gap: 8px;
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   border: 0;
+  border-radius: 4px;
   text-align: left;
   background: none;
+}
+#people-panel [data-person]:hover {
+  background: rgba(154, 210, 222, 0.1);
 }
 #people-panel [data-person] .id-chip {
   grid-area: chip;
@@ -195,39 +237,43 @@ body[data-touch-walking] #together-toasts button {
 }
 #people-panel .status {
   grid-area: dot;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #4cc38a;
+  background: #47d18c;
+  box-shadow: 0 0 0 2px rgba(71, 209, 140, 0.22);
 }
 #people-panel .status.away {
-  background: #d9a441;
+  background: #f4c867;
+  box-shadow: 0 0 0 2px rgba(244, 200, 103, 0.22);
 }
 #people-panel .status.busy {
-  background: #d0453c;
+  background: #ef766b;
+  box-shadow: 0 0 0 2px rgba(239, 118, 107, 0.22);
 }
 #people-panel .people-empty {
-  margin: 6px;
+  margin: 6px 4px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
-/* Offers and invitations, while the chat shows another tab. */
+/* Action notices */
 #together-toasts {
   position: absolute;
   z-index: 6;
-  top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
   left: 50%;
   display: grid;
-  gap: 8px;
-  width: min(360px, calc(100% - 24px));
+  gap: 6px;
+  width: min(350px, calc(100% - 20px));
   transform: translateX(-50%);
   pointer-events: none;
 }
 #together-toasts .together-toast {
   display: grid;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
   pointer-events: auto;
 }
 #together-toasts .toast-text {
@@ -239,16 +285,17 @@ body[data-touch-walking] #together-toasts button {
 }
 #together-toasts .together-toast div {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 #together-toasts .together-toast div button:first-child {
-  border-color: transparent;
-  background: #f6d49a;
-  color: #173642;
+  border-color: var(--accent);
+  background: var(--go);
+  color: var(--go-text);
+  font-weight: 700;
 }
 
 @media (max-width: 640px) {
   #people-panel {
-    max-height: calc(100% - 250px);
+    max-height: calc(100% - 240px);
   }
 }

@@ -1,4 +1,5 @@
-import { openObjectViewer } from "./status-viewer.js";
+import { mountObjectViewer } from "./status-viewer.js";
+
 export function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -8,12 +9,25 @@ export function element(tag, className, text) {
 
 let detail;
 let restoreFocus;
+let activeViewer;
+
+function stopViewer() {
+  activeViewer?.dispose();
+  activeViewer = undefined;
+}
+
 function detailDialog() {
   const dialog = element("dialog", "status-detail");
   dialog.id = "status-detail";
   const header = element("header", "status-detail-header");
+  const headingWrap = element("div", "status-detail-heading");
+  const codeTag = element("span", "status-detail-code");
+  codeTag.hidden = true;
   const title = element("h2", "status-detail-title");
   title.id = "status-detail-title";
+  const badge = element("span", "status-detail-badge");
+  badge.hidden = true;
+  headingWrap.append(codeTag, title, badge);
   dialog.setAttribute("aria-labelledby", title.id);
 
   const close = element("button", "detail-button", "×");
@@ -36,19 +50,15 @@ function detailDialog() {
     event.preventDefault();
     dismiss();
   });
-  const view = element("button", "detail-button detail-view", "View");
-  view.type = "button";
-  view.hidden = true;
-  view.setAttribute("aria-label", "View object");
-  view.setAttribute("aria-haspopup", "dialog");
-  const actions = element("span", "detail-header-actions");
-  actions.append(view, close);
-  header.append(title, actions);
 
+  header.append(headingWrap, close);
   const body = element("div", "status-detail-body");
   dialog.append(header, body);
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    stopViewer();
+    dialog.classList.remove("is-expanded");
+    delete dialog.dataset.hasModel;
     // A flow that is running stops with its window.
     body.stopPage?.();
     body.replaceChildren();
@@ -62,13 +72,13 @@ function detailDialog() {
       restore?.()?.focus();
   });
   document.body.append(dialog);
-  return { dialog, title, body, close, view };
+  return { dialog, title, codeTag, badge, body, close };
 }
 
 // Beside its status, what else there is to read of the thing, one tab each.
-function addPages(body, pages) {
+function addPages(container, pages) {
   const strip = element("div", "status-pages"),
-    status = [...body.children],
+    status = [...container.children],
     page = element("div", "info-body status-info");
   strip.setAttribute("role", "tablist");
   strip.setAttribute("aria-label", "Details");
@@ -80,7 +90,7 @@ function addPages(body, pages) {
     for (const stop of stops) stop();
     stops = [];
   };
-  body.stopPage = stopPage;
+  container.stopPage = stopPage;
   function open(index) {
     stopPage();
     page.setAttribute("aria-labelledby", "detail-tab-" + index);
@@ -92,6 +102,8 @@ function addPages(body, pages) {
     [...strip.children].forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
+      if (i === index)
+        tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     });
   }
   ["Status", ...pages.map(({ title }) => title)].forEach((title, index) => {
@@ -118,13 +130,15 @@ function addPages(body, pages) {
     open(next);
     tabs[next].focus();
   };
-  body.replaceChildren(strip, page);
+  container.replaceChildren(strip, page);
   open(0);
 }
 
 export function openStatusDetail({
   kind,
   title,
+  code,
+  badge,
   pages,
   rows,
   description,
@@ -133,12 +147,40 @@ export function openStatusDetail({
   returnTo,
 }) {
   detail ??= detailDialog();
-  const { dialog, title: heading, body, close } = detail;
-  detail.view.onclick = view ? () => openObjectViewer(view, detail.view) : null;
-  detail.view.hidden = !view;
+  const {
+    dialog,
+    title: heading,
+    codeTag,
+    badge: badgeEl,
+    body,
+    close,
+  } = detail;
+  stopViewer();
+  body.stopPage?.();
+  dialog.classList.remove("is-expanded");
   restoreFocus = returnTo;
   dialog.dataset.detailKind = kind;
   heading.textContent = title;
+
+  if (code) {
+    codeTag.textContent = code;
+    codeTag.hidden = false;
+  } else {
+    codeTag.textContent = "";
+    codeTag.hidden = true;
+  }
+
+  if (badge?.label) {
+    badgeEl.textContent = badge.label;
+    badgeEl.dataset.lane = badge.lane ?? "unverified";
+    badgeEl.hidden = false;
+  } else {
+    badgeEl.textContent = "";
+    delete badgeEl.dataset.lane;
+    badgeEl.hidden = true;
+  }
+
+  const infoHost = view ? element("div", "object-info-pane") : body;
   const list = element("dl", "status-detail-fields");
   for (const [label, value] of rows) {
     if (value == null || value === "") continue;
@@ -146,10 +188,9 @@ export function openStatusDetail({
     definition.append(value);
     list.append(element("dt", "", label), definition);
   }
-  body.stopPage?.();
-  body.replaceChildren(list);
+  const content = [list];
   if (description)
-    body.append(element("p", "status-detail-description", description));
+    content.push(element("p", "status-detail-description", description));
   if (action) {
     const button = element(
       "button",
@@ -163,13 +204,34 @@ export function openStatusDetail({
       dialog.close();
       action.run();
     });
-    body.append(button);
+    content.push(button);
   }
-  if (pages?.length) addPages(body, pages);
+  infoHost.replaceChildren(...content);
+  if (pages?.length) addPages(infoHost, pages);
+
+  if (view) {
+    const hasModel = Boolean(view.models?.length);
+    dialog.dataset.hasModel = String(hasModel);
+    const layout = element("div", "object-modal-layout");
+    const stage = element("div", "object-stage");
+    layout.append(stage, infoHost);
+    body.replaceChildren(layout);
+    body.stopPage = () => infoHost.stopPage?.();
+    activeViewer = mountObjectViewer(
+      stage,
+      { ...view, lane: badge?.lane ?? "unverified" },
+      {
+        onExpand: (on) => dialog.classList.toggle("is-expanded", on),
+      },
+    );
+  } else {
+    delete dialog.dataset.hasModel;
+  }
+
   if (!dialog.open) {
     dialog.showModal();
     close.focus();
     dialog.scrollTop = 0;
   }
-  return body;
+  return infoHost;
 }

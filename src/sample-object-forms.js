@@ -32,7 +32,44 @@ const dressProfile = new LatheGeometry(
 dressProfile.scale(1, 1, 0.78);
 
 export const sampleObjectForms = {
-  "bound-book"({ size: [w, h, d] }, put) {
+  "bound-book"({ size: [w, h, d], recordVariant }, put, page) {
+    if (recordVariant) {
+      // Exposed writing sheet above the sewn sections. Keep the writing
+      // surface clear of the spine and omit the closed cover and label.
+      put("box", 0, h * 0.05, 0, w, h * 0.1, d, "#184540");
+      put("rounded", -w * 0.46, h * 0.49, 0, w * 0.08, h * 0.98, d, "#22534b");
+      const x = w * 0.027,
+        width = w * 0.9,
+        depth = d * 0.966;
+      const count = 14;
+      const stack = (h * 0.87) / count;
+      for (let i = 0; i < count; i++) {
+        const edge = (i % 3) * 0.00035;
+        put(
+          "box",
+          x,
+          h * 0.1 + (i + 0.5) * stack,
+          0,
+          width - edge,
+          stack,
+          depth - edge,
+          ["#d6c9a5", "#e7ddbf", "#eee5ce"][i % 3],
+        );
+      }
+      for (const z of [-0.4, -0.37, 0.37, 0.4])
+        put(
+          "box",
+          -w * 0.46,
+          h * 0.983,
+          d * z,
+          w * 0.066,
+          h * 0.015,
+          d * 0.009,
+          "#c6a869",
+        );
+      page(h, width, depth, x);
+      return;
+    }
     for (const y of [0.09, 0.91])
       put("box", 0, h * y, 0, w, h * 0.18, d, "#385c55");
     put("box", 0, h / 2, 0, w * 0.94, h * 0.66, d * 0.96, PAPER);

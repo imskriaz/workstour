@@ -22,10 +22,19 @@ test("status derives every work object card and its scene code from the installe
   );
   assert.deepEqual(installations({ ...camera, count: 5 }, entrance), []);
   assert.deepEqual(installations(camera, floorFor("C23F2")), []);
-  assert.deepEqual(
-    installations(match(entrance, "Security guard"), entrance),
-    [],
+  const guard = installations(
+    match(entrance, "Floor security guard"),
+    entrance,
   );
+  assert.equal(guard.length, 1);
+  assert.equal(guard[0].code, "C23F1-GUARD");
+  assert.deepEqual(
+    guard[0].pieces.map((p) => p.form),
+    ["person"],
+  );
+  const registerOnly = match(entrance, "Floor entry and exit log");
+  assert.equal(shortCode(registerOnly, entrance, inventory), "E121");
+  assert.equal(shortCode(match(entrance, "Security desk"), entrance), "E002");
   for (const [code, seat] of [
     ["C23F1", "chair"],
     ["C1F1", "stool"],

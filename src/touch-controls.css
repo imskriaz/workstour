@@ -1,4 +1,4 @@
-/* The touch pad and its choices. Keep the thumb areas and the visitor bar inside the same safe area. */
+/* Tactile dark-steel & machined brass touch controls. */
 body[data-touch-walking] {
   --touch-left: max(8px, calc(env(safe-area-inset-left) + 4px));
   --touch-right: max(8px, calc(env(safe-area-inset-right) + 4px));
@@ -9,11 +9,11 @@ body[data-touch-walking] {
   --touch-pad: clamp(88px, 24vmin, 96px);
 }
 #touch-controls {
-  --pad-rim: #d7dfd3;
-  --pad-paper: #f5f2e2;
-  --pad-amber: #eec889;
+  --pad-rim: rgba(154, 210, 222, 0.45);
+  --pad-paper: #eef6f7;
+  --pad-amber: #f4b956;
   --cap-size: 45%;
-  --choice: 48px;
+  --choice: 46px;
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -29,10 +29,11 @@ body[data-touch-walking] {
   color: var(--pad-paper);
   border: 1px solid var(--pad-rim);
   border-radius: 50%;
-  background: rgb(18 43 48 / 91%);
+  background: rgba(7, 19, 23, 0.88);
+  backdrop-filter: blur(10px);
   box-shadow:
-    0 2px 6px #13292c6b,
-    inset 0 1px #f5f2e227;
+    0 8px 20px -6px rgba(0, 0, 0, 0.78),
+    inset 0 1px rgba(255, 255, 255, 0.14);
 }
 #move-stick {
   position: absolute;
@@ -40,12 +41,11 @@ body[data-touch-walking] {
   aspect-ratio: 1;
   bottom: var(--touch-bottom);
   left: var(--touch-left);
-  background: rgb(18 43 48 / 83%);
 }
 #move-stick::before {
   position: absolute;
-  inset: 17%;
-  border: 1px solid #b9c8c064;
+  inset: 16%;
+  border: 1px solid rgba(154, 210, 222, 0.3);
   border-radius: inherit;
   content: "";
   pointer-events: none;
@@ -62,12 +62,12 @@ body[data-touch-walking] {
 #pad-choices svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stick-marks path {
-  opacity: 0.8;
+  opacity: 0.75;
 }
 .stick-cap {
   width: var(--cap-size);
@@ -80,19 +80,19 @@ body[data-touch-walking] {
     calc(-50% + var(--stick-y, 0px))
   );
   border-radius: 50%;
-  background: #c3cebb;
-  border: 2px solid #edf1de;
+  background: linear-gradient(180deg, #dce6e8, #9eb2b8);
+  border: 2px solid #08171c;
   box-shadow:
-    0 2px 5px #0c1c20a8,
-    inset 0 0 0 4px #6281783b;
+    0 2px 6px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(154, 210, 222, 0.48);
   display: grid;
   place-items: center;
   pointer-events: none;
+  transition: background-color 0.12s ease;
 }
-/* The cap shows what a tap on the pad does now. */
 .stick-cap svg {
   width: 58%;
-  color: #29474a;
+  color: #08171c;
 }
 .stick-cap [data-does] {
   display: none;
@@ -113,14 +113,15 @@ body[data-touch-walking] {
 }
 #move-stick[data-tap="use"] .stick-cap,
 #move-stick[data-held] .stick-cap {
-  background: var(--pad-amber);
+  background: linear-gradient(180deg, #ffda8f, #e8a43b);
 }
 #move-stick[data-running] {
   color: var(--pad-amber);
   border-color: var(--pad-amber);
-  box-shadow: inset 0 0 0 2px var(--pad-amber);
+  box-shadow:
+    inset 0 0 0 2px var(--pad-amber),
+    0 0 16px -4px rgba(244, 185, 86, 0.55);
 }
-/* The choices stand round the pad, from straight above it to its right. */
 #pad-choices button {
   --turn: calc(90deg - var(--place, 0) * 30deg);
   --reach: calc(var(--touch-pad) / 2 + var(--choice) / 2 + 34px);
@@ -141,9 +142,14 @@ body[data-touch-walking] {
   height: var(--choice);
   padding: 0;
   font:
-    650 12px/1.1 "Segoe UI",
+    700 12px/1.1 "Bahnschrift",
+    "DIN Alternate",
+    "Segoe UI",
     sans-serif;
-  animation: pad-choice 0.14s ease-out;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+  animation: pad-choice 0.16s cubic-bezier(0.2, 0.85, 0.3, 1.3);
 }
 #pad-choices button[hidden] {
   display: none;
@@ -151,7 +157,7 @@ body[data-touch-walking] {
 @keyframes pad-choice {
   from {
     opacity: 0;
-    scale: 0.7;
+    scale: 0.68;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -160,34 +166,29 @@ body[data-touch-walking] {
   }
 }
 #pad-choices svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 #pad-choices :is(svg, span) {
   pointer-events: none;
 }
 #pad-choices button[aria-pressed="true"],
 #pad-choices button:active {
-  background: #efd18d;
-  border-color: #ffedbf;
-  color: #193b44;
+  background: var(--pad-amber);
+  border-color: #ffdd9c;
+  color: #08171c;
 }
 #move-stick:focus-visible,
 #pad-choices button:focus-visible {
   outline: 2px solid var(--pad-amber);
   outline-offset: 3px;
 }
-/* The line that names what is ahead stands clear of the pad and the atlas,
-   and gives way to the open choices. */
 body[data-touch-walking] #prompt {
   bottom: calc(var(--touch-bottom) + var(--touch-pad) + 10px);
 }
 body:has(#pad-choices:not([hidden])) #prompt {
   visibility: hidden;
 }
-
-/* Keep navigation under one thumb and reserve the right edge for reading.
-   The expanded pad already has an Atlas action in every mode. */
 body[data-touch-walking] #radar button#open-minimap {
   left: calc(var(--touch-left) + var(--touch-pad) + 8px);
   right: auto;

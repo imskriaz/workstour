@@ -3,6 +3,7 @@
 //   node tools/floor-objects-audit.mjs --floor=C23F6 [--finger]
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
+import { recordVariantFor } from "../core/record-pages.js";
 import { floorObjectsOf } from "../core/floor-objects.js";
 import { siteOf } from "../shared/site.js";
 import { floorRoute } from "./floor-route.mjs";
@@ -22,7 +23,8 @@ const option = (key) =>
     process.argv.find((a) => a.startsWith(`--${key}=`))?.split("=")[1],
   touch = process.argv.includes("--finger"),
   code = option("floor") ?? "C23F6",
-  name = `floor-objects-${code}${touch ? "-touch" : ""}`,
+  objectCode = option("object"),
+  name = `floor-objects-${code}${objectCode ? "-" + objectCode : ""}${touch ? "-touch" : ""}`,
   quality = touch ? "auto" : "high",
   site = siteOf("visitor-centre"),
   floor = site.floors.find((f) => f.code === code),
@@ -32,7 +34,8 @@ await audit(
   name,
   async ({ page, mark, report }) => {
     const route = floorRoute(site, floor),
-      { work } = floorObjectsOf(floor, building),
+      { work: allWork } = floorObjectsOf(floor, building),
+      work = allWork.filter((item) => !objectCode || item.code === objectCode),
       hit = (x, y) =>
         touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y),
       shot = (label) =>
@@ -44,6 +47,7 @@ await audit(
       await page.addInitScript(() =>
         Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }),
       );
+    assert.ok(work.length, "The named floor object must exist");
     await page.route("**/api/config", async (r) => {
       const response = await r.fetch(),
         config = await response.json();
@@ -66,6 +70,21 @@ await audit(
     const read = async (item, act) => {
       await act();
       await waitFor(page, (t, c) => t.readingObject === c, item.code, 6000);
+      const form = recordVariantFor(item.kind, item.recordVariant);
+      if (form) {
+        const sheet = page.locator(".info-page canvas:visible");
+        await sheet.waitFor({ timeout: 6000 });
+        assert.equal(
+          await sheet.getAttribute("aria-label"),
+          ["Practice page.", form.page.heading, ...form.page.lines].join(" "),
+        );
+        mark(
+          item.code +
+            " " +
+            form.title +
+            " matched the selected page and practice entry",
+        );
+      }
     };
     report.read = [];
     report.missed = [];

@@ -68,7 +68,15 @@ export const STUDENT_SERVICE_OBJECTS = [
     ),
   ]),
   ...on(SEMINAR, BRIEFING, 0, [
-    [160, "visitor-sign-in-book", -0.92, 0.12],
+    [
+      160,
+      "visitor-sign-in-book",
+      -0.92,
+      0.12,
+      {
+        recordVariant: "seminar",
+      },
+    ],
     [161, "induction-attendance-record", -0.46, 0.12],
     [162, "visit-briefing-record", 0, 0.12],
     [163, "question-log", 0.46, 0.12],

@@ -111,8 +111,8 @@ export const RECORD_PAGES = Object.freeze({
     "S · SA-03S · 03 · Within tolerance · Release to merchandising",
   ),
   "visitor-sign-in-book": page(
-    "Visit ref · Group · Purpose · Arrival · Departure",
-    "V-01 · Practice group A · Lab tour · 09:00 · 11:00",
+    "Date · Visitor name · Purpose · Badge no. · Arrival · Departure",
+    "Day 1 · Visitor A · Visit · V-01 · 09:00 · ____",
   ),
   "induction-attendance-record": page(
     "Day · Session · Group ID · Expected · Present · Follow-up",
@@ -216,3 +216,51 @@ export const RECORD_PAGES = Object.freeze({
     "Day 2 · 09:00 · Group B · 20 · Pattern drafting",
   ),
 });
+
+// The same bound book is installed at security, reception and the seminar
+// desk. Its fields follow the work done at that desk, so a visitor never sees
+// an induction form on a reception book or a security log on a seminar copy.
+export const VISITOR_BOOK_VARIANTS = Object.freeze({
+  security: Object.freeze({
+    title: "SECURITY VISITOR LOG",
+    page: page(
+      "Date · Arrival · Visitor name · Purpose · ID checked · Badge no. · Host · Departure",
+      "Day 1 · 09:00 · Visitor A · Visit · Yes · V-01 · Office · ____",
+    ),
+    use: "Security checks identification, records the arrival and badge, and closes the entry when the visitor leaves.",
+  }),
+  reception: Object.freeze({
+    title: "RECEPTION VISITOR LOG",
+    page: page(
+      "Date · Arrival · Visitor name · Purpose · Badge no. · Departure",
+      "Day 1 · 09:00 · Visitor A · Office tour · V-01 · ____",
+    ),
+    use: "Reception checks photo ID and records the visit and badge. The receptionist adds the departure time when the visitor leaves.",
+  }),
+  seminar: Object.freeze({
+    title: "INDUCTION VISITOR LOG",
+    page: page(
+      "Visit ref · Group · Purpose · Arrival · Departure",
+      "V-01 · Group A · Induction · 09:00 · ____",
+    ),
+    use: "The coordinator records the visiting group and arrival before induction, then closes the departure entry.",
+  }),
+});
+
+export function recordVariantFor(kindId, variant) {
+  if (variant === undefined) return undefined;
+  if (
+    kindId !== "visitor-sign-in-book" ||
+    !Object.hasOwn(VISITOR_BOOK_VARIANTS, variant)
+  )
+    throw Error(`Unknown record variant ${variant} for ${kindId}`);
+  return VISITOR_BOOK_VARIANTS[variant];
+}
+
+export function recordPageFor(kindId, variant) {
+  return recordVariantFor(kindId, variant)?.page ?? RECORD_PAGES[kindId];
+}
+
+export function recordUseFor(kindId, variant) {
+  return recordVariantFor(kindId, variant)?.use;
+}

@@ -66,7 +66,7 @@ function resolve({ kind, section, on, wallSide, n, ...at }, hall, code) {
       x: item.x + x * Math.cos(turn) + z * Math.sin(turn),
       y: surfaceTop(group, item),
       z: item.z - x * Math.sin(turn) + z * Math.cos(turn),
-      turn,
+      turn: at.faceOpposite ? turn + Math.PI : turn,
       on: item.n,
     });
     const box = objectBox({ ...piece, x, z, turn: 0 });

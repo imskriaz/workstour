@@ -91,6 +91,39 @@ export function createLanding({ buy, selling }) {
     $("#desk").classList.add("reveal-on");
   }
 
+  // Interactive capability specimen tabs (arrow keys, Home/End, instant panel swap).
+  const capTabs = [...document.querySelectorAll("#capabilities [role='tab']")];
+  if (capTabs.length) {
+    const activateCap = (selected) => {
+      for (const tab of capTabs) {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(
+          tab.getAttribute("aria-controls"),
+        );
+        if (panel) panel.hidden = !active;
+      }
+      selected.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    };
+    for (const [index, tab] of capTabs.entries()) {
+      tab.addEventListener("click", () => activateCap(tab));
+      tab.addEventListener("keydown", (event) => {
+        const nextIndex = {
+          ArrowRight: (index + 1) % capTabs.length,
+          ArrowLeft: (index - 1 + capTabs.length) % capTabs.length,
+          Home: 0,
+          End: capTabs.length - 1,
+        }[event.key];
+        if (nextIndex === undefined) return;
+        event.preventDefault();
+        const target = capTabs[nextIndex];
+        activateCap(target);
+        target.focus();
+      });
+    }
+  }
+
   // One dialog for both ways in: signing in, and making an account.
   const dialog = $("#signin-dialog"),
     form = $("#signin");

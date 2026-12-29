@@ -131,3 +131,8 @@ The deep dive counted 1,047 machine groups against 5 named machine models. Versi
 ## 28 December 2026 - Compact calibrated object viewer
 
 Version 1.2.14 fixes the viewer eligibility and compactness defects found in review. Register-only rows without an installation code no longer show View. Door-post fixtures carry their installed code, so the guard desk and chair can be selected as an installed object. The focused viewer now repeats only the title and controls, with X-ray, Take apart, Run, zoom and reset actions where registered. The guard desk and wooden chair preview uses separate desk, seat and back components. This remains a calibrated software preview. Factory dimensions, material comparison and measured acceptance remain open.
+
+
+## 29 December 2026 - Shared person viewer and object IDs
+
+Version 1.2.13 resolves installed crew and floor guards to Status model entries. The C23F1 floor security guard opens as C23F1-GUARD and loads the same character asset used by the park, with the security card visible. The geometric person fallback was removed. The browser sweep opened all 70 visible C23F1 object cards. Forty-three installed entries rendered a model canvas and 27 register-only entries showed the explicit pending state. Every card carried an ID. Installed E codes are displayed with three digits, while generated category IDs use M, E, R and D prefixes. This is software coverage. The register counts, staff locations, uniform, model dimensions and factory acceptance still require named Bangladesh evidence and measured comparison.

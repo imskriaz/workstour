@@ -118,6 +118,17 @@ export const AUDITS = {
       ];
     }),
   ),
+  "floor-objects-c23f2-e231": [
+    "tools/floor-objects-audit.mjs",
+    "--floor=C23F2",
+    "--object=C23F2E231",
+  ],
+  "floor-objects-c23f2-e231-touch": [
+    "tools/floor-objects-audit.mjs",
+    "--floor=C23F2",
+    "--object=C23F2E231",
+    "--finger",
+  ],
   "floor-post": ["tools/floor-post-audit.mjs"],
   "floor-post-touch": ["tools/floor-post-audit.mjs", "--finger"],
   "visitor-post": ["tools/office-audit.mjs", "--visitor-post"],
@@ -141,6 +152,7 @@ export const AUDITS = {
     "--finger",
   ],
   status: ["tools/status-audit.mjs"],
+  "visitor-books": ["tools/visitor-books-audit.mjs"],
   "status-dialogs": ["tools/status-dialogs-audit.mjs"],
   "status-touch": ["tools/status-audit.mjs", "--finger"],
   skydive: ["tools/skydive-audit.mjs"],

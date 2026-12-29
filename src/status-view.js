@@ -1,5 +1,6 @@
 import { lanes, laneByStatus } from "./status-lanes.js";
 import { projectRecords } from "./status-records.js";
+import { setFilterBadge } from "./status-filters.js";
 import { element, openStatusDetail } from "./status-detail.js";
 
 const byId = (id) => document.getElementById(id);
@@ -8,7 +9,6 @@ const sourceState = byId("source-state");
 const board = byId("task-board");
 const search = byId("task-search");
 const filterToggle = byId("filter-toggle");
-const filterClear = byId("filter-clear");
 const latestProgress = byId("latest-progress");
 const latestProgressTitle = byId("latest-progress-title");
 const latestProgressResult = byId("latest-progress-result");
@@ -149,13 +149,8 @@ export function renderTasks() {
   const query = search.value.trim().toLowerCase();
   const orderQuery = query.match(/^(?:order\s+)?(\d+)$/);
   const selected = filter.value;
-  const activeFilters = [type !== "plan", query, selected !== "all"].filter(
-    Boolean,
-  ).length;
-  filterToggle.textContent = activeFilters
-    ? `Filters (${activeFilters})`
-    : "Filters";
-  if (filterClear) filterClear.hidden = !activeFilters;
+  const activeFilters = Number(type !== "plan") + Number(selected !== "all");
+  setFilterBadge("filter-toggle", activeFilters);
   const focused = document.activeElement;
   const focusedTask = board.contains(focused)
     ? focused.dataset.taskId
