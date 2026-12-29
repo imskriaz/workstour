@@ -12,10 +12,10 @@ import { Batch } from "./render-kit.js";
 export const RIVER_ART = Object.freeze({
   bankY: -0.16,
   waterY: -0.11,
-  bank: "#a39f7a",
-  water: "#5f8f93",
-  deck: "#8c8a80",
-  parapet: "#c9c5b6",
+  bank: "#284044",
+  water: "#175e73",
+  deck: "#495a61",
+  parapet: "#798e96",
 });
 
 // Two strips along the centre line, as triangles, moved by (dx, dz).

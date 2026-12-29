@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import net from "node:net";
+import test from "node:test";
+import { createServer } from "../server/services.js";
+
+const PNG_1PX =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+
+async function unusedPort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const { port } = server.address();
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+async function startTestServer() {
+  const kernel = createServer({
+    env: {
+      PORT: String(await unusedPort()),
+      PARK_HOST: "127.0.0.1",
+      PARK_DATABASE_URL: "memory",
+      PARK_ADMIN_PASSWORD: "test-admin-password-123",
+      PARK_FILES: "dist",
+    },
+  });
+  await kernel.start();
+  const { port } = kernel.get("http").address;
+  const base = `http://127.0.0.1:${port}`;
+  return { base, stop: () => kernel.stop() };
+}
+
+test("community feedback, library wiki, and admin support routes work end to end", async () => {
+  const { base, stop } = await startTestServer();
+  try {
+    // Public config exposes platform toggles
+    const cfg = await fetch(`${base}/api/config`).then((r) => r.json());
+    assert.equal(cfg.platform.feedbackEnabled, true);
+    assert.equal(cfg.platform.supportEnabled, true);
+    assert.equal(cfg.platform.libraryEnabled, true);
+
+    // Feedback rejects SVG data URLs
+    const badFb = await fetch(`${base}/api/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: "website",
+        message: "Bad image test",
+        imageData: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+      }),
+    });
+    assert.equal(badFb.status, 400);
+
+    // Valid app feedback with screenshot & attachment persists
+    const okFb = await fetch(`${base}/api/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: "app",
+        category: "ui",
+        message: "Tested auto screenshot flyout.",
+        context: { cluster: "visitor-centre" },
+        screenshotData: PNG_1PX,
+        imageData: PNG_1PX,
+      }),
+    });
+    assert.equal(okFb.status, 201);
+    const fbJson = await okFb.json();
+    assert.match(fbJson.id, /^FB-/);
+
+    // Public library index & search work; 3D viewer is gated logged-out
+    const libIdx = await fetch(`${base}/api/library/index`).then((r) =>
+      r.json(),
+    );
+    assert.ok(libIdx.totals.clusters >= 20);
+    assert.ok(libIdx.totals.objects > 100);
+
+    const search = await fetch(
+      `${base}/api/library/search?q=security&limit=5`,
+    ).then((r) => r.json());
+    assert.ok(search.results.length > 0);
+    const firstObj = search.results.find((r) => r.type === "object");
+    assert.ok(firstObj);
+
+    const objPage = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}`,
+    ).then((r) => r.json());
+    assert.equal(objPage.access.canView3d, false);
+    assert.equal(objPage.access.accessReason, "login-required");
+
+    // Public discussion posts require Name + valid Email; email never leaks publicly.
+    const badPub = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}/post`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "feedback",
+          body: "Missing name and email.",
+        }),
+      },
+    );
+    assert.equal(badPub.status, 400);
+
+    const okPub = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}/post`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "feedback",
+          authorName: "Tariq",
+          authorEmail: "tariq@example.com",
+          body: "Looks accurate on site.",
+        }),
+      },
+    );
+    assert.equal(okPub.status, 201);
+    const pubId = (await okPub.json()).post.id;
+
+    const okReply = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}/post`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "feedback",
+          authorName: "Nadia",
+          authorEmail: "nadia@example.com",
+          replyTo: pubId,
+          body: "Confirmed on the floor.",
+        }),
+      },
+    );
+    assert.equal(okReply.status, 201);
+
+    const reloaded = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}`,
+    ).then((r) => r.json());
+    const replyEntry = reloaded.posts.find((p) => p.replyTo === pubId);
+    assert.ok(replyEntry);
+    assert.equal(
+      JSON.stringify(reloaded.posts).includes("tariq@example.com"),
+      false,
+    );
+
+    // Admin routes reject unauthenticated callers
+    assert.equal((await fetch(`${base}/api/admin/feedback`)).status, 401);
+    assert.equal((await fetch(`${base}/api/admin/support`)).status, 401);
+
+    // Sign in as admin
+    const loginRes = await fetch(`${base}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "test-admin-password-123" }),
+    });
+    assert.equal(loginRes.status, 200);
+    const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+    // Admin reads feedback inbox & updates state
+    const inbox = await fetch(`${base}/api/admin/feedback`, {
+      headers: { Cookie: cookie },
+    }).then((r) => r.json());
+    assert.equal(inbox.entries.length, 1);
+    assert.equal(inbox.entries[0].id, fbJson.id);
+    assert.equal(inbox.entries[0].screenshotData, PNG_1PX);
+
+    const resolveRes = await fetch(`${base}/api/admin/feedback/${fbJson.id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ state: "resolved", note: "Checked" }),
+    });
+    assert.equal(resolveRes.status, 200);
+
+    // Admin toggles WhatsApp number & switches feedback OFF live
+    const supRes = await fetch(`${base}/api/admin/support`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({
+        whatsappNumber: "+880 1700-000111",
+        feedbackEnabled: false,
+      }),
+    }).then((r) => r.json());
+    assert.equal(supRes.settings.whatsappNumber, "8801700000111");
+    assert.equal(supRes.settings.feedbackEnabled, false);
+
+    // Feedback endpoint honors live OFF toggle
+    const disabledFb = await fetch(`${base}/api/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "website", message: "Should be off" }),
+    });
+    assert.equal(disabledFb.status, 404);
+
+    // Wiki post moderation works when admin posts & approves
+    const postRes = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}/post`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: cookie },
+        body: JSON.stringify({
+          kind: "edit",
+          title: "Update count note",
+          body: "Verified on floor walk.",
+          proposedChanges: { Count: "2" },
+        }),
+      },
+    );
+    assert.equal(postRes.status, 201);
+    const wikiList = await fetch(`${base}/api/admin/wiki`, {
+      headers: { Cookie: cookie },
+    }).then((r) => r.json());
+    assert.equal(wikiList.entries.length, 3);
+  } finally {
+    await stop();
+  }
+});

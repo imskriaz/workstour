@@ -1,8 +1,8 @@
 import { floorRegisters } from "./register-sections.js";
 import { createServer } from "node:http";
 import { cpus, freemem, totalmem } from "node:os";
-import { readFile } from "node:fs/promises";
-import { resolve, extname, relative, sep } from "node:path";
+import { resolve } from "node:path";
+import { serveStaticFile } from "./static-file.js";
 import { visitorFloor } from "./floors.js";
 import { resolveFloorAddress } from "../core/floor-grants.js";
 import {
@@ -33,6 +33,7 @@ import { memoryRecords } from "./records.js";
 import { sessionRoutes } from "./session-routes.js";
 import { statusReader } from "./status.js";
 import { createWebsiteAccess, websitesFrom } from "./website.js";
+import { communityRoutes, createPlatformSettings } from "./community-routes.js";
 
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -66,6 +67,14 @@ export function routes(auth, config = DEFAULTS, park = {}) {
         max: limits.presenceMax,
       }),
     places = park.places ?? kept.places,
+    feedbackStore = park.feedback ?? kept.feedback,
+    wikiStore = park.wiki ?? kept.wiki,
+    platform =
+      park.platform ??
+      createPlatformSettings(
+        park.settingsTable ?? kept.settings,
+        config.features,
+      ),
     // With the log switched off nothing is noted.
     activity = config.features["visitor-log"]
       ? (park.activity ?? createActivity(kept))
@@ -105,6 +114,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
       features: config.features,
       cards: config.cards,
       access: offerOf(settings.access(), sale()),
+      platform: platform.public(),
       // Where accounts are made and looked after, if that is elsewhere.
       website: websitesFrom(limits.websites)[0] ?? null,
     },
@@ -182,6 +192,15 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     };
   });
   const readStatus = statusReader(limits.files);
+  communityRoutes(router, {
+    platform,
+    feedback: feedbackStore,
+    wiki: wikiStore,
+    readStatus,
+    settings,
+    admin,
+    features: config.features,
+  });
   router.get(
     "/api/status",
     async () => {
@@ -332,6 +351,8 @@ const PAGES = {
   "/admin": "/admin.html",
   "/status": "/status.html",
   "/status/": "/status.html",
+  "/library": "/library.html",
+  "/library/": "/library.html",
 };
 
 export function app(auth, dir, config = DEFAULTS, park = {}) {
@@ -372,28 +393,16 @@ export function app(auth, dir, config = DEFAULTS, park = {}) {
       if (await router.handle(req, res, path, token)) return;
       if (req.method === "POST") return json(404, {});
 
-      // Everything else is a file from the built site, and only known types.
-      const file = resolve(root, "." + (PAGES[path] ?? path));
-      if (
-        !config.features.status &&
-        relative(root, file).toLowerCase() === "status.html"
-      )
-        return json(404, { error: "Project status is switched off." });
-      if (!file.startsWith(root + sep) || !mime[extname(file)])
-        return json(404, {});
-      let data;
-      try {
-        data = await readFile(file);
-      } catch {
-        return json(404, {});
-      }
-      res.writeHead(200, {
-        "Content-Type": mime[extname(file)],
-        "Cache-Control": path.startsWith("/assets/")
-          ? "public, max-age=31536000, immutable"
-          : "no-cache",
+      await serveStaticFile({
+        req,
+        res,
+        path,
+        root,
+        pages: PAGES,
+        mime,
+        features: config.features,
+        json,
       });
-      res.end(req.method === "HEAD" ? undefined : data);
     } catch {
       if (!res.headersSent) json(400, { error: "Invalid request" });
       else res.end();

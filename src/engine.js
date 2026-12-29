@@ -2100,6 +2100,14 @@ export function engine(
     toggleView: switchView,
     unstuck,
     state,
+    captureScreenshot() {
+      try {
+        renderer.render(scene, cam);
+        return canvas.toDataURL("image/jpeg", 0.72);
+      } catch {
+        return null;
+      }
+    },
     setWaypoint(id) {
       if (id !== null && !session.grants.includes(id)) return;
       waypoint = id;

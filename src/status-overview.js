@@ -10,7 +10,6 @@ import {
   buildMilestonesCard,
   buildQueueCard,
   buildRequestsAndFeaturesCard,
-  byId,
   root,
   segmentedBar,
 } from "./status-cards.js";
@@ -40,7 +39,7 @@ function releaseLabel() {
   return text.match(/v[\d.]+(?:-[\w.]+)?/)?.[0] ?? "v—";
 }
 
-function buildHero(state, snapshot, health, healthState, onOpenRecords) {
+function buildHero(state, snapshot, health, healthState) {
   const hero = element("header", "ov-hero");
   const lead = element("div", "ov-hero-lead");
   const dot = element("span", `ov-dot ov-dot-${state.tone}`);
@@ -74,21 +73,6 @@ function buildHero(state, snapshot, health, healthState, onOpenRecords) {
     );
     updated.title = snapshot.latestSourceAt;
     meta.append(updated);
-  }
-  if (snapshot) {
-    const recordsBtn = element("button", "ov-chip-btn", "Records");
-    recordsBtn.type = "button";
-    recordsBtn.dataset.ovFocus = "open-records";
-    recordsBtn.setAttribute("aria-haspopup", "dialog");
-    recordsBtn.addEventListener("click", () =>
-      onOpenRecords(
-        "Results",
-        () =>
-          root().querySelector('[data-ov-focus="open-records"]') ??
-          byId("tab-overview"),
-      ),
-    );
-    meta.append(recordsBtn);
   }
   hero.append(lead, meta);
   return hero;
@@ -284,7 +268,7 @@ export function renderOverview({
     : undefined;
   const state = overallState(snapshot, health, healthState, connectionState);
   const frag = document.createDocumentFragment();
-  frag.append(buildHero(state, snapshot, health, healthState, onOpenRecords));
+  frag.append(buildHero(state, snapshot, health, healthState));
 
   if (!snapshot) {
     frag.append(

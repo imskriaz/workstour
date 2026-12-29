@@ -1,0 +1,202 @@
+/* Shared compact in-place Log in / Create account dialog for /library & /status */
+dialog.wt-auth-dialog {
+  background: #0a1820;
+  border: 1px solid rgba(75, 184, 204, 0.36);
+  border-top: 2px solid #f2b24a;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  color: #eef6f7;
+  font-family:
+    "Segoe UI",
+    "Nirmala UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  max-width: min(400px, calc(100vw - 24px));
+  padding: 0;
+  width: 100%;
+}
+dialog.wt-auth-dialog::backdrop {
+  background: rgba(3, 10, 14, 0.72);
+  backdrop-filter: blur(5px);
+}
+.wt-auth-head {
+  align-items: center;
+  background: #08151b;
+  border-bottom: 1px solid rgba(75, 184, 204, 0.2);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 4px 6px 4px 12px;
+}
+.wt-auth-brand {
+  align-items: center;
+  display: flex;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 7px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wt-auth-mark {
+  align-items: center;
+  background: #f2b24a;
+  border-radius: 3px;
+  color: #071115;
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 800;
+  height: 20px;
+  justify-content: center;
+  width: 24px;
+}
+.wt-auth-close {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #96b2bb;
+  cursor: pointer;
+  display: grid;
+  height: 30px;
+  place-items: center;
+  width: 30px;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.wt-auth-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef6f7;
+}
+.wt-auth-body {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+.wt-auth-tabs {
+  background: #071318;
+  border: 1px solid rgba(75, 184, 204, 0.22);
+  border-radius: 5px;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+}
+.wt-auth-tabs:has(button[hidden]) {
+  grid-template-columns: 1fr;
+}
+.wt-auth-tabs button {
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: #96b2bb;
+  cursor: pointer;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-height: 32px;
+  text-transform: uppercase;
+}
+.wt-auth-tabs button[aria-selected="true"] {
+  background: #f2b24a;
+  color: #071115;
+}
+.wt-auth-form {
+  display: grid;
+  gap: 8px;
+}
+.wt-auth-join {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1fr 1fr;
+}
+.wt-auth-join .wide {
+  grid-column: 1 / -1;
+}
+.wt-auth-field {
+  display: grid;
+  gap: 3px;
+}
+.wt-auth-field label {
+  color: #96b2bb;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.72rem;
+}
+.wt-auth-field input {
+  background: #071318;
+  border: 1px solid rgba(75, 184, 204, 0.32);
+  border-radius: 4px;
+  color: #eef6f7;
+  font: inherit;
+  font-size: 0.84rem;
+  height: 34px;
+  padding: 0 9px;
+  width: 100%;
+}
+.wt-auth-pw {
+  position: relative;
+}
+.wt-auth-pw input {
+  padding-inline-end: 62px;
+}
+.wt-auth-show {
+  background: transparent;
+  border: 0;
+  color: #48b8d0;
+  cursor: pointer;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  height: 34px;
+  padding: 0 8px;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.wt-auth-err {
+  background: rgba(239, 118, 107, 0.12);
+  border: 1px solid rgba(239, 118, 107, 0.4);
+  border-radius: 4px;
+  color: #ffaaa2;
+  font-size: 0.78rem;
+  margin: 0;
+  padding: 6px 8px;
+}
+.wt-auth-submit {
+  background: #f2b24a;
+  border: 1px solid #f2b24a;
+  border-radius: 4px;
+  color: #071115;
+  cursor: pointer;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  min-height: 36px;
+  text-transform: uppercase;
+  width: 100%;
+}
+.wt-auth-submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.wt-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (max-width: 440px) {
+  .wt-auth-join {
+    grid-template-columns: 1fr;
+  }
+}
+@media (pointer: coarse) {
+  .wt-auth-close,
+  .wt-auth-tabs button,
+  .wt-auth-field input,
+  .wt-auth-show,
+  .wt-auth-submit {
+    min-height: 44px;
+    height: 44px;
+  }
+}

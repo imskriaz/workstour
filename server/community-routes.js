@@ -1,0 +1,229 @@
+// Community, public feedback, Object Library API & admin mount.
+// Cache/changelog helpers live in library-cache.js, library routes in
+// library-routes.js and admin routes in admin-community-routes.js.
+import { randomUUID } from "node:crypto";
+import { freeFloorsOf } from "./config.js";
+import { fail } from "./router.js";
+import { buildLibraryCache } from "./library-cache.js";
+import { mountLibraryRoutes } from "./library-routes.js";
+import { mountAdminCommunityRoutes } from "./admin-community-routes.js";
+
+const MAX_DATA_URL_LEN = 2_200_000;
+const ALLOWED_IMAGE_RE =
+  /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const FEEDBACK_SOURCES = new Set(["website", "app", "library"]);
+const FEEDBACK_CATEGORIES = new Set([
+  "general",
+  "bug",
+  "ui",
+  "accuracy",
+  "feature",
+  "access",
+  "sales",
+]);
+
+const PLATFORM_DEFAULTS = Object.freeze({
+  supportEnabled: true,
+  whatsappNumber: "",
+  whatsappMessage:
+    "Hello Works Tour support, I have a question about the platform.",
+  supportLabel: "Live Support",
+  supportHours: "Sat–Thu · 09:00–18:00 BST",
+  feedbackEnabled: true,
+  libraryEnabled: true,
+  brand: "Works Tour",
+  tagline:
+    "Interactive 3D industrial clusters, digital twin floors and live object library.",
+});
+const SETTING_KEYS = {
+  supportEnabled: "UI_SUPPORT_ENABLED",
+  whatsappNumber: "UI_WHATSAPP_NUMBER",
+  whatsappMessage: "UI_WHATSAPP_MESSAGE",
+  supportLabel: "UI_SUPPORT_LABEL",
+  supportHours: "UI_SUPPORT_HOURS",
+  feedbackEnabled: "UI_FEEDBACK_ENABLED",
+  libraryEnabled: "UI_LIBRARY_ENABLED",
+  brand: "UI_SITE_BRAND",
+  tagline: "UI_TAGLINE",
+};
+
+const cleanText = (v, max = 2000) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+const cleanWhatsapp = (v) =>
+  String(v ?? "")
+    .replace(/[^\d]/g, "")
+    .slice(0, 15);
+const cleanUpload = (value, label, re) => {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string")
+    throw fail(400, `${label} must be valid data.`);
+  if (value.length > MAX_DATA_URL_LEN)
+    throw fail(413, `${label} exceeds the 1.5 MB limit.`);
+  if (!re.test(value)) throw fail(400, `${label} file type is not permitted.`);
+  return value;
+};
+
+export function createPlatformSettings(keptSettings, features = {}) {
+  const readBool = (k, fb) => {
+    const r = keptSettings.get(SETTING_KEYS[k]);
+    return r ? r.value === "true" || r.value === "1" : fb;
+  };
+  const readStr = (k, fb, max = 200) => {
+    const r = keptSettings.get(SETTING_KEYS[k]);
+    return r ? r.value.slice(0, max) : fb;
+  };
+  const current = () => ({
+    supportEnabled:
+      features["live-support"] !== false &&
+      readBool("supportEnabled", PLATFORM_DEFAULTS.supportEnabled),
+    whatsappNumber: cleanWhatsapp(
+      readStr("whatsappNumber", PLATFORM_DEFAULTS.whatsappNumber, 24),
+    ),
+    whatsappMessage: readStr(
+      "whatsappMessage",
+      PLATFORM_DEFAULTS.whatsappMessage,
+      240,
+    ),
+    supportLabel: readStr("supportLabel", PLATFORM_DEFAULTS.supportLabel, 40),
+    supportHours: readStr("supportHours", PLATFORM_DEFAULTS.supportHours, 80),
+    feedbackEnabled:
+      features.feedback !== false &&
+      readBool("feedbackEnabled", PLATFORM_DEFAULTS.feedbackEnabled),
+    libraryEnabled:
+      features.library !== false &&
+      readBool("libraryEnabled", PLATFORM_DEFAULTS.libraryEnabled),
+    brand: readStr("brand", PLATFORM_DEFAULTS.brand, 48),
+    tagline: readStr("tagline", PLATFORM_DEFAULTS.tagline, 200),
+  });
+  return {
+    get: current,
+    public: () => current(),
+    async set(patch = {}) {
+      const put = [];
+      const b = (k) =>
+        typeof patch[k] === "boolean" &&
+        put.push({ name: SETTING_KEYS[k], value: String(patch[k]) });
+      const s = (k, max, fn = (v) => v) =>
+        typeof patch[k] === "string" &&
+        put.push({ name: SETTING_KEYS[k], value: fn(patch[k]).slice(0, max) });
+      ["supportEnabled", "feedbackEnabled", "libraryEnabled"].forEach(b);
+      s("whatsappNumber", 15, cleanWhatsapp);
+      s("whatsappMessage", 240, (v) => v.trim());
+      s("supportLabel", 40, (v) => v.trim() || PLATFORM_DEFAULTS.supportLabel);
+      s("supportHours", 80, (v) => v.trim());
+      s("brand", 48, (v) => v.trim() || PLATFORM_DEFAULTS.brand);
+      s("tagline", 200, (v) => v.trim() || PLATFORM_DEFAULTS.tagline);
+      if (put.length) await keptSettings.apply({ put, drop: [] });
+      return current();
+    },
+  };
+}
+
+export function communityRoutes(
+  router,
+  { platform, feedback, wiki, readStatus, settings, admin, features = {} },
+) {
+  let cache = null;
+  async function getLibrary() {
+    if (!platform.get().libraryEnabled)
+      throw fail(404, "The object library is switched off.");
+    const snapshot = await readStatus();
+    if (
+      !cache ||
+      cache.revision !== snapshot.inventoryRevision ||
+      cache.statusRev !== (snapshot.revision ?? "")
+    )
+      cache = buildLibraryCache(snapshot);
+    return cache;
+  }
+
+  router.get("/api/me/access", ({ req, session }) => ({
+    json: {
+      signedIn: Boolean(session),
+      isAdmin: Boolean(admin?.of?.(req)),
+      username: session?.username ?? null,
+      grants: session?.grants ?? [],
+      freeFloors: freeFloorsOf(settings.access()),
+    },
+  }));
+
+  const recentFeedback = new Map();
+  const checkRate = (key) => {
+    const now = Date.now();
+    const list = (recentFeedback.get(key) ?? []).filter(
+      (t) => now - t < 60_000,
+    );
+    if (list.length >= 10)
+      throw fail(429, "Too many submissions. Please wait a minute.");
+    list.push(now);
+    recentFeedback.set(key, list);
+  };
+
+  router.post(
+    "/api/feedback",
+    async ({ req, session, body }) => {
+      if (!platform.get().feedbackEnabled)
+        throw fail(404, "Feedback is switched off.");
+      checkRate(req.socket?.remoteAddress || "local");
+      const message = cleanText(body.message, 3000);
+      if (message.length < 3)
+        throw fail(
+          400,
+          "Please write a short message (at least 3 characters).",
+        );
+      const context =
+        body.context &&
+        typeof body.context === "object" &&
+        !Array.isArray(body.context)
+          ? Object.fromEntries(
+              Object.entries(body.context)
+                .slice(0, 12)
+                .map(([k, v]) => [
+                  String(k).slice(0, 32),
+                  String(v ?? "").slice(0, 160),
+                ]),
+            )
+          : {};
+      const entry = {
+        id: "FB-" + randomUUID().slice(0, 8).toUpperCase(),
+        source: FEEDBACK_SOURCES.has(body.source) ? body.source : "website",
+        category: FEEDBACK_CATEGORIES.has(body.category)
+          ? body.category
+          : "general",
+        name: cleanText(body.name, 80) || session?.username || "Anonymous",
+        email: cleanText(body.email, 160),
+        message,
+        context,
+        imageData: cleanUpload(
+          body.imageData,
+          "Attached image",
+          ALLOWED_IMAGE_RE,
+        ),
+        screenshotData: cleanUpload(
+          body.screenshotData,
+          "Screenshot",
+          ALLOWED_IMAGE_RE,
+        ),
+        state: "open",
+        note: "",
+        at: new Date().toISOString(),
+      };
+      await feedback.put(entry);
+      return {
+        status: 201,
+        json: { ok: true, id: entry.id, at: entry.at },
+      };
+    },
+    { maxBytes: 5_500_000 },
+  );
+
+  mountLibraryRoutes(router, {
+    getLibrary,
+    wiki,
+    settings,
+    admin,
+    cleanText,
+    cleanUpload,
+  });
+  mountAdminCommunityRoutes(router, { platform, feedback, wiki, features });
+}

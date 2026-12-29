@@ -6,12 +6,12 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#183b48" />
+    <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Walk through the production floors, transport galleries and working machines of Works Tour textile manufacturing park."
+      content="Explore interactive 3D industrial clusters, digital twin floors and the wiki-style object library on Works Tour."
     />
-    <title>Works Tour — Factory visitor entrance</title>
+    <title>Works Tour — Interactive Industrial Clusters</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- What a shared link shows. Those who read these need full addresses. -->
     <link rel="canonical" href="https://app.workstour.com/" />
@@ -114,10 +114,11 @@
             <img
               class="brand-mark"
               src="/favicon.svg"
-              width="26"
-              height="26"
+              width="24"
+              height="24"
               alt=""
             /><span>Works Tour</span>
+            <span class="brand-chip">LIVE</span>
           </a>
           <button
             class="mast-menu"
@@ -130,9 +131,12 @@
             <svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg>
           </button>
           <nav class="mast-nav" id="landing-nav" aria-label="On this page">
+            <a href="#clusters">Clusters</a>
             <a href="#visit">Explore</a>
-            <a href="#how">Steps</a>
+            <a href="/library" class="nav-pill">Object Library</a>
+            <a href="/status" data-feature="status" hidden>Status</a>
             <a href="#passes">Passes</a>
+            <a href="#contact">Contact</a>
             <a href="#questions">FAQ</a>
           </nav>
           <div class="mast-end">
@@ -158,8 +162,12 @@
               </button>
               <div class="account-menu" id="account-options" role="menu" hidden>
                 <button type="button" role="menuitem" id="account-enter">
-                  Enter the park
+                  Visit campuses
                 </button>
+                <a role="menuitem" href="/library">Object Library</a>
+                <a role="menuitem" href="/status" data-feature="status" hidden
+                  >Status</a
+                >
                 <button type="button" role="menuitem" id="account-profile">
                   Your profile and passes
                 </button>
@@ -175,19 +183,23 @@
       <section class="hero landing-rail" id="top" tabindex="-1">
         <div class="hero-text">
           <p class="eyebrow">
-            <i aria-hidden="true"></i>Textile and garment park
+            <i aria-hidden="true"></i>SYS // Multi-campus industrial clusters
           </p>
-          <h1>Walk a working textile factory, from bale to carton.</h1>
+          <h1>Walk real industrial campuses in your browser.</h1>
           <p class="lead">
-            Explore the mills in your browser, follow material from floor to
-            floor and meet the people who work there.
+            Multiple working campuses grouped together into industry clusters —
+            starting live with <strong>Textile &amp; Garment</strong> (21
+            campuses, 489 floors).
           </p>
           <div class="hero-actions">
             <button type="button" class="cta" data-join hidden></button>
             <button type="button" class="cta" id="hero-enter">
-              Enter the park
+              Visit park
             </button>
-            <a class="cta quiet" href="#passes">See passes</a>
+            <a class="cta quiet" href="/library">Object Library</a>
+            <a class="cta quiet" href="/status" data-feature="status" hidden
+              >Status</a
+            >
           </div>
           <dl class="hero-facts">
             <div>
@@ -205,62 +217,161 @@
           </dl>
         </div>
         <div class="hero-map-frame">
+          <div class="map-monitor-bar">
+            <strong
+              ><span class="led" aria-hidden="true"></span>CL-01 TEXTILE CLUSTER
+              // 21 CAMPUSES</strong
+            >
+            <span>3D · LAYOUT</span>
+          </div>
           <div id="home-map"></div>
           <p class="map-caption">
-            Interactive park map · Drag to pan · Scroll to zoom · Click any
-            campus
+            Drag to pan · Scroll to zoom · Click any campus pin to inspect
           </p>
         </div>
       </section>
 
       <section
         class="band"
+        id="clusters"
+        aria-labelledby="clusters-title"
+        tabindex="-1"
+      >
+        <div class="landing-rail">
+          <div class="band-head">
+            <div>
+              <p class="eyebrow">Multi-sector platform</p>
+              <h2 id="clusters-title">Industrial Clusters</h2>
+            </div>
+            <a class="cta quiet" href="/library">Browse full wiki library →</a>
+          </div>
+          <div class="cluster-grid">
+            <a
+              class="cluster-card is-live"
+              href="/library/cluster/textile-garment"
+            >
+              <div class="cluster-card-top">
+                <span class="cluster-code">CL-01</span>
+                <span class="cluster-badge live">Live · 21 campuses</span>
+              </div>
+              <h3>Textile &amp; Garment</h3>
+              <p>
+                21 connected campuses covering spinning, weaving, wet
+                processing, denim, jute, knitting, labs, utilities and garments.
+              </p>
+              <small>Open cluster wiki →</small>
+            </a>
+            <div class="cluster-card">
+              <div class="cluster-card-top">
+                <span class="cluster-code">CL-02</span>
+                <span class="cluster-badge">Planned</span>
+              </div>
+              <h3>Food &amp; Beverage</h3>
+              <p>
+                Clean-room processing, cold-chain bays, bottling lines and QA
+                inspection rooms on the same cluster engine.
+              </p>
+            </div>
+            <div class="cluster-card">
+              <div class="cluster-card-top">
+                <span class="cluster-code">CL-03</span>
+                <span class="cluster-badge">Planned</span>
+              </div>
+              <h3>Pharmaceuticals</h3>
+              <p>
+                GMP production suites, airlocks, granulation lines, stability
+                labs and traceable batch registers.
+              </p>
+            </div>
+            <div class="cluster-card">
+              <div class="cluster-card-top">
+                <span class="cluster-code">CL-04</span>
+                <span class="cluster-badge">Planned</span>
+              </div>
+              <h3>Custom Sector Cluster</h3>
+              <p>
+                Need your own factory or industrial park modelled as a cluster?
+                Reach out via the contact form below.
+              </p>
+            </div>
+          </div>
+          <div class="library-promo">
+            <div>
+              <h3>Materials &amp; Object Library</h3>
+              <p>
+                Browse every cluster, campus, building, floor, section, machine,
+                role and record with discussions, media uploads, edit proposals
+                and pass-gated 3D inspection.
+              </p>
+            </div>
+            <a class="cta" href="/library">Open Object Library</a>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="band tint"
         id="visit"
         aria-labelledby="visit-title"
         tabindex="-1"
       >
         <div class="landing-rail">
           <div class="band-head">
-            <p class="eyebrow">The visit</p>
-            <h2 id="visit-title">Learn each machine four ways</h2>
+            <div>
+              <p class="eyebrow">The visit</p>
+              <h2 id="visit-title">Inspect each system four ways</h2>
+            </div>
           </div>
           <div class="cards four">
             <article>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true"><use href="#i-eye" /></svg
-              ></span>
+              <div class="card-row-head">
+                <span class="tile"
+                  ><svg class="ico" aria-hidden="true">
+                    <use href="#i-eye" /></svg
+                ></span>
+              </div>
               <h3>Watch</h3>
-              <p>Stand beside it while it runs, with its operator at work.</p>
+              <p>
+                Stand beside running equipment with operators at their stations.
+              </p>
             </article>
             <article>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true">
-                  <use href="#i-sliders" /></svg
-              ></span>
+              <div class="card-row-head">
+                <span class="tile"
+                  ><svg class="ico" aria-hidden="true">
+                    <use href="#i-sliders" /></svg
+                ></span>
+              </div>
               <h3>Operate</h3>
               <p>
-                Use its own controls. An unsafe order is refused, as on the
-                floor.
+                Use real controls and X-ray views. Unsafe orders are refused by
+                interlocks.
               </p>
             </article>
             <article>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true">
-                  <use href="#i-route" /></svg
-              ></span>
+              <div class="card-row-head">
+                <span class="tile"
+                  ><svg class="ico" aria-hidden="true">
+                    <use href="#i-route" /></svg
+                ></span>
+              </div>
               <h3>Trace</h3>
               <p>
-                See what comes in, what goes out and which floor it goes to
-                next.
+                Follow inputs, outputs and transfers from floor to floor across
+                clusters.
               </p>
             </article>
             <article>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true"><use href="#i-chat" /></svg
-              ></span>
-              <h3>Ask</h3>
+              <div class="card-row-head">
+                <span class="tile"
+                  ><svg class="ico" aria-hidden="true">
+                    <use href="#i-chat" /></svg
+                ></span>
+              </div>
+              <h3>Collaborate</h3>
               <p>
-                Talk to operators, supervisors and guards about their own floor.
+                Ask floor crew in 3D or discuss, upload media and propose edits
+                in the wiki library.
               </p>
             </article>
           </div>
@@ -307,7 +418,7 @@
                 aria-controls="cap-panel-park"
                 tabindex="-1"
               >
-                <span>04</span> 21-campus park
+                <span>04</span> 21-campus cluster
               </button>
               <button
                 type="button"
@@ -590,6 +701,98 @@
       </section>
 
       <section
+        class="band tint"
+        id="contact"
+        aria-labelledby="contact-title"
+        tabindex="-1"
+      >
+        <div class="landing-rail contact-layout">
+          <div class="contact-meta">
+            <p class="eyebrow">Feedback &amp; inquiries</p>
+            <h2 id="contact-title">Send feedback or request a cluster</h2>
+            <p class="lead">
+              Report an issue, share reference drawings, suggest a feature or
+              ask about adding your industry sector as a new cluster.
+            </p>
+            <div class="meta-tile">
+              <strong>DIRECT SUPPORT</strong>
+              <span
+                >Use the live WhatsApp chat button in the bottom-right corner
+                whenever online.</span
+              >
+            </div>
+            <div class="meta-tile">
+              <strong>WIKI CONTRIBUTIONS</strong>
+              <span
+                >Submit object photos, edits and notes directly on any
+                <a href="/library">Object Library</a> page.</span
+              >
+            </div>
+          </div>
+          <form class="contact-form" id="website-feedback-form" novalidate>
+            <div class="contact-row">
+              <label>
+                Name
+                <input
+                  name="name"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Your name"
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  maxlength="160"
+                  placeholder="you@company.com"
+                />
+              </label>
+            </div>
+            <label>
+              Category
+              <select name="category">
+                <option value="general">General feedback</option>
+                <option value="bug">Bug / defect report</option>
+                <option value="accuracy">Factory accuracy note</option>
+                <option value="feature">Feature suggestion</option>
+                <option value="sales">New cluster / enterprise inquiry</option>
+              </select>
+            </label>
+            <label>
+              Message
+              <textarea
+                name="message"
+                maxlength="3000"
+                required
+                placeholder="Tell us what you saw, need or want built…"
+              ></textarea>
+            </label>
+            <div class="contact-attach">
+              <label class="contact-file-btn">
+                <input
+                  type="file"
+                  id="contact-image-input"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                />
+                Attach screenshot / photo (max 1.5 MB)
+              </label>
+              <button type="submit" class="cta" id="contact-submit">
+                Send message
+              </button>
+            </div>
+            <div
+              class="contact-preview"
+              id="contact-image-preview"
+              hidden
+            ></div>
+            <p class="contact-status" id="contact-status" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <section
         class="band"
         id="questions"
         aria-labelledby="questions-title"
@@ -678,35 +881,6 @@
       </section>
 
       <footer class="desk-foot">
-        <div class="landing-rail foot-grid">
-          <div class="foot-brand-col">
-            <a class="foot-brand" href="#top">
-              <img src="/favicon.svg" width="24" height="24" alt="" />
-              <span>Works Tour</span>
-            </a>
-            <p class="foot-tagline">
-              Interactive 3D textile and garment factories in your browser.
-            </p>
-            <div class="foot-badges">
-              <span class="foot-pill"
-                ><span id="public-campus-count"></span> public campuses</span
-              >
-            </div>
-          </div>
-          <div class="foot-col">
-            <h3>Explore</h3>
-            <a href="#visit">Four ways to learn</a>
-            <a href="#how">How it works</a>
-            <a href="#passes">Passes</a>
-            <a href="#questions">FAQ</a>
-          </div>
-          <div class="foot-col">
-            <h3>Platform</h3>
-            <a href="#top">Live campus map</a>
-            <a href="/status" data-feature="status" hidden>Project status</a>
-            <a href="https://www.workstour.com/">Company site</a>
-          </div>
-        </div>
         <div class="landing-rail foot-base">
           <span>© 2026 Works Tour</span>
           <span class="foot-ver" data-release-version
@@ -731,9 +905,6 @@
           <li>Operate the controls and trace the material</li>
           <li>The grounds and a floor on every campus are free</li>
         </ul>
-        <p class="entry-gate">
-          <span lang="bn">দক্ষিণ ফটক</span> · Visitor centre gate
-        </p>
       </aside>
       <div class="entry-main">
         <button type="button" id="signin-close" aria-label="Close">×</button>
@@ -1387,6 +1558,20 @@
     </aside>
     <!-- The car's own two buttons; People and Chat join them. -->
     <div id="park-tools">
+      <a
+        id="open-library-link"
+        href="/library"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open Object Library (new tab)"
+        aria-label="Open Object Library (new tab)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H4V5Z" />
+          <path d="M20 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H20V5Z" />
+        </svg>
+        <span>Library</span>
+      </a>
       <div id="ride-actions" role="group" aria-label="The car" hidden>
         <button type="button" id="drive-cart" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">

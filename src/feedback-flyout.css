@@ -1,0 +1,196 @@
+/* In-app right-middle compact feedback trigger & slide-out flyout.
+   Matches the translucent dark-steel hologram HUD without blocking the scene. */
+.wt-fb-dock {
+  position: fixed;
+  right: max(0px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+}
+.wt-fb-dock[hidden] {
+  display: none !important;
+}
+.wt-fb-tab {
+  align-items: center;
+  background: rgba(7, 20, 26, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-inline-end: 0;
+  border-radius: 8px 0 0 8px;
+  color: #eef6f7;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 6px;
+  width: 38px;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+.wt-fb-tab:hover,
+.wt-fb-tab[aria-expanded="true"] {
+  background: rgba(12, 32, 42, 0.96);
+  border-color: #f2b24a;
+  color: #f2b24a;
+}
+.wt-fb-tab svg {
+  height: 18px;
+  width: 18px;
+}
+.wt-fb-flyout {
+  background: rgba(8, 21, 27, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(118, 222, 240, 0.34);
+  border-inline-end: 0;
+  border-top: 2px solid #f2b24a;
+  border-radius: 8px 0 0 8px;
+  box-shadow: -14px 12px 44px rgba(0, 0, 0, 0.76);
+  color: #eef6f7;
+  display: grid;
+  gap: 8px;
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  padding: 12px;
+  width: min(306px, calc(100vw - 44px));
+  animation: wt-fb-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wt-fb-flyout[hidden] {
+  display: none !important;
+}
+@keyframes wt-fb-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+.wt-fb-head {
+  align-items: center;
+  border-bottom: 1px solid rgba(154, 210, 222, 0.16);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+}
+.wt-fb-head strong {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wt-fb-close {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #9ab6be;
+  cursor: pointer;
+  font-size: 1.2rem;
+  height: 30px;
+  width: 30px;
+}
+.wt-fb-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.wt-fb-flyout label {
+  color: #9ab6be;
+  display: grid;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.72rem;
+  gap: 3px;
+}
+.wt-fb-flyout :is(select, textarea) {
+  background: #061318;
+  border: 1px solid rgba(75, 184, 204, 0.32);
+  border-radius: 4px;
+  color: #eef6f7;
+  font:
+    13px/1.35 "Segoe UI",
+    system-ui,
+    sans-serif;
+  padding: 6px 8px;
+  width: 100%;
+}
+.wt-fb-flyout textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.wt-fb-shot {
+  background: #061318;
+  border: 1px solid rgba(75, 184, 204, 0.24);
+  border-radius: 4px;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+}
+.wt-fb-shot img {
+  border-radius: 3px;
+  max-height: 110px;
+  object-fit: cover;
+  width: 100%;
+}
+.wt-fb-shot-bar {
+  align-items: center;
+  color: #9ab6be;
+  display: flex;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.7rem;
+  justify-content: space-between;
+}
+.wt-fb-shot-bar button {
+  background: transparent;
+  border: 0;
+  color: #f2b24a;
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 2px 4px;
+}
+.wt-fb-actions {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+.wt-fb-send {
+  background: #f2b24a;
+  border: 0;
+  border-radius: 4px;
+  color: #071115;
+  cursor: pointer;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-height: 36px;
+  padding: 0 14px;
+  text-transform: uppercase;
+}
+.wt-fb-send:disabled {
+  opacity: 0.55;
+}
+.wt-fb-file {
+  color: #48b8d0;
+  cursor: pointer;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.72rem;
+}
+.wt-fb-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.wt-fb-status {
+  color: #44d08c;
+  font-size: 0.76rem;
+  margin: 0;
+  min-height: 16px;
+}
+.wt-fb-status.err {
+  color: #ef766b;
+}

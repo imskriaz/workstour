@@ -129,13 +129,19 @@ test("only the administrator reaches the admin routes, and a coupon's price is t
       "/api/admin/coupons",
       "/api/admin/engagement",
       "/api/admin/engagement/:name([^/]{1,40})",
+      "/api/admin/feedback",
+      "/api/admin/feedback/:id",
       "/api/admin/payments/:id(P\\d{4,})",
       "/api/admin/presence",
       "/api/admin/presence/messages",
       "/api/admin/presence/reports",
       "/api/admin/settings",
       "/api/admin/state",
+      "/api/admin/support",
+      "/api/admin/support",
       "/api/admin/users",
+      "/api/admin/wiki",
+      "/api/admin/wiki/:id",
     ]);
     const { token } = await service.login("weaver", "shuttle-pass", "a");
     for (const route of closed)

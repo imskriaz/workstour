@@ -19,6 +19,7 @@ import { createActivityView } from "./admin-activity.js";
 import { createSettings, inWords } from "./admin-settings.js";
 import { createTables, stats } from "./admin-tables.js";
 import { createVisitors } from "./admin-visitors.js";
+import { createCommunityAdmin } from "./admin-community.js";
 
 const $ = (selector) => document.querySelector(selector);
 // Everything that can be bought, by its id: the passes, and the add-ons the
@@ -88,7 +89,7 @@ const { decide, editUser, editCoupon } = createForms({
 });
 const { open: openModal, confirm: confirmBox } = createModal({
   done(next, said) {
-    show(next);
+    if (next) show(next);
     toast(said);
   },
   expired: () => fail({ status: 401 }),
@@ -161,7 +162,14 @@ async function act(run, said) {
 
 // --- Sections ---
 const NAV = $(".side nav"),
-  opened = { visitors: () => visitors.show(), activity: () => activity.show() };
+  opened = {
+    visitors: () => visitors.show(),
+    activity: () => activity.show(),
+    support: () => community.loadSupport(),
+    feedback: () => community.loadFeedback(),
+    wiki: () => community.loadWiki(),
+    health: () => community.loadHealth(),
+  };
 function view(name) {
   const left = document.activeElement?.closest("main > section");
   for (const section of document.querySelectorAll("main > section"))
@@ -198,7 +206,8 @@ const fail = (error) =>
       ? signedOut("Your sign-in has ended. Sign in again.")
       : toast(error.message, true),
   visitors = createVisitors({ api, fail }),
-  activity = createActivityView({ api, fail });
+  activity = createActivityView({ api, fail }),
+  community = createCommunityAdmin({ api, fail, openModal, confirmBox });
 for (const button of document.querySelectorAll("[data-view]"))
   button.onclick = () => view(button.dataset.view);
 // Both dialogs offer what the server lists, so they wait for it.
@@ -231,7 +240,10 @@ async function signedIn() {
   const last = location.hash.slice(1);
   view(document.getElementById("view-" + last) ? last : "overview");
   document.querySelector("main > section:not([hidden]) h1").focus();
-  if (await load()) visitors.probe();
+  if (await load()) {
+    visitors.probe();
+    community.probe();
+  }
 }
 $("#signin").onsubmit = (event) => {
   event.preventDefault();

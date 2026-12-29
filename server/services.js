@@ -125,10 +125,13 @@ export function createServer({
 
   kernel.provide(
     "http",
-    ({ accounts, payments }) => {
+    ({ accounts, payments, records }) => {
       const server = app(accounts, files, config, {
         payments,
         settings: payments.settings,
+        settingsTable: records.settings,
+        feedback: records.feedback,
+        wiki: records.wiki,
         coupons: payments.coupons,
         admin: payments.admin,
         presence: payments.presence,
@@ -158,7 +161,7 @@ export function createServer({
           }),
       };
     },
-    { needs: ["accounts", "payments"] },
+    { needs: ["accounts", "payments", "records"] },
   );
 
   kernel.on("error", ({ during, error }) =>

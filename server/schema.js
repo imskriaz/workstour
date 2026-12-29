@@ -144,4 +144,40 @@ export const STEPS = Object.freeze([
     name: "separate buying office and sample room floors",
     run: moveStoredBuyingOffice,
   },
+  {
+    name: "feedback inbox and wiki object library posts",
+    sql: `
+      create table feedback_entries (
+        id text primary key,
+        source text not null check (source in ('website', 'app', 'library')),
+        username text,
+        name text not null default '',
+        email text not null default '',
+        category text not null default 'general',
+        message text not null,
+        context jsonb not null default '{}'::jsonb,
+        image_data text,
+        screenshot_data text,
+        state text not null default 'open' check (state in ('open', 'reviewed', 'resolved')),
+        note text not null default '',
+        at timestamptz not null
+      );
+      create index on feedback_entries (state, at desc);
+      create table wiki_posts (
+        id text primary key,
+        entity_type text not null check (entity_type in ('cluster', 'building', 'floor', 'object')),
+        entity_id text not null,
+        kind text not null check (kind in ('discussion', 'suggestion', 'edit', 'feedback', 'media')),
+        author text not null,
+        title text not null default '',
+        body text not null,
+        media_data text,
+        media_caption text not null default '',
+        proposed_changes jsonb,
+        status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+        moderator_note text not null default '',
+        at timestamptz not null
+      );
+      create index on wiki_posts (entity_type, entity_id, status, at desc);`,
+  },
 ]);

@@ -1,7 +1,11 @@
 import { lanes, laneByStatus } from "./status-lanes.js";
 import { projectRecords } from "./status-records.js";
 import { setFilterBadge } from "./status-filters.js";
-import { element, openStatusDetail } from "./status-detail.js";
+import {
+  element,
+  openStatusDetail,
+  renderDescription,
+} from "./status-detail.js";
 
 const byId = (id) => document.getElementById(id);
 const notice = byId("status-notice");
@@ -259,7 +263,9 @@ export function openCheckDetail(
     description: check.result,
     returnTo,
   });
-  records = projectRecords(snapshot, initialSource);
+  records = projectRecords(snapshot, initialSource, {
+    currentTitle: check.check,
+  });
   body.append(records.section);
 }
 
@@ -304,11 +310,11 @@ function renderLatestProgress(check, previous) {
     if (changedCheck) {
       byId("status-detail-title").textContent = check.check;
       dialog.querySelector("dd").textContent = check.date ?? "";
-      dialog.querySelector(".status-detail-description").textContent =
-        check.result;
+      const desc = dialog.querySelector(".status-detail-description");
+      if (desc) renderDescription(desc, check.result);
     }
     if (changedCheck || previous?.revision !== snapshot.revision)
-      records.update(snapshot);
+      records.update(snapshot, check.check);
   } else if (!check && focused)
     progressFocusTarget()?.focus({ preventScroll: true });
 }

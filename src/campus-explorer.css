@@ -5,7 +5,7 @@
   container: park-map / inline-size;
   width: 100%;
   color: var(--map-ink);
-  background: #b1bc96;
+  background: #0a181d;
   font:
     14px/1.42 "Segoe UI",
     system-ui,
@@ -64,13 +64,13 @@
   display: none;
 }
 .park-drawing .map-place-name {
-  fill: #0c2a33;
+  fill: #e7f4f6;
   font:
     700 12px "Segoe UI",
     system-ui,
     sans-serif;
-  stroke: #fcfcf8;
-  stroke-width: 3.5px;
+  stroke: #071419;
+  stroke-width: 3.6px;
   stroke-linejoin: round;
   paint-order: stroke fill;
 }
@@ -79,15 +79,15 @@
 }
 .park-drawing .map-building-label,
 .park-drawing .map-gate text {
-  fill: #20382e;
-  stroke: #f4f6e9;
-  stroke-width: calc(var(--map-code, 3.9px) * 0.22);
+  fill: #eef6f7;
+  stroke: #071419;
+  stroke-width: calc(var(--map-code, 3.9px) * 0.28);
   paint-order: stroke;
   text-anchor: middle;
   font:
-    700 var(--map-code, 3.9px) "Segoe UI",
-    system-ui,
-    sans-serif;
+    700 var(--map-code, 3.9px) ui-monospace,
+    "Cascadia Code",
+    monospace;
   pointer-events: none;
 }
 .park-drawing .map-gate text {
@@ -96,20 +96,20 @@
   text-anchor: start;
 }
 .park-drawing .map-target:is(:hover, :focus-visible) > .map-campus-hit {
-  fill: #f2dab347;
-  stroke: #244d39;
-  stroke-width: 1.8px;
+  fill: rgba(242, 178, 74, 0.14);
+  stroke: #f2b24a;
+  stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 .park-drawing .map-target:is(:hover, :focus-visible) .map-place-name {
-  fill: #162218;
+  fill: #ffcf7d;
   stroke-width: 4.5px;
 }
 .park-drawing .map-target.is-selected .map-building-label {
-  fill: #71521f;
+  fill: #f2b24a;
 }
 .park-drawing .map-target:focus-visible {
-  outline: 2px solid #845f24;
+  outline: 2px solid #f2b24a;
 }
 .park-drawing[data-map-detail="region"]
   :is(.map-window-detail, .map-gate, .map-lane-marking),
@@ -120,66 +120,68 @@
   display: none;
 }
 .park-drawing[data-mode="layout"] .map-fields {
-  opacity: 0.18;
+  opacity: 0.16;
 }
 .park-drawing[data-mode="layout"] .map-earth {
-  fill: #e6ece9;
+  fill: #07141a;
 }
 .park-drawing[data-mode="layout"] .map-road-surface {
-  stroke: #fbfcf9;
+  stroke: #1b3844;
 }
 .park-drawing[data-mode="layout"] .map-regional-roads .map-road-edge {
-  stroke: #8c9f9b;
+  stroke: #407c8f;
 }
 .park-drawing[data-mode="layout"] .map-river-water {
-  stroke: #569eaf;
+  stroke: #155c72;
 }
 .park-drawing[data-mode="layout"] .map-site-ground {
-  fill: #cddad5;
+  fill: #132c35;
 }
-/* Campus markers: a coded pin coloured by the campus's place in the movement
-   of material, its name below, and the lot outlined in the same colour. */
+/* Cluster markers: radar-styled coded pin coloured by material stage. */
 .park-drawing [data-stage] {
-  --stage: #4c5862;
+  --stage: #4fa5b8;
 }
 .park-drawing [data-stage="fibre"] {
-  --stage: #9a5d12;
+  --stage: #f2a23a;
 }
 .park-drawing [data-stage="fabric"] {
-  --stage: #22687a;
+  --stage: #3fc4d6;
 }
 .park-drawing [data-stage="garment"] {
-  --stage: #8e3b68;
+  --stage: #e065a0;
 }
 .park-drawing .map-campus-target > .map-campus-hit {
-  fill: color-mix(in srgb, var(--stage) 7%, transparent);
-  stroke: color-mix(in srgb, var(--stage) 55%, transparent);
-  stroke-width: 1.2px;
+  fill: color-mix(in srgb, var(--stage) 11%, transparent);
+  stroke: color-mix(in srgb, var(--stage) 65%, transparent);
+  stroke-width: 1.3px;
   stroke-dasharray: 5 4;
   vector-effect: non-scaling-stroke;
 }
 .park-drawing[data-aerial] .map-campus-target > .map-campus-hit {
   fill: transparent;
-  stroke: #fffbe9aa;
+  stroke: #f2b24aaa;
 }
 .park-drawing .map-campus-target:is(:hover, :focus-visible) > .map-campus-hit {
-  fill: color-mix(in srgb, var(--stage) 16%, transparent);
+  fill: color-mix(in srgb, var(--stage) 22%, transparent);
   stroke: var(--stage);
   stroke-dasharray: none;
 }
 .park-drawing .map-place-pin circle {
-  fill: var(--stage);
-  stroke: #fdfdf9;
-  stroke-width: 2.4px;
-  filter: drop-shadow(0 2px 3px #081e2580);
+  fill: #0b1c22;
+  stroke: var(--stage);
+  stroke-width: 2.5px;
+  filter: drop-shadow(
+    0 0 6px color-mix(in srgb, var(--stage) 55%, transparent)
+  );
 }
 .park-drawing .map-place-code {
-  fill: #fff;
+  fill: #f6fafb;
   font:
-    750 10px "Segoe UI",
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.02em;
+    750 10px ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  letter-spacing: 0.01em;
   pointer-events: none;
 }
 .park-drawing .map-place-label {

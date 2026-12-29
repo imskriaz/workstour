@@ -293,13 +293,18 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
     campusCards.unshift(commonCard(common, "campuses"));
     buildingFloorCards.unshift(commonCard(common, "floors"));
   }
+  const completedCampuses = campuses.filter(
+    (item) => campusLane(item) === "completed",
+  ).length;
   const campusColumn = boardColumn(
     "campuses",
     "Campuses",
     campusCards,
-    campuses.length,
+    `${completedCampuses}/${campuses.length}`,
     "No campuses",
   );
+  campusColumn.querySelector(".column-count").title =
+    `${completedCampuses} completed of ${campuses.length}`;
   const buildingFloorColumn = boardColumn(
     "building-floors",
     "Buildings · Floors",

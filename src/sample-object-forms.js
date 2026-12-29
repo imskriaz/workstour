@@ -130,6 +130,31 @@ export const sampleObjectForms = {
     for (const z of [-d * 0.28, 0, d * 0.28])
       put("cyl", -w * 0.31, h * 0.63, z, w * 0.08, h * 0.35, d * 0.04, STEEL);
   },
+  "tech-pack-binder"({ size: [w, h, d] }, put) {
+    const cover = "#3d5365";
+    put("box", 0, h * 0.06, 0, w, h * 0.12, d, cover);
+    put("box", 0, h * 0.94, 0, w, h * 0.12, d, cover);
+    put("rounded", -w * 0.44, h / 2, 0, w * 0.12, h, d, cover);
+    put("box", w * 0.03, h * 0.4, 0, w * 0.85, h * 0.6, d * 0.92, PAPER);
+    put(
+      "box",
+      w * 0.09,
+      h * 0.84,
+      -d * 0.12,
+      w * 0.58,
+      h * 0.08,
+      d * 0.24,
+      "#d6c28e",
+    );
+    for (const [x, colour] of [
+      [-w * 0.22, "#8aa9ac"],
+      [-w * 0.02, "#c6a56d"],
+      [w * 0.18, "#9b7280"],
+    ])
+      put("box", x, h * 0.93, -d * 0.09, w * 0.11, h * 0.08, d * 0.2, colour);
+    for (const z of [-d * 0.28, 0, d * 0.28])
+      put("cyl", -w * 0.31, h * 0.63, z, w * 0.08, h * 0.35, d * 0.04, STEEL);
+  },
   "stock-box"({ size: [w, h, d], style }, put) {
     const tag = style === "tags";
     const contents = {

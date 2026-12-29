@@ -16,20 +16,21 @@ export function selectable(attribute, value, name) {
 }
 export function road(group, d, width, regional = false) {
   group.append(
-    line(d, regional ? "#bebca6" : "#d9d7c9", width + 2.6, {
+    line(d, regional ? "#2b434b" : "#3a565e", width + 3.2, {
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       class: "map-road-edge",
     }),
-    line(d, regional ? "#7a807a" : "#858781", width, {
+    line(d, regional ? "#1d2c32" : "#25373e", width, {
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       class: "map-road-surface",
     }),
   );
   group.append(
-    line(d, "#e8dbac", 0.21, {
-      "stroke-dasharray": "3 5",
+    line(d, "#f2b24a", regional ? 0.9 : 0.32, {
+      "stroke-dasharray": regional ? "6 9" : "3 5",
+      opacity: regional ? 0.62 : 0.45,
       class: "map-lane-marking",
     }),
   );
@@ -40,13 +41,18 @@ export function riverArt() {
   const river = group({ class: "map-river", "aria-hidden": "true" }),
     d = "M" + parkRiver.centre.map(([x, z]) => x + " " + z).join("L");
   river.append(
-    line(d, "#b9b48f", parkRiver.width + parkRiver.bank * 2, {
+    line(d, "#1a3b44", parkRiver.width + parkRiver.bank * 2.4, {
       "stroke-linejoin": "round",
       class: "map-river-bank",
     }),
-    line(d, "#6f9fa3", parkRiver.width, {
+    line(d, "#0f5368", parkRiver.width, {
       "stroke-linejoin": "round",
       class: "map-river-water",
+    }),
+    line(d, "#2f8ca5", parkRiver.width * 0.28, {
+      "stroke-linejoin": "round",
+      opacity: 0.42,
+      class: "map-river-channel",
     }),
   );
   const [a, b] = parkRiver.centre.slice(2, 4);
@@ -58,7 +64,8 @@ export function riverArt() {
         y: (a[1] + b[1]) / 2 + 9,
         "text-anchor": "middle",
         "font-size": 28,
-        fill: "#e9f2ef",
+        fill: "#a7dce9",
+        opacity: 0.85,
         class: "map-river-name",
       },
       `${parkRiver.name} · ${parkRiver.bn}`,
@@ -73,9 +80,9 @@ export function siteArt(c, detailed, compact) {
       class: "map-campus-art",
     });
   base.append(
-    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#b6c2a6", {
-      stroke: "#879287",
-      "stroke-width": 1.25,
+    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#1c3239", {
+      stroke: "#48818d",
+      "stroke-width": 1.4,
       class: "map-site-ground",
     }),
   );

@@ -21,6 +21,7 @@ import { createFreeWatch } from "./free-watch.js";
 import { startVisitorCheckin } from "./visitor-checkin.js";
 import { createPracticePass } from "./practice-pass.js";
 import { createVisitLog } from "./visit-log.js";
+import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { api } from "./park-api.js";
 let park = null,
   visitLog = null,
@@ -123,6 +124,7 @@ const actions = {
             api("activity", { events }, AbortSignal.timeout(5000)),
         });
       ui.showWorld(s, { guide: !ride && (!auditEntry || query.has("guide")) });
+      feedbackFlyout.setInWorld(true);
       checkinSession?.attach(park, practicePass);
       freeWatch.start();
       if (visitorLog)
@@ -313,8 +315,16 @@ function leave() {
   host.replaceChildren();
   // The next log-in, perhaps someone else's, starts from the visitor centre.
   ui.setSite((site = entrance));
+  feedbackFlyout.setInWorld(false);
   ui.showLogin();
 }
+const feedbackFlyout = createFeedbackFlyout({
+  getContext: () => ({
+    cluster: site?.slug ?? "",
+    location: park?.state?.()?.location ?? "",
+  }),
+  captureScreenshot: () => park?.captureScreenshot?.() ?? null,
+});
 let checkin = false,
   groundRun = false,
   doorTravel = false,
@@ -342,6 +352,8 @@ const configuration = api("config")
     keepsPlace = c.features?.["last-place"] === true;
     ui.setCards(cards);
     ui.setFeatures(c.features, render);
+    ui.setPlatform(c.platform);
+    feedbackFlyout.setEnabled(c.platform?.feedbackEnabled !== false);
     ui.setOffer(c.access);
   })
   .catch(() =>
@@ -371,29 +383,17 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted && park) window.location.reload();
 });
 
-// The website's "Enter the park" comes with a visitor who is signed in.
 if (location.hash === "#enter") {
   history.replaceState(null, "", location.pathname + location.search);
-  api("session")
-    .then(actions.enterWorld)
-    .catch((error) => {
-      if (error.status === 401) ui.askSignIn();
-      else ui.error(error.message);
-    });
+  api("session").then(actions.enterWorld, (error) =>
+    error.status === 401 ? ui.askSignIn() : ui.error(error.message),
+  );
 } else if (continuing) {
-  // Recheck the session at the destination before constructing its world.
-  api("session")
-    .then(actions.enterWorld)
-    .catch((error) => {
-      if (!auditEntry) {
-        location.replace("/");
-        return;
-      }
-      ui.showLogin();
-      ui.error(
-        error.status === 401
-          ? "Sign in to continue your visit."
-          : error.message,
-      );
-    });
+  api("session").then(actions.enterWorld, (error) => {
+    if (!auditEntry) return location.replace("/");
+    ui.showLogin();
+    ui.error(
+      error.status === 401 ? "Sign in to continue your visit." : error.message,
+    );
+  });
 }

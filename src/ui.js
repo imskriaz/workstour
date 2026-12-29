@@ -321,7 +321,13 @@ export function createUI(cb, entrance, preview) {
     try {
       const ask = landing.joining() ? cb.register : cb.login,
         s = await ask(Object.fromEntries(new FormData($("#signin"))));
-      await cb.enterWorld(s);
+      // Keep the user on the website after login/signup so they can choose
+      // to visit a campus, the Object Library or Status.
+      account.show(s);
+      landing.close();
+      hud.toast(
+        `Signed in as ${s.name || s.username}. Choose Visit park, Object Library or Status.`,
+      );
     } catch (ex) {
       error(ex.message || "The visitor desk is unavailable.");
     } finally {
@@ -551,6 +557,7 @@ export function createUI(cb, entrance, preview) {
       renderMini();
     },
     askSignIn: () => landing.open(),
+    setPlatform: (platform) => landing.setPlatform?.(platform),
     setOffer(offer) {
       access.setOffer(offer);
       buy.setOffer(offer);

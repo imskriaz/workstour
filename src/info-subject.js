@@ -11,13 +11,19 @@ export function subjectView(panel, onClose) {
     tools = node("div", undefined, "info-tools"),
     actions = node("div", undefined, "info-actions"),
     ranges = node("div", undefined, "info-ranges"),
+    libLink = document.createElement("a"),
     body = node("div", undefined, "info-body");
+  libLink.className = "info-lib-link";
+  libLink.target = "_blank";
+  libLink.rel = "noopener noreferrer";
+  libLink.textContent = "Details ↗";
+  libLink.title = "Open full Object Library page in new tab";
   element.id = "info-object";
   tools.setAttribute("role", "group");
   tools.setAttribute("aria-label", "Controls of this object");
   element.tabIndex = 0;
   tools.append(actions, ranges);
-  head.append(name, tools);
+  head.append(name, libLink, tools);
   element.append(head, body);
   let subject = null,
     tabs = [],
@@ -66,7 +72,14 @@ export function subjectView(panel, onClose) {
         .map((id) => all.find((control) => control.id === id))
         .filter(Boolean);
     tools.hidden = !controls.length;
-    head.hidden = tabs.length < 2 && !controls.length;
+    if (subject?.facts) {
+      const q = subject.facts.name || subject.facts.code || "";
+      libLink.href = q ? `/library?q=${encodeURIComponent(q)}` : "/library";
+      libLink.hidden = false;
+    } else {
+      libLink.hidden = true;
+    }
+    head.hidden = tabs.length < 2 && !controls.length && libLink.hidden;
     if (
       slots.length !== controls.length ||
       controls.some(({ id }, i) => slots[i].id !== id)
@@ -87,7 +100,7 @@ export function subjectView(panel, onClose) {
           const progress =
             (range.value - Number(input.min)) /
             (Number(input.max) - Number(input.min));
-          input.style.setProperty("--fill", progress * 100 + "%");
+          input.style?.setProperty("--fill", progress * 100 + "%");
           input.setAttribute("aria-valuetext", text);
         }
       }

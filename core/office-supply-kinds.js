@@ -5,6 +5,7 @@ export const OFFICE_SUPPLY_FORMS = [
   "cctv",
   "fixed-dome-cctv",
   "order-file-folder-box",
+  "tech-pack-binder",
   "extinguisher",
   "water-dispenser",
   "first-aid",

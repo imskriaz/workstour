@@ -1,0 +1,205 @@
+/* Floating Live Support & WhatsApp chat widget (compact retro-machine glass). */
+.wt-support {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+}
+
+.wt-support[hidden],
+body:has(#world:not([hidden])) .wt-support,
+body:has(#atlas:not([hidden])) .wt-support {
+  display: none !important;
+}
+
+.wt-support-fab {
+  align-items: center;
+  background: rgba(8, 23, 29, 0.94);
+  border: 1px solid rgba(68, 208, 140, 0.55);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(68, 208, 140, 0.14),
+    0 12px 30px -10px rgba(0, 0, 0, 0.78);
+  color: #eef6f7;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 7px;
+  height: 46px;
+  justify-content: center;
+  letter-spacing: 0.03em;
+  min-width: 46px;
+  padding: 0 14px 0 12px;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.wt-support-fab:hover {
+  background: #102a33;
+  border-color: #44d08c;
+  transform: translateY(-1px);
+}
+
+.wt-support-fab:focus-visible {
+  outline: 2px solid #f2b24a;
+  outline-offset: 2px;
+}
+
+.wt-support-fab svg {
+  color: #44d08c;
+  flex: none;
+  height: 20px;
+  width: 20px;
+}
+
+.wt-support-dot {
+  background: #44d08c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(68, 208, 140, 0.24);
+  flex: none;
+  height: 7px;
+  width: 7px;
+}
+
+.wt-support-card {
+  background: #0a1b22;
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  border-top: 2px solid #44d08c;
+  border-radius: 8px;
+  box-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.85);
+  color: #eef6f7;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  width: min(296px, calc(100vw - 28px));
+  animation: wt-sup-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wt-support-card[hidden] {
+  display: none !important;
+}
+
+@keyframes wt-sup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.wt-support-head {
+  align-items: center;
+  border-bottom: 1px solid rgba(154, 210, 222, 0.16);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+
+.wt-support-head strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wt-support-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #9ab6be;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.15rem;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+
+.wt-support-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.wt-support-hours {
+  color: #9ab6be;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+.wt-support-note {
+  color: #c8dce0;
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  margin: 0;
+}
+
+.wt-support-actions {
+  display: grid;
+  gap: 6px;
+}
+
+.wt-support-wa,
+.wt-support-fb {
+  align-items: center;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  text-decoration: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.wt-support-wa {
+  background: #25d366;
+  border: 1px solid #25d366;
+  color: #062112;
+}
+
+.wt-support-wa:hover {
+  background: #3be279;
+}
+
+.wt-support-wa svg {
+  height: 18px;
+  width: 18px;
+}
+
+.wt-support-fb {
+  background: rgba(16, 38, 46, 0.85);
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  color: #eef6f7;
+}
+
+.wt-support-fb:hover {
+  border-color: #f2b24a;
+  color: #f2b24a;
+}
+
+@media (max-width: 520px) {
+  .wt-support-label {
+    display: none;
+  }
+  .wt-support-fab {
+    padding: 0;
+    width: 46px;
+  }
+}

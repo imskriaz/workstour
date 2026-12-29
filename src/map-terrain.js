@@ -13,18 +13,19 @@ import { Batch } from "./render-kit.js";
 
 // Plot spacing and planting are scenery design values in model metres.
 const FIELD = { width: 133, depth: 96, border: 1100 };
+// Refined coastal-slate & deep botanical palette matching the command map.
 const crops = [
-  "#78884f",
-  "#8a925b",
-  "#9e9c67",
-  "#879660",
-  "#aaa077",
-  "#98a46b",
-  "#7b8b54",
-  "#9c9c73",
-  "#8b9865",
+  "#26403d",
+  "#223a38",
+  "#2b4742",
+  "#1e3433",
+  "#2f4b44",
+  "#243d3b",
+  "#28433f",
+  "#203736",
+  "#2d4943",
 ];
-const leaves = ["#405b3e", "#507047", "#657b49", "#718352"];
+const leaves = ["#18332c", "#1e3e34", "#24473a", "#2b5241"];
 const { roadWidth, verge } = regionalDesign;
 
 function hash(x, z) {
@@ -53,13 +54,16 @@ function surface(parent, positions, material, attributes = {}) {
 
 function furrows() {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
+  canvas.width = canvas.height = 128;
   const context = canvas.getContext("2d");
   const image = context.createImageData(canvas.width, canvas.height);
   for (let y = 0; y < canvas.height; y++)
     for (let x = 0; x < canvas.width; x++) {
-      const ridge = Math.cos((x * 2 * Math.PI) / canvas.width);
-      const grey = 229 + ridge * 7 + hash(x, y) * 14;
+      // Soft architectural soil & woven micro-grain without harsh speckle noise.
+      const ridge = Math.sin((x * 2 * Math.PI) / 16) * 2.5;
+      const cross = Math.cos((y * 2 * Math.PI) / 32) * 1.4;
+      const fine = (hash(x * 0.5, y * 0.5) - 0.5) * 4.5;
+      const grey = Math.max(210, Math.min(250, 236 + ridge + cross + fine));
       image.data.set([grey, grey, grey, 255], (y * canvas.width + x) * 4);
     }
   context.putImageData(image, 0, 0);

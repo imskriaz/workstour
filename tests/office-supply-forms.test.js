@@ -55,3 +55,14 @@ test("order file folder has its own box form while keeping six twenty-folder pac
   objectForms[kind.form](kind, (...part) => parts.push(part));
   assert.equal(parts.filter((part) => part[0] === "box").length, 16);
 });
+
+test("tech pack has its own binder form and keeps the shared binder envelope", () => {
+  const kind = objectKinds.get("tech-pack");
+  const generic = objectKinds.get("price-list-binder");
+  assert.equal(kind.form, "tech-pack-binder");
+  assert.deepEqual(kind.size, generic.size);
+  const parts = [];
+  objectForms[kind.form](kind, (...part) => parts.push(part));
+  assert.equal(parts.filter((part) => part[0] === "cyl").length, 3);
+  assert.equal(parts.filter((part) => part[7] === "#d6c28e").length, 1);
+});

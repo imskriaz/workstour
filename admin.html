@@ -3,17 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071115" />
     <meta name="robots" content="noindex" />
-    <title>Works Tour — Park administration</title>
+    <title>Works Tour — Admin Control Deck</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/admin.css" />
   </head>
   <body>
-    <p id="starting" role="status">Opening the administration…</p>
+    <p id="starting" role="status">Booting control deck…</p>
     <form id="signin" hidden>
       <img src="/tour-factory.svg" width="44" height="44" alt="" />
-      <h1>Park administration</h1>
-      <p>Sign in with the administrator's password.</p>
+      <h1>Admin Control Deck</h1>
+      <p>Sign in with the administrator password.</p>
       <label for="password">Password</label>
       <input
         id="password"
@@ -23,16 +24,16 @@
         required
       />
       <p id="signin-error" role="alert" hidden></p>
-      <button type="submit" class="primary">Sign in</button>
-      <a href="/">Back to the park</a>
+      <button type="submit" class="primary">Enter Control Deck</button>
+      <a href="/">← Back to website</a>
     </form>
 
     <div id="app" hidden>
-      <a class="skip" href="#main">Skip to the section</a>
+      <a class="skip" href="#main">Skip to section</a>
       <aside class="side">
-        <a class="brand" href="/" title="Open the park">
-          <img src="/favicon.svg" width="32" height="32" alt="" />
-          <span>Works Tour<small>Administration</small></span>
+        <a class="brand" href="/" title="Open website">
+          <img src="/favicon.svg" width="26" height="26" alt="" />
+          <span>Works Tour<small>Admin Deck</small></span>
         </a>
         <nav aria-label="Sections">
           <button type="button" data-view="overview" aria-current="page">
@@ -52,12 +53,36 @@
             <span>Payments</span>
             <span class="count" id="count-payments" hidden></span>
           </button>
+          <button type="button" data-view="feedback">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"
+              />
+            </svg>
+            <span>Feedback</span>
+            <span class="count" id="count-feedback" hidden></span>
+          </button>
+          <button type="button" data-view="wiki">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H4V5Z" />
+              <path d="M20 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H20V5Z" />
+            </svg>
+            <span>Library Wiki</span>
+            <span class="count" id="count-wiki" hidden></span>
+          </button>
+          <button type="button" data-view="support">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 8.5 12" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 6v2M12 16v2M6 12h2M16 12h2" />
+            </svg>
+            <span>Features &amp; Support</span>
+          </button>
           <button type="button" data-view="visitors">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="9" cy="9" r="3.2" />
               <path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
               <circle cx="16.8" cy="8" r="2.6" />
-              <path d="M15.6 13.3c2.6-.4 4.4 1.3 5 4.2" />
             </svg>
             <span>Visitors</span>
             <span class="count" id="count-visitors" hidden></span>
@@ -89,25 +114,39 @@
               <circle cx="10" cy="12" r="2" />
               <circle cx="18" cy="17" r="2" />
             </svg>
-            <span>Prices and add-ons</span>
+            <span>Prices &amp; Add-ons</span>
+          </button>
+          <button type="button" data-view="health">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12h4l3-7 4 14 3-7h4" />
+            </svg>
+            <span>System Health</span>
           </button>
         </nav>
-        <button type="button" id="signout" class="quiet">Sign out</button>
+        <div class="side-links">
+          <a href="/library" target="_blank" rel="noopener"
+            >Object Library ↗</a
+          >
+          <a href="/status" target="_blank" rel="noopener">Status Ops ↗</a>
+          <button type="button" id="signout" class="quiet">Sign out</button>
+        </div>
       </aside>
 
       <main id="main" tabindex="-1">
         <section id="view-overview" aria-labelledby="overview-title">
           <header class="top">
             <div>
-              <h1 id="overview-title" tabindex="-1">Overview</h1>
-              <p class="sub">What needs you, and how the park stands.</p>
+              <h1 id="overview-title" tabindex="-1">Control Overview</h1>
+              <p class="sub">
+                Live telemetry, payment approvals, feedback &amp; wiki queues.
+              </p>
             </div>
             <button type="button" class="quiet" id="refresh">Refresh</button>
           </header>
           <div class="stats" id="stats"></div>
           <div class="panel">
             <div class="panel-head">
-              <h2>Waiting to be checked</h2>
+              <h2>Payments waiting verification</h2>
               <button type="button" class="link" data-view="payments">
                 All payments
               </button>
@@ -141,8 +180,7 @@
             <div>
               <h1 id="payments-title" tabindex="-1">Payments</h1>
               <p class="sub">
-                Check each against the wallet's own statement before verifying.
-                A verified pass is on the visitor's card at once.
+                Verify wallet transaction IDs to activate passes immediately.
               </p>
             </div>
             <button type="button" class="quiet" id="payments-refresh">
@@ -203,14 +241,245 @@
           </div>
         </section>
 
+        <section id="view-feedback" aria-labelledby="feedback-title" hidden>
+          <header class="top">
+            <div>
+              <h1 id="feedback-title" tabindex="-1">Feedback Inbox</h1>
+              <p class="sub">
+                Reports and attachments from the website contact form, Object
+                Library and in-app flyout (including auto screenshots).
+              </p>
+            </div>
+            <button type="button" class="quiet" id="fb-refresh">Refresh</button>
+          </header>
+          <div class="tools">
+            <div
+              class="chips"
+              id="fb-filter"
+              role="group"
+              aria-label="Filter state"
+            >
+              <button type="button" data-state="open" aria-pressed="true">
+                Open
+              </button>
+              <button type="button" data-state="resolved" aria-pressed="false">
+                Resolved
+              </button>
+              <button type="button" data-state="" aria-pressed="false">
+                All
+              </button>
+            </div>
+            <select id="fb-source" aria-label="Source">
+              <option value="">All sources</option>
+              <option value="app">In-app flyout</option>
+              <option value="website">Website</option>
+              <option value="library">Library</option>
+            </select>
+          </div>
+          <div class="panel">
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Feedback inbox"
+            >
+              <table id="feedback-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Time</th>
+                    <th>Source / Type</th>
+                    <th>From</th>
+                    <th>Message &amp; Context</th>
+                    <th>Images</th>
+                    <th>State</th>
+                    <th><span class="sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-wiki" aria-labelledby="wiki-title" hidden>
+          <header class="top">
+            <div>
+              <h1 id="wiki-title" tabindex="-1">Library Wiki Moderation</h1>
+              <p class="sub">
+                Approve or reject community discussions, media uploads,
+                suggestions and edit proposals.
+              </p>
+            </div>
+            <button type="button" class="quiet" id="wiki-refresh">
+              Refresh
+            </button>
+          </header>
+          <div class="tools">
+            <div
+              class="chips"
+              id="wiki-filter"
+              role="group"
+              aria-label="Filter status"
+            >
+              <button type="button" data-state="pending" aria-pressed="true">
+                Pending
+              </button>
+              <button type="button" data-state="approved" aria-pressed="false">
+                Approved
+              </button>
+              <button type="button" data-state="rejected" aria-pressed="false">
+                Rejected
+              </button>
+              <button type="button" data-state="" aria-pressed="false">
+                All
+              </button>
+            </div>
+            <select id="wiki-kind" aria-label="Submission kind">
+              <option value="">All types</option>
+              <option value="edit">Edits</option>
+              <option value="suggestion">Suggestions</option>
+              <option value="media">Media</option>
+              <option value="discussion">Discussions</option>
+              <option value="feedback">Feedback</option>
+            </select>
+          </div>
+          <div class="panel">
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Wiki submissions"
+            >
+              <table id="wiki-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Page</th>
+                    <th>Author</th>
+                    <th>Content</th>
+                    <th>Status</th>
+                    <th><span class="sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-support" aria-labelledby="support-title" hidden>
+          <header class="top">
+            <div>
+              <h1 id="support-title" tabindex="-1">
+                Features &amp; Live Support
+              </h1>
+              <p class="sub">
+                Toggle platform modules live and configure your WhatsApp support
+                desk number.
+              </p>
+            </div>
+          </header>
+          <form id="support-form" class="support-grid">
+            <fieldset class="panel">
+              <legend>Live ON / OFF Switches</legend>
+              <label class="switch-row">
+                <input type="checkbox" name="feedbackEnabled" />
+                <span
+                  ><strong>In-app feedback flyout</strong
+                  ><small
+                    >Shows the compact right-middle icon with auto screenshot
+                    capture.</small
+                  ></span
+                >
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" name="supportEnabled" />
+                <span
+                  ><strong>Live support / WhatsApp widget</strong
+                  ><small
+                    >Shows the floating chat widget on website &amp; Object
+                    Library.</small
+                  ></span
+                >
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" name="libraryEnabled" />
+                <span
+                  ><strong>Public Object Library (/library)</strong
+                  ><small
+                    >Wiki-style cluster, floor &amp; object directory with gated
+                    3D viewer.</small
+                  ></span
+                >
+              </label>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>WhatsApp &amp; Branding</legend>
+              <div class="grid">
+                <label
+                  >WhatsApp number (digits + country code)
+                  <input
+                    name="whatsappNumber"
+                    inputmode="tel"
+                    placeholder="8801XXXXXXXXX"
+                  />
+                  <a
+                    id="support-wa-preview"
+                    class="hint"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                  ></a>
+                </label>
+                <label
+                  >Support button label
+                  <input
+                    name="supportLabel"
+                    maxlength="40"
+                    placeholder="Live Support"
+                  />
+                </label>
+                <label
+                  >Support hours
+                  <input
+                    name="supportHours"
+                    maxlength="80"
+                    placeholder="Sat–Thu · 09:00–18:00 BST"
+                  />
+                </label>
+                <label
+                  >Platform brand name
+                  <input name="brand" maxlength="48" placeholder="Works Tour" />
+                </label>
+              </div>
+              <label style="margin-top: 8px"
+                >Default WhatsApp greeting
+                <input name="whatsappMessage" maxlength="240" />
+              </label>
+              <label style="margin-top: 8px"
+                >Platform tagline
+                <input name="tagline" maxlength="200" />
+              </label>
+            </fieldset>
+            <div class="savebar">
+              <span class="hint"
+                >Changes take effect immediately across /, /library and the 3D
+                park.</span
+              >
+              <button type="submit" class="primary">Save settings</button>
+            </div>
+          </form>
+        </section>
+
         <section id="view-visitors" aria-labelledby="visitors-title" hidden>
           <header class="top">
             <div>
               <h1 id="visitors-title" tabindex="-1">Visitors</h1>
               <p class="sub">
-                Who is in the park now, the messages visitors send one another
-                and the reports they make. Messages and reports are kept in the
-                park's database.
+                Active visitors, messages and reports inside the 3D park.
               </p>
             </div>
             <button type="button" class="quiet" id="visitors-refresh">
@@ -294,7 +563,7 @@
               <input
                 type="search"
                 id="message-search"
-                placeholder="Search the words"
+                placeholder="Search words"
                 aria-label="Search messages"
               />
               <input
@@ -344,7 +613,7 @@
               <input
                 type="search"
                 id="report-search"
-                placeholder="Search the reports"
+                placeholder="Search reports"
                 aria-label="Search reports"
               />
             </div>
@@ -361,7 +630,7 @@
                       <th>Time</th>
                       <th>Reported by</th>
                       <th>About</th>
-                      <th>What they said</th>
+                      <th>Said</th>
                       <th><span class="sr">Actions</span></th>
                     </tr>
                   </thead>
@@ -376,10 +645,9 @@
         <section id="view-activity" aria-labelledby="activity-title" hidden>
           <header class="top">
             <div>
-              <h1 id="activity-title" tabindex="-1">Activity</h1>
+              <h1 id="activity-title" tabindex="-1">Activity Log</h1>
               <p class="sub">
-                What each visitor did in the park, and what the administrator
-                changed. Visitors see their own log on their profile.
+                Visitor engagement summary and exportable audit log.
               </p>
             </div>
             <button type="button" class="quiet" id="activity-refresh">
@@ -396,7 +664,7 @@
               id="engagement-scroll"
               tabindex="0"
               role="region"
-              aria-label="Engagement of each visitor"
+              aria-label="Engagement"
             >
               <table id="engagement">
                 <thead>
@@ -404,11 +672,11 @@
                     <th>Visitor</th>
                     <th class="num">Visits</th>
                     <th class="num">Floors</th>
-                    <th class="num">Time on floors</th>
+                    <th class="num">Time</th>
                     <th class="num">Machines</th>
-                    <th class="num">Conversations</th>
+                    <th class="num">Chats</th>
                     <th>Last seen</th>
-                    <th><span class="sr">Their log</span></th>
+                    <th><span class="sr">Log</span></th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -439,8 +707,8 @@
           <div class="panel">
             <div class="panel-head">
               <h2 id="activity-title-log" tabindex="-1">Log</h2>
-              <span class="hint" id="activity-count" role="status"></span>
-              <button type="button" class="link" id="activity-save" hidden>
+              <span class="hint" id="activity-count" role="status"></span
+              ><button type="button" class="link" id="activity-save" hidden>
                 Save as CSV
               </button>
             </div>
@@ -461,13 +729,13 @@
             </button>
           </div>
         </section>
+
         <section id="view-users" aria-labelledby="users-title" hidden>
           <header class="top">
             <div>
-              <h1 id="users-title" tabindex="-1">Users</h1>
+              <h1 id="users-title" tabindex="-1">Users &amp; Passes</h1>
               <p class="sub">
-                Every account can be edited and removed: the ones built into the
-                park, the ones visitors made, and the ones made here.
+                Manage accounts, granted floors and campus passes.
               </p>
             </div>
             <button type="button" class="primary" id="add-user">
@@ -493,11 +761,11 @@
                 <thead>
                   <tr>
                     <th>Username</th>
-                    <th>Name and contact</th>
+                    <th>Contact</th>
                     <th>From</th>
                     <th>Package</th>
-                    <th class="num">Floors given</th>
-                    <th class="num">Floors paid for</th>
+                    <th class="num">Given</th>
+                    <th class="num">Paid</th>
                     <th>Made</th>
                     <th><span class="sr">Actions</span></th>
                   </tr>
@@ -513,8 +781,7 @@
             <div>
               <h1 id="coupons-title" tabindex="-1">Coupons</h1>
               <p class="sub">
-                A code that takes an amount or a percent off a pass. A use is
-                counted as soon as a visitor gives a payment with it.
+                Discount codes for floor, campus or full-cluster passes.
               </p>
             </div>
             <button type="button" class="primary" id="add-coupon">
@@ -550,10 +817,10 @@
           <header class="top">
             <div>
               <h1 id="settings-title" tabindex="-1">
-                Prices, add-ons and wallets
+                Prices, Add-ons &amp; Wallets
               </h1>
               <p class="sub">
-                Saved, these are in force for every visitor's next checkout.
+                Saved settings apply immediately at visitor checkout.
               </p>
             </div>
           </header>
@@ -561,70 +828,57 @@
           <form id="settings" novalidate hidden>
             <fieldset class="panel">
               <legend>Passes</legend>
-              <p class="hint">
-                A price of 0 takes that pass off sale. Free floors are open to
-                everyone without a pass: write them like 1,7, or none.
-              </p>
               <div class="grid">
                 <label
-                  >One floor
-                  <input name="PARK_FLOOR_PRICE" inputmode="decimal" />
-                </label>
+                  >One floor <input name="PARK_FLOOR_PRICE" inputmode="decimal"
+                /></label>
                 <label
                   >A whole campus
-                  <input name="PARK_CAMPUS_PRICE" inputmode="decimal" />
-                </label>
+                  <input name="PARK_CAMPUS_PRICE" inputmode="decimal"
+                /></label>
                 <label
                   >Every campus
-                  <input name="PARK_ALL_PRICE" inputmode="decimal" />
-                </label>
+                  <input name="PARK_ALL_PRICE" inputmode="decimal"
+                /></label>
                 <label
                   >Months a pass lasts
-                  <input name="PARK_PASS_MONTHS" inputmode="numeric" />
-                </label>
+                  <input name="PARK_PASS_MONTHS" inputmode="numeric"
+                /></label>
                 <label
-                  >Currency
-                  <input name="PARK_CURRENCY" maxlength="3" />
-                </label>
+                  >Currency <input name="PARK_CURRENCY" maxlength="3"
+                /></label>
                 <label
                   >Free floors
-                  <input name="PARK_FREE_FLOORS" placeholder="none" />
-                </label>
+                  <input name="PARK_FREE_FLOORS" placeholder="none"
+                /></label>
                 <label
-                  >Every floor free after sign-up
+                  >Free after sign-up
                   <input
                     name="PARK_SIGNUP_FREE"
                     placeholder="0"
                     aria-describedby="signup-free-hint"
-                  />
-                  <span class="hint" id="signup-free-hint"
-                    >Hours or days, like 12h or 3d; 0 for none. For accounts
-                    made from now on.</span
-                  >
-                </label>
+                  /><span class="hint" id="signup-free-hint"
+                    >Like 12h or 3d; 0 for none.</span
+                  ></label
+                >
               </div>
             </fieldset>
             <fieldset class="panel">
               <legend>Add-ons</legend>
-              <p class="hint">
-                An add-on with a price of 0 is free: every visitor has it. With
-                a price, a visitor has it if they buy it, or if a pass they hold
-                is ticked here as including it.
-              </p>
               <div
                 class="scroll"
                 tabindex="0"
                 role="region"
-                aria-label="Add-on prices and pass inclusions"
+                aria-label="Add-on prices"
               >
                 <table id="addons">
                   <thead>
                     <tr>
                       <th>Add-on</th>
                       <th>Price</th>
-                      <th>With a floor pass</th>
-                      <th>With a campus pass</th>
-                      <th>With every campus</th>
+                      <th>Floor pass</th>
+                      <th>Campus pass</th>
+                      <th>All campuses</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -633,36 +887,47 @@
             </fieldset>
             <fieldset class="panel">
               <legend>Wallets</legend>
-              <p class="hint">
-                The number visitors send the money to. A wallet is offered only
-                if its number is filled in.
-              </p>
               <div class="grid">
                 <label
-                  >bKash number
-                  <input name="PARK_BKASH" inputmode="tel" />
-                </label>
+                  >bKash number <input name="PARK_BKASH" inputmode="tel"
+                /></label>
                 <label
-                  >Rocket number
-                  <input name="PARK_ROCKET" inputmode="tel" />
-                </label>
+                  >Rocket number <input name="PARK_ROCKET" inputmode="tel"
+                /></label>
                 <label
-                  >Nagad number
-                  <input name="PARK_NAGAD" inputmode="tel" />
-                </label>
+                  >Nagad number <input name="PARK_NAGAD" inputmode="tel"
+                /></label>
               </div>
             </fieldset>
             <div class="savebar">
-              <span class="hint"
-                >Clear a box to go back to what the park started with.</span
-              >
+              <span class="hint">Clear a box to revert to server default.</span>
               <strong id="settings-state" role="status"></strong>
               <button type="button" class="quiet" id="settings-undo" hidden>
-                Undo changes
+                Undo
               </button>
               <button type="submit" class="primary">Save changes</button>
             </div>
           </form>
+        </section>
+
+        <section id="view-health" aria-labelledby="health-title" hidden>
+          <header class="top">
+            <div>
+              <h1 id="health-title" tabindex="-1">System Health</h1>
+              <p class="sub">
+                Live runtime telemetry and enabled module matrix from
+                /api/health.
+              </p>
+            </div>
+            <button type="button" class="quiet" id="health-refresh">
+              Refresh
+            </button>
+          </header>
+          <div class="stats" id="health-stats"></div>
+          <div class="panel">
+            <div class="panel-head"><h2>Server Feature Matrix</h2></div>
+            <div class="feat-matrix" id="health-features"></div>
+          </div>
         </section>
       </main>
     </div>
@@ -683,6 +948,7 @@
     </dialog>
     <p id="toast" role="status"></p>
     <footer class="park-version">
+      <span>© 2026 Works Tour</span>
       <span data-release-version>Works Tour v{{releaseVersion}}</span>
     </footer>
     <script type="module" src="/src/admin.js"></script>

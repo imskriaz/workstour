@@ -20,7 +20,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // Independent entry points keep the 3D renderer out of the status page.
-      input: { main: "index.html", admin: "admin.html", status: "status.html" },
+      input: {
+        main: "index.html",
+        admin: "admin.html",
+        status: "status.html",
+        library: "library.html",
+      },
       output: {
         manualChunks(id) {
           if (id.includes("/node_modules/three/")) return "three-renderer";

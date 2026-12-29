@@ -5,31 +5,55 @@ import { completionIcon } from "./status-lanes.js";
 import { objectProgress, otherLocations } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 
+function viewBadge() {
+  const badge = document.createElement("span");
+  badge.className = "card-view-icon";
+  badge.setAttribute("role", "img");
+  badge.setAttribute("aria-label", "3D view available");
+  badge.title = "3D view available";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML =
+    '<path d="M8 1.6 13.8 4.8v6.4L8 14.4 2.2 11.2V4.8L8 1.6Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.2 4.8 8 8l5.8-3.2M8 8v6.4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" opacity=".7"/>';
+  badge.append(svg);
+  return badge;
+}
+
 export function objectCard(object, { floor, location, inventory }) {
   const { status, lane } = objectProgress(object);
   const key = `object-${object.id}`;
-  const card = element("button", "task-card compact-card");
+  const card = element("button", "task-card compact-card object-card");
   card.type = "button";
   card.setAttribute("aria-haspopup", "dialog");
   card.dataset.campusFocus = key;
   card.dataset.objectId = object.id;
   const models = installations(object, floor);
   const code = shortCode(object, floor, inventory);
+  const hasModel = models.length > 0;
+  card.dataset.hasModel = String(hasModel);
+  const marks = element("span", "card-marks");
+  marks.append(completionIcon(lane, status));
+  if (hasModel) marks.append(viewBadge());
   card.append(
-    completionIcon(lane, status),
+    marks,
     element("span", "card-id", code),
     element("span", "card-title", `${object.title} · ${object.count}`),
   );
-  card.title = [models[0]?.code ?? code, object.category, object.title].join(
-    " · ",
-  );
+  card.title = [
+    models[0]?.code ?? code,
+    object.category,
+    object.title,
+    status,
+    hasModel ? "3D view available" : "No 3D model yet",
+  ].join(" · ");
   card.addEventListener("click", () => {
     const locations = otherLocations(inventory, object, location);
     openStatusDetail({
       kind: "object",
       code: models[0]?.code ?? code,
       badge: { label: status, lane },
-      view: { object, status, models },
+      view: { object, status, models, floorId: floor?.id ?? null },
       title: object.title,
       pages: objectPages(object, location, locations, models),
       rows: [

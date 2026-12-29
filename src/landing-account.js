@@ -120,6 +120,11 @@ export function createLandingAccount({ session, enter, profile, logout }) {
             show(null);
           })
         : show(null),
+    // Update the header and hero Visit controls immediately after login/signup.
+    show(signedIn) {
+      hint.set(Boolean(signedIn));
+      show(signedIn);
+    },
     // A visitor entered the park, or logged out inside it.
     remember: (on) => hint.set(on),
     signedIn: () => current,

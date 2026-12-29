@@ -7,6 +7,40 @@ export function element(tag, className, text) {
   return node;
 }
 
+export function renderDescription(
+  target,
+  description,
+  { collapse = true } = {},
+) {
+  target.replaceChildren();
+  const text = String(description ?? "").trim();
+  const parts = (text.match(/[^.!?]+(?:[.!?]+(?:\s+|$)|$)/g) ?? [])
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) {
+    target.classList.remove("is-multi");
+    target.textContent = text;
+    return;
+  }
+  target.classList.add("is-multi");
+  if (collapse && parts.length >= 3) {
+    const lead = element("span", "desc-lead", parts[0]);
+    const more = element("details", "desc-more");
+    const sum = element(
+      "summary",
+      "",
+      `Details (${parts.length - 1} more ${parts.length - 1 === 1 ? "note" : "notes"})`,
+    );
+    const list = element("div", "desc-more-list");
+    for (const part of parts.slice(1))
+      list.append(element("span", "desc-line", part));
+    more.append(sum, list);
+    target.append(lead, more);
+    return;
+  }
+  for (const part of parts) target.append(element("span", "desc-line", part));
+}
+
 let detail;
 let restoreFocus;
 let activeViewer;
@@ -30,12 +64,21 @@ function detailDialog() {
   headingWrap.append(codeTag, title, badge);
   dialog.setAttribute("aria-labelledby", title.id);
 
-  const close = element("button", "detail-button", "×");
+  const close = element("button", "detail-button");
   close.type = "button";
   close.dataset.detailClose = "";
   close.setAttribute("aria-label", "Close");
-  close.title = "Close";
+  close.title = "Close (Esc)";
   close.autofocus = true;
+  const closeSvg = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "svg",
+  );
+  closeSvg.setAttribute("viewBox", "0 0 16 16");
+  closeSvg.setAttribute("aria-hidden", "true");
+  closeSvg.innerHTML =
+    '<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+  close.append(closeSvg);
   function dismiss() {
     // A refresh can replace the original trigger. Resolve its replacement
     // now, before the next key press, instead of in the queued close event.
@@ -51,7 +94,15 @@ function detailDialog() {
     dismiss();
   });
 
-  header.append(headingWrap, close);
+  const extLink = document.createElement("a");
+  extLink.className = "detail-ext-link";
+  extLink.target = "_blank";
+  extLink.rel = "noopener noreferrer";
+  extLink.textContent = "Details ↗";
+  extLink.title = "Open full Object Library page in new tab";
+  extLink.hidden = true;
+
+  header.append(headingWrap, extLink, close);
   const body = element("div", "status-detail-body");
   dialog.append(header, body);
   dialog.addEventListener("close", () => {
@@ -59,6 +110,7 @@ function detailDialog() {
     stopViewer();
     dialog.classList.remove("is-expanded");
     delete dialog.dataset.hasModel;
+    extLink.hidden = true;
     // A flow that is running stops with its window.
     body.stopPage?.();
     body.replaceChildren();
@@ -72,7 +124,7 @@ function detailDialog() {
       restore?.()?.focus();
   });
   document.body.append(dialog);
-  return { dialog, title, codeTag, badge, body, close };
+  return { dialog, title, codeTag, badge, extLink, body, close };
 }
 
 // Beside its status, what else there is to read of the thing, one tab each.
@@ -152,6 +204,7 @@ export function openStatusDetail({
     title: heading,
     codeTag,
     badge: badgeEl,
+    extLink,
     body,
     close,
   } = detail;
@@ -161,6 +214,12 @@ export function openStatusDetail({
   restoreFocus = returnTo;
   dialog.dataset.detailKind = kind;
   heading.textContent = title;
+  if (kind === "object" && view?.object?.id) {
+    extLink.href = `/library/object/${encodeURIComponent(view.object.id)}`;
+    extLink.hidden = false;
+  } else {
+    extLink.hidden = true;
+  }
 
   if (code) {
     codeTag.textContent = code;
@@ -189,8 +248,11 @@ export function openStatusDetail({
     list.append(element("dt", "", label), definition);
   }
   const content = [list];
-  if (description)
-    content.push(element("p", "status-detail-description", description));
+  if (description) {
+    const p = element("p", "status-detail-description");
+    renderDescription(p, description);
+    content.push(p);
+  }
   if (action) {
     const button = element(
       "button",

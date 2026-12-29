@@ -1,167 +1,202 @@
-/* Logging in and making an account (request 220): one dialog, a brand panel
-   beside the form on wide screens, two tabs for the two ways in. Loaded after
-   the older dialog rules in style.css and polish.css, which it replaces. */
+/* Works Tour Sign-in & Create Account dialog — compact dark machined
+   dashboard theme matching /, /library, /status and /admin. */
 #signin-dialog.entry {
-  --ink: #102a33;
-  --muted: #3e5760;
-  --deep: #0c2a33;
-  --gold-soft: #f7efd6;
-  --line: #cfd9d6;
-  --action: #123a46;
-  width: min(820px, 100vw - 20px);
+  --ink: #eef6f7;
+  --muted: #8eaab4;
+  --line: rgba(75, 184, 204, 0.22);
+  --line-hi: rgba(75, 184, 204, 0.42);
+  --panel: #0b1920;
+  --panel-2: #061217;
+  --amber: #f2b24a;
+  --amber-hi: #ffca6e;
+  --cyan: #48b8d0;
+  --good: #44d08c;
+  --bad: #ef766b;
+  --display:
+    "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  width: min(672px, 100vw - 20px);
   max-width: none;
-  max-height: min(680px, 100dvh - 20px);
+  max-height: min(600px, 100dvh - 20px);
   padding: 0;
-  border: 0;
-  border-radius: 14px;
-  background: #fff;
+  border: 1px solid var(--line-hi);
+  border-top: 2px solid var(--amber);
+  border-radius: 10px;
+  background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 28px 70px #081e2566;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
   overflow: hidden;
+  color-scheme: dark;
 }
 #signin-dialog.entry[open] {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
 }
 #signin-dialog.entry::backdrop {
-  background: #0b2730a6;
-  backdrop-filter: blur(4px);
+  background: rgba(3, 9, 12, 0.82);
+  backdrop-filter: blur(5px);
 }
 
 #signin-dialog .entry-side {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 24px 22px;
+  gap: 8px;
+  padding: 18px 16px;
   background:
-    radial-gradient(120% 80% at 0% 0%, #1c5360 0%, transparent 60%),
-    linear-gradient(160deg, #0c2a33, #081e25);
-  color: #dfe9e6;
+    radial-gradient(
+      110% 70% at 0% 0%,
+      rgba(72, 184, 208, 0.2) 0%,
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(75, 184, 204, 0.03) 0 1px,
+      transparent 1px 28px
+    ),
+    #071419;
+  border-inline-end: 1px solid var(--line);
+  color: #cfe0e4;
 }
 #signin-dialog .entry-brand {
   margin: 0;
   color: #fff;
-  font-size: 18px;
+  font-family: var(--display);
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 #signin-dialog .entry-pitch {
-  margin: 4px 0 6px;
-  color: #f7f5f0;
-  font-family: "Georgia", "Cambria", "Times New Roman", serif;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  margin: 2px 0 4px;
+  color: #eef6f7;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.28;
 }
 #signin-dialog .entry-side ul {
   display: grid;
-  gap: 10px;
-  margin: 0;
+  gap: 8px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 14.5px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #a9c4cb;
 }
 #signin-dialog .entry-side li {
   position: relative;
-  padding-inline-start: 26px;
+  padding-inline-start: 20px;
 }
 #signin-dialog .entry-side li::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
-  top: 3px;
-  width: 16px;
-  height: 16px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--gold-soft)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%2310333c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 16px no-repeat;
+  background: rgba(68, 208, 140, 0.16)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%2344d08c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+  border: 1px solid rgba(68, 208, 140, 0.45);
 }
 #signin-dialog .entry-gate {
   margin: auto 0 0;
-  color: #9fb8b3;
-  font-size: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--cyan);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
 }
 
 #signin-dialog .entry-main {
   position: relative;
-  padding: 20px 24px 0;
+  padding: 16px 20px 0;
   overflow-y: auto;
+  background: var(--panel);
 }
 #signin-dialog #signin-close {
   position: absolute;
   top: 10px;
   inset-inline-end: 10px;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: #eef1ef;
-  color: var(--ink);
-  font-size: 22px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+#signin-dialog #signin-close:hover {
+  background: rgba(239, 118, 107, 0.14);
+  color: #fff;
 }
 #signin-dialog .entry-tabs {
   display: inline-grid;
   grid-auto-flow: column;
-  gap: 3px;
-  margin-bottom: 14px;
-  padding: 3px;
-  border-radius: 999px;
-  background: #eef1ef;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
 }
 #signin-dialog .entry-tabs [role="tab"] {
-  min-height: 38px;
-  padding: 0 18px;
+  min-height: 30px;
+  padding: 0 13px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  font: inherit;
-  font-size: 14.5px;
-  font-weight: 650;
+  font:
+    600 12.5px/1 "Segoe UI",
+    system-ui,
+    sans-serif;
   text-decoration: none;
   margin: 0;
   cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 #signin-dialog .entry-tabs [role="tab"][hidden] {
   display: none;
 }
 #signin-dialog .entry-tabs [aria-selected="true"] {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 1px 3px #10333c26;
+  background: var(--amber);
+  color: #071115;
+  font-weight: 700;
 }
 #signin-dialog h2 {
   margin: 0;
-  font-family: "Georgia", "Cambria", "Times New Roman", serif;
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 #signin-dialog .intro {
-  margin: 4px 0 12px;
+  margin: 3px 0 10px;
   color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  line-height: 1.4;
 }
-/* Two columns of fields (request 223): the name across the top, then email
-   beside phone and username beside password. The contact fields join the
-   form's own grid; the privacy line follows the fields, and the error, the
-   button and the note span both columns below them. */
 #signin-dialog form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 8px 10px;
 }
 #signin-dialog form > * {
   grid-column: 1 / -1;
   order: 2;
 }
-/* The privacy line stays with the contact fields it speaks of. */
 #signin-dialog .contact > p {
   grid-column: 1 / -1;
   order: 1;
@@ -180,112 +215,129 @@
   display: none;
 }
 #signin-dialog .contact > p {
-  margin: -4px 0 0;
+  margin: -2px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 #signin-dialog .field {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 #signin-dialog label {
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 650;
+  color: #b7cfd6;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
 }
 #signin-dialog input {
   width: 100%;
-  min-height: 46px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fbfaf7;
+  border-radius: 6px;
+  background: var(--panel-2);
   color: var(--ink);
-  font: inherit;
-  font-size: 15.5px;
+  font:
+    13.5px/1.2 "Segoe UI",
+    system-ui,
+    sans-serif;
   box-sizing: border-box;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 #signin-dialog input:focus {
   outline: none;
-  border-color: var(--action);
-  background: #fff;
-  box-shadow: 0 0 0 3px #174e5226;
+  border-color: var(--amber);
+  background: #08181f;
+  box-shadow: 0 0 0 3px rgba(242, 178, 74, 0.14);
 }
 #signin-dialog input:user-invalid {
-  border-color: #b5452f;
+  border-color: var(--bad);
 }
 #signin-dialog .pw {
   position: relative;
   display: block;
 }
 #signin-dialog .pw input {
-  padding-inline-end: 76px;
+  padding-inline-end: 68px;
 }
 #signin-dialog #reveal {
   position: absolute;
-  top: 5px;
-  inset-inline-end: 5px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: #ece9e0;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 650;
+  top: 4px;
+  inset-inline-end: 4px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #0f222b;
+  color: #c7dde2;
+  font:
+    600 12px/1 "Segoe UI",
+    system-ui,
+    sans-serif;
   cursor: pointer;
+}
+#signin-dialog #reveal:hover {
+  border-color: var(--amber);
+  color: var(--amber);
 }
 #signin-dialog #error {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fbeae6;
-  color: #8a2f1e;
-  font-size: 14px;
+  padding: 7px 10px;
+  border: 1px solid rgba(239, 118, 107, 0.45);
+  border-radius: 6px;
+  background: rgba(239, 118, 107, 0.12);
+  color: #ffb1a9;
+  font-size: 12.5px;
 }
 #signin-dialog #error[hidden] {
   display: none;
 }
-/* The way in stays at the foot of the form however far it scrolls, on a
-   short laptop screen or a phone. */
 #signin-dialog .entry-actions {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin: 0 -24px;
-  padding: 10px 24px 12px;
-  background: linear-gradient(#fff0, #fff 12px);
+  margin: 2px -20px 0;
+  padding: 8px 20px 10px;
+  background: linear-gradient(transparent, var(--panel) 10px);
 }
 #signin-dialog .enter {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  min-height: 46px;
+  min-height: 38px;
   margin: 0;
-  border: 0;
-  border-radius: 10px;
-  background: var(--action);
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 650;
+  border: 1px solid var(--amber);
+  border-radius: 6px;
+  background: var(--amber);
+  color: #071115;
+  font:
+    700 13px/1 "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
   cursor: pointer;
+  transition: background-color 0.14s ease;
 }
 #signin-dialog .enter:hover {
-  background: #0f3a3e;
+  background: var(--amber-hi);
 }
 #signin-dialog .enter:disabled {
   opacity: 0.65;
   cursor: progress;
 }
-/* A finger gets targets of 44 px, and no word about a keyboard it lacks. */
+#signin-dialog .entry-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
 @media (pointer: coarse) {
   #signin-dialog #signin-close {
     width: 44px;
@@ -294,27 +346,20 @@
   #signin-dialog .entry-tabs [role="tab"] {
     min-height: 44px;
   }
-  #signin-dialog .pw input {
-    min-height: 54px;
+  #signin-dialog input,
+  #signin-dialog .enter {
+    min-height: 44px;
   }
   #signin-dialog #reveal {
-    min-height: 44px;
+    min-height: 36px;
+    top: 4px;
   }
   #signin-dialog .with-keyboard {
     display: none;
   }
 }
-#signin-dialog .entry-note {
-  margin: 0 0 22px;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
-  text-align: center;
-}
 
-/* A narrow window: the form alone, full width, so its two columns keep room
-   for an email address and a password with its Show button. */
-@media (max-width: 859px) {
+@media (max-width: 720px) {
   #signin-dialog.entry[open] {
     grid-template-columns: 1fr;
   }
@@ -322,19 +367,15 @@
     display: none;
   }
 }
-/* A phone: one field to a row. */
-@media (max-width: 699px) {
+@media (max-width: 560px) {
   #signin-dialog form {
     grid-template-columns: minmax(0, 1fr);
   }
   #signin-dialog .entry-main {
-    padding: 22px 20px 0;
+    padding: 16px 14px 0;
   }
   #signin-dialog .entry-actions {
-    margin-inline: -20px;
-    padding-inline: 20px;
-  }
-  #signin-dialog h2 {
-    font-size: 26px;
+    margin-inline: -14px;
+    padding-inline: 14px;
   }
 }

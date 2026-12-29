@@ -5,6 +5,8 @@ import { ADDONS } from "../shared/addons.js";
 import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { freeTimeName } from "../shared/free-time.js";
 import { price } from "./passes.js";
+import { mountSupportWidget } from "./support-widget.js";
+import { bindWebsiteFeedbackForm } from "./landing-contact.js";
 
 const $ = (selector) => document.querySelector(selector);
 const listInEnglish = new Intl.ListFormat("en-GB");
@@ -21,7 +23,7 @@ const PASSES = {
   },
   all: {
     name: "Every campus",
-    covers: "Every public campus and floor.",
+    covers: "Every public campus and floor across the cluster.",
   },
 };
 
@@ -53,7 +55,8 @@ export function createLanding({ buy, selling }) {
     setMenu(false),
   );
 
-  $("#public-campus-count").textContent = PUBLIC_CAMPUSES.length;
+  const campusCount = $("#public-campus-count");
+  if (campusCount) campusCount.textContent = PUBLIC_CAMPUSES.length;
   const fact = (name) => $(`[data-fact="${name}"]`);
   fact("campuses").textContent = PUBLIC_CAMPUSES.length;
   fact("floors").textContent = PUBLIC_CAMPUSES.reduce(
@@ -91,9 +94,41 @@ export function createLanding({ buy, selling }) {
     $("#desk").classList.add("reveal-on");
   }
 
-  // Interactive capability specimen tabs (arrow keys, Home/End, instant panel swap).
+  // Interactive capability specimen tabs (arrow keys, Home/End, instant panel swap)
+  // backed by one lazy-loaded, bounded single-floor 3D preview across all 5 tabs.
+  const capSection = $("#capabilities");
   const capTabs = [...document.querySelectorAll("#capabilities [role='tab']")];
   if (capTabs.length) {
+    let preview = null;
+    let loadingPreview = false;
+    let activeCapMode = capTabs[0].id.replace(/^cap-tab-/, "") || "watch";
+
+    const mountActivePreview = () => {
+      if (!preview) return;
+      const panel = document.getElementById(`cap-panel-${activeCapMode}`);
+      const host = panel?.querySelector(".cap-media");
+      if (host) preview.mountInto(host, activeCapMode);
+    };
+
+    const ensurePreview = () => {
+      if (preview || loadingPreview) {
+        mountActivePreview();
+        return;
+      }
+      loadingPreview = true;
+      import("./showcase-preview.js")
+        .then(({ createShowcasePreview }) => {
+          preview = createShowcasePreview();
+          mountActivePreview();
+        })
+        .catch(() => {
+          // Keep static plate images if WebGL or module fails.
+        })
+        .finally(() => {
+          loadingPreview = false;
+        });
+    };
+
     const activateCap = (selected) => {
       for (const tab of capTabs) {
         const active = tab === selected;
@@ -104,6 +139,8 @@ export function createLanding({ buy, selling }) {
         );
         if (panel) panel.hidden = !active;
       }
+      activeCapMode = selected.id.replace(/^cap-tab-/, "") || "watch";
+      ensurePreview();
       selected.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     };
     for (const [index, tab] of capTabs.entries()) {
@@ -122,7 +159,34 @@ export function createLanding({ buy, selling }) {
         target.focus();
       });
     }
+    if (capSection && "IntersectionObserver" in window) {
+      const capIo = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            capIo.disconnect();
+            ensurePreview();
+          }
+        },
+        { rootMargin: "240px" },
+      );
+      capIo.observe(capSection);
+    } else {
+      ensurePreview();
+    }
   }
+
+  // Website Contact / Feedback form wired to POST /api/feedback
+  bindWebsiteFeedbackForm();
+  const fbForm = $("#website-feedback-form");
+
+  // Live Support / WhatsApp floating chat icon (controlled from /admin)
+  const support = mountSupportWidget({
+    onFeedback: () => {
+      const target = document.getElementById("contact");
+      target?.scrollIntoView({ behavior: "smooth" });
+      fbForm?.querySelector("textarea")?.focus({ preventScroll: true });
+    },
+  });
 
   // One dialog for both ways in: signing in, and making an account.
   const dialog = $("#signin-dialog"),
@@ -149,7 +213,7 @@ export function createLanding({ buy, selling }) {
         ? `Every floor of every campus is free for ${freeTimeName(freeHours)} from now. No payment is needed.`
         : "Choose a name and a password. The grounds and the sample floors are free.";
     $("#password").autocomplete = joining ? "new-password" : "current-password";
-    $("#password").placeholder = joining ? "At least 8 characters" : "";
+    $("#password").placeholder = joining ? "Min 8 characters" : "";
     $("#password").minLength = joining ? 8 : 0;
     $("#person-contact").hidden = $("#person-contact").disabled = !joining;
     $("#error").hidden = true;
@@ -158,8 +222,8 @@ export function createLanding({ buy, selling }) {
   // The submit button as it reads when nothing is being asked.
   function settle() {
     $("#enter").firstChild.textContent = form.dataset.joining
-      ? "Create account and enter "
-      : "Log in and enter ";
+      ? "Create account "
+      : "Log in ";
   }
   function open(joining = false) {
     mode(joining);
@@ -217,6 +281,9 @@ export function createLanding({ buy, selling }) {
       enabled = features;
       for (const item of document.querySelectorAll("[data-feature]"))
         item.hidden = features[item.dataset.feature] !== true;
+    },
+    setPlatform(platform) {
+      support.update(platform);
     },
     // What is on sale, as the server set it: the three passes and their
     // prices, or a line saying none is on sale.

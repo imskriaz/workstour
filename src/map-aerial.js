@@ -28,7 +28,7 @@ export function mapAerial(
     powerPreference: render.tier === "high" ? "high-performance" : "low-power",
   });
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.88;
   renderer.setPixelRatio(
     Math.min(window.devicePixelRatio || 1, render.maxPixelRatio ?? 1.25),
   );
@@ -37,10 +37,10 @@ export function mapAerial(
   renderer.shadowMap.autoUpdate = false;
   const scene = new Scene(),
     camera = new PerspectiveCamera(mapFieldOfView, 1, 1, 24000),
-    sun = new DirectionalLight(0xffe9ca, 2.15);
-  scene.background = new Color("#bbcdd4");
-  scene.fog = new FogExp2("#bbcdd4", 0.0008);
-  scene.add(new HemisphereLight(0xf0f7ff, 0x969487, 1.55), sun, sun.target);
+    sun = new DirectionalLight(0xffdfb0, 1.45);
+  scene.background = new Color("#11262e");
+  scene.fog = new FogExp2("#11262e", 0.00065);
+  scene.add(new HemisphereLight(0x88c2d6, 0x1e2c2b, 1.05), sun, sun.target);
   sun.shadow.mapSize.setScalar(render.shadowMapSize ?? 512);
   sun.shadow.bias = -0.00085;
   sun.shadow.normalBias = 0.32;

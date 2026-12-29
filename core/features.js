@@ -147,6 +147,24 @@ features.define("status", {
   cost: "Reads the project records when the board refreshes",
 });
 
+features.define("library", {
+  title: "Public wiki-style object library",
+  default: true,
+  cost: "Reads the cluster inventory and approved community notes",
+});
+
+features.define("feedback", {
+  title: "Website contact form and in-app feedback flyout",
+  default: true,
+  cost: "Stores visitor feedback entries and optional screenshots in the database",
+});
+
+features.define("live-support", {
+  title: "Live support and WhatsApp chat widget",
+  default: true,
+  cost: "A floating support widget linking to the configured WhatsApp number",
+});
+
 // Which features are on. `spec` is what the operator wrote: empty for the
 // defaults, "all", "none", or names with + or - in front, separated by commas
 // or spaces: "-crew-voice" or "none +crew-talk". A feature whose need is off

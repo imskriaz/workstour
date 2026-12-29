@@ -53,6 +53,49 @@ const TABLES = {
     key: "name",
     columns: same("name", "value"),
   },
+  feedback: {
+    table: "feedback_entries",
+    key: "id",
+    columns: {
+      ...same("id", "source", "username", "name", "email", "category"),
+      ...same("message", "context", "state", "note", "at"),
+      imageData: "image_data",
+      screenshotData: "screenshot_data",
+    },
+    json: ["context"],
+    nulls: new Set(["username", "imageData", "screenshotData"]),
+    defaults: {
+      name: "",
+      email: "",
+      category: "general",
+      context: {},
+      state: "open",
+      note: "",
+    },
+    order: "at desc, id desc",
+  },
+  wiki: {
+    table: "wiki_posts",
+    key: "id",
+    columns: {
+      ...same("id", "kind", "author", "title", "body", "status", "at"),
+      entityType: "entity_type",
+      entityId: "entity_id",
+      mediaData: "media_data",
+      mediaCaption: "media_caption",
+      proposedChanges: "proposed_changes",
+      moderatorNote: "moderator_note",
+    },
+    json: ["proposedChanges"],
+    nulls: new Set(["mediaData", "proposedChanges"]),
+    defaults: {
+      title: "",
+      mediaCaption: "",
+      moderatorNote: "",
+      status: "pending",
+    },
+    order: "at desc, id desc",
+  },
 };
 const JOURNALS = {
   messages: {

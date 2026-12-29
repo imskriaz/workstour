@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#071115" />
+    <meta
+      name="description"
+      content="Works Tour public wiki-style Object Library: browse every industrial cluster, building, floor, section, machine, role and record."
+    />
+    <title>Works Tour — Object Library</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/library.css" />
+    <link rel="stylesheet" href="/src/status-viewer.css" />
+    <link rel="stylesheet" href="/src/info-blocks.css" />
+    <link rel="stylesheet" href="/src/auth-modal.css" />
+  </head>
+  <body>
+    <header class="lib-bar">
+      <button
+        type="button"
+        class="lib-tree-toggle"
+        id="lib-tree-toggle"
+        aria-label="Toggle cluster hierarchy"
+        aria-expanded="false"
+        aria-controls="lib-sidebar"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M3 5h14M3 10h14M3 15h10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <a class="lib-brand" href="/library">
+        <span class="lib-mark">WT</span>
+        <span>Library</span>
+      </a>
+      <div class="lib-search-wrap" role="search">
+        <input
+          id="lib-search"
+          type="search"
+          placeholder="Search clusters, floors, objects, codes…"
+          autocomplete="off"
+          aria-label="Search object library"
+        />
+        <div id="lib-search-results" class="lib-search-results" hidden></div>
+      </div>
+      <div class="lib-nav-links">
+        <a href="/">Home</a>
+        <a href="/status" id="lib-status-link" hidden>Status</a>
+        <a href="#lib-discussion" id="lib-feedback-link">Feedback</a>
+        <a href="/#signin" id="lib-account-link" class="lib-auth-btn">Log in</a>
+      </div>
+    </header>
+
+    <div class="lib-shell">
+      <aside
+        class="lib-sidebar"
+        id="lib-sidebar"
+        aria-label="Cluster hierarchy"
+      >
+        <div class="lib-side-head">
+          <span>Hierarchy</span>
+          <span class="lib-side-count" id="lib-side-count">—</span>
+        </div>
+        <div
+          class="lib-side-filters"
+          id="lib-cat-filters"
+          role="group"
+          aria-label="Filter category"
+        >
+          <button type="button" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" data-cat="machine" aria-pressed="false">
+            Mach
+          </button>
+          <button type="button" data-cat="equipment" aria-pressed="false">
+            Equip
+          </button>
+          <button type="button" data-cat="role" aria-pressed="false">
+            Role
+          </button>
+          <button type="button" data-cat="record" aria-pressed="false">
+            Rec
+          </button>
+        </div>
+        <nav
+          id="lib-tree"
+          class="lib-tree"
+          aria-label="Clusters, buildings and floors"
+        >
+          <p class="lib-muted">Loading hierarchy…</p>
+        </nav>
+      </aside>
+
+      <div class="lib-main-wrap">
+        <nav class="lib-crumbs" id="lib-crumbs" aria-label="Breadcrumb"></nav>
+        <main class="lib-main" id="lib-main" tabindex="-1">
+          <p class="lib-loading">Loading Object Library…</p>
+        </main>
+      </div>
+
+      <aside
+        class="lib-infobox"
+        id="lib-infobox"
+        aria-label="Entry summary"
+        hidden
+      ></aside>
+    </div>
+
+    <footer class="lib-footer">
+      <span>© 2026 Works Tour</span>
+      <span data-release-version>Works Tour v{{releaseVersion}}</span>
+    </footer>
+    <script type="module" src="/src/library.js"></script>
+  </body>
+</html>

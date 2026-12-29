@@ -230,29 +230,64 @@ function hash(x, y) {
   return k - Math.floor(k);
 }
 const greens = [
-  "#a6b183",
-  "#97a675",
-  "#b6b891",
-  "#939e70",
-  "#c3bb90",
-  "#9eab81",
-  "#bec097",
-  "#a9ad7d",
-  "#b3ab86",
+  "#1a2e30",
+  "#17292c",
+  "#1e3434",
+  "#152629",
+  "#213736",
+  "#182b2e",
+  "#1c3132",
+  "#16282a",
+  "#1f3535",
 ];
 export function landscapeArt(group, box, uid) {
   const defs = svgNode("defs");
+  // Subtle blueprint survey grid overlay for machined cartographic texture.
+  const grid = svgNode("pattern", {
+    id: uid + "-grid",
+    width: 120,
+    height: 120,
+    patternUnits: "userSpaceOnUse",
+  });
+  grid.append(
+    line("M0 0H120M0 0V120", "#4bb8cc", 0.9, { opacity: 0.1 }),
+    line("M60 0V120M0 60H120", "#4bb8cc", 0.5, {
+      opacity: 0.055,
+      "stroke-dasharray": "4 6",
+    }),
+  );
+  defs.append(grid);
+  // Subtle topographic shading gradients for parcel depth.
   for (let i = 0; i < 3; i++) {
     const pattern = svgNode("pattern", {
       id: uid + "-furrow" + i,
-      width: 11 + i * 3,
-      height: 11 + i * 3,
+      width: 14 + i * 4,
+      height: 14 + i * 4,
       patternUnits: "userSpaceOnUse",
-      patternTransform: "rotate(" + [-13, 47, 74][i] + ")",
+      patternTransform: "rotate(" + [-18, 36, 72][i] + ")",
     });
-    pattern.append(line("M0 0V20", "#596b48", 1.4, { opacity: 0.23 }));
+    pattern.append(line("M0 0V28", "#6cc4d4", 0.85, { opacity: 0.075 }));
     defs.append(pattern);
   }
+  const wash = svgNode("radialGradient", {
+    id: uid + "-wash",
+    cx: "50%",
+    cy: "48%",
+    r: "65%",
+  });
+  wash.append(
+    svgNode("stop", {
+      offset: "0%",
+      "stop-color": "#28505a",
+      "stop-opacity": 0.24,
+    }),
+    svgNode("stop", {
+      offset: "100%",
+      "stop-color": "#061116",
+      "stop-opacity": 0.55,
+    }),
+  );
+  defs.append(wash);
   const coppice = svgNode("g", { id: uid + "-trees" });
   for (const [cx, cy, r] of [
     [2, 4, 5.1],
@@ -262,7 +297,13 @@ export function landscapeArt(group, box, uid) {
     [-2, -2, 4.1],
   ])
     coppice.append(
-      svgNode("circle", { cx, cy, r, fill: cy > 0 ? "#55734e" : "#819363" }),
+      svgNode("circle", {
+        cx,
+        cy,
+        r,
+        fill: cy > 0 ? "#122624" : "#22463d",
+        opacity: 0.9,
+      }),
     );
   defs.append(coppice);
   group.append(defs);
@@ -270,7 +311,7 @@ export function landscapeArt(group, box, uid) {
     spacingX = 208,
     spacingZ = 153;
   group.append(
-    rectangle(x - 4000, z - 4000, w + 8000, h + 8000, "#aab68e", {
+    rectangle(x - 4000, z - 4000, w + 8000, h + 8000, "#0c1b20", {
       class: "map-earth",
     }),
   );
@@ -280,7 +321,7 @@ export function landscapeArt(group, box, uid) {
       row * spacingZ + hash(-col - 1, row) * 49 + col * 5,
     ];
   }
-  // Fields share their boundaries. Narrow dirt tracks and tree belts follow
+  // Fields share their boundaries. Narrow cadastral seams and tree belts follow
   // the plot edges instead of cutting across factory parcels.
   const col0 = Math.floor((x - ((z + h) / spacingZ) * 13) / spacingX) - 3,
     col1 = Math.ceil((x + w - (z / spacingZ) * 13) / spacingX) + 3;
@@ -307,20 +348,24 @@ export function landscapeArt(group, box, uid) {
       const seed = hash(i + 9, j - 18),
         color = greens[Math.floor(seed * greens.length)];
       fields.append(
-        panel(pts, color, { stroke: "#bac09b", "stroke-width": 2 }),
+        panel(pts, color, {
+          stroke: "#29464a",
+          "stroke-width": 1.6,
+          opacity: 0.92,
+        }),
       );
-      if (seed < 0.73)
+      if (seed < 0.65)
         rows.append(
           panel(
             pts,
             "url(#" + uid + "-furrow" + (Math.floor(seed * 13) % 3) + ")",
           ),
         );
-      if (seed < 0.42) {
+      if (seed < 0.36) {
         const [a, b] = pts;
-        for (let n = 0; n < 10; n++) {
-          const t = (n + seed) / 10,
-            v = 0.77 + hash(i + n, j) * 0.7,
+        for (let n = 0; n < 8; n++) {
+          const t = (n + seed) / 8,
+            v = 0.72 + hash(i + n, j) * 0.62,
             tx = a[0] + t * (b[0] - a[0]),
             tz = a[1] + t * (b[1] - a[1]);
           if (!clearOfRoads(keepClear(), tx, tz, 9.6 * v)) continue;
@@ -333,5 +378,31 @@ export function landscapeArt(group, box, uid) {
         }
       }
     }
-  group.append(fields, rows, trees);
+  group.append(
+    fields,
+    rows,
+    rectangle(
+      x - 4000,
+      z - 4000,
+      w + 8000,
+      h + 8000,
+      "url(#" + uid + "-grid)",
+      {
+        class: "map-survey-grid",
+        "pointer-events": "none",
+      },
+    ),
+    trees,
+    rectangle(
+      x - 4000,
+      z - 4000,
+      w + 8000,
+      h + 8000,
+      "url(#" + uid + "-wash)",
+      {
+        class: "map-vignette",
+        "pointer-events": "none",
+      },
+    ),
+  );
 }

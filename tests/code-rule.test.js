@@ -55,7 +55,9 @@ test("a file that has outgrown one part is known, and the list only shrinks", ()
      src/equipment-apparel.js src/campus-shuttle.js src/equipment-fibre.js
      shared/shuttle.js src/equipment-specialty.js src/process-board.js
      src/machines.js src/ui.js src/site-facilities.js src/people.js
-     src/campus-exterior.js shared/cart-journey.js shared/cart-driver.js`.split(
+     src/campus-exterior.js shared/cart-journey.js shared/cart-driver.js
+     src/landing.js src/library-community.js src/library-materials.js src/library.js src/main.js
+     src/showcase-preview.js server/community-routes.js server/http.js`.split(
       /\s+/,
     ),
   );

@@ -1,0 +1,418 @@
+// Auto-playing limited 3D showcase controller for the 5 capability tabs on /.
+// Reuses scene builders from src/showcase-scenes.js and pauses immediately
+// whenever the visitor drags, zooms, clicks or adjusts a slider.
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  BADGES,
+  BAY,
+  MODES,
+  POSES,
+  applyCoverOpacity,
+  makeClusterTexture,
+  makeFloorTexture,
+  populateScene,
+} from "./showcase-scenes.js";
+
+function el(tag, className, text) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+export function createShowcasePreview() {
+  const stage = el("div", "cap-3d-stage");
+  const canvas = document.createElement("canvas");
+  canvas.className = "cap-3d-canvas";
+  canvas.setAttribute("aria-label", "Auto-playing limited 3D preview.");
+  const badge = el("span", "cap-3d-badge", BADGES.watch);
+  const topRight = el("div", "cap-3d-top-right");
+  const autoBtn = el("button", "cap-3d-reset", "Pause");
+  autoBtn.type = "button";
+  autoBtn.setAttribute("aria-pressed", "true");
+  const resetBtn = el("button", "cap-3d-reset", "Reset");
+  resetBtn.type = "button";
+  topRight.append(autoBtn, resetBtn);
+  const hint = el(
+    "span",
+    "cap-3d-hint",
+    "Auto-playing · Drag or click to pause & inspect",
+  );
+  const reply = el("div", "cap-3d-reply");
+  reply.setAttribute("role", "status");
+  reply.hidden = true;
+  const controls = el("div", "cap-3d-controls");
+  controls.hidden = true;
+  const runBtn = el("button", "cap-3d-toggle", "Pause");
+  runBtn.type = "button";
+  runBtn.setAttribute("aria-pressed", "true");
+  const mkSlider = (label, max) => {
+    const w = el("label", "cap-3d-slider");
+    const inp = document.createElement("input");
+    Object.assign(inp, { type: "range", min: "0", max, value: "0" });
+    w.append(el("span", "", label), inp);
+    return { w, inp };
+  };
+  const xray = mkSlider("X-ray", "90");
+  const split = mkSlider("Split", "100");
+  controls.append(runBtn, xray.w, split.w);
+  stage.append(canvas, badge, topRight, reply, hint, controls);
+
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  } catch {
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x0a1a22);
+  scene.fog = new T.Fog(0x0a1a22, 9.5, 22);
+  scene.add(new T.HemisphereLight(0xd9f2ff, 0x263840, 1.38));
+  const key = new T.DirectionalLight(0xfff0d6, 1.9);
+  key.position.set(4.5, 7, 5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, {
+    left: -5,
+    right: 5,
+    top: 4,
+    bottom: -4,
+    near: 1,
+    far: 18,
+  });
+  const rim = new T.DirectionalLight(0x48b8d0, 0.78);
+  rim.position.set(-4, 3.5, -4);
+  scene.add(key, rim);
+
+  const floorTex = makeFloorTexture();
+  const clusterTex = makeClusterTexture();
+  const floorGeo = new T.BoxGeometry(BAY.w, 0.14, BAY.d);
+  const floorMat = new T.MeshStandardMaterial({
+    map: floorTex,
+    roughness: 0.78,
+    metalness: 0.1,
+  });
+  const floorMesh = new T.Mesh(floorGeo, floorMat);
+  floorMesh.position.y = -0.07;
+  floorMesh.receiveShadow = true;
+  const curbMat = new T.MeshStandardMaterial({
+    color: 0x263e49,
+    roughness: 0.85,
+  });
+  const curbN = new T.Mesh(new T.BoxGeometry(BAY.w + 0.16, 0.1, 0.1), curbMat);
+  curbN.position.set(0, 0.05, -BAY.d / 2 - 0.05);
+  const curbL = new T.Mesh(new T.BoxGeometry(0.1, 0.1, BAY.d + 0.16), curbMat);
+  curbL.position.set(-BAY.w / 2 - 0.05, 0.05, 0);
+  const curbR = curbL.clone();
+  curbR.position.x = BAY.w / 2 + 0.05;
+  scene.add(floorMesh, curbN, curbL, curbR);
+
+  const camera = new T.PerspectiveCamera(38, 16 / 9, 0.1, 40);
+  const orbit = new OrbitControls(camera, canvas);
+  Object.assign(orbit, {
+    enableDamping: true,
+    dampingFactor: 0.08,
+    enablePan: true,
+    screenSpacePanning: false,
+    minDistance: 1.5,
+    maxDistance: 8.6,
+    maxPolarAngle: Math.PI * 0.48,
+    minPolarAngle: 0.18,
+  });
+  const clampTarget = () => {
+    orbit.target.x = Math.max(-BAY.panX, Math.min(BAY.panX, orbit.target.x));
+    orbit.target.z = Math.max(-BAY.panZ, Math.min(BAY.panZ, orbit.target.z));
+    orbit.target.y = Math.max(0.2, Math.min(1.5, orbit.target.y));
+  };
+  orbit.addEventListener("change", clampTarget);
+
+  const content = new T.Group();
+  scene.add(content);
+  const raycaster = new T.Raycaster();
+  const pointer = new T.Vector2();
+  const basePos = new T.Vector3();
+  const baseTarget = new T.Vector3();
+
+  let state = {
+    builtMachines: [],
+    people: [],
+    interactive: [],
+    extraDisposables: [],
+    flowBatches: [],
+    flowArrows: [],
+    campusPins: [],
+    heroBuilt: null,
+  };
+  let activeMode = "",
+    autoPlay = true,
+    machineRun = true,
+    visible = false,
+    disposed = false,
+    raf = 0,
+    last = performance.now(),
+    modeClock = 0,
+    replyTimer = 0,
+    downAt = null;
+
+  const syncButtons = () => {
+    autoBtn.textContent = autoPlay ? "Pause" : "Auto-play";
+    autoBtn.setAttribute("aria-pressed", String(autoPlay));
+    runBtn.textContent = machineRun ? "Pause" : "Run";
+    runBtn.setAttribute("aria-pressed", String(machineRun));
+    hint.textContent = autoPlay
+      ? "Auto-playing · Drag or click to pause & inspect"
+      : "Paused · Drag to orbit, click items, or hit Auto-play";
+  };
+  const showReply = (text) => {
+    reply.textContent = text;
+    reply.hidden = false;
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(() => (reply.hidden = true), 3600);
+  };
+  const pauseAuto = () => {
+    if (!autoPlay) return;
+    autoPlay = false;
+    syncButtons();
+  };
+  const clearContent = () => {
+    state.builtMachines.forEach((m) => m.dispose());
+    state.people.forEach((p) => p.dispose());
+    state.extraDisposables.forEach((d) => d.dispose());
+    content.clear();
+    reply.hidden = true;
+    state = {
+      builtMachines: [],
+      people: [],
+      interactive: [],
+      extraDisposables: [],
+      flowBatches: [],
+      flowArrows: [],
+      campusPins: [],
+      heroBuilt: null,
+    };
+  };
+  const setCameraPose = (mode) => {
+    const [pos, tgt] = POSES[mode] || POSES.watch;
+    basePos.set(...pos);
+    baseTarget.set(...tgt);
+    camera.position.copy(basePos);
+    orbit.target.copy(baseTarget);
+    clampTarget();
+    orbit.update();
+  };
+  const buildMode = (mode) => {
+    const next = MODES.has(mode) ? mode : "watch";
+    if (activeMode === next) return;
+    activeMode = next;
+    clearContent();
+    modeClock = 0;
+    autoPlay = true;
+    machineRun = true;
+    xray.inp.value = "0";
+    split.inp.value = "0";
+    badge.textContent = BADGES[next];
+    controls.hidden = next !== "operate";
+    floorMat.map = next === "park" ? clusterTex : floorTex;
+    floorMat.needsUpdate = true;
+    curbN.visible = curbL.visible = curbR.visible = next !== "park";
+    state = populateScene(next, content);
+    setCameraPose(next);
+    syncButtons();
+  };
+
+  autoBtn.onclick = () => {
+    autoPlay = !autoPlay;
+    if (autoPlay) machineRun = true;
+    syncButtons();
+  };
+  runBtn.onclick = () => {
+    machineRun = !machineRun;
+    if (!machineRun) autoPlay = false;
+    syncButtons();
+  };
+  xray.inp.oninput = () => {
+    pauseAuto();
+    if (state.heroBuilt)
+      applyCoverOpacity(state.heroBuilt, Number(xray.inp.value));
+  };
+  split.inp.oninput = () => {
+    pauseAuto();
+    if (state.heroBuilt) state.heroBuilt.spread(Number(split.inp.value) / 100);
+  };
+  resetBtn.onclick = () => {
+    setCameraPose(activeMode);
+    if (activeMode === "operate" && state.heroBuilt) {
+      xray.inp.value = "0";
+      split.inp.value = "0";
+      applyCoverOpacity(state.heroBuilt, 0);
+      state.heroBuilt.spread(0);
+    }
+  };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    downAt = { x: e.clientX, y: e.clientY };
+    pauseAuto();
+  });
+  canvas.addEventListener("wheel", pauseAuto, { passive: true });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!downAt) return;
+    const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+    downAt = null;
+    if (moved > 5) return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(state.interactive, true);
+    if (hits.length) {
+      let node = hits[0].object;
+      while (node && !node.userData.demoMeta) node = node.parent;
+      const meta = node?.userData?.demoMeta;
+      if (meta?.kind === "machine") {
+        if (activeMode !== "operate")
+          meta.machine.active = !meta.machine.active;
+        showReply(`${meta.label} — ${meta.note}`);
+        return;
+      }
+      if (meta) return showReply(`${meta.label}: ${meta.note}`);
+    }
+    const fh = raycaster.intersectObject(floorMesh, false)[0];
+    if (fh) {
+      orbit.target.x = fh.point.x;
+      orbit.target.z = fh.point.z;
+      clampTarget();
+      orbit.update();
+      showReply("Paused & focused here (log in for all 489 floors).");
+    }
+  });
+
+  const fit = () => {
+    const w = stage.clientWidth,
+      h = stage.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(stage);
+
+  const loop = (now) => {
+    if (disposed) return;
+    raf = requestAnimationFrame(loop);
+    if (!visible || document.hidden) return void (last = now);
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (machineRun)
+      state.builtMachines.forEach((m) => {
+        if (m.active !== false) m.step(dt * 0.28 * Math.PI * 2);
+      });
+    if (autoPlay) {
+      modeClock += dt;
+      const angle =
+        activeMode === "park"
+          ? modeClock * 0.22
+          : Math.sin(modeClock * 0.35) * (activeMode === "crew" ? 0.36 : 0.44);
+      const rad = Math.hypot(
+        basePos.x - baseTarget.x,
+        basePos.z - baseTarget.z,
+      );
+      const baseA = Math.atan2(
+        basePos.x - baseTarget.x,
+        basePos.z - baseTarget.z,
+      );
+      camera.position.set(
+        baseTarget.x + Math.sin(baseA + angle) * rad,
+        basePos.y,
+        baseTarget.z + Math.cos(baseA + angle) * rad,
+      );
+      orbit.target.copy(baseTarget);
+      if (activeMode === "operate" && state.heroBuilt) {
+        const p = (modeClock % 10) / 10;
+        const x =
+          p < 0.22 ? (p / 0.22) * 82 : p < 0.72 ? 82 : ((1 - p) / 0.28) * 82;
+        const s =
+          p < 0.22
+            ? 0
+            : p < 0.5
+              ? ((p - 0.22) / 0.28) * 76
+              : p < 0.72
+                ? 76
+                : ((1 - p) / 0.28) * 76;
+        xray.inp.value = String(Math.round(x));
+        split.inp.value = String(Math.round(s));
+        applyCoverOpacity(state.heroBuilt, x);
+        state.heroBuilt.spread(s / 100);
+      } else if (activeMode === "trace") {
+        for (const b of state.flowBatches) {
+          const t = (modeClock * 0.22 + b.offset) % 1;
+          b.mesh.position.set(
+            -2.1 + t * 4.2,
+            0.14 + Math.abs(Math.sin(t * Math.PI * 3)) * 0.12,
+            0.85,
+          );
+        }
+        state.flowArrows.forEach(
+          (a, i) =>
+            (a.mat.opacity =
+              0.45 + 0.5 * Math.sin(modeClock * 4.2 - i * 1.4) ** 2),
+        );
+      } else if (activeMode === "park") {
+        for (const p of state.campusPins)
+          p.pin.position.y =
+            p.baseY + Math.sin(modeClock * 2.5 + p.phase) * 0.03;
+      } else if (activeMode === "crew") {
+        state.people.forEach(
+          (p, i) =>
+            (p.group.rotation.y =
+              p.baseTurn + Math.sin(modeClock * 0.9 + i * 1.6) * 0.14),
+        );
+      }
+    }
+    orbit.update();
+    renderer.render(scene, camera);
+  };
+
+  const io =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          ([e]) => (visible = Boolean(e?.isIntersecting)),
+          { rootMargin: "120px" },
+        )
+      : null;
+  if (io) io.observe(stage);
+  else visible = true;
+  raf = requestAnimationFrame(loop);
+
+  return {
+    mountInto(host, mode) {
+      if (!host) return;
+      host.querySelectorAll("img").forEach((img) => (img.hidden = true));
+      host.classList.add("has-3d");
+      if (stage.parentNode !== host) host.append(stage);
+      buildMode(mode);
+      fit();
+      renderer.render(scene, camera);
+    },
+    dispose() {
+      disposed = true;
+      clearTimeout(replyTimer);
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      ro.disconnect();
+      clearContent();
+      orbit.dispose();
+      [floorTex, clusterTex, floorGeo, floorMat, curbMat].forEach((x) =>
+        x.dispose(),
+      );
+      renderer.dispose();
+    },
+  };
+}

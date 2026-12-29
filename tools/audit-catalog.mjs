@@ -162,6 +162,17 @@ export const AUDITS = {
     "--object=C23F2E257",
     "--finger",
   ],
+  "floor-objects-c23f2-e262": [
+    "tools/floor-objects-audit.mjs",
+    "--floor=C23F2",
+    "--object=C23F2E262",
+  ],
+  "floor-objects-c23f2-e262-touch": [
+    "tools/floor-objects-audit.mjs",
+    "--floor=C23F2",
+    "--object=C23F2E262",
+    "--finger",
+  ],
   "floor-post": ["tools/floor-post-audit.mjs"],
   "floor-post-touch": ["tools/floor-post-audit.mjs", "--finger"],
   "visitor-post": ["tools/office-audit.mjs", "--visitor-post"],
