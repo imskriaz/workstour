@@ -413,6 +413,7 @@ test("a sample floor is free to everyone, and add-ons follow the park's rules", 
       [
         ["cart", 30, ["campus"]],
         ["ai", 100, []],
+        ["guide", 80, []],
       ],
     );
     assert.deepEqual(includedWith(access, "campus"), ["cart"]);

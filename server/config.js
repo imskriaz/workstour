@@ -101,6 +101,7 @@ export const SETTINGS = Object.freeze({
     // free: every visitor has it. The AI crew is open questions and voice, on
     // the park's own key.
     aiPrice: number("PARK_AI_PRICE", 100, 0, 100000000, false),
+    guidePrice: number("PARK_GUIDE_PRICE", 80, 0, 100000000, false),
     cartPrice: number("PARK_CART_PRICE", 0, 0, 100000000, false),
     atlasPrice: number("PARK_ATLAS_PRICE", 0, 0, 100000000, false),
     trucksPrice: number("PARK_TRUCKS_PRICE", 0, 0, 100000000, false),

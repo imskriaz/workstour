@@ -51,7 +51,7 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
 
   async function loadSupport() {
     try {
-      const { settings } = await api("support");
+      const { settings, communication } = await api("support");
       supportForm.supportEnabled.checked = Boolean(settings.supportEnabled);
       supportForm.feedbackEnabled.checked = Boolean(settings.feedbackEnabled);
       supportForm.libraryEnabled.checked = Boolean(settings.libraryEnabled);
@@ -61,6 +61,14 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       supportForm.whatsappMessage.value = settings.whatsappMessage || "";
       supportForm.brand.value = settings.brand || "";
       supportForm.tagline.value = settings.tagline || "";
+      supportForm.aiEndpoint.value = settings.aiEndpoint || "";
+      supportForm.aiModel.value = settings.aiModel || "";
+      supportForm.aiFallback.value = settings.aiFallback || "floor-notes";
+      const aiState = $("#ai-connection-state");
+      if (aiState)
+        aiState.textContent = communication?.ai
+          ? "AI provider connected. The API key remains server-only."
+          : "AI provider unavailable. Guide and crew use the configured fallback.";
       syncWaPreview();
     } catch (err) {
       fail(err);
@@ -82,6 +90,9 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
           whatsappMessage: supportForm.whatsappMessage.value,
           brand: supportForm.brand.value,
           tagline: supportForm.tagline.value,
+          aiEndpoint: supportForm.aiEndpoint.value,
+          aiModel: supportForm.aiModel.value,
+          aiFallback: supportForm.aiFallback.value,
         });
         supportForm.whatsappNumber.value = res.settings.whatsappNumber;
         syncWaPreview();

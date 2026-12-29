@@ -196,7 +196,7 @@ export function engine(
       },
       closed: () => releaseLens(),
     }),
-    radio = crewRadio(host, panel, settings.cards),
+    radio = crewRadio(host, panel, settings.cards, settings.visitorGuide),
     info = createParkInfo(panel, {
       get: settings.get,
       look: lookAtObject,

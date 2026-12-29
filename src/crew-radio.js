@@ -1,9 +1,10 @@
 import { cardFor } from "../core/identity.js";
 import { chatLine } from "./together-lines.js";
+import { offerCampusGuide } from "./crew-guide-actions.js";
 
 // A conversation with the crew, a tab of the information panel, with a
 // microphone and a voice beside it.
-export function crewRadio(host, panel, cards = undefined) {
+export function crewRadio(host, panel, cards = undefined, guide = undefined) {
   const form = document.createElement("form");
   form.id = "crew-radio";
   form.setAttribute("aria-label", "Conversation with the crew");
@@ -14,6 +15,10 @@ export function crewRadio(host, panel, cards = undefined) {
       <button type="button" class="radio-sound" aria-label="Sound: read replies aloud" aria-pressed="false">Sound off</button>
       <button type="button" class="radio-end" aria-label="End conversation">End</button>
     </header>
+    <div class="guide-actions" hidden>
+      <button type="button" data-guide-action="accept">Accept guide</button>
+      <button type="button" data-guide-action="decline">Continue alone</button>
+    </div>
     <div class="radio-history talk-history" role="log" aria-live="polite"></div>
     <p class="radio-status talk-typing" role="status"></p>
     <button type="button" class="radio-play" hidden>Play reply</button>
@@ -51,6 +56,7 @@ export function crewRadio(host, panel, cards = undefined) {
     lastReply = null,
     voiceRequest = null,
     playback = null;
+  const guideActions = find(".guide-actions");
   const entry = (who, value) => {
     log.append(
       chatLine(": " + value, { who, kind: who === "You" ? "me" : "" }),
@@ -216,6 +222,7 @@ export function crewRadio(host, panel, cards = undefined) {
     const c = actor.userData.contact;
     if (!c) return;
     active = actor;
+    offerCampusGuide(guide, c, guideActions, entry);
     actor.userData.talking = true;
     view.open();
     restoreFocus = host.querySelector("canvas");
@@ -239,6 +246,16 @@ export function crewRadio(host, panel, cards = undefined) {
     find(".radio-end").focus({ preventScroll: true });
     return panel.aside();
   }
+  guideActions.querySelector('[data-guide-action="accept"]').onclick = () => {
+    const result = guide?.accept();
+    if (result?.changed) entry("Guide", result.message);
+    guideActions.hidden = true;
+  };
+  guideActions.querySelector('[data-guide-action="decline"]').onclick = () => {
+    const result = guide?.decline();
+    if (result?.changed) entry("Guide", result.message);
+    guideActions.hidden = true;
+  };
   async function api(path, body, type) {
     const response = await fetch("/api/crew/" + path, {
       method: "POST",
@@ -276,6 +293,10 @@ export function crewRadio(host, panel, cards = undefined) {
             index: contact.index,
           },
           question: q,
+          guide: Boolean(contact.guide),
+          guideCampus: contact.campus,
+          currentFloor: contact.floor,
+          destination: contact.guideDestination,
         }),
         "application/json",
       );

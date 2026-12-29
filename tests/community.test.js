@@ -214,6 +214,44 @@ test("community feedback, library wiki, and admin support routes work end to end
       headers: { Cookie: cookie },
     }).then((r) => r.json());
     assert.equal(wikiList.entries.length, 3);
+
+    // Process library entries link campuses, floors, objects and accept posts
+    assert.ok(libIdx.totals.processes > 0);
+    assert.ok(libIdx.processes.length > 0);
+    const procId = libIdx.processes[0].id;
+    const procItem = await fetch(
+      `${base}/api/library/item/process/${procId}`,
+    ).then((r) => r.json());
+    assert.equal(procItem.type, "process");
+    assert.equal(procItem.id, procId);
+    assert.ok(procItem.item.fromFloor?.code);
+    assert.ok(procItem.item.toFloor?.code);
+    assert.ok(procItem.item.campuses.length > 0);
+    assert.ok(procItem.item.fromObjects.length > 0);
+    const linkedCampus = await fetch(
+      `${base}/api/library/item/campus/${procItem.item.campuses[0].slug}`,
+    ).then((r) => r.json());
+    assert.ok(linkedCampus.item.processes.length > 0);
+    const linkedFloor = await fetch(
+      `${base}/api/library/item/floor/${procItem.item.fromFloor.code}`,
+    ).then((r) => r.json());
+    assert.ok(linkedFloor.item.processes.length > 0);
+    const linkedObj = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(procItem.item.fromObjects[0].id)}`,
+    ).then((r) => r.json());
+    assert.ok(linkedObj.item.processes.length > 0);
+    const procPost = await fetch(
+      `${base}/api/library/item/process/${procId}/post`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: cookie },
+        body: JSON.stringify({
+          kind: "discussion",
+          body: "Confirmed handoff sequence.",
+        }),
+      },
+    );
+    assert.equal(procPost.status, 201);
   } finally {
     await stop();
   }

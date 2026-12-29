@@ -1,5 +1,7 @@
 // Cached Object Library index, access checks & changelog builder extracted
-// from server/community-routes.js so each module stays under 400 lines.
+// from server/community-routes.js. Process links live in library-processes.js.
+import { buildProcessIndex } from "./library-processes.js";
+
 export const SECTOR_CLUSTER = Object.freeze({
   slug: "textile-garment",
   code: "CL-01",
@@ -65,6 +67,7 @@ export function buildLibraryCache(snapshot) {
     clusterBySlug = new Map(),
     buildingByCode = new Map(),
     floorByCode = new Map(),
+    floorById = new Map(),
     objectById = new Map(),
     sameNameIndex = new Map();
 
@@ -106,6 +109,7 @@ export function buildLibraryCache(snapshot) {
       };
       building.floors.push(floorEntry);
       floorByCode.set(floor.code, floorEntry);
+      floorById.set(Number(floor.id), floorEntry);
 
       for (const obj of floor.objects) {
         objectById.set(obj.id, {
@@ -215,6 +219,7 @@ export function buildLibraryCache(snapshot) {
     };
   });
 
+  const procIdx = buildProcessIndex(floorById);
   const totals = {
     sectorClusters: 1,
     campuses: clusters.length,
@@ -224,6 +229,7 @@ export function buildLibraryCache(snapshot) {
     objects: objectById.size,
     checked: 0,
     accepted: 0,
+    processes: procIdx.processes.length,
   };
   for (const item of objectById.values()) {
     if (item.object.acceptance) totals.accepted++;
@@ -239,153 +245,11 @@ export function buildLibraryCache(snapshot) {
     clusterBySlug,
     buildingByCode,
     floorByCode,
+    floorById,
     objectById,
     sameNameIndex,
+    ...procIdx,
   };
 }
 
-const escapeRe = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-function matchChecks(checks, { codes = [], exact = [], limit = 20 }) {
-  if (!checks?.length) return [];
-  const codeRes = codes
-    .filter((c) => c && c.length >= 2)
-    .map((c) => new RegExp(`\\b${escapeRe(c)}\\b`, "i"));
-  const needles = exact
-    .filter((s) => s && s.length >= 4)
-    .map((s) => s.toLowerCase());
-  const out = [];
-  for (const c of checks) {
-    const hay = `${c.check ?? ""} ${c.result ?? ""} ${c.report ?? ""}`;
-    const hit =
-      (!codeRes.length && !needles.length) ||
-      codeRes.some((re) => re.test(hay)) ||
-      needles.some((n) => hay.toLowerCase().includes(n));
-    if (!hit) continue;
-    out.push({
-      kind: "check",
-      author: c.report || "Project log",
-      title: c.check,
-      body: c.result,
-      date: c.date || "",
-      status: "recorded",
-      diff: null,
-      note: "",
-    });
-    if (out.length >= limit) break;
-  }
-  return out;
-}
-
-export function changelogsFor(lib, type, meta, posts) {
-  const entries = posts.map((p) => ({
-    kind: p.kind,
-    author: p.author,
-    title: p.title || "",
-    body: p.body,
-    date: p.at,
-    status: p.status,
-    diff: p.proposedChanges ?? null,
-    note: p.moderatorNote || "",
-    mediaData: p.mediaData || null,
-    mediaCaption: p.mediaCaption || "",
-  }));
-  if (type === "object" && meta.object) {
-    const obj = meta.object;
-    if (obj.acceptance)
-      entries.push({
-        kind: "accepted",
-        author: "Registry",
-        title: "Acceptance passed",
-        body:
-          typeof obj.acceptance === "string"
-            ? obj.acceptance
-            : obj.acceptance.note || obj.acceptance.result || "Accepted.",
-        date: obj.acceptance.date || "",
-        status: "approved",
-        diff: null,
-        note: "",
-      });
-    if (obj.review?.software)
-      entries.push({
-        kind: "software",
-        author: "Registry",
-        title: "Software check",
-        body: obj.review.software,
-        date: obj.review.date || "",
-        status: "verified",
-        diff: null,
-        note: "",
-      });
-    entries.push(
-      {
-        kind: "registered",
-        author: "Registry",
-        title: "Registered entry",
-        body: `${obj.title} (${obj.category}) · ${obj.count} (${obj.basis}) · ${obj.section}`,
-        date: "",
-        status: "active",
-        diff: null,
-        note: meta.location || "",
-      },
-      ...matchChecks(lib.checks, {
-        codes: [obj.objectCode, meta.floorCode].filter(Boolean),
-        exact: [obj.id],
-        limit: 15,
-      }),
-    );
-  } else if (type === "floor") {
-    entries.push(
-      {
-        kind: "registered",
-        author: "Registry",
-        title: `${meta.code} floor register`,
-        body: `${meta.stats.total} object groups · ${meta.stats.software} software checked · ${meta.stats.accepted} accepted`,
-        date: "",
-        status: "active",
-        diff: null,
-        note: meta.setup || "",
-      },
-      ...matchChecks(lib.checks, { codes: [meta.code], limit: 20 }),
-    );
-  } else if (type === "building") {
-    entries.push(
-      {
-        kind: "registered",
-        author: "Registry",
-        title: `${meta.code} ${meta.name}`,
-        body: `${meta.floors.length} floors · ${meta.stats.total} object groups`,
-        date: "",
-        status: "active",
-        diff: null,
-        note: "",
-      },
-      ...matchChecks(lib.checks, {
-        codes: meta.floors.map((f) => f.code),
-        exact: [meta.name],
-        limit: 20,
-      }),
-    );
-  } else if (type === "campus") {
-    entries.push(
-      {
-        kind: "registered",
-        author: "Registry",
-        title: `${meta.code} ${meta.title}`,
-        body: `${meta.buildingCount} buildings · ${meta.floorCount} floors · ${meta.stats.total} object groups`,
-        date: "",
-        status: "active",
-        diff: null,
-        note: "",
-      },
-      ...matchChecks(lib.checks, {
-        codes: [meta.code],
-        exact: [meta.title],
-        limit: 25,
-      }),
-    );
-  } else {
-    entries.push(...matchChecks(lib.checks, { limit: 25 }));
-  }
-  return entries;
-}
+export { changelogsFor } from "./library-changelogs.js";

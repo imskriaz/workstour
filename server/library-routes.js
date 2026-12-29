@@ -76,6 +76,7 @@ export function mountLibraryRoutes(
         ],
         clusters: lib.clusters,
         commons: lib.commons,
+        processes: lib.processSummaries,
       },
     };
   });
@@ -120,6 +121,19 @@ export function mountLibraryRoutes(
             title: f.title,
             meta: `${f.clusterCode} ${f.clusterTitle} · ${f.buildingCode}`,
           });
+      for (const p of lib.processes)
+        if (
+          `${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
+            .toLowerCase()
+            .includes(q)
+        )
+          results.push({
+            type: "process",
+            id: p.id,
+            code: p.id,
+            title: p.title,
+            meta: `${p.fromFloor?.code ?? p.from} → ${p.toFloor?.code ?? p.to} · ${p.type}`,
+          });
     }
     for (const item of lib.objectById.values()) {
       const obj = item.object;
@@ -157,7 +171,16 @@ export function mountLibraryRoutes(
     async ({ req, params, session }) => {
       const type = params.type;
       const id = decodeURIComponent(params.id);
-      if (!["cluster", "campus", "building", "floor", "object"].includes(type))
+      if (
+        ![
+          "cluster",
+          "campus",
+          "building",
+          "floor",
+          "object",
+          "process",
+        ].includes(type)
+      )
         throw fail(404, "Unknown library entry type.");
       const lib = await getLibrary();
       const isAdmin = Boolean(admin?.of?.(req));
@@ -189,7 +212,16 @@ export function mountLibraryRoutes(
       await getLibrary();
       const type = params.type;
       const id = decodeURIComponent(params.id);
-      if (!["cluster", "campus", "building", "floor", "object"].includes(type))
+      if (
+        ![
+          "cluster",
+          "campus",
+          "building",
+          "floor",
+          "object",
+          "process",
+        ].includes(type)
+      )
         throw fail(404, "Unknown library entry type.");
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));

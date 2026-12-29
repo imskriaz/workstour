@@ -62,6 +62,7 @@ const actions = {
           ? startVisitorCheckin(s.username, {
               rest: () => park?.readInfo(),
               notices,
+              session: s,
             })
           : null;
       }
@@ -82,6 +83,7 @@ const actions = {
           avatar: ui.avatar(),
           cards,
           visitorJourney: checkinSession?.journey,
+          visitorGuide: checkinSession?.guide,
           floorRegister: checkinSession?.floorRegister,
           groundRun,
           doorTravel,

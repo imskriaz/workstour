@@ -5,37 +5,9 @@ import { FLOORS } from "../shared/campus.js";
 import { floorRoom, jobName } from "../shared/workspaces.js";
 import { floorRoutes } from "../shared/floor-flow.js";
 import { LINKS } from "../shared/process.js";
-const official = "https://api.openai.com/v1";
-const clean = (value) =>
-  String(value ?? "")
-    .trim()
-    .replace(/\/+$/, "");
+import { connection, request } from "./conversation-provider.js";
+export { communicationOptions } from "./conversation-provider.js";
 const fail = (status, message) => Object.assign(new Error(message), { status });
-// The AI service the crew use for open questions and voice. It is set on the
-// server, from its environment, and nowhere else: a visitor cannot choose a
-// provider, a model or a key.
-function config() {
-  return {
-    base: clean(process.env.PARK_AI_BASE_URL) || official,
-    model: process.env.PARK_AI_MODEL || "gpt-4o-mini",
-    audioModel: process.env.PARK_AI_TRANSCRIPTION_MODEL || "whisper-1",
-    speechModel: process.env.PARK_AI_SPEECH_MODEL || "",
-    voice: process.env.PARK_AI_VOICE || "alloy",
-  };
-}
-function connection() {
-  const key = process.env.PARK_AI_API_KEY || "";
-  return {
-    ...config(),
-    key,
-    enabled: Boolean(key || process.env.PARK_AI_NO_AUTH === "1"),
-  };
-}
-// What the browser is told: whether an AI service is connected. Never its
-// address, its models or its key.
-export function communicationOptions() {
-  return { ai: connection().enabled };
-}
 const candidate = (n, limit) => Number.isInteger(n) && n >= 0 && n < limit;
 function contact(grants, c) {
   if (!c || !candidate(c.floor, FLOORS.length + 1) || !candidate(c.index, 450))
@@ -157,37 +129,6 @@ function localAnswer(q, actor) {
   if (duty) return name + ". " + duty + ". " + f.explain;
   return "I’m the " + name.toLowerCase() + " at " + site + ". " + f.explain;
 }
-async function request(c, suffix, body, headers, signal) {
-  let response;
-  try {
-    response = await fetch(c.base + suffix, {
-      method: "POST",
-      redirect: "error",
-      headers: {
-        ...headers,
-        ...(c.key ? { Authorization: "Bearer " + c.key } : {}),
-      },
-      body,
-      signal,
-    });
-  } catch {
-    throw fail(502, "The configured provider could not be reached.");
-  }
-  if (!response.ok)
-    throw fail(
-      response.status === 429 ? 429 : 502,
-      response.status === 401 || response.status === 403
-        ? "The provider rejected the configured key."
-        : response.status === 429
-          ? "The provider is busy or its usage limit was reached."
-          : "The provider rejected the request. Check its model and endpoint.",
-    );
-  try {
-    return await response.json();
-  } catch {
-    throw fail(502, "The provider returned an unreadable response.");
-  }
-}
 // `ai` is false when the server runs without AI answers: every reply then
 // comes from the floor's own notes.
 export async function reply(
@@ -195,51 +136,58 @@ export async function reply(
   grants,
   payload,
   signal,
-  { ai = true } = {},
+  { ai = true, aiOptions = {}, guideContext = null } = {},
 ) {
   const actor = contact(grants, payload.contact),
     q = typeof payload.question === "string" ? payload.question.trim() : "";
   if (!q || q.length > 800)
     throw fail(400, "Enter a question up to 800 characters.");
-  const c = connection();
+  const c = connection(aiOptions);
   // A guard at a door the pass does not open gives his own short answer:
   // the floor's notes are for visitors it covers.
-  if (!ai || !c.enabled || !actor.covered)
+  if (
+    !ai ||
+    !c.enabled ||
+    aiOptions.aiFallback === "disabled" ||
+    !actor.covered
+  )
     return { text: localAnswer(q, actor), mode: "floor notes" };
   if (state.busy) throw fail(429, "Please finish the current exchange first.");
   state.busy = true;
   try {
     const { f, name, role, site, station, assignmentCode, id } = actor;
-    const context = f
-      ? {
-          floor: f.code,
-          division: f.division,
-          room: site,
-          station,
-          stationCode: assignmentCode,
-          received: f.input,
-          released: f.output,
-          process: f.explain,
-          duties: role?.does,
-          records: f.records,
-          routes:
-            f.programme === "jute-grading" || f.programme === "line"
-              ? [[f.input, f.explain, f.output]]
-              : floorRoutes(f).map((r) => [
-                  r.name,
-                  ...r.stages.map((stage) =>
-                    stage.map((n) => f.equipment[n - 1]),
-                  ),
-                ]),
-          connections: LINKS.filter(
-            (e) => e.from === f.id || e.to === f.id,
-          ).map((e) => [e.from, e.type, e.to]),
-        }
-      : {
-          site,
-          service:
-            "Walk the campus, use the atlas, or call a cart and choose a granted floor once aboard.",
-        };
+    const context = guideContext
+      ? { ...guideContext, guide: true, worker: name }
+      : f
+        ? {
+            floor: f.code,
+            division: f.division,
+            room: site,
+            station,
+            stationCode: assignmentCode,
+            received: f.input,
+            released: f.output,
+            process: f.explain,
+            duties: role?.does,
+            records: f.records,
+            routes:
+              f.programme === "jute-grading" || f.programme === "line"
+                ? [[f.input, f.explain, f.output]]
+                : floorRoutes(f).map((r) => [
+                    r.name,
+                    ...r.stages.map((stage) =>
+                      stage.map((n) => f.equipment[n - 1]),
+                    ),
+                  ]),
+            connections: LINKS.filter(
+              (e) => e.from === f.id || e.to === f.id,
+            ).map((e) => [e.from, e.type, e.to]),
+          }
+        : {
+            site,
+            service:
+              "Walk the campus, use the atlas, or call a cart and choose a granted floor once aboard.",
+          };
     const system =
       "You voice a simulated " +
       name +

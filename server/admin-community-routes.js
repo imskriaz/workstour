@@ -1,5 +1,6 @@
 // Admin-only routes for support settings, feedback inbox & wiki moderation.
 import { fail } from "./router.js";
+import { communicationOptions } from "./conversation.js";
 
 const FEEDBACK_STATES = new Set(["open", "reviewed", "resolved"]);
 const WIKI_STATUSES = new Set(["pending", "approved", "rejected"]);
@@ -10,7 +11,13 @@ export function mountAdminCommunityRoutes(
 ) {
   router.get(
     "/api/admin/support",
-    () => ({ json: { settings: platform.get(), serverFeatures: features } }),
+    () => ({
+      json: {
+        settings: platform.get(),
+        serverFeatures: features,
+        communication: communicationOptions(platform.get()),
+      },
+    }),
     { admin: true },
   );
   router.post(

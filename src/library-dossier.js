@@ -59,6 +59,21 @@ export function defaultArticle(type, item, code = "") {
       "## Structure & Materials Handling",
       "Document building envelope, utility risers, lifts, stairs, fire escapes, reference drawings and supplier specs.",
     ].join("\n");
+  if (type === "process")
+    return [
+      `# ${item.id} · ${item.title}`,
+      item.description ||
+        `${item.type} flow connecting floor ${item.from} to floor ${item.to}.`,
+      "",
+      "## Process Route",
+      `- Kind: ${item.type}`,
+      `- From floor: ${item.fromFloor ? `${item.fromFloor.code} · ${item.fromFloor.title}` : item.from}`,
+      `- To floor: ${item.toFloor ? `${item.toFloor.code} · ${item.toFloor.title}` : item.to}`,
+      `- Campuses: ${(item.campuses ?? []).map((c) => `${c.code} ${c.title}`).join(", ") || "Pending"}`,
+      "",
+      "## Materials, Controls & Verification",
+      "Document transferred material state, lot/tag records, handling equipment, quality checks and operating SOPs for this handoff.",
+    ].join("\n");
   if (type === "floor")
     return [
       `# ${item.code} · ${item.title}`,
@@ -140,57 +155,6 @@ export function buildDossier(type, item) {
     card.append(el("h3", "lib-mat-h2", title), ...bodyNodes);
     box.append(card);
   };
-
-  const rel = [];
-  if (type !== "cluster")
-    rel.push(
-      Object.assign(el("a", "lib-ref-link", "CL-01 · Textile & Garment"), {
-        href: "/library/cluster/textile-garment",
-      }),
-    );
-  if (item.clusterSlug && item.clusterSlug !== "commons" && type !== "campus")
-    rel.push(
-      Object.assign(
-        el("a", "lib-ref-link", `${item.clusterCode} · ${item.clusterTitle}`),
-        { href: `/library/campus/${item.clusterSlug}` },
-      ),
-    );
-  if (item.buildingCode && type !== "building")
-    rel.push(
-      Object.assign(
-        el("a", "lib-ref-link", `${item.buildingCode} · ${item.buildingName}`),
-        {
-          href: `/library/building/${encodeURIComponent(`${item.clusterSlug}--${item.buildingCode}`)}`,
-        },
-      ),
-    );
-  if (type === "object" && item.floorCode)
-    rel.push(
-      Object.assign(el("a", "lib-ref-link", `Floor ${item.floorCode}`), {
-        href: `/library/floor/${item.floorCode}`,
-      }),
-    );
-  if (type === "object")
-    for (const loc of (item.otherLocations ?? []).slice(0, 8))
-      rel.push(
-        Object.assign(
-          el(
-            "a",
-            "lib-ref-link",
-            `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
-          ),
-          { href: `/library/object/${encodeURIComponent(loc.id)}` },
-        ),
-      );
-  if (rel.length) {
-    const ul = el("ul", "lib-ref-list");
-    for (const a of rel) {
-      const li = el("li");
-      li.append(a);
-      ul.append(li);
-    }
-    addCard("Related links", [ul]);
-  }
 
   if (type !== "object") return box;
   const obj = item.object;

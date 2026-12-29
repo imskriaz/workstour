@@ -48,6 +48,7 @@ test("the default server, rendering and access settings match the park", () => {
     allPrice: 500,
     passMonths: 1,
     aiPrice: 100,
+    guidePrice: 80,
     cartPrice: 0,
     atlasPrice: 0,
     trucksPrice: 0,

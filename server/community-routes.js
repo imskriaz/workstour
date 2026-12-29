@@ -34,6 +34,9 @@ const PLATFORM_DEFAULTS = Object.freeze({
   brand: "Works Tour",
   tagline:
     "Interactive 3D industrial clusters, digital twin floors and live object library.",
+  aiEndpoint: process.env.PARK_AI_BASE_URL || "",
+  aiModel: process.env.PARK_AI_MODEL || "gpt-4o-mini",
+  aiFallback: "floor-notes",
 });
 const SETTING_KEYS = {
   supportEnabled: "UI_SUPPORT_ENABLED",
@@ -45,6 +48,9 @@ const SETTING_KEYS = {
   libraryEnabled: "UI_LIBRARY_ENABLED",
   brand: "UI_SITE_BRAND",
   tagline: "UI_TAGLINE",
+  aiEndpoint: "PARK_AI_BASE_URL",
+  aiModel: "PARK_AI_MODEL",
+  aiFallback: "PARK_AI_FALLBACK",
 };
 
 const cleanText = (v, max = 2000) =>
@@ -94,6 +100,13 @@ export function createPlatformSettings(keptSettings, features = {}) {
       readBool("libraryEnabled", PLATFORM_DEFAULTS.libraryEnabled),
     brand: readStr("brand", PLATFORM_DEFAULTS.brand, 48),
     tagline: readStr("tagline", PLATFORM_DEFAULTS.tagline, 200),
+    aiEndpoint: readStr("aiEndpoint", PLATFORM_DEFAULTS.aiEndpoint, 300),
+    aiModel: readStr("aiModel", PLATFORM_DEFAULTS.aiModel, 120),
+    aiFallback: ["floor-notes", "disabled"].includes(
+      readStr("aiFallback", PLATFORM_DEFAULTS.aiFallback, 30),
+    )
+      ? readStr("aiFallback", PLATFORM_DEFAULTS.aiFallback, 30)
+      : PLATFORM_DEFAULTS.aiFallback,
   });
   return {
     get: current,
@@ -113,6 +126,10 @@ export function createPlatformSettings(keptSettings, features = {}) {
       s("supportHours", 80, (v) => v.trim());
       s("brand", 48, (v) => v.trim() || PLATFORM_DEFAULTS.brand);
       s("tagline", 200, (v) => v.trim() || PLATFORM_DEFAULTS.tagline);
+      s("aiEndpoint", 300, (v) => v.trim());
+      s("aiModel", 120, (v) => v.trim() || PLATFORM_DEFAULTS.aiModel);
+      if (["floor-notes", "disabled"].includes(patch.aiFallback))
+        s("aiFallback", 30, (v) => v);
       if (put.length) await keptSettings.apply({ put, drop: [] });
       return current();
     },

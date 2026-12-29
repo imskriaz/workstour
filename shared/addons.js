@@ -32,6 +32,13 @@ export const ADDONS = Object.freeze([
     feature: "crew-ai",
     price: "aiPrice",
   }),
+  Object.freeze({
+    id: "guide",
+    title: "Campus Guide",
+    does: "Ask the liaison office for a named guide who explains the campus, answers questions and accompanies walking or cart trips.",
+    feature: "campus-guide",
+    price: "guidePrice",
+  }),
 ]);
 export const ADDON_IDS = Object.freeze(ADDONS.map((addon) => addon.id));
 

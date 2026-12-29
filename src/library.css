@@ -1586,3 +1586,106 @@ a.lib-rel-tag:hover {
     min-height: 360px;
   }
 }
+
+.lib-proc-flow {
+  align-items: stretch;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  margin: 12px 0;
+}
+.lib-proc-node {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  text-decoration: none;
+}
+.lib-proc-node:hover {
+  border-color: var(--amber);
+}
+.lib-proc-role {
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+.lib-proc-node span {
+  font-size: 0.78rem;
+}
+.lib-proc-arrow {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  max-width: 150px;
+  text-align: center;
+}
+.lib-proc-arrow strong {
+  color: var(--cyan);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.lib-proc-arrow small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.lib-proc-block {
+  margin-top: 14px;
+}
+.lib-proc-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+.lib-proc-more {
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.lib-proc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lib-proc-chip {
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 0.82rem;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  text-decoration: none;
+}
+.lib-proc-chip:hover {
+  border-color: var(--cyan);
+}
+.lib-proc-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-proc-chip small {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+@media (max-width: 720px) {
+  .lib-proc-flow {
+    grid-template-columns: 1fr;
+  }
+  .lib-proc-arrow {
+    max-width: none;
+  }
+}

@@ -38,8 +38,14 @@ function parseRoute(pathname) {
   if (parts[0] !== "library") return { type: "home", id: "" };
   const type = parts[1];
   const id = decodeURIComponent(parts.slice(2).join("/"));
-  return ["cluster", "campus", "building", "floor", "object"].includes(type) &&
-    id
+  return [
+    "cluster",
+    "campus",
+    "building",
+    "floor",
+    "object",
+    "process",
+  ].includes(type) && id
     ? { type, id }
     : { type: "home", id: "" };
 }
@@ -95,7 +101,9 @@ function renderEntity(payload) {
       ? item.object.title
       : type === "building"
         ? `${item.code} · ${item.name}`
-        : `${item.code} · ${item.title}`;
+        : type === "process"
+          ? `${item.id} · ${item.title}`
+          : `${item.code} · ${item.title}`;
   document.title = `${titleText} — Object Library`;
 
   const reload = () => loadRoute(location.pathname, false);
@@ -235,7 +243,9 @@ function renderEntity(payload) {
   const tagText =
     type === "object"
       ? shortCode(item.object, item.floorDescriptor, indexData)
-      : item.code;
+      : type === "process"
+        ? item.id
+        : item.code;
   top.append(
     el("span", "lib-code-tag", tagText),
     el("span", "lib-kicker", type.toUpperCase()),
@@ -296,6 +306,46 @@ function renderEntity(payload) {
           label: `↑ ${item.buildingCode} ${item.buildingName}`,
           href: `/library/building/${encodeURIComponent(`${item.clusterSlug}--${item.buildingCode}`)}`,
         },
+      ],
+    );
+  } else if (type === "process") {
+    renderInfobox(
+      infobox,
+      [
+        ["Process", item.id],
+        ["Kind", item.type],
+        ["From floor", item.fromFloor?.code ?? item.from],
+        ["To floor", item.toFloor?.code ?? item.to],
+        [
+          "Campuses",
+          (item.campuses ?? []).map((c) => c.code).join(", ") || "—",
+        ],
+      ],
+      [
+        ...(item.fromFloor?.code
+          ? [
+              {
+                label: `Origin ${item.fromFloor.code}`,
+                href: `/library/floor/${item.fromFloor.code}`,
+              },
+            ]
+          : []),
+        ...(item.toFloor?.code
+          ? [
+              {
+                label: `Destination ${item.toFloor.code}`,
+                href: `/library/floor/${item.toFloor.code}`,
+              },
+            ]
+          : []),
+        ...(item.campuses ?? []).map((c) => ({
+          label: `${c.code} · ${c.title}`,
+          href: `/library/campus/${c.slug}`,
+        })),
+        ...(item.relatedProcesses ?? []).slice(0, 6).map((p) => ({
+          label: `${p.id} · ${p.title}`,
+          href: `/library/process/${p.id}`,
+        })),
       ],
     );
   } else infobox.hidden = true;

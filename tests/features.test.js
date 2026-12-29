@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { features, resolveFeatures } from "../core/features.js";
 import { adaptRender, tierFor } from "../core/quality.js";
@@ -60,6 +60,7 @@ test("features are on by default and switch by name", () => {
     "room-readers": false,
     "visitor-checkin": false,
     "visitor-log": false,
+    "campus-guide": false,
     status: false,
     library: false,
     feedback: false,
@@ -89,6 +90,7 @@ test("features are on by default and switch by name", () => {
     "room-readers": true,
     "visitor-checkin": true,
     "visitor-log": true,
+    "campus-guide": false,
     status: true,
     library: true,
     feedback: true,
@@ -150,6 +152,7 @@ test("the server reads its switches from one setting and refuses a wrong name", 
     "room-readers": true,
     "visitor-checkin": true,
     "visitor-log": true,
+    "campus-guide": false,
     status: true,
     library: true,
     feedback: true,

@@ -4,13 +4,14 @@ import { WORLD } from "../core/world.js";
 import { siteOf } from "../shared/site.js";
 import { createFloorRegisterDialog } from "./floor-register-dialog.js";
 import { api } from "./park-api.js";
+import { createCampusGuide } from "../core/campus-guide.js";
 
 const HOST_REPLY_TIMEOUT_MS = 10000;
 
 // A trip can replace the scene without ending this visitor's check-in.
 export function startVisitorCheckin(
   visitor,
-  { site = siteOf(WORLD.arrival.slug), rest, notices },
+  { site = siteOf(WORLD.arrival.slug), rest, notices, session },
 ) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -21,6 +22,7 @@ export function startVisitorCheckin(
   );
   const register = createFloorEntryRegister({ floors, visitor, signal });
   let dialog,
+    activePass,
     off = [];
   function detach() {
     for (const stop of off) stop();
@@ -39,8 +41,18 @@ export function startVisitorCheckin(
       return decision;
     },
   });
+  const guide = createCampusGuide({
+    campus: site,
+    hasGuide: !session?.addons || session.addons.includes("guide"),
+    canVisit: (floorId) =>
+      !floorId || !session?.grants || session.grants.includes(Number(floorId)),
+    onChange: (event) => {
+      activePass?.update?.(journey.state(), { guideEvent: event });
+    },
+  });
   return {
     journey,
+    guide,
     floorRegister: {
       has: register.has,
       rows: register.rows,
@@ -55,6 +67,7 @@ export function startVisitorCheckin(
     attach(park, pass) {
       if (signal.aborted) return;
       detach();
+      activePass = pass;
       pass.update(journey.state());
       off = [
         park.on("door:crossed", register.crossed),
@@ -70,6 +83,7 @@ export function startVisitorCheckin(
     detach,
     end() {
       detach();
+      activePass = undefined;
       dialog?.dispose();
       dialog = undefined;
       controller.abort();

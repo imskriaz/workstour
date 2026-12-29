@@ -90,10 +90,16 @@ export function routes(auth, config = DEFAULTS, park = {}) {
   // the AI crew needs is set up.
   const sale = () => ({
       features: config.features,
-      ready: { ai: communicationOptions().ai },
+      ready: {
+        ai: communicationOptions().ai,
+        guide: communicationOptions().ai,
+      },
     }),
     // A session that says nothing about add-ons has them all.
-    hasAi = (session) => !session.addons || session.addons.includes("ai"),
+    hasAi = (session) =>
+      !session.addons ||
+      session.addons.includes("ai") ||
+      session.addons.includes("guide"),
     needsAi = (session) => {
       if (!hasAi(session))
         throw fail(
@@ -106,6 +112,8 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     signedOut: "Sign in again.",
     jsonRequired: "JSON required.",
   };
+  const hasGuide = (session) =>
+    !session.addons || session.addons.includes("guide");
 
   router.get("/api/config", () => ({
     json: {
@@ -331,15 +339,37 @@ export function routes(auth, config = DEFAULTS, park = {}) {
   );
   router.post(
     "/api/crew/talk",
-    async ({ token, session, body, signal }) => ({
-      json: await reply(
-        auth.privateState(token),
-        session.grants,
-        body,
-        signal,
-        { ai: config.features["crew-ai"] && hasAi(session) },
-      ),
-    }),
+    async ({ token, session, body, signal }) => {
+      const guide = body?.guide === true;
+      if (guide && !hasGuide(session))
+        throw fail(
+          403,
+          "The Campus Guide add-on is required. Buy it from the first page.",
+        );
+      if (guide && config.features["campus-guide"] !== true)
+        throw fail(403, "Campus guides are switched off by the park.");
+      return {
+        json: await reply(
+          auth.privateState(token),
+          session.grants,
+          body,
+          signal,
+          {
+            ai: config.features["crew-ai"] && hasAi(session),
+            aiOptions: platform.get(),
+            guideContext: guide
+              ? {
+                  campus: body.guideCampus || "current campus",
+                  currentFloor: body.currentFloor || "grounds",
+                  destination: body.destination || "not chosen",
+                  safety:
+                    "Keep the visitor on marked routes and obey floor access.",
+                }
+              : null,
+          },
+        ),
+      };
+    },
     { ...crew, feature: "crew-talk" },
   );
   return router;

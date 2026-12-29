@@ -19,7 +19,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   document.title = "Object Library — Works Tour";
   renderCrumbs([{ label: "Library", href: "/library" }]);
   infobox.hidden = true;
-  const { totals, clusters, commons } = indexData;
+  const { totals, clusters, commons, processes = [] } = indexData;
 
   const hero = el("section", "lib-hero");
   const top = el("div", "lib-hero-top");
@@ -41,6 +41,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     [totals.buildings, "Buildings"],
     [totals.floors, "Floors"],
     [totals.objects.toLocaleString("en"), "Object groups"],
+    [totals.processes ?? processes.length, "Processes"],
     [totals.checked + totals.accepted, "Reviewed"],
   ]) {
     const box = el("div", "lib-stat");
@@ -127,5 +128,27 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       cg.append(card);
     }
     main.append(el("h2", "lib-section-title", "Global Commons Standards"), cg);
+  }
+  if (processes.length) {
+    const pg = el("div", "lib-grid");
+    for (const process of processes.slice(0, 24)) {
+      const card = el("a", "lib-card");
+      card.href = `/library/process/${process.id}`;
+      const head = el("div", "lib-card-head");
+      head.append(el("span", "lib-code-tag", process.id));
+      card.append(
+        head,
+        el("h3", "", process.title),
+        el(
+          "p",
+          "",
+          `${process.fromCode ?? process.from} → ${process.toCode ?? process.to} · ${process.type}`,
+        ),
+      );
+      pg.append(card);
+    }
+    const heading = el("h2", "lib-section-title", "Process flows");
+    heading.id = "processes";
+    main.append(heading, pg);
   }
 }

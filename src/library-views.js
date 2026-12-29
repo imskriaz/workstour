@@ -1,8 +1,8 @@
 // Two-column Overview renderers & related tags row for Cluster, Campus,
 // Building, Floor and Object pages, extracted from src/library.js.
-import { installations } from "./status-installations.js";
-import { mountObjectViewer } from "./status-viewer.js";
 import { el, pctBar } from "./library-home.js";
+import { drawProcessOverview } from "./library-process-view.js";
+import { drawObjectOverview } from "./library-object-view.js";
 
 function sideSummary(heading, rows, link) {
   const card = el("aside", "lib-side-card");
@@ -64,10 +64,50 @@ export function buildRelatedTags(type, item) {
         `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
         `/library/object/${encodeURIComponent(loc.id)}`,
       );
+  if (type === "process") {
+    for (const c of item.campuses ?? [])
+      push("Campus", `${c.code} · ${c.title}`, `/library/campus/${c.slug}`);
+    if (item.fromFloor?.code)
+      push(
+        "From",
+        item.fromFloor.code,
+        `/library/floor/${item.fromFloor.code}`,
+      );
+    if (item.toFloor?.code)
+      push("To", item.toFloor.code, `/library/floor/${item.toFloor.code}`);
+    for (const p of (item.relatedProcesses ?? []).slice(0, 4))
+      push("Process", `${p.id} · ${p.title}`, `/library/process/${p.id}`);
+  }
+  if (["campus", "floor", "object"].includes(type))
+    for (const p of (item.processes ?? []).slice(0, 4))
+      push("Process", `${p.id} · ${p.title}`, `/library/process/${p.id}`);
   if (type === "floor")
     for (const sec of (item.sections ?? []).slice(0, 5))
       tags.push({ kind: "Section", label: sec, href: "" });
   return tags;
+}
+
+function processStrip(heading, processes, total = processes.length) {
+  const sec = el("section", "lib-proc-block");
+  const head = el("div", "lib-proc-head");
+  head.append(el("h2", "lib-section-title", heading));
+  if (total > processes.length)
+    head.append(el("span", "lib-muted", `${processes.length} of ${total}`));
+  sec.append(head);
+  const grid = el("div", "lib-proc-chips");
+  for (const p of processes) {
+    const chip = el("a", "lib-proc-chip");
+    chip.href = `/library/process/${p.id}`;
+    const dir = p.direction === "in" ? "← " : p.direction === "out" ? "→ " : "";
+    chip.append(
+      el("span", "lib-code-tag", p.id),
+      el("span", "lib-proc-chip-name", `${dir}${p.title}`),
+      el("small", "lib-muted", `${p.fromCode}→${p.toCode}`),
+    );
+    grid.append(chip);
+  }
+  sec.append(grid);
+  return sec;
 }
 
 export function drawOverview({
@@ -175,6 +215,14 @@ export function drawOverview({
       grid.append(card);
     }
     infoCol.append(stats, el("h2", "lib-section-title", "Buildings"), grid);
+    if (item.processes?.length)
+      infoCol.append(
+        processStrip(
+          "Linked processes",
+          item.processes,
+          item.processCount ?? item.processes.length,
+        ),
+      );
     const snap = sideSummary(
       "Campus overview",
       [
@@ -183,6 +231,7 @@ export function drawOverview({
         ["Buildings", item.buildingCount],
         ["Floors", item.floorCount],
         ["Objects", item.stats.total],
+        ["Processes", item.processCount ?? item.processes?.length ?? 0],
         ["Reviewed", item.stats.software + item.stats.accepted],
       ],
       { label: "↑ Cluster CL-01", href: "/library/cluster/textile-garment" },
@@ -273,6 +322,14 @@ export function drawOverview({
     const wrap = el("div", "lib-table-scroll");
     wrap.append(table);
     infoCol.append(el("h2", "lib-section-title", "Floor register"), wrap);
+    if (item.processes?.length)
+      infoCol.append(
+        processStrip(
+          "Linked processes",
+          item.processes.slice(0, 20),
+          item.processes.length,
+        ),
+      );
     viewCol.append(
       sideSummary(
         "Floor summary",
@@ -281,6 +338,7 @@ export function drawOverview({
           ["Setup", item.setup],
           ["Sections", item.sections.length],
           ["Objects", item.stats.total],
+          ["Processes", item.processes?.length ?? 0],
           [
             "3D Access",
             access.canView3d
@@ -302,84 +360,17 @@ export function drawOverview({
     return split;
   }
 
-  // Object Overview: merged About, Actions, Notes & Locations left; 3D right.
-  const obj = item.object;
-  const hasAbout = inlinePages.some((p) => p.title === "About");
-  if (!hasAbout)
-    infoCol.append(
-      el(
-        "p",
-        "lib-summary-copy",
-        obj.detail ||
-          `${obj.title} (${obj.category}) registered in ${obj.section}.`,
-      ),
-    );
-  if (inlinePages.length) {
-    const stack = el("div", "lib-ov-folds");
-    for (const page of inlinePages) {
-      const det = el("details", "lib-ov-fold");
-      if (page.title === "About" || (!hasAbout && page.title === "Actions"))
-        det.open = true;
-      det.append(el("summary", "lib-ov-fold-head", page.title));
-      const body = el("div", "info-body lib-ov-fold-body");
-      const nodes = page.draw();
-      pageStops.push(...nodes.map((n) => n.stop).filter(Boolean));
-      body.append(...nodes);
-      det.append(body);
-      stack.append(det);
-    }
-    infoCol.append(stack);
-  }
-  if (access.canView3d) {
-    const stage = el("div", "lib-viewer-box");
-    viewCol.append(stage);
-    const models = item.floorDescriptor
-      ? installations(item.object, item.floorDescriptor)
-      : [];
-    onSetViewer(
-      mountObjectViewer(
-        stage,
-        {
-          object: item.object,
-          status: item.status.status,
-          lane: item.status.lane,
-          models,
-          floorId: item.floorId ?? null,
-        },
-        { enforceAccess: false },
-      ),
-    );
-  } else {
-    const gate = el("div", "lib-gate-card is-compact is-side");
-    const copy = el("div", "lib-gate-copy");
-    if (access.accessReason === "login-required") {
-      copy.append(
-        el("h3", "", "3D locked · Log in required"),
-        el(
-          "p",
-          "",
-          "Log in for live 3D controls and inspection" +
-            (access.isFreeFloor ? " (free on this floor)." : "."),
-        ),
-      );
-      const a = el("a", "lib-btn", "Log in / Sign up");
-      a.href = "/#signin";
-      gate.append(copy, a);
-    } else {
-      copy.append(
-        el("h3", "", "3D locked · Floor pass required"),
-        el(
-          "p",
-          "",
-          `Activate a pass including ${item.floorCode || "this floor"}.`,
-        ),
-      );
-      const a = el("a", "lib-btn", "Get access pass");
-      a.href = "/#passes";
-      gate.append(copy, a);
-    }
-    viewCol.append(gate);
-  }
-  split.append(infoCol, viewCol);
-  return split;
+  if (type === "process")
+    return drawProcessOverview(item, sideSummary, split, infoCol, viewCol);
+
+  return drawObjectOverview({
+    item,
+    access,
+    inlinePages,
+    pageStops,
+    onSetViewer,
+    split,
+    infoCol,
+    viewCol,
+  });
 }

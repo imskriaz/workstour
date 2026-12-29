@@ -1,5 +1,5 @@
 // Builds /api/library/item/:type/:id payloads for cluster, campus, building,
-// floor and object pages. Kept separate so library-routes.js stays compact.
+// floor, process and object pages.
 import { fail } from "./router.js";
 import {
   SECTOR_CLUSTER,
@@ -8,6 +8,7 @@ import {
   objectStatusOf,
   summarizeObjects,
 } from "./library-cache.js";
+import { briefFloorObjects } from "./library-processes.js";
 
 export function buildLibraryItemPayload({
   type,
@@ -41,6 +42,7 @@ export function buildLibraryItemPayload({
         buildingCount: lib.totals.buildings,
         floorCount: lib.totals.floors,
         objectCount: lib.totals.objects,
+        processCount: lib.totals.processes,
       },
       posts,
       changelogs: changelogsFor(lib, "cluster", SECTOR_CLUSTER, posts),
@@ -50,18 +52,20 @@ export function buildLibraryItemPayload({
   if (type === "campus" || type === "cluster") {
     const c = lib.clusterBySlug.get(id);
     if (!c) throw fail(404, "Campus not found.");
+    const campusProcs = lib.processesByCampusSlug.get(c.slug) ?? [];
     return {
       type: "campus",
       id,
       breadcrumbs: [
         libCrumb,
         sectorCrumb,
-        {
-          label: `${c.code} · ${c.title}`,
-          href: `/library/campus/${c.slug}`,
-        },
+        { label: `${c.code} · ${c.title}`, href: `/library/campus/${c.slug}` },
       ],
-      item: c,
+      item: {
+        ...c,
+        processCount: campusProcs.length,
+        processes: campusProcs.slice(0, 24),
+      },
       posts,
       changelogs: changelogsFor(lib, "campus", c, posts),
       access: baseAccess,
@@ -115,6 +119,7 @@ export function buildLibraryItemPayload({
     const f = lib.floorByCode.get(id);
     if (!f) throw fail(404, "Floor not found.");
     const access = floorAccess(f.id, session, freeFloors, isAdmin);
+    const processes = lib.processesByFloorId.get(Number(f.id)) ?? [];
     return {
       type,
       id,
@@ -129,10 +134,7 @@ export function buildLibraryItemPayload({
           label: `${f.buildingCode} · ${f.buildingName}`,
           href: `/library/building/${encodeURIComponent(`${f.clusterSlug}--${f.buildingCode}`)}`,
         },
-        {
-          label: `${f.code} · ${f.title}`,
-          href: `/library/floor/${f.code}`,
-        },
+        { label: `${f.code} · ${f.title}`, href: `/library/floor/${f.code}` },
       ],
       item: {
         id: f.id,
@@ -146,6 +148,7 @@ export function buildLibraryItemPayload({
         buildingName: f.buildingName,
         sections: f.sections,
         stats: f.stats,
+        processes,
         objects: f.objects.map((o) => ({
           id: o.id,
           objectCode: o.objectCode || null,
@@ -163,12 +166,57 @@ export function buildLibraryItemPayload({
       access: { ...access, ...baseAccess },
     };
   }
+  if (type === "process") {
+    const process = lib.processById.get(id);
+    if (!process) throw fail(404, "Process not found.");
+    const fromFull =
+      lib.floorById.get(Number(process.from)) ??
+      lib.floorByCode.get(process.fromFloor?.code);
+    const toFull =
+      lib.floorById.get(Number(process.to)) ??
+      lib.floorByCode.get(process.toFloor?.code);
+    const parkObjects = (lib.commons ?? []).flatMap((common) => common.objects);
+    const fromObjects = fromFull ?? { objects: parkObjects };
+    const toObjects = toFull ?? { objects: parkObjects };
+    const relatedMap = new Map();
+    for (const fid of [process.from, process.to])
+      for (const p of lib.processesByFloorId.get(Number(fid)) ?? [])
+        if (p.id !== process.id && !relatedMap.has(p.id))
+          relatedMap.set(p.id, p);
+    return {
+      type,
+      id,
+      breadcrumbs: [
+        libCrumb,
+        sectorCrumb,
+        { label: "Processes", href: "/library#processes" },
+        {
+          label: `${process.id} · ${process.title}`,
+          href: `/library/process/${process.id}`,
+        },
+      ],
+      item: {
+        ...process,
+        fromObjects: briefFloorObjects(fromObjects, objectStatusOf, 18),
+        toObjects: briefFloorObjects(toObjects, objectStatusOf, 18),
+        fromObjectTotal: fromFull?.objects?.length ?? 0,
+        toObjectTotal: toFull?.objects?.length ?? 0,
+        relatedProcesses: [...relatedMap.values()].slice(0, 14),
+      },
+      posts,
+      changelogs: changelogsFor(lib, "process", process, posts),
+      access: baseAccess,
+    };
+  }
   const e = lib.objectById.get(id);
   if (!e) throw fail(404, "Object not found.");
   const access = floorAccess(e.floorId, session, freeFloors, isAdmin);
   const otherLocations = (
     lib.sameNameIndex.get(`${e.object.category}::${e.object.title}`) ?? []
   ).filter((l) => l.id !== id);
+  const processes = e.floorId
+    ? (lib.processesByFloorId.get(Number(e.floorId)) ?? []).slice(0, 12)
+    : [];
   const crumbs = [libCrumb];
   if (e.clusterSlug !== "commons") {
     crumbs.push(sectorCrumb, {
@@ -207,6 +255,7 @@ export function buildLibraryItemPayload({
       floorTitle: e.floorTitle,
       location: e.location,
       otherLocations,
+      processes,
       floorDescriptor:
         access.canView3d && e.floor
           ? {

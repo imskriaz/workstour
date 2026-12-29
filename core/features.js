@@ -140,6 +140,12 @@ features.define("visitor-log", {
   default: true,
   cost: "A few short entries a minute for each visitor, kept in the database",
 });
+features.define("campus-guide", {
+  title: "Campus liaison guide",
+  default: true,
+  needs: ["crew-ai"],
+  cost: "One named liaison guide per campus, destination requests and AI answers through the configured crew service",
+});
 
 features.define("status", {
   title: "Public project status",

@@ -464,6 +464,36 @@
                 <input name="tagline" maxlength="200" />
               </label>
             </fieldset>
+            <fieldset class="panel">
+              <legend>AI crew and campus guide</legend>
+              <p class="hint">
+                The secret API key stays in the server environment. These fields
+                control the endpoint, model and safe fallback used by crew and
+                guide conversations.
+              </p>
+              <p class="hint" id="ai-connection-state" role="status">
+                Checking AI connectionâ€¦
+              </p>
+              <div class="grid">
+                <label
+                  >AI endpoint
+                  <input
+                    name="aiEndpoint"
+                    type="url"
+                    placeholder="https://api.openai.com/v1"
+                /></label>
+                <label
+                  >AI model <input name="aiModel" placeholder="gpt-4o-mini"
+                /></label>
+                <label
+                  >Fallback when AI is unavailable
+                  <select name="aiFallback">
+                    <option value="floor-notes">Use floor notes</option>
+                    <option value="disabled">Disable AI reply</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
             <div class="savebar">
               <span class="hint"
                 >Changes take effect immediately across /, /library and the 3D

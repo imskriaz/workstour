@@ -104,7 +104,10 @@ export function createServer({
               access: payments.settings.access(),
               features: config.features,
               plans: payments.plans(account.username),
-              ready: { ai: communicationOptions().ai },
+              ready: {
+                ai: communicationOptions().ai,
+                guide: communicationOptions().ai,
+              },
             }),
           freeFloors: () => freeFloorsOf(payments.settings.access()),
           signupFreeHours: () =>
