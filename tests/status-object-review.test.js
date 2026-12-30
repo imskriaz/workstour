@@ -84,6 +84,7 @@ const reviewIds = [
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+  "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
 ];
 
 function reviewedObjects({ inventory }) {
@@ -160,7 +161,11 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
   assert.notEqual(missingAnchor.revision, baseline.revision);
   assert.deepEqual(
     reviewedObjects(missingAnchor).map(({ id }) => id),
-    reviewIds.filter((id) => !id.endsWith("two-way-radio-handset")),
+    reviewIds.filter(
+      (id) =>
+        !id.endsWith("two-way-radio-handset") &&
+        !id.endsWith("guard-desk-and-stool-at-the-floor-entrance"),
+    ),
   );
   await Promise.all(
     [visitorEvidence, roomEvidence].map((path) => rm(join(root, path))),

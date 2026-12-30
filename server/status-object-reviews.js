@@ -9,6 +9,19 @@ const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
   [
+    "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+    {
+      title: "Guard desk and stool at the floor entrance",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security desk and stool software review",
+      software:
+        "The floor-post geometry and scene tests build the C23F3 guard desk and stool at their registered floor coordinates, keep the post pieces clear of the door solids and select each piece to its own C23F3 installation subject.",
+      comparison:
+        "Measure the installed desk and stool, seat height, writing reach, guard clearance and placement at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
     "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
     {
       title: "Sliding room door with staff card reader",

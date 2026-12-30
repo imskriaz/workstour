@@ -28,6 +28,7 @@ const FLOORS = [
   ["spinning", 0],
   ["visitor-centre", 1],
   ["visitor-centre", 2],
+  ["visitor-centre", 3],
 ];
 
 await audit(

@@ -26,6 +26,12 @@ The C23F3 block store has its own registered `Sliding room door with staff card 
 
 This is software evidence only. The door pair, opening, header, reader height, travel, hold timing, escape route, shelf clearance, stock issue and supervised access procedure still need a measured local schedule or site observation before factory acceptance.
 
+## 30 December 2026 - C23F3 floor-security desk and stool software review
+
+The C23F3 floor-security register group `Guard desk and stool at the floor entrance` now has its own review entry. `tests/floor-post.test.js` and `tests/floor-post-scene.test.js` build the C23F3 post, check the desk and stool against the floor solids, and select each installed post piece to its own C23F3 subject. The browser floor-post audit has been extended to include C23F3 for the next direct desktop and touch run.
+
+The software review does not measure the installed desk, stool, seat height, writing reach, guard clearance or placement. Record those against a Bangladesh teaching-block schedule or site observation before factory acceptance.
+
 ## 29 December 2026 - Inventory viewer
 
 The consolidated source displayed text in the viewer. The replacement uses the selected floor, section, category, name and quantity. Paired furniture and torch sets must stay together. A different count, ambiguous group or unplaced role must not borrow a model from another floor. The initial inventory scan matched 6,024 floor groups to scene data out of 13,108. This does not certify rendered quality. The viewer reuses the park geometry and mechanical inspection state. Test moving parts, X-ray, stopped separation, zoom, reassembly and the return to the object dialog. Keep the existing model sources and design values in effect. The preview omits repeated object descriptions and keeps one top-right search field beside the filter button.
