@@ -28,8 +28,8 @@ const IGC_LINE = {
   url: "https://www.theigc.org/sites/default/files/2016/04/Macchiavello-et-al-2016-Working-paper-1.pdf#page=4",
 };
 const GSM_SOURCE = {
-  title: "PSSCIVE, Fabric GSM and textile testing",
-  url: "https://psscive.ac.in/storage/uploads/textbooks/pdf/english/finisher-and-packer-english-class-%2012.pdf#page=6",
+  title: "Bangladesh University of Textiles, apparel engineering curriculum",
+  url: "https://www.butex.edu.bd/department-of-apparel-engineering/",
 };
 const SHRINK_SOURCE = {
   title: "IS 1299, dimensional change on washing",
