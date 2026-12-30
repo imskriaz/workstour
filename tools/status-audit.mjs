@@ -8,12 +8,18 @@ await audit("status", async ({ page, mark }) => {
   assert.equal(snapshot.sourceState, "current", snapshot.errors?.join("\n"));
   assert.ok(snapshot.tasks.length > 0, "Status has current tasks");
   assert.ok(snapshot.checks.length > 0, "Status has current checks");
-  for (const tab of ["overview", "tasks", "campuses", "lessons"]) {
+  for (const tab of [
+    "overview",
+    "tasks",
+    "campuses",
+    "processes",
+    "teaching",
+  ]) {
     await page.locator("#tab-" + tab).click();
     await page.locator("#view-" + tab).waitFor();
   }
   assert.ok(
     (await page.locator("#latest-progress-title").innerText()).length > 0,
   );
-  mark(`Status source ${snapshot.revision} and four tabs passed`);
+  mark(`Status source ${snapshot.revision} and five tabs passed`);
 });

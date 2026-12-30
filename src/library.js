@@ -20,12 +20,6 @@ import { renderMaterialsTab } from "./library-materials.js";
 import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindAuthLinks } from "./auth-modal.js";
-import {
-  renderProcessAcademy,
-  renderProcessFormula,
-  renderProcessLinks,
-  renderLessonPage,
-} from "./library-academy.js";
 
 const $ = (s) => document.querySelector(s);
 let indexData = null,
@@ -56,6 +50,8 @@ function parseRoute(pathname) {
     "object",
     "process",
     "lesson",
+    "curriculum",
+    "formula",
   ].includes(type) && id
     ? { type, id }
     : { type: "home", id: "" };
@@ -176,15 +172,23 @@ function renderEntity(payload) {
           ? `${item.shortId ?? item.id} · ${item.title}`
           : type === "lesson"
             ? `${item.code ?? item.id} · ${item.title}`
-            : `${item.code} · ${item.title}`;
+            : type === "curriculum"
+              ? `${item.code ?? `M${item.id}`} · ${item.title}`
+              : type === "formula"
+                ? `${item.code ?? item.id} · ${item.name}`
+                : `${item.code} · ${item.title}`;
   const seoDesc =
     type === "object"
       ? `${item.object.title} (${item.object.category}) in ${item.location} — interactive 3D inspection, technical specs and discussion on Works Tour Library.`
       : type === "process"
-        ? `${item.title} (${item.type} flow): ${item.fromFloor?.code ?? item.from} to ${item.toFloor?.code ?? item.to} with process hierarchy tree on Works Tour Library.`
+        ? `${item.title} (${item.type} flow): ${item.fromFloor?.code ?? item.from} to ${item.toFloor?.code ?? item.to} with merged academic guide and hierarchy tree.`
         : type === "lesson"
-          ? `${item.title} lesson with steps, checks, sources and linked registered floors on Works Tour Library.`
-          : `${titleText} (${type}) in the Works Tour public industrial cluster Library with interactive 3D view.`;
+          ? `${item.title} lesson with steps, checks, formulas, sources and linked registered floors.`
+          : type === "curriculum"
+            ? `${item.title} LMS curriculum module (${item.roleTrack}) with ${item.chapterCount ?? 0} source chapters, lessons and formulas.`
+            : type === "formula"
+              ? `${item.name}: ${item.expression} (${item.units}) — linked textile modules, lessons and processes.`
+              : `${titleText} (${type}) in the Works Tour public industrial cluster Library with interactive 3D view.`;
   syncPageSeo(titleText, seoDesc, location.pathname, breadcrumbs);
 
   const reload = () => loadRoute(location.pathname, false);
@@ -228,15 +232,7 @@ function renderEntity(payload) {
 
   const tabs = [
     ["overview", "Overview"],
-    ...(type === "process"
-      ? [
-          ["academic", "Academic"],
-          ["formula", "Formula"],
-          ["links", "Objects & links"],
-        ]
-      : []),
-    ...(type === "lesson" ? [["content", "Content"]] : []),
-    ...(type === "lesson" ? [] : [["content", "Content"]]),
+    ["content", "Content"],
     ...extraPages.map((p, i) => [`info-${i}`, p.title]),
     ["history", `History (${changelogs.length || posts.length})`],
   ];
@@ -295,8 +291,6 @@ function renderEntity(payload) {
       wrap.append(...content);
       return bodyHost.append(wrap);
     }
-    if (type === "lesson" && tab === "content")
-      return bodyHost.append(renderLessonPage(item, "content"));
     if (tab === "content")
       return bodyHost.append(
         renderMaterialsTab({
@@ -309,14 +303,6 @@ function renderEntity(payload) {
           onPosted: reload,
         }),
       );
-    if (type === "process" && tab === "academic")
-      return bodyHost.append(renderProcessAcademy(item));
-    if (type === "process" && tab === "formula")
-      return bodyHost.append(renderProcessFormula(item));
-    if (type === "process" && tab === "links")
-      return bodyHost.append(renderProcessLinks(item));
-    if (type === "lesson" && tab === "overview")
-      return bodyHost.append(renderLessonPage(item, tab));
     if (tab !== "overview")
       return bodyHost.append(
         renderCommunityTab({
@@ -352,11 +338,13 @@ function renderEntity(payload) {
         ? (item.shortId ?? item.id)
         : type === "lesson"
           ? (item.code ?? item.id)
-          : item.code;
-  top.append(
-    el("span", "lib-code-tag", tagText),
-    el("span", "lib-kicker", type.toUpperCase()),
-  );
+          : type === "curriculum"
+            ? (item.code ?? `M${item.id}`)
+            : type === "formula"
+              ? (item.code ?? item.id)
+              : item.code;
+  const codeTag = el("span", `lib-code-tag is-${type}`, tagText);
+  top.append(codeTag, el("span", "lib-kicker", type.toUpperCase()));
   if (type === "object") {
     const st = el("span", "lib-status-tag", item.status.status);
     st.dataset.lane = item.status.lane;
@@ -482,6 +470,50 @@ function renderEntity(payload) {
         })),
       ],
     );
+  } else if (type === "curriculum") {
+    renderInfobox(
+      infobox,
+      [
+        ["Module", item.code ?? `M${item.id}`],
+        ["Track", item.roleTrack],
+        ["Chapters", item.chapterCount ?? 0],
+        ["Lessons", item.lessons?.length ?? 0],
+        ["Formulas", item.formulas?.length ?? 0],
+        ["Processes", item.processes?.length ?? 0],
+      ],
+      [
+        ...(item.lessons ?? []).slice(0, 10).map((l) => ({
+          label: `${l.code} · ${l.title}`,
+          href: `/library/lesson/${encodeURIComponent(l.id)}`,
+        })),
+        ...(item.formulas ?? []).slice(0, 6).map((f) => ({
+          label: `${f.code} · ${f.name}`,
+          href: `/library/formula/${encodeURIComponent(f.id)}`,
+        })),
+      ],
+    );
+  } else if (type === "formula") {
+    renderInfobox(
+      infobox,
+      [
+        ["Formula", item.code],
+        ["Expression", item.expression],
+        ["Units", item.units || "—"],
+        ["Modules", item.modules?.length ?? 0],
+        ["Lessons", item.lessons?.length ?? 0],
+        ["Processes", item.processes?.length ?? 0],
+      ],
+      [
+        ...(item.modules ?? []).map((m) => ({
+          label: `${m.code} · ${m.title}`,
+          href: `/library/curriculum/${encodeURIComponent(m.id)}`,
+        })),
+        ...(item.lessons ?? []).map((l) => ({
+          label: `${l.code} · ${l.title}`,
+          href: `/library/lesson/${encodeURIComponent(l.id)}`,
+        })),
+      ],
+    );
   } else infobox.hidden = true;
 }
 
@@ -542,13 +574,8 @@ for (const btn of document.querySelectorAll("#lib-cat-filters button"))
     activeCat = btn.dataset.cat;
     for (const b of document.querySelectorAll("#lib-cat-filters button"))
       b.setAttribute("aria-pressed", String(b === btn));
-    if (activeCat === "process" || activeCat === "lesson") {
-      const anchor =
-        activeCat === "process"
-          ? "processes"
-          : activeCat === "lesson"
-            ? "academy"
-            : "curriculum";
+    if (activeCat === "process" || activeCat === "teaching") {
+      const anchor = activeCat === "process" ? "processes" : "curriculum";
       history.pushState(null, "", `/library#${anchor}`);
       loadRoute("/library");
       return;

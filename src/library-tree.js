@@ -1,7 +1,101 @@
-// Compact Library hierarchy tree and sidebar resize behavior.
+// Compact, zero-gap Library hierarchy tree supporting every type:
+// Cluster → Campus → Building → Floor → Object
+// Teaching → Curriculum (M00–M08) → Lesson (L1–L45) → Formula (F1–F9)
+// Processes → Flow Type → Process (P1–P960)
 import { el } from "./library-home.js";
 import { loadFloorObjects } from "./library-tree-objects.js";
-import { curriculumTree } from "./library-tree-curriculum.js";
+import {
+  buildProcessTreeBranch,
+  buildTeachingTreeBranch,
+} from "./library-tree-curriculum.js";
+
+const SIDE_W_KEY = "wt_lib_side_w";
+const SIDE_MIN = 180;
+const SIDE_MAX = 480;
+const SIDE_DEFAULT = 236;
+
+export function makeTreeBranch({
+  code,
+  codeKind = "",
+  label,
+  href = "",
+  countText = "",
+  title = "",
+  open = false,
+  active = false,
+  className = "",
+  onToggle = null,
+}) {
+  const wrap = el("div", `t-branch${className ? ` ${className}` : ""}`);
+  if (open) wrap.dataset.open = "1";
+  const row = el("div", "t-row");
+  const twist = el("button", "t-twist", open ? "−" : "+");
+  twist.type = "button";
+  twist.setAttribute("aria-expanded", String(open));
+  twist.setAttribute("aria-label", `${open ? "Collapse" : "Expand"} ${label}`);
+
+  const main = href ? el("a", "t-row-link") : el("button", "t-row-link");
+  if (href) main.href = href;
+  else main.type = "button";
+  main.title = title || (code ? `${code} · ${label}` : label);
+  if (active) main.setAttribute("aria-current", "page");
+  if (code)
+    main.append(el("span", `t-code${codeKind ? ` is-${codeKind}` : ""}`, code));
+  main.append(el("span", "t-label", label));
+  if (countText) main.append(el("span", "t-count", countText));
+
+  const kids = el("div", "t-kids");
+  kids.hidden = !open;
+
+  const setOpen = (next) => {
+    const isOpen = Boolean(next);
+    wrap.dataset.open = isOpen ? "1" : "0";
+    kids.hidden = !isOpen;
+    twist.textContent = isOpen ? "−" : "+";
+    twist.setAttribute("aria-expanded", String(isOpen));
+    twist.setAttribute(
+      "aria-label",
+      `${isOpen ? "Collapse" : "Expand"} ${label}`,
+    );
+    if (onToggle) onToggle(isOpen, wrap, kids);
+  };
+  twist.onclick = (e) => {
+    e.stopPropagation();
+    setOpen(kids.hidden);
+  };
+  if (!href) main.onclick = () => setOpen(kids.hidden);
+  row.append(twist, main);
+  wrap.append(row, kids);
+  wrap.setOpen = setOpen;
+  wrap.kids = kids;
+  return wrap;
+}
+
+export function makeTreeLeaf({
+  code,
+  codeKind = "",
+  label,
+  href,
+  title = "",
+  active = false,
+  className = "",
+}) {
+  const a = el("a", `t-leaf${className ? ` ${className}` : ""}`);
+  a.href = href;
+  a.title = title || (code ? `${code} · ${label}` : label);
+  if (code)
+    a.append(el("span", `t-code${codeKind ? ` is-${codeKind}` : ""}`, code));
+  a.append(el("span", "t-label", label));
+  if (active) a.setAttribute("aria-current", "page");
+  return a;
+}
+
+function collapseOtherBranches(wrap, container, selector) {
+  for (const other of container.querySelectorAll(selector)) {
+    if (other !== wrap && other.setOpen && other.dataset.open === "1")
+      other.setOpen(false);
+  }
+}
 
 function buildingMatchesRoute(building, campus, route) {
   if (!route?.id) return false;
@@ -17,8 +111,7 @@ function buildingMatchesRoute(building, campus, route) {
 
 function campusMatchesRoute(campus, route) {
   if (!route?.id) return false;
-  if (["campus", "cluster"].includes(route.type))
-    return route.id === campus.slug;
+  if (route.type === "campus") return route.id === campus.slug;
   if (route.type === "building")
     return (
       route.id.startsWith(`${campus.slug}--`) ||
@@ -28,11 +121,6 @@ function campusMatchesRoute(campus, route) {
     return new RegExp(`^${campus.code}(?:F|-|$)`, "i").test(route.id);
   return false;
 }
-
-const SIDE_W_KEY = "wt_lib_side_w";
-const SIDE_MIN = 180;
-const SIDE_MAX = 480;
-const SIDE_DEFAULT = 224;
 
 function bindSidebarResize(treeEl) {
   const sidebar = treeEl.closest(".lib-sidebar");
@@ -57,7 +145,6 @@ function bindSidebarResize(treeEl) {
   handle.tabIndex = 0;
   handle.title = "Drag to resize · Double-click to reset";
   shell.append(handle);
-
   const save = (w) => {
     try {
       localStorage.setItem(SIDE_W_KEY, String(w));
@@ -110,242 +197,203 @@ export function renderTree({
   if (!indexData) return;
   bindSidebarResize(treeEl);
   const searchEl = document.querySelector("#lib-tree-search");
-  sideCountEl.textContent = `${indexData.totals.campuses ?? indexData.totals.clusters}C · ${indexData.totals.floors}F`;
-
-  function collapseSiblings(det, container, selector) {
-    if (!det.open) return;
-    for (const other of container.querySelectorAll(selector))
-      if (other !== det) other.open = false;
-  }
+  const t = indexData.totals ?? {};
+  sideCountEl.textContent = `${t.campuses ?? t.clusters}C · ${t.floors}F · ${t.curriculum ?? 9}M`;
 
   function draw(raw = "") {
     const q = raw.trim().toLowerCase();
-    const recordsOnly = category === "process" || category === "lesson";
     treeEl.replaceChildren();
-    let shown = 0;
-    let activeDet = null;
+    const showTeachingOnly =
+      category === "lesson" ||
+      category === "teaching" ||
+      category === "curriculum" ||
+      category === "formula";
+    const showProcOnly = category === "process";
     const rootList = indexData.sectorClusters?.[0];
-    const hasActiveRoute = Boolean(
-      currentRoute &&
-        [
-          "cluster",
-          "campus",
-          "building",
-          "floor",
-          "object",
-          "lesson",
-          "process",
-        ].includes(currentRoute.type),
-    );
-    const clusterKids = el("div", "t-kids");
-    const clusterDet = el("details", "t-node t-cluster");
-    const onlyOneCluster = (indexData.sectorClusters?.length ?? 1) === 1;
-    clusterDet.open = Boolean(q || hasActiveRoute || onlyOneCluster);
-    const clusterSum = el("summary");
     const clCode = rootList?.code || "CL-01";
     const clTitle = rootList?.title || "Textile & Garment";
-    clusterSum.title = `${clCode} · ${clTitle}`;
-    clusterSum.append(
-      el("span", "t-code", clCode),
-      el("span", "t-label", clTitle),
-    );
-    clusterDet.append(clusterSum);
-    const overviewLink = el("a", "t-leaf t-overview-link");
-    overviewLink.href = "/library";
-    overviewLink.title = "Library overview";
-    overviewLink.append(
-      el("span", "t-code", "HOME"),
-      el("span", "t-label", "Library overview"),
-    );
-    if (currentRoute?.type === "home")
-      overviewLink.setAttribute("aria-current", "page");
-    clusterKids.append(overviewLink);
-    const clLink = el("a", "t-leaf");
-    clLink.href = `/library/cluster/${rootList?.slug || "textile-garment"}`;
-    clLink.title = `${clCode} · ${clTitle} — Cluster overview`;
-    clLink.append(el("span", "t-label", "Cluster overview"));
-    if (currentRoute?.type === "cluster")
-      clLink.setAttribute("aria-current", "page");
-    clusterKids.append(clLink);
-    const recordBranch = (matches, label, code, hash, activeType) => {
-      if (!matches.length) return;
-      const det = el("details", "t-node t-records");
-      det.open = Boolean(q || currentRoute?.type === activeType);
-      if (!q && currentRoute?.type === activeType) det.style.order = "-1";
-      const sum = el("summary");
-      sum.title = `${matches.length} ${label.toLowerCase()}`;
-      sum.append(
-        el("span", "t-code", code),
-        el("span", "t-label", `${label} (${matches.length})`),
-      );
-      const kids = el("div", "t-kids");
-      const overview = el("a", "t-leaf t-process-link t-overview-link");
-      overview.href = `/library#${hash}`;
-      overview.title = `Open ${label.toLowerCase()} catalogue`;
-      overview.append(
-        el("span", "t-code", code),
-        el("span", "t-label", "Overview"),
-      );
-      kids.append(overview);
-      for (const record of matches) {
-        const link = el("a", "t-leaf t-process-link");
-        const id = record.id;
-        link.href = `/library/${activeType}/${encodeURIComponent(id)}`;
-        link.title = `${record.id} · ${record.title}`;
-        link.append(
-          el("span", "t-code", record.code ?? record.shortId ?? record.id),
-          el("span", "t-label", record.title),
-        );
-        if (currentRoute?.type === activeType && currentRoute.id === record.id)
-          link.setAttribute("aria-current", "page");
-        kids.append(link);
-      }
-      det.append(sum, kids);
-      clusterKids.append(det);
-    };
-    const processMatches = (indexData.processes ?? []).filter(
-      (p) =>
-        (category === "all" || category === "process") &&
-        (!q ||
-          `${p.id} ${p.title} ${p.type} ${p.fromCode} ${p.toCode} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`
-            .toLowerCase()
-            .includes(q)),
-    );
-    recordBranch(processMatches, "Process flows", "P", "processes", "process");
-    clusterKids.append(
-      curriculumTree({ indexData, currentRoute, query: q, category }),
+    const rootActive = currentRoute?.type === "cluster";
+
+    const clusterBranch = makeTreeBranch({
+      code: clCode,
+      codeKind: "cluster",
+      label: clTitle,
+      href: `/library/cluster/${rootList?.slug || "textile-garment"}`,
+      countText: `${t.campuses ?? indexData.clusters.length}`,
+      open: true,
+      active: rootActive,
+      className: "t-root",
+    });
+
+    clusterBranch.kids.append(
+      makeTreeLeaf({
+        code: "HOME",
+        codeKind: "muted",
+        label: "Library overview",
+        href: "/library",
+        active: currentRoute?.type === "home",
+      }),
     );
 
-    clusterDet.append(clusterKids);
-    if (recordsOnly) {
-      treeEl.append(clusterDet);
-      return;
-    }
-    for (const campus of indexData.clusters) {
-      const campusHay =
-        `${campus.code} ${campus.title} ${campus.slug}`.toLowerCase();
-      const matchingBuildings = q
-        ? campus.buildings.filter((b) => {
-            const floorHit = (b.floors ?? []).some((f) =>
-              `${f.code} ${f.title}`.toLowerCase().includes(q),
-            );
-            return (
-              `${b.code} ${b.name} ${campusHay}`.toLowerCase().includes(q) ||
-              floorHit
-            );
-          })
-        : campus.buildings;
-      if (q && !campusHay.includes(q) && !matchingBuildings.length) continue;
-      shown++;
-      const det = el("details", "t-node t-campus");
-      const isCampusActive = campusMatchesRoute(campus, currentRoute);
-      det.open = q ? true : isCampusActive;
-      if (det.open && !q) {
-        det.style.order = "-1";
-        activeDet = det;
-      }
-      det.addEventListener("toggle", () => {
-        if (!q && det.open)
-          collapseSiblings(det, clusterKids, ":scope > details.t-campus");
+    const teachingActive = ["curriculum", "lesson", "formula"].includes(
+      currentRoute?.type,
+    );
+    const procActive = currentRoute?.type === "process";
+    const campusRouteActive = [
+      "campus",
+      "building",
+      "floor",
+      "object",
+    ].includes(currentRoute?.type);
+
+    if (!showProcOnly) {
+      const teachingBranch = buildTeachingTreeBranch({
+        indexData,
+        currentRoute,
+        query: q,
+        openDefault: Boolean(q || teachingActive || showTeachingOnly),
+        makeTreeBranch,
+        makeTreeLeaf,
+        collapseOtherBranches,
       });
-      const sum = el("summary");
-      sum.title = `${campus.code} · ${campus.title}`;
-      sum.append(
-        el("span", "t-code", campus.code),
-        el("span", "t-label", campus.title),
-      );
-      det.append(sum);
-
-      const kids = el("div", "t-kids");
-      const cLink = el("a", "t-leaf");
-      cLink.href = `/library/campus/${campus.slug}`;
-      cLink.title = `${campus.code} · ${campus.title} — Overview & buildings`;
-      cLink.append(el("span", "t-label", "Overview & buildings"));
-      if (
-        ["campus", "cluster"].includes(currentRoute?.type) &&
-        currentRoute.id === campus.slug
-      )
-        cLink.setAttribute("aria-current", "page");
-      kids.append(cLink);
-
-      const bList =
-        q && !campusHay.includes(q) ? matchingBuildings : campus.buildings;
-      for (const b of bList) {
-        const bKey = b.key || `${campus.slug}--${b.code}`;
-        const floors = b.floors ?? [];
-        const bActive = buildingMatchesRoute(b, campus, currentRoute);
-        const bDet = el("details", "t-node t-building");
-        bDet.open = q
-          ? floors.some((f) => `${f.code} ${f.title}`.toLowerCase().includes(q))
-          : bActive;
-        if (bDet.open && !q) bDet.style.order = "-1";
-        bDet.addEventListener("toggle", () => {
-          if (!q && bDet.open)
-            collapseSiblings(bDet, kids, ":scope > details.t-building");
-        });
-        const bSum = el("summary");
-        bSum.title = `${b.code} · ${b.name}`;
-        bSum.append(
-          el("span", "t-code", b.code),
-          el("span", "t-label", b.name),
-        );
-        bDet.append(bSum);
-
-        const fKids = el("div", "t-kids");
-        const bLink = el("a", "t-leaf");
-        bLink.href = `/library/building/${encodeURIComponent(bKey)}`;
-        bLink.title = `${b.code} · ${b.name} — Building overview`;
-        bLink.append(el("span", "t-label", "Building overview"));
-        if (
-          currentRoute?.type === "building" &&
-          (currentRoute.id === bKey || currentRoute.id === b.code)
-        )
-          bLink.setAttribute("aria-current", "page");
-        fKids.append(bLink);
-        for (const f of floors) {
-          const isFloorActive =
-            (currentRoute?.type === "floor" && currentRoute.id === f.code) ||
-            (currentRoute?.type === "object" &&
-              currentRoute.id.startsWith(`${f.code}-`));
-          const fDet = el("details", "t-node t-floor");
-          fDet.open = !q && isFloorActive;
-          if (fDet.open) fDet.style.order = "-1";
-          const fSum = el("summary");
-          fSum.title = `${f.code} · ${f.title}`;
-          fSum.append(
-            el("span", "t-code", f.code),
-            el("span", "t-label", f.title),
-          );
-          const oKids = el("div", "t-kids");
-          const fLink = el("a", "t-leaf");
-          fLink.href = `/library/floor/${f.code}`;
-          fLink.title = `${f.code} · ${f.title} — Floor overview`;
-          fLink.append(el("span", "t-label", "Floor overview"));
-          if (currentRoute?.type === "floor" && currentRoute.id === f.code)
-            fLink.setAttribute("aria-current", "page");
-          oKids.append(fLink);
-          fDet.append(fSum, oKids);
-          if (fDet.open) loadFloorObjects(f.code, oKids, currentRoute);
-          fDet.addEventListener("toggle", () => {
-            if (!fDet.open) return;
-            if (!q) collapseSiblings(fDet, fKids, ":scope > details.t-floor");
-            loadFloorObjects(f.code, oKids, currentRoute);
-          });
-          fKids.append(fDet);
-        }
-        bDet.append(fKids);
-        kids.append(bDet);
+      if (teachingBranch) {
+        if (!q && teachingActive) teachingBranch.style.order = "-1";
+        clusterBranch.kids.append(teachingBranch);
       }
-      det.append(kids);
-      clusterKids.append(det);
     }
-    if (!shown)
-      clusterKids.append(
-        el("p", "lib-muted lib-tree-empty", "No matching campus entries."),
-      );
-    treeEl.append(clusterDet);
-    const side = treeEl.closest(".lib-sidebar");
-    if (activeDet && side) side.scrollTop = 0;
+
+    if (!showTeachingOnly) {
+      const procBranch = buildProcessTreeBranch({
+        indexData,
+        currentRoute,
+        query: q,
+        openDefault: Boolean(q || procActive || showProcOnly),
+        makeTreeBranch,
+        makeTreeLeaf,
+        collapseOtherBranches,
+      });
+      if (procBranch) {
+        if (!q && procActive) procBranch.style.order = "-1";
+        clusterBranch.kids.append(procBranch);
+      }
+    }
+
+    if (!showTeachingOnly && !showProcOnly) {
+      let shown = 0;
+      const campGroup = makeTreeBranch({
+        code: "CAMP",
+        codeKind: "campus",
+        label: "Campuses",
+        countText: String(indexData.clusters.length),
+        open: Boolean(q || campusRouteActive),
+        className: "t-group",
+      });
+      if (!q && campusRouteActive) campGroup.style.order = "-1";
+
+      for (const campus of indexData.clusters) {
+        const campusHay =
+          `${campus.code} ${campus.title} ${campus.slug}`.toLowerCase();
+        const matchingBuildings = q
+          ? campus.buildings.filter(
+              (b) =>
+                `${b.code} ${b.name} ${campusHay}`.toLowerCase().includes(q) ||
+                (b.floors ?? []).some((f) =>
+                  `${f.code} ${f.title}`.toLowerCase().includes(q),
+                ),
+            )
+          : campus.buildings;
+        if (q && !campusHay.includes(q) && !matchingBuildings.length) continue;
+        shown++;
+        const isCampusActive = campusMatchesRoute(campus, currentRoute);
+        const cBranch = makeTreeBranch({
+          code: campus.code,
+          codeKind: "campus",
+          label: campus.title,
+          href: `/library/campus/${campus.slug}`,
+          countText: `${campus.floorCount}F`,
+          open: Boolean(q || isCampusActive),
+          active:
+            currentRoute?.type === "campus" && currentRoute.id === campus.slug,
+          className: "t-campus",
+          onToggle: (isOpen, wrap) => {
+            if (!q && isOpen)
+              collapseOtherBranches(wrap, campGroup.kids, ":scope > .t-campus");
+          },
+        });
+        if (!q && isCampusActive) cBranch.style.order = "-1";
+        const bList =
+          q && !campusHay.includes(q) ? matchingBuildings : campus.buildings;
+        for (const b of bList) {
+          const bKey = b.key || `${campus.slug}--${b.code}`;
+          const floors = b.floors ?? [];
+          const bActive = buildingMatchesRoute(b, campus, currentRoute);
+          const bBranch = makeTreeBranch({
+            code: b.code,
+            codeKind: "building",
+            label: b.name,
+            href: `/library/building/${encodeURIComponent(bKey)}`,
+            countText: `${floors.length}F`,
+            open: q
+              ? floors.some((f) =>
+                  `${f.code} ${f.title}`.toLowerCase().includes(q),
+                )
+              : bActive,
+            active:
+              currentRoute?.type === "building" &&
+              (currentRoute.id === bKey || currentRoute.id === b.code),
+            className: "t-building",
+            onToggle: (isOpen, wrap) => {
+              if (!q && isOpen)
+                collapseOtherBranches(
+                  wrap,
+                  cBranch.kids,
+                  ":scope > .t-building",
+                );
+            },
+          });
+          if (!q && bActive) bBranch.style.order = "-1";
+          for (const f of floors) {
+            const isFloorActive =
+              (currentRoute?.type === "floor" && currentRoute.id === f.code) ||
+              (currentRoute?.type === "object" &&
+                currentRoute.id.startsWith(`${f.code}-`));
+            const fBranch = makeTreeBranch({
+              code: f.code,
+              codeKind: "floor",
+              label: f.title,
+              href: `/library/floor/${f.code}`,
+              open: !q && isFloorActive,
+              active:
+                currentRoute?.type === "floor" && currentRoute.id === f.code,
+              className: "t-floor",
+              onToggle: (isOpen, wrap, kids) => {
+                if (!isOpen) return;
+                if (!q)
+                  collapseOtherBranches(
+                    wrap,
+                    bBranch.kids,
+                    ":scope > .t-floor",
+                  );
+                loadFloorObjects(f.code, kids, currentRoute);
+              },
+            });
+            if (!q && isFloorActive) {
+              fBranch.style.order = "-1";
+              loadFloorObjects(f.code, fBranch.kids, currentRoute);
+            }
+            bBranch.kids.append(fBranch);
+          }
+          cBranch.kids.append(bBranch);
+        }
+        campGroup.kids.append(cBranch);
+      }
+      if (!shown)
+        campGroup.kids.append(
+          el("p", "lib-muted lib-tree-empty", "No matching campuses."),
+        );
+      clusterBranch.kids.append(campGroup);
+    }
+    treeEl.append(clusterBranch);
   }
 
   if (searchEl) searchEl.oninput = () => draw(searchEl.value);

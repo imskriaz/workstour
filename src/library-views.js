@@ -1,8 +1,13 @@
 // Two-column Overview renderers & related tags row for Cluster, Campus,
-// Building, Floor and Object pages, extracted from src/library.js.
+// Building, Floor, Object, Process, Curriculum, Lesson and Formula pages.
 import { el, pctBar } from "./library-home.js";
 import { drawProcessOverview } from "./library-process-view.js";
 import { drawObjectOverview } from "./library-object-view.js";
+import {
+  drawCurriculumOverview,
+  drawFormulaOverview,
+  drawLessonOverview,
+} from "./library-academy.js";
 import { renderCompactProcessTree } from "./library-process-tree.js";
 import { mountObjectViewer } from "./status-viewer.js";
 
@@ -12,11 +17,11 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   viewCol.prepend(stage);
   const specimen = {
     entityType: type,
-    code: item.id || item.code || type.toUpperCase(),
+    code: item.shortId || item.code || item.id || type.toUpperCase(),
     title: item.title || item.name || item.code,
     campuses: item.campuses,
     buildings: item.buildings,
-    floors: item.floors,
+    floors: item.floors ?? item.linkedFloors,
     sections: item.sections,
   };
   onSetViewer?.(
@@ -91,16 +96,54 @@ export function buildRelatedTags(type, item) {
     );
   if (type === "object" && item.floorCode)
     push("Floor", item.floorCode, `/library/floor/${item.floorCode}`);
-  if (type === "object")
-    for (const loc of (item.otherLocations ?? []).slice(0, 6))
+  if (type === "lesson" && item.curriculum)
+    push(
+      "Module",
+      `${item.curriculum.code} · ${item.curriculum.title}`,
+      `/library/curriculum/${encodeURIComponent(item.curriculum.id)}`,
+    );
+  if (["lesson", "curriculum", "process"].includes(type))
+    for (const f of (item.formulas ?? []).slice(0, 5))
+      if (f.id)
+        push(
+          "Formula",
+          `${f.code ?? "F"} · ${f.name}`,
+          `/library/formula/${encodeURIComponent(f.id)}`,
+        );
+  if (type === "formula") {
+    for (const m of (item.modules ?? []).slice(0, 4))
       push(
-        "Related",
-        `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
-        `/library/object/${encodeURIComponent(loc.id)}`,
+        "Module",
+        `${m.code} · ${m.title}`,
+        `/library/curriculum/${encodeURIComponent(m.id)}`,
+      );
+    for (const l of (item.lessons ?? []).slice(0, 4))
+      push(
+        "Lesson",
+        `${l.code} · ${l.title}`,
+        `/library/lesson/${encodeURIComponent(l.id)}`,
+      );
+  }
+  if (type === "curriculum")
+    for (const l of (item.lessons ?? []).slice(0, 5))
+      push(
+        "Lesson",
+        `${l.code} · ${l.title}`,
+        `/library/lesson/${encodeURIComponent(l.id)}`,
       );
   if (type === "process") {
-    for (const c of item.campuses ?? [])
-      push("Campus", `${c.code} · ${c.title}`, `/library/campus/${c.slug}`);
+    for (const m of (item.modules ?? []).slice(0, 3))
+      push(
+        "Module",
+        `${m.code} · ${m.title}`,
+        `/library/curriculum/${encodeURIComponent(m.id)}`,
+      );
+    for (const l of (item.academicLessons ?? []).slice(0, 4))
+      push(
+        "Lesson",
+        `${l.code ?? l.id} · ${l.title}`,
+        `/library/lesson/${encodeURIComponent(l.id)}`,
+      );
     if (item.fromFloor?.code)
       push(
         "From",
@@ -109,14 +152,15 @@ export function buildRelatedTags(type, item) {
       );
     if (item.toFloor?.code)
       push("To", item.toFloor.code, `/library/floor/${item.toFloor.code}`);
-    for (const p of (item.relatedProcesses ?? []).slice(0, 4))
-      push(
-        "Process",
-        `${p.shortId ?? p.id} · ${p.title}`,
-        `/library/process/${p.id}`,
-      );
   }
-  if (["campus", "floor", "object"].includes(type))
+  if (type === "object")
+    for (const loc of (item.otherLocations ?? []).slice(0, 6))
+      push(
+        "Related",
+        `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
+        `/library/object/${encodeURIComponent(loc.id)}`,
+      );
+  if (["campus", "floor", "object", "lesson", "curriculum"].includes(type))
     for (const p of (item.processes ?? []).slice(0, 4))
       push(
         "Process",
@@ -143,6 +187,24 @@ export function drawOverview({
   const infoCol = el("div", "lib-ov-info");
   const viewCol = el("div", "lib-ov-view");
 
+  if (type === "curriculum") {
+    drawCurriculumOverview(item, sideSummary, infoCol, viewCol);
+    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
+    split.append(infoCol, viewCol);
+    return split;
+  }
+  if (type === "lesson") {
+    drawLessonOverview(item, sideSummary, infoCol, viewCol);
+    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
+    split.append(infoCol, viewCol);
+    return split;
+  }
+  if (type === "formula") {
+    drawFormulaOverview(item, sideSummary, infoCol, viewCol);
+    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
+    split.append(infoCol, viewCol);
+    return split;
+  }
   if (type === "cluster" && item.campuses) {
     const stats = el("div", "lib-stats-row");
     for (const [v, l] of [
@@ -167,7 +229,7 @@ export function drawOverview({
       card.append(
         h,
         el("h3", "", c.title),
-        el("p", "", `${c.buildingCount} buildings · ${c.stats.total} objects`),
+        el("p", "", `${c.buildingCount} bldg · ${c.stats.total} obj`),
         pctBar(c.stats.software + c.stats.accepted, c.stats.total),
       );
       grid.append(card);
@@ -185,6 +247,8 @@ export function drawOverview({
         ["Buildings", item.buildingCount],
         ["Floors", item.floorCount],
         ["Objects", item.objectCount.toLocaleString("en")],
+        ["Processes", item.processCount ?? 0],
+        ["Modules", item.curriculumCount ?? 0],
       ],
       { label: "Open live map", href: "/" },
     );
@@ -199,7 +263,6 @@ export function drawOverview({
     split.append(infoCol, viewCol);
     return split;
   }
-
   if (type === "campus" || type === "cluster") {
     const stats = el("div", "lib-stats-row");
     for (const [v, l] of [
@@ -258,7 +321,6 @@ export function drawOverview({
     split.append(infoCol, viewCol);
     return split;
   }
-
   if (type === "building") {
     const grid = el("div", "lib-grid");
     for (const f of item.floors) {
@@ -305,7 +367,6 @@ export function drawOverview({
     split.append(infoCol, viewCol);
     return split;
   }
-
   if (type === "floor") {
     const table = el("table", "lib-table");
     table.innerHTML =
@@ -372,13 +433,11 @@ export function drawOverview({
     split.append(infoCol, viewCol);
     return split;
   }
-
   if (type === "process") {
     const out = drawProcessOverview(item, sideSummary, split, infoCol, viewCol);
     mountEntityViewer(viewCol, { type: "process", item, access, onSetViewer });
     return out;
   }
-
   return drawObjectOverview({
     item,
     access,

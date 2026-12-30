@@ -304,7 +304,8 @@
     display: none;
   }
   .cmd-search-group {
-    max-width: 100%;
+    flex: none;
+    max-width: 6.2rem;
   }
   .cmd-search-group:focus-within {
     background: #08181f;

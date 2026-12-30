@@ -21,7 +21,13 @@ await audit(
       .locator("#source-revision")
       .filter({ hasText: snapshot.revision })
       .waitFor({ state: "attached" });
-    for (const tab of ["overview", "tasks", "campuses", "lessons"]) {
+    for (const tab of [
+      "overview",
+      "tasks",
+      "campuses",
+      "processes",
+      "teaching",
+    ]) {
       await page.locator("#tab-" + tab).tap();
       await page.locator("#view-" + tab).waitFor();
       await checkReleaseFooter(page);
@@ -35,7 +41,7 @@ await audit(
       );
     }
     mark(
-      `Four tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
+      `Five tabs and release footer matched the feed at ${snapshot.revision} · ${snapshot.checks[0].check}`,
     );
     await page.locator("#tab-campuses").tap();
     const dialog = page.locator("#status-detail[open]");

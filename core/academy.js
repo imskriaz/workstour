@@ -61,16 +61,27 @@ export function buildAcademyIndex(floorById) {
   return { lessons, academyById, lessonIdsByFloor };
 }
 
+import {
+  buildFormulaRegistry,
+  curriculumIdForLesson,
+  formulaIdsForLesson,
+} from "./teaching-map.js";
+
 export function lessonSummary(
-  { id, title, category, steps, linkedFloors },
+  { id, title, category, steps, linkedFloors, linkedObjects, formulas },
   index = 0,
+  formulaRegistry = null,
 ) {
+  const registry = formulaRegistry ?? buildFormulaRegistry(ACADEMY);
   return {
     id,
     code: `L${index + 1}`,
     title,
     category,
-    stepCount: steps.length,
-    floorCount: linkedFloors.length,
+    curriculumId: curriculumIdForLesson({ id }),
+    stepCount: steps?.length ?? 0,
+    floorCount: linkedFloors?.length ?? 0,
+    objectCount: linkedObjects?.length ?? 0,
+    formulaIds: formulaIdsForLesson({ id, formulas }, registry),
   };
 }

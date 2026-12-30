@@ -1540,7 +1540,9 @@ dialog.status-detail:modal {
   cursor: pointer;
 }
 
-.status-detail[open]:has(.status-pages):not([data-detail-kind="object"]) {
+.status-detail[open]:has(.status-pages):not([data-detail-kind="object"]):not(
+    :has(.object-modal-layout)
+  ) {
   --dialog-top: max(10px, 50dvh - 14rem);
   margin-block-start: var(--dialog-top);
   max-height: calc(100dvh - var(--dialog-top) - 10px);
@@ -1872,6 +1874,23 @@ dialog.status-detail:modal {
   text-underline-offset: 2px;
 }
 
+@media (max-width: 720px) {
+  .tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .bar-actions {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  .tab-home {
+    padding-inline: 7px;
+  }
+  .tab {
+    font-size: 0.78rem;
+    padding-inline: 8px;
+  }
+}
 @media (max-width: 680px) {
   .board-brand-text {
     display: none;

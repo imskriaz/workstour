@@ -1,8 +1,10 @@
-// Object Library home dashboard & shared small DOM helpers extracted from
-// src/library.js so each module stays well under 400 lines.
+// Compact Library home dashboard & shared small DOM helpers.
 import { renderProcessTree } from "./library-process-tree.js";
 import { renderAcademyCatalogue } from "./library-academy.js";
-import { renderCurriculumDirectory } from "./library-curriculum.js";
+import {
+  renderCurriculumDirectory,
+  renderFormulaStrip,
+} from "./library-curriculum.js";
 import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 
 export function el(tag, className, text) {
@@ -24,29 +26,39 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   document.title = "Library — Works Tour";
   renderCrumbs([{ label: "Library", href: "/library" }]);
   infobox.hidden = true;
-  const { totals, clusters, commons, processes = [] } = indexData;
+  const {
+    totals,
+    clusters,
+    commons,
+    processes = [],
+    academy = [],
+    curriculum = [],
+    formulas = indexData.curriculumMeta?.formulas ?? [],
+  } = indexData;
 
   const hero = el("section", "lib-hero");
   const top = el("div", "lib-hero-top");
-  top.append(el("span", "lib-kicker", "PUBLIC OBJECT & MATERIALS REGISTRY"));
+  top.append(el("span", "lib-kicker", "PUBLIC REGISTRY & TEACHING LIBRARY"));
   hero.append(
     top,
     el("h1", "", "Industrial Cluster Library"),
     el(
       "p",
       "",
-      "Browse every cluster, campus, building, floor, process, machine, role and record with live 3D inspection.",
+      "Clusters, campuses, buildings, floors, objects, merged process flows, LMS curriculum, lessons and formulas.",
     ),
   );
 
-  const stats = el("div", "lib-stats-row");
+  const stats = el("div", "lib-stats-row lib-home-stats");
   for (const [val, label] of [
-    [totals.sectorClusters ?? 1, "Cluster"],
     [totals.campuses ?? totals.clusters, "Campuses"],
     [totals.buildings, "Buildings"],
     [totals.floors, "Floors"],
-    [totals.objects.toLocaleString("en"), "Object groups"],
+    [totals.objects.toLocaleString("en"), "Objects"],
     [totals.processes ?? processes.length, "Processes"],
+    [totals.curriculum ?? curriculum.length, "Modules"],
+    [totals.lessons ?? academy.length, "Lessons"],
+    [totals.formulas ?? formulas.length, "Formulas"],
     [totals.checked + totals.accepted, "Reviewed"],
   ]) {
     const box = el("div", "lib-stat");
@@ -103,7 +115,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       el(
         "p",
         "",
-        `${c.buildingCount} buildings · ${c.floorCount} floors · ${c.stats.total} objects`,
+        `${c.buildingCount} bldg · ${c.floorCount} flr · ${c.stats.total} obj`,
       ),
       pctBar(c.stats.accepted + c.stats.software, c.stats.total),
     );
@@ -115,19 +127,29 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     stats,
     el("h2", "lib-section-title", "Industrial Clusters"),
     sectorGrid,
-    el("h2", "lib-section-title", "Campuses in CL-01 · Textile & Garment"),
-    Object.assign(
-      el(
-        "p",
-        "lib-summary-copy",
-        `${CAMPUS_SCOPE_NOTE} Full campus scope is recorded on Status.`,
-      ),
-      { id: "campus-scope-note" },
-    ),
+    el("h2", "lib-section-title", "Campuses · CL-01 Textile & Garment"),
+    Object.assign(el("p", "lib-summary-copy lib-muted", CAMPUS_SCOPE_NOTE), {
+      id: "campus-scope-note",
+    }),
     grid,
   );
 
+  if (curriculum.length) main.append(renderCurriculumDirectory(curriculum));
+  if (formulas.length) main.append(renderFormulaStrip(formulas));
+  if (academy.length) main.append(renderAcademyCatalogue(academy));
+  if (processes.length)
+    main.append(renderProcessTree({ processes, title: "Process tree" }));
+
   if (commons?.[0]?.objects?.length) {
+    const det = el("details", "lib-ov-fold lib-home-fold");
+    det.append(
+      el(
+        "summary",
+        "lib-ov-fold-head",
+        `Global Commons Standards (${commons[0].objects.length})`,
+      ),
+    );
+    const body = el("div", "lib-ov-fold-body");
     const cg = el("div", "lib-grid");
     for (const obj of commons[0].objects.slice(0, 12)) {
       const card = el("a", "lib-card");
@@ -140,15 +162,8 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       card.append(head, el("h3", "", obj.title), el("small", "", obj.section));
       cg.append(card);
     }
-    main.append(el("h2", "lib-section-title", "Global Commons Standards"), cg);
+    body.append(cg);
+    det.append(body);
+    main.append(det);
   }
-  if (processes.length) {
-    main.append(renderProcessTree({ processes, title: "Process tree" }));
-  }
-  if (indexData.academy?.length)
-    main.append(renderAcademyCatalogue(indexData.academy));
-  if (indexData.curriculum?.length)
-    main.append(
-      renderCurriculumDirectory(indexData.curriculum, indexData.curriculumMeta),
-    );
 }

@@ -1333,6 +1333,81 @@
     height: clamp(310px, 50dvh, 420px);
   }
 }
+@media (max-width: 640px) {
+  #desk .band {
+    padding-block: 16px;
+  }
+  #desk .band-head {
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  #desk .hero {
+    gap: 10px;
+    padding-block: 10px;
+  }
+  #desk .hero-text {
+    padding: 12px;
+  }
+  #desk h1 {
+    font-size: clamp(23px, 6.2vw, 30px);
+  }
+  #desk .lead {
+    font-size: 13.5px;
+    line-height: 1.4;
+    margin-top: 6px;
+  }
+  #desk .hero-actions {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  #desk .hero-facts {
+    gap: 5px;
+    margin-top: 10px;
+    min-height: 0;
+    padding-top: 10px;
+  }
+  #desk .hero-facts div {
+    padding: 5px 8px;
+  }
+  #desk .hero-facts dd {
+    font-size: 17px;
+  }
+  #desk .map-monitor-bar {
+    min-height: 28px;
+    overflow: hidden;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  #desk .map-monitor-bar strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #desk #home-map {
+    height: clamp(275px, 43dvh, 360px);
+  }
+  #desk .cluster-card,
+  #desk .cards article,
+  #desk .steps li {
+    gap: 4px;
+    padding: 9px 10px;
+  }
+  #desk .library-promo {
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+  #desk .contact-form {
+    gap: 7px;
+    padding: 10px;
+  }
+  #desk .contact-meta .meta-tile {
+    padding: 8px 10px;
+  }
+  #desk .faq details p {
+    padding: 7px 10px;
+  }
+}
 @media (max-width: 560px) {
   #desk .brand-chip {
     display: none;
@@ -1345,6 +1420,11 @@
   }
   #desk .hero-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  #desk .map-monitor-bar > span {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -265,3 +265,14 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
     width: 44px;
   }
 }
+@media (max-width: 640px) {
+  .wt-fb-tab {
+    min-height: 44px;
+    padding: 6px 3px;
+    width: 28px;
+  }
+  .wt-fb-tab svg {
+    height: 15px;
+    width: 15px;
+  }
+}

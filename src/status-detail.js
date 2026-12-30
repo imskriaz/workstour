@@ -190,9 +190,10 @@ export function openStatusDetail({
   kind,
   title,
   code,
+  href,
   badge,
   pages,
-  rows,
+  rows = [],
   description,
   action,
   view,
@@ -214,8 +215,13 @@ export function openStatusDetail({
   restoreFocus = returnTo;
   dialog.dataset.detailKind = kind;
   heading.textContent = title;
-  if (kind === "object" && view?.object?.id) {
-    extLink.href = `/library/object/${encodeURIComponent(view.object.id)}`;
+  const linkHref =
+    href ||
+    (kind === "object" && view?.object?.id
+      ? `/library/object/${encodeURIComponent(view.object.id)}`
+      : "");
+  if (linkHref) {
+    extLink.href = linkHref;
     extLink.hidden = false;
   } else {
     extLink.hidden = true;

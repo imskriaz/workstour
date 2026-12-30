@@ -64,10 +64,28 @@ export function mountSeoRoutes(router, { getLibrary }) {
             today,
           ),
         );
+      for (const m of lib.curriculumModules ?? [])
+        urls.push(
+          urlTag(
+            `/library/curriculum/${encodeURIComponent(m.id)}`,
+            "0.7",
+            "monthly",
+            today,
+          ),
+        );
       for (const lesson of lib.lessons ?? [])
         urls.push(
           urlTag(
             `/library/lesson/${encodeURIComponent(lesson.id)}`,
+            "0.6",
+            "monthly",
+            today,
+          ),
+        );
+      for (const f of lib.formulaRegistry ?? [])
+        urls.push(
+          urlTag(
+            `/library/formula/${encodeURIComponent(f.id)}`,
             "0.6",
             "monthly",
             today,

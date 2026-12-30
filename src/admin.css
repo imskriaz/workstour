@@ -1127,13 +1127,18 @@ label.fp-heading-only {
     border-inline-end: 0;
     border-bottom: 1px solid var(--line-hi);
     height: auto;
+    padding: 6px 8px;
     position: static;
+  }
+  .brand {
+    margin-bottom: 5px;
+    padding: 2px 4px 6px;
   }
   .side nav {
     display: flex;
     max-width: 100%;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding-bottom: 3px;
   }
   .side nav button {
     flex: none;
@@ -1142,8 +1147,68 @@ label.fp-heading-only {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    margin-top: 4px;
+    padding-top: 4px;
   }
   main {
-    padding: 12px;
+    padding: 8px 10px 24px;
+  }
+  .top {
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+  }
+  .top h1 {
+    font-size: 1.15rem;
+  }
+  .panel {
+    margin-bottom: 8px;
+  }
+  .panel-head {
+    padding: 7px 10px;
+  }
+  fieldset.panel {
+    padding: 9px 10px;
+  }
+  .stats {
+    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 8px;
+  }
+  .stat {
+    padding: 7px 9px;
+  }
+  .stat b {
+    font-size: 1.12rem;
+  }
+  .stabs {
+    margin-bottom: 8px;
+  }
+  .stabs [role="tab"] {
+    font-size: 0.78rem;
+    padding: 0 10px;
+  }
+  .fp {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .fp-list {
+    max-height: 210px;
+  }
+  .savebar {
+    bottom: 6px;
+    gap: 6px;
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 640px) {
+  .grid {
+    align-items: start;
+    gap: 7px 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid > .fp-field,
+  .grid > label:has(textarea) {
+    grid-column: 1 / -1;
   }
 }

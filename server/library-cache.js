@@ -1,6 +1,15 @@
 // Cached Object Library index, access checks & changelog builder extracted
 // from server/community-routes.js. Process links live in library-processes.js.
 import { buildProcessIndex } from "./library-processes.js";
+import { CURRICULUM } from "../core/curriculum-directory.js";
+import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
+import {
+  buildFormulaRegistry,
+  curriculumIdForLesson,
+  enrichCurriculumDirectory,
+  enrichSourceDirectory,
+  formulaIdsForLesson,
+} from "../core/teaching-map.js";
 
 export const SECTOR_CLUSTER = Object.freeze({
   slug: "textile-garment",
@@ -230,6 +239,24 @@ export function buildLibraryCache(snapshot) {
   });
 
   const procIdx = buildProcessIndex(floorById);
+  const formulaRegistry = buildFormulaRegistry(procIdx.lessons);
+  const formulaById = new Map(formulaRegistry.map((f) => [f.id, f]));
+  const masterDirectory = enrichSourceDirectory(
+    MASTER_LMS_DIRECTORY,
+    procIdx.lessons,
+    procIdx.processSummaries,
+  );
+  const curriculumModules = enrichCurriculumDirectory(
+    CURRICULUM,
+    masterDirectory,
+    procIdx.lessons,
+    formulaRegistry,
+  );
+  const curriculumById = new Map(curriculumModules.map((m) => [m.id, m]));
+  for (const lesson of procIdx.lessons) {
+    lesson.curriculumId = curriculumIdForLesson(lesson);
+    lesson.formulaIds = formulaIdsForLesson(lesson, formulaRegistry);
+  }
   const totals = {
     sectorClusters: 1,
     campuses: clusters.length,
@@ -241,6 +268,8 @@ export function buildLibraryCache(snapshot) {
     accepted: 0,
     processes: procIdx.processes.length,
     lessons: procIdx.lessons.length,
+    curriculum: curriculumModules.length,
+    formulas: formulaRegistry.length,
   };
   for (const item of objectById.values()) {
     if (item.object.acceptance) totals.accepted++;
@@ -259,6 +288,11 @@ export function buildLibraryCache(snapshot) {
     floorById,
     objectById,
     sameNameIndex,
+    formulaRegistry,
+    formulaById,
+    masterDirectory,
+    curriculumModules,
+    curriculumById,
     ...procIdx,
   };
 }

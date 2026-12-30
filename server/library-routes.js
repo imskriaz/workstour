@@ -1,5 +1,6 @@
 // Public Object Library HTTP routes (/api/library/*).
-// Payload builders live in library-item.js; cache helpers in library-cache.js.
+// Payload builders live in library-item.js; search in library-search.js;
+// cache helpers in library-cache.js.
 import { lessonSummary } from "../core/academy.js";
 import {
   CURRICULUM,
@@ -12,11 +13,22 @@ import {
 import { randomUUID } from "node:crypto";
 import { freeFloorsOf } from "./config.js";
 import { fail } from "./router.js";
-import { SECTOR_CLUSTER, objectStatusOf } from "./library-cache.js";
+import { SECTOR_CLUSTER } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
-import { processSummary } from "./library-processes.js";
+import { searchLibraryEntries } from "./library-search.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 
+const ALLOWED_TYPES = new Set([
+  "cluster",
+  "campus",
+  "building",
+  "floor",
+  "object",
+  "process",
+  "lesson",
+  "curriculum",
+  "formula",
+]);
 const ALLOWED_ATTACH_RE =
   /^data:(image\/(png|jpe?g|webp|gif)|application\/pdf|text\/(plain|csv)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/(x-)?zip(-compressed)?);base64,[A-Za-z0-9+/=]+$/;
 const WIKI_KINDS = new Set([
@@ -89,16 +101,17 @@ export function mountLibraryRoutes(
         commons: lib.commons,
         processes: lib.processSummaries,
         academy: lib.lessons.map((lesson, index) =>
-          lessonSummary(lesson, index),
+          lessonSummary(lesson, index, lib.formulaRegistry),
         ),
-        curriculum: CURRICULUM,
+        formulas: lib.formulaRegistry,
+        curriculum: lib.curriculumModules ?? CURRICULUM,
         curriculumMeta: {
           folders: FOLDERS,
-          formulas,
+          formulas: lib.formulaRegistry ?? formulas,
           tags,
           pillars: PILLARS,
           learningLoop: LEARNING_LOOP,
-          masterDirectory: MASTER_LMS_DIRECTORY,
+          masterDirectory: lib.masterDirectory ?? MASTER_LMS_DIRECTORY,
         },
       },
     };
@@ -107,130 +120,7 @@ export function mountLibraryRoutes(
   router.get("/api/library/search", async ({ req }) => {
     const lib = await getLibrary();
     const url = new URL(req.url, "http://localhost");
-    const q = (url.searchParams.get("q") || "").trim().toLowerCase();
-    const cluster = url.searchParams.get("cluster") || "all";
-    const category = url.searchParams.get("category") || "all";
-    const status = url.searchParams.get("status") || "all";
-    const limit = Math.min(
-      80,
-      Math.max(1, Number(url.searchParams.get("limit")) || 30),
-    );
-    const results = [];
-    if (q && category === "all") {
-      for (const c of lib.clusters)
-        if (`${c.code} ${c.title} ${c.slug}`.toLowerCase().includes(q))
-          results.push({
-            type: "campus",
-            id: c.slug,
-            code: c.code,
-            title: c.title,
-            meta: `${c.buildingCount} buildings · ${c.floorCount} floors`,
-          });
-      for (const b of lib.buildingByCode.values())
-        if (`${b.code} ${b.name}`.toLowerCase().includes(q))
-          results.push({
-            type: "building",
-            id: b.key,
-            code: b.code,
-            title: b.name,
-            meta: `${b.clusterCode} ${b.clusterTitle}`,
-          });
-      for (const f of lib.floorByCode.values())
-        if (`${f.code} ${f.title}`.toLowerCase().includes(q))
-          results.push({
-            type: "floor",
-            id: f.code,
-            code: f.code,
-            title: f.title,
-            meta: `${f.clusterCode} ${f.clusterTitle} · ${f.buildingCode}`,
-          });
-    }
-    if ((q || category === "lesson") && ["all", "lesson"].includes(category)) {
-      for (const [index, l] of lib.lessons.entries()) {
-        const code = `L${index + 1}`;
-        if (
-          (cluster === "all" ||
-            l.linkedFloors.some((f) => f.clusterSlug === cluster)) &&
-          [code, l.id, l.title, l.category, l.inputs, l.outputs]
-            .join(" ")
-            .toLowerCase()
-            .includes(q)
-        )
-          results.push({
-            type: "lesson",
-            id: l.id,
-            code,
-            title: l.title,
-            meta: l.category,
-          });
-      }
-    }
-    if (
-      (q || category === "process") &&
-      ["all", "process"].includes(category)
-    ) {
-      for (const p of lib.processes) {
-        const code = processSummary(p).shortId;
-        if (cluster === "all" || p.campuses.some((c) => c.slug === cluster))
-          if (
-            `${code} ${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
-              .toLowerCase()
-              .includes(q)
-          )
-            results.push({
-              type: "process",
-              id: p.id,
-              code,
-              title: p.title,
-              meta: `${p.fromFloor?.code ?? p.from} → ${p.toFloor?.code ?? p.to} · ${p.type}`,
-            });
-      }
-    }
-    let objectResults = 0;
-    if (!["lesson", "process"].includes(category))
-      for (const item of lib.objectById.values()) {
-        const obj = item.object;
-        if (cluster !== "all" && item.clusterSlug !== cluster) continue;
-        if (category !== "all" && obj.category !== category) continue;
-        const st = objectStatusOf(obj);
-        if (status !== "all" && st.lane !== status) continue;
-        if (
-          q &&
-          !`${obj.id} ${obj.objectCode ?? ""} ${obj.title} ${obj.section} ${item.floorCode ?? ""} ${item.clusterTitle}`
-            .toLowerCase()
-            .includes(q)
-        )
-          continue;
-        results.push({
-          type: "object",
-          id: obj.id,
-          code: obj.objectCode || item.floorCode || "GLOBAL",
-          title: obj.title,
-          category: obj.category,
-          lane: st.lane,
-          status: st.status,
-          count: obj.count,
-          meta: item.location,
-          clusterSlug: item.clusterSlug,
-          floorCode: item.floorCode,
-        });
-        objectResults++;
-        if (objectResults >= limit) break;
-      }
-    return {
-      json: {
-        query: q,
-        count: Math.min(limit, results.length),
-        results: results
-          .sort(
-            (a, b) =>
-              Number(b.type === "object") - Number(a.type === "object") ||
-              Number((a.code || "").toLowerCase() !== q) -
-                Number((b.code || "").toLowerCase() !== q),
-          )
-          .slice(0, limit),
-      },
-    };
+    return { json: searchLibraryEntries(lib, url) };
   });
 
   router.get(
@@ -238,17 +128,7 @@ export function mountLibraryRoutes(
     async ({ req, params, session }) => {
       const type = params.type;
       const id = decodeURIComponent(params.id);
-      if (
-        ![
-          "cluster",
-          "campus",
-          "building",
-          "floor",
-          "object",
-          "process",
-          "lesson",
-        ].includes(type)
-      )
+      if (!ALLOWED_TYPES.has(type))
         throw fail(404, "Unknown library entry type.");
       const lib = await getLibrary();
       const isAdmin = Boolean(admin?.of?.(req));
@@ -282,20 +162,14 @@ export function mountLibraryRoutes(
       const lib = await getLibrary();
       const type = params.type;
       const id = decodeURIComponent(params.id);
-      if (
-        ![
-          "cluster",
-          "campus",
-          "building",
-          "floor",
-          "object",
-          "process",
-          "lesson",
-        ].includes(type)
-      )
+      if (!ALLOWED_TYPES.has(type))
         throw fail(404, "Unknown library entry type.");
       if (type === "lesson" && !lib.academyById.has(id))
         throw fail(404, "Lesson not found.");
+      if (type === "curriculum" && !lib.curriculumById.has(id))
+        throw fail(404, "Curriculum module not found.");
+      if (type === "formula" && !lib.formulaById.has(id))
+        throw fail(404, "Formula not found.");
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));
       if (kind !== "feedback" && !session && !isAdmin)

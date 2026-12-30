@@ -1,5 +1,5 @@
 // Builds /api/library/item/:type/:id payloads for cluster, campus, building,
-// floor, process and object pages.
+// floor and object pages; teaching & process payloads live in library-teaching-item.js.
 import { fail } from "./router.js";
 import {
   SECTOR_CLUSTER,
@@ -8,7 +8,7 @@ import {
   objectStatusOf,
   summarizeObjects,
 } from "./library-cache.js";
-import { briefFloorObjects } from "./library-processes.js";
+import { buildTeachingOrProcessPayload } from "./library-teaching-item.js";
 
 export function buildLibraryItemPayload({
   type,
@@ -40,6 +40,18 @@ export function buildLibraryItemPayload({
   };
   const libCrumb = { label: "Library", href: "/library" };
 
+  if (["curriculum", "formula", "process", "lesson"].includes(type)) {
+    return buildTeachingOrProcessPayload({
+      type,
+      id,
+      lib,
+      posts,
+      baseAccess,
+      libCrumb,
+      sectorCrumb,
+    });
+  }
+
   if (type === "cluster" && id === SECTOR_CLUSTER.slug) {
     return {
       type,
@@ -48,11 +60,15 @@ export function buildLibraryItemPayload({
       item: {
         ...SECTOR_CLUSTER,
         campuses: lib.clusters,
+        clusterCount: lib.totals.sectorClusters ?? 1,
         campusCount: lib.clusters.length,
         buildingCount: lib.totals.buildings,
         floorCount: lib.totals.floors,
         objectCount: lib.totals.objects,
         processCount: lib.totals.processes,
+        curriculumCount: lib.totals.curriculum,
+        lessonCount: lib.totals.lessons,
+        formulaCount: lib.totals.formulas,
       },
       posts,
       changelogs: changelogsFor(lib, "cluster", SECTOR_CLUSTER, posts),
@@ -175,116 +191,6 @@ export function buildLibraryItemPayload({
       posts,
       changelogs: changelogsFor(lib, "floor", f, posts),
       access: { ...access, ...baseAccess },
-    };
-  }
-  if (type === "process") {
-    const process = lib.processById.get(id);
-    if (!process) throw fail(404, "Process not found.");
-    const fromFull = lib.floorById.get(Number(process.from)),
-      toFull = lib.floorById.get(Number(process.to));
-    const fromFid = Number(process.fromFloor?.id ?? process.from);
-    const toFid = Number(process.toFloor?.id ?? process.to);
-    const upstream = (lib.incomingByFloorId?.get(fromFid) ?? [])
-      .filter((p) => p.id !== process.id)
-      .slice(0, 12);
-    const downstream = (lib.outgoingByFloorId?.get(toFid) ?? [])
-      .filter((p) => p.id !== process.id)
-      .slice(0, 12);
-    const groupBySection = (floor) => {
-      const map = new Map();
-      for (const o of floor?.objects ?? []) {
-        const key = o.section || "General";
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push({
-          id: o.id,
-          objectCode: o.objectCode || null,
-          title: o.title,
-          category: o.category,
-          count: o.count,
-        });
-      }
-      return [...map.entries()].map(([section, objects]) => ({
-        section,
-        objects: objects.slice(0, 12),
-        total: objects.length,
-      }));
-    };
-    const relatedMap = new Map();
-    for (const fid of [fromFid, toFid])
-      for (const p of lib.processesByFloorId.get(fid) ?? [])
-        if (p.id !== process.id && !relatedMap.has(p.id))
-          relatedMap.set(p.id, p);
-    return {
-      type,
-      id,
-      breadcrumbs: [
-        libCrumb,
-        sectorCrumb,
-        { label: "Processes", href: "/library#processes" },
-        {
-          label: `${process.id} · ${process.title}`,
-          href: `/library/process/${process.id}`,
-        },
-      ],
-      item: {
-        ...process,
-        shortId: process.shortId ?? process.id,
-        academicLessons: (process.academicIds ?? [])
-          .map((lessonId) => lib.academyById?.get(lessonId))
-          .filter(Boolean),
-        fromObjects: briefFloorObjects(fromFull, objectStatusOf, 18),
-        toObjects: briefFloorObjects(toFull, objectStatusOf, 18),
-        fromSections: groupBySection(fromFull),
-        toSections: groupBySection(toFull),
-        upstream,
-        downstream,
-        fromObjectTotal: fromFull?.objects?.length ?? 0,
-        toObjectTotal: toFull?.objects?.length ?? 0,
-        relatedProcesses: [...relatedMap.values()].slice(0, 14),
-      },
-      posts,
-      changelogs: changelogsFor(lib, "process", process, posts),
-      access: {
-        ...baseAccess,
-        canView3d: public3d || Boolean(session) || isAdmin,
-        accessReason: public3d
-          ? "public"
-          : isAdmin
-            ? "admin"
-            : session
-              ? "signed-in"
-              : "login-required",
-      },
-    };
-  }
-  if (type === "lesson") {
-    const lesson = lib.academyById?.get(id);
-    if (!lesson) throw fail(404, "Lesson not found.");
-    return {
-      type,
-      id,
-      breadcrumbs: [
-        libCrumb,
-        sectorCrumb,
-        { label: "Lessons", href: "/library#academy" },
-        {
-          label: `L${lib.lessons.indexOf(lesson) + 1} · ${lesson.title}`,
-          href: `/library/lesson/${encodeURIComponent(lesson.id)}`,
-        },
-      ],
-      item: {
-        ...lesson,
-        code: `L${lib.lessons.indexOf(lesson) + 1}`,
-        // Keep lesson content scoped to formulas authored for that lesson.
-        // The full registry remains available on the curriculum directory.
-        formulas: lesson.formulas ?? [],
-        processes: lib.processSummaries.filter((p) =>
-          p.academicIds.includes(id),
-        ),
-      },
-      posts,
-      changelogs: changelogsFor(lib, "lesson", lesson, posts),
-      access: baseAccess,
     };
   }
   const e = lib.objectById.get(id);

@@ -1,14 +1,42 @@
 // Structured article defaults, block renderer, commercial product refs,
-// sample records, external citations and internal related links for /library.
+// sample records, external citations and merged academic/content dossier for /library.
 import { objectKinds, basisText } from "../core/object-kinds.js";
 import { recordPageFor, PRACTICE_MARK } from "../core/record-pages.js";
 import { noteFor } from "../core/notes/index.js";
+import { cleanMasterText } from "../core/teaching-map.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
   if (text !== undefined) n.textContent = text;
   return n;
+}
+
+const fmtRefLine = (ref) =>
+  typeof ref === "string"
+    ? ref
+    : ref?.title && ref?.url
+      ? `${ref.title} — ${ref.url}`
+      : ref?.title || ref?.url || "";
+
+function extLink(href, label) {
+  const a = el("a", "lib-ref-link", label || href);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function appendRefList(listEl, refs = []) {
+  for (const ref of refs) {
+    const li = el("li");
+    if (typeof ref === "object" && ref?.url && /^https?:\/\//i.test(ref.url))
+      li.append(extLink(ref.url, ref.title || ref.url));
+    else if (typeof ref === "string" && /^https?:\/\//i.test(ref))
+      li.append(extLink(ref, ref));
+    else li.append(document.createTextNode(fmtRefLine(ref)));
+    listEl.append(li);
+  }
 }
 
 export function defaultArticle(type, item, code = "") {
@@ -25,9 +53,36 @@ export function defaultArticle(type, item, code = "") {
       ...(item.campuses ?? [])
         .slice(0, 14)
         .map((c) => `- ${c.code} · ${c.title} (${c.floorCount} floors)`),
+    ].join("\n");
+  if (type === "curriculum")
+    return [
+      `# ${item.code || `M${item.id}`} · ${item.title}`,
+      `Role track: ${item.roleTrack}. ${item.chapterCount ?? 0} source chapters, ${item.lessons?.length ?? 0} linked lessons and ${item.formulas?.length ?? 0} formulas.`,
       "",
-      "## Materials, Samples & Standards",
-      "Document fibres, yarns, fabrics, dyes, trims, utilities, handling equipment, commercial supplier references and compliance records across this cluster.",
+      ...(item.assignment ? ["## Assignment", item.assignment, ""] : []),
+      "## Topic Groups",
+      ...(item.topics ?? []).map((t) => `- ${t.id} · ${t.title}`),
+      ...(item.submodules?.length
+        ? [
+            "",
+            "## LMS Source Chapters",
+            ...item.submodules.map(
+              (s) =>
+                `- ${s.id} · ${s.title}${s.lessons ? ` — ${cleanMasterText(s.lessons)}` : ""}`,
+            ),
+          ]
+        : []),
+    ].join("\n");
+  if (type === "formula")
+    return [
+      `# ${item.code} · ${item.name}`,
+      `Expression: ${item.expression}`,
+      `Units: ${item.units || "—"}`,
+      ...(item.example ? [`Example: ${item.example}`] : []),
+      "",
+      "## Linked Curriculum & Lessons",
+      ...(item.modules ?? []).map((m) => `- ${m.code} · ${m.title}`),
+      ...(item.lessons ?? []).map((l) => `- ${l.code} · ${l.title}`),
     ].join("\n");
   if (type === "campus")
     return [
@@ -41,9 +96,6 @@ export function defaultArticle(type, item, code = "") {
           (b) =>
             `- ${b.code} · ${b.name} (${b.floorCount} ${b.floorCount === 1 ? "floor" : "floors"})`,
         ),
-      "",
-      "## Inputs, Outputs & Documentation",
-      "Add real-world raw materials, process SOPs, commercial machinery lists, sample workflows and external references.",
     ].join("\n");
   if (type === "building")
     return [
@@ -55,9 +107,6 @@ export function defaultArticle(type, item, code = "") {
         (f) =>
           `- ${f.code} · ${f.title} (${f.setup} · ${f.stats.total} objects)`,
       ),
-      "",
-      "## Structure & Materials Handling",
-      "Document building envelope, utility risers, lifts, stairs, fire escapes, reference drawings and supplier specs.",
     ].join("\n");
   if (type === "process")
     return [
@@ -66,51 +115,55 @@ export function defaultArticle(type, item, code = "") {
         `${item.type} flow connecting floor ${item.from} to floor ${item.to}.`,
       "",
       ...(item.content?.lesson ? [item.content.lesson, ""] : []),
-      ...(item.content?.category
-        ? [`Academic category: ${item.content.category}`, ""]
-        : []),
-      "## Process Route",
+      "## Route & Academic Scope",
       `- Kind: ${item.type}`,
       `- From floor: ${item.fromFloor ? `${item.fromFloor.code} · ${item.fromFloor.title}` : item.from}`,
       `- To floor: ${item.toFloor ? `${item.toFloor.code} · ${item.toFloor.title}` : item.to}`,
-      `- Campuses: ${(item.campuses ?? []).map((c) => `${c.code} ${c.title}`).join(", ") || "Pending"}`,
-      "",
-      "## Inputs & outputs",
       `- Inputs: ${item.content?.inputs ?? "Registered input state"}`,
       `- Outputs: ${item.content?.outputs ?? "Registered output state"}`,
       "",
-      "## Working sequence",
+      "## Sequence",
       ...(item.content?.steps ?? []).map((step) => `- ${step}`),
       "",
       "## Checks",
       `- ${item.content?.checks?.join(" · ") ?? "identity · quantity · release"}`,
-      "",
-      "## Academic references",
-      ...(item.content?.references ?? []).map((ref) => `- ${ref}`),
+      ...(item.content?.references?.length
+        ? [
+            "",
+            "## References",
+            ...item.content.references.map((r) => `- ${fmtRefLine(r)}`),
+          ]
+        : []),
     ].join("\n");
   if (type === "lesson")
     return [
       `# ${item.code ?? item.id} · ${item.title}`,
-      item.lesson ||
-        "Registered academic lesson for the industrial process catalogue.",
+      item.lesson || "Registered academic lesson.",
       "",
-      "## Lesson record",
-      `- Category: ${item.category || "Academic process"}`,
-      `- Inputs: ${item.inputs || "Registered input state"}`,
-      `- Outputs: ${item.outputs || "Registered output state"}`,
-      `- Checks: ${(item.checks ?? []).join(" · ") || "identity · quantity · release"}`,
+      "## Scope",
+      `- Category: ${item.category || "Academic"}`,
+      `- Inputs: ${item.inputs || "—"}`,
+      `- Outputs: ${item.outputs || "—"}`,
+      `- Checks: ${(item.checks ?? []).join(" · ") || "—"}`,
       "",
-      "## Working sequence",
+      "## Steps",
       ...(item.steps ?? []).map((step) => `- ${step}`),
-      "",
-      "## Registered links",
-      ...(item.linkedFloors ?? []).map(
-        (floor) => `- Floor: ${floor.code} · ${floor.title}`,
-      ),
-      ...(item.processes ?? []).map(
-        (process) =>
-          `- Process: ${process.shortId ?? process.id} · ${process.title}`,
-      ),
+      ...(item.formulas?.length
+        ? [
+            "",
+            "## Formulas",
+            ...item.formulas.map(
+              (f) => `- ${f.name}: ${f.expression} (${f.units})`,
+            ),
+          ]
+        : []),
+      ...(item.references?.length
+        ? [
+            "",
+            "## References",
+            ...item.references.map((r) => `- ${fmtRefLine(r)}`),
+          ]
+        : []),
     ].join("\n");
   if (type === "floor")
     return [
@@ -119,9 +172,6 @@ export function defaultArticle(type, item, code = "") {
       "",
       "## Process Sections",
       ...(item.sections ?? []).map((s) => `- ${s}`),
-      "",
-      "## Materials, Samples & References",
-      `${item.stats.total} object groups (${item.stats.software} software checked, ${item.stats.accepted} accepted). Add SOPs, line layouts, commercial equipment references and sample tracking docs.`,
     ].join("\n");
   const o = item.object;
   return [
@@ -135,10 +185,6 @@ export function defaultArticle(type, item, code = "") {
     `- Registered quantity: ${o.count} (${o.basis})`,
     `- Section: ${o.section}`,
     `- Location: ${item.location}`,
-    ...(o.review?.software ? ["", "## Software Check", o.review.software] : []),
-    ...(o.acceptance?.finding
-      ? ["", "## Factory Comparison", o.acceptance.finding]
-      : []),
   ].join("\n");
 }
 
@@ -177,14 +223,6 @@ export function renderArticleBlocks(host, text) {
   flush();
 }
 
-function extLink(href, label) {
-  const a = el("a", "lib-ref-link", label || href);
-  a.href = href;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  return a;
-}
-
 export function buildDossier(type, item) {
   const box = el("div", "lib-dossier");
   const addCard = (title, bodyNodes) => {
@@ -196,26 +234,90 @@ export function buildDossier(type, item) {
 
   if (type === "process") {
     const content = item.content;
-    const textCard = (title, text) => {
-      if (text) addCard(title, [el("p", "lib-mat-p", text)]);
-    };
-    textCard("Academic context", content?.lesson);
-    textCard(
-      "Inputs and outputs",
-      content ? `Inputs · ${content.inputs}\nOutputs · ${content.outputs}` : "",
-    );
+    if (content?.lesson)
+      addCard("Academic guide & context", [
+        el("p", "lib-mat-p", content.lesson),
+      ]);
+    if (item.academicLessons?.length) {
+      const chips = el("div", "lib-proc-chips");
+      for (const l of item.academicLessons) {
+        const a = el("a", "lib-proc-chip");
+        a.href = `/library/lesson/${encodeURIComponent(l.id)}`;
+        a.append(
+          el("span", "lib-code-tag is-lesson", l.code ?? l.id),
+          el("span", "lib-proc-chip-name", l.title),
+        );
+        chips.append(a);
+      }
+      addCard("Linked academic lessons", [chips]);
+    }
+    if (item.formulas?.length) {
+      const list = el("ul", "lib-mat-list");
+      for (const f of item.formulas) {
+        const li = el("li");
+        const a = el("a", "lib-ref-link", `${f.code} · ${f.name}`);
+        a.href = `/library/formula/${encodeURIComponent(f.id)}`;
+        li.append(a, el("code", "", ` — ${f.expression} (${f.units})`));
+        list.append(li);
+      }
+      addCard("Formula references", [list]);
+    }
     if (content?.steps?.length) {
       const list = el("ol", "lib-mat-list");
       content.steps.forEach((step) => list.append(el("li", "", step)));
-      addCard("Registered sequence", [list]);
+      addCard("Working sequence", [list]);
+    }
+    if (content?.checks?.length) {
+      const list = el("ul", "lib-mat-list");
+      content.checks.forEach((c) => list.append(el("li", "", c)));
+      addCard("Checks & release controls", [list]);
     }
     if (content?.references?.length) {
-      const list = el("ul", "lib-mat-list");
-      content.references.forEach((ref) => list.append(el("li", "", ref)));
-      addCard("Academic references", [list]);
+      const list = el("ul", "lib-ref-list");
+      appendRefList(list, content.references);
+      addCard("Academic & standards references", [list]);
     }
     return box;
   }
+
+  if (type === "lesson") {
+    if (item.steps?.length) {
+      const list = el("ol", "lib-mat-list");
+      item.steps.forEach((s) => list.append(el("li", "", s)));
+      addCard("Steps", [list]);
+    }
+    if (item.checks?.length) {
+      const list = el("ul", "lib-mat-list");
+      item.checks.forEach((c) => list.append(el("li", "", c)));
+      addCard("Checks", [list]);
+    }
+    if (item.formulas?.length) {
+      const list = el("ul", "lib-mat-list");
+      for (const f of item.formulas) {
+        const li = el("li");
+        if (f.id) {
+          const a = el("a", "lib-ref-link", `${f.code ?? "F"} · ${f.name}`);
+          a.href = `/library/formula/${encodeURIComponent(f.id)}`;
+          li.append(a, el("code", "", ` — ${f.expression} (${f.units})`));
+        } else {
+          li.append(
+            el("strong", "", `${f.name}: `),
+            el("code", "", `${f.expression} (${f.units})`),
+          );
+        }
+        if (f.example) li.append(el("span", "lib-muted", ` · ${f.example}`));
+        list.append(li);
+      }
+      addCard("Formula references", [list]);
+    }
+    if (item.references?.length) {
+      const list = el("ul", "lib-ref-list");
+      appendRefList(list, item.references);
+      addCard("Sources & references", [list]);
+    }
+    return box;
+  }
+
   if (type !== "object") return box;
   const obj = item.object;
   const kinds = objectKinds
@@ -223,7 +325,6 @@ export function buildDossier(type, item) {
     .filter(
       (k) => k.category === obj.category && k.registeredAs.includes(obj.title),
     );
-
   const products = kinds.map((k) => {
     const row = el("div", "lib-ref-item");
     const label =
@@ -244,11 +345,10 @@ export function buildDossier(type, item) {
           el(
             "p",
             "lib-muted lib-mat-p",
-            "No commercial model linked yet. Signed-in contributors can add model/manual specs in the editor above.",
+            "No commercial model linked yet. Signed-in contributors can add specs above.",
           ),
         ],
   );
-
   const samples = [];
   for (const k of kinds) {
     const page = recordPageFor(k.id);
@@ -261,7 +361,6 @@ export function buildDossier(type, item) {
     samples.push(itemEl);
   }
   if (samples.length) addCard("Samples & practice records", samples);
-
   const extLinks = [];
   const seenUrl = new Set();
   const pushRef = (url, text, noteText) => {

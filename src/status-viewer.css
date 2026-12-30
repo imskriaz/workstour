@@ -1,9 +1,11 @@
-/* Integrated large Object Modal: the 3D View IS the object modal itself. */
-dialog.status-detail[data-detail-kind="object"] {
+/* Integrated large Object/Entity Modal: the 3D View IS the modal itself. */
+dialog.status-detail[data-detail-kind="object"],
+dialog.status-detail:has(.object-modal-layout) {
   display: none;
 }
 
-dialog.status-detail[data-detail-kind="object"][open] {
+dialog.status-detail[data-detail-kind="object"][open],
+dialog.status-detail:has(.object-modal-layout)[open] {
   display: flex;
   flex-direction: column;
   width: min(1180px, calc(100vw - 24px));
@@ -19,7 +21,8 @@ dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
   height: min(420px, calc(100dvh - 24px));
 }
 
-dialog.status-detail[data-detail-kind="object"] .status-detail-body {
+dialog.status-detail[data-detail-kind="object"] .status-detail-body,
+dialog.status-detail:has(.object-modal-layout) .status-detail-body {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -226,28 +229,34 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 .viewer-hint {
-  background: rgba(7, 19, 23, 0.58);
-  border: 1px solid rgba(154, 210, 222, 0.16);
+  background: rgba(7, 19, 23, 0.8);
+  border: 1px solid rgba(154, 210, 222, 0.22);
   border-radius: 3px;
   bottom: 12px;
-  color: rgba(238, 246, 247, 0.85);
+  color: rgba(238, 246, 247, 0.9);
   font-family: var(--mono);
   font-size: 0.75rem;
   left: 12px;
+  line-height: 1.25;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
   padding: 2px 7px;
   pointer-events: none;
   position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  z-index: 2;
 }
 
-/* ---- Compact Control Slider Deck (label + value above full-width slider) ---- */
+/* ---- Compact Control Slider Deck (matches in-app #info-panel compactness) ---- */
 .viewer-adjustments {
   background: #08171c;
   border-top: 1px solid var(--line-strong);
   display: grid;
   flex: none;
-  gap: 6px;
+  gap: 4px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 6px 8px;
+  padding: 4px 6px;
 }
 
 .viewer-slider-field {
@@ -256,9 +265,10 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
-  padding: 4px 8px;
+  padding: 2px 7px 3px;
+  position: relative;
 }
 
 .viewer-slider-label {
@@ -274,7 +284,8 @@ dialog.status-detail.is-expanded .object-stage {
   gap: 4px;
   justify-content: space-between;
   letter-spacing: 0.04em;
-  min-height: 44px;
+  line-height: 1.15;
+  min-height: 18px;
   padding: 0;
   text-transform: uppercase;
   white-space: nowrap;
@@ -314,10 +325,28 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: 4px;
   cursor: pointer;
   display: block;
+  height: 18px;
   margin: 0;
-  min-height: 44px;
+  min-height: 18px;
   width: 100%;
   --fill: 0%;
+}
+@media (pointer: coarse) {
+  .viewer-slider-field {
+    padding: 0 7px;
+  }
+  .viewer-slider-label {
+    inset: 3px 7px auto;
+    min-height: 18px;
+    position: absolute;
+    width: calc(100% - 14px);
+    z-index: 2;
+  }
+  .viewer-adjustments input[type="range"] {
+    height: 44px;
+    min-height: 44px;
+    padding: 18px 0 0;
+  }
 }
 
 .viewer-adjustments input[type="range"]:focus-visible {
@@ -483,6 +512,7 @@ dialog.status-detail.is-expanded .object-stage {
 /* ---- Phone Portrait (Stack View above Info Tabs) ---- */
 @media (max-width: 819px) {
   dialog.status-detail[data-detail-kind="object"][open],
+  dialog.status-detail:has(.object-modal-layout)[open],
   dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
     border-radius: 8px;
     height: calc(100dvh - 8px);
@@ -550,6 +580,7 @@ dialog.status-detail.is-expanded .object-stage {
 /* ---- Phone Landscape (e.g. 844x390 — Split Side by Side) ---- */
 @media (max-height: 480px) and (min-width: 481px) {
   dialog.status-detail[data-detail-kind="object"][open],
+  dialog.status-detail:has(.object-modal-layout)[open],
   dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
     border-radius: 6px;
     height: calc(100dvh - 8px);

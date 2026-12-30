@@ -382,9 +382,10 @@ textarea {
 }
 .lib-side-filters {
   border-bottom: 1px solid var(--line);
-  display: flex;
+  display: grid;
   gap: 3px;
-  padding: 6px 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 5px 6px;
 }
 .lib-side-filters button {
   background: var(--panel);
@@ -392,12 +393,12 @@ textarea {
   border-radius: 3px;
   color: var(--ink-soft);
   cursor: pointer;
-  flex: 1;
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 700;
-  min-height: 28px;
-  padding: 0 3px;
+  min-height: 26px;
+  padding: 0 2px;
+  white-space: nowrap;
 }
 .lib-side-filters button[aria-pressed="true"] {
   background: var(--amber);
@@ -406,93 +407,123 @@ textarea {
 }
 .lib-side-search {
   border-bottom: 1px solid var(--line);
-  padding: 6px 8px;
+  padding: 4px 6px;
 }
 #lib-tree-search {
   background: #061318;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   color: var(--ink);
-  font-size: 0.82rem;
-  height: 32px;
-  padding: 0 9px;
+  font-size: 0.8rem;
+  height: 28px;
+  padding: 0 8px;
   width: 100%;
 }
 .lib-tree-empty {
-  padding: 8px 6px;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: 0.75rem;
 }
 .lib-tree {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 2px 4px 8px;
+  padding: 3px 4px 8px;
 }
-.lib-tree details.t-node > summary {
+.lib-tree .t-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.lib-tree .t-row {
   align-items: center;
   border-radius: 3px;
-  color: var(--ink-soft);
-  cursor: pointer;
   display: flex;
-  font-size: 0.8rem;
-  font-weight: 600;
-  gap: 4px;
-  line-height: 1.2;
-  list-style: none;
+  gap: 2px;
+  margin: 0;
   min-width: 0;
-  padding: 2px 3px;
+  padding: 0;
 }
-.lib-tree details.t-node > summary::-webkit-details-marker {
-  display: none;
+.lib-tree .t-row:hover {
+  background: var(--panel-2);
 }
-.lib-tree details.t-node > summary::before {
+.lib-tree .t-twist {
   align-items: center;
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   color: var(--amber);
-  content: "+";
+  cursor: pointer;
   display: inline-flex;
   flex: none;
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 700;
-  height: 14px;
+  height: 15px;
   justify-content: center;
   line-height: 1;
-  width: 14px;
+  margin: 0 1px;
+  padding: 0;
+  width: 15px;
 }
-.lib-tree details.t-node[open] > summary::before {
+.lib-tree .t-branch[data-open="1"] > .t-row > .t-twist {
   background: var(--amber-soft);
   border-color: rgba(242, 178, 74, 0.55);
-  content: "−";
 }
-.lib-tree details.t-node[open] > summary {
-  color: var(--ink);
+.lib-tree .t-row-link,
+.lib-tree a.t-leaf {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  font-size: 0.79rem;
+  font-weight: 500;
+  gap: 4px;
+  line-height: 1.15;
+  margin: 0;
+  min-height: 21px;
+  min-width: 0;
+  padding: 1px 4px;
+  text-align: left;
+  text-decoration: none;
 }
-.lib-tree details.t-node > summary:hover {
-  background: var(--panel-2);
+.lib-tree .t-branch[data-open="1"] > .t-row > .t-row-link {
   color: var(--ink);
+  font-weight: 600;
+}
+.lib-tree .t-row-link:hover,
+.lib-tree a.t-leaf:hover,
+.lib-tree .t-row-link[aria-current="page"],
+.lib-tree a.t-leaf[aria-current="page"] {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 .lib-tree .t-kids {
-  border-inline-start: 1px solid var(--line-strong);
+  border-inline-start: 1px solid rgba(75, 184, 204, 0.24);
   display: flex;
   flex-direction: column;
   gap: 0;
   margin-inline-start: 8px;
   padding-inline-start: 6px;
 }
-.lib-tree .t-kids > .t-leaf,
-.lib-tree .t-kids > details.t-node {
+.lib-tree .t-kids > .t-branch,
+.lib-tree .t-kids > .t-leaf {
   position: relative;
 }
-.lib-tree .t-kids > .t-leaf::before,
-.lib-tree .t-kids > details.t-node::before {
-  background: var(--line-strong);
+.lib-tree .t-kids > .t-branch::before,
+.lib-tree .t-kids > .t-leaf::before {
+  background: rgba(75, 184, 204, 0.24);
   content: "";
   height: 1px;
   left: -6px;
   position: absolute;
-  top: 11px;
+  top: 10px;
   width: 5px;
 }
 .lib-tree .t-label {
@@ -502,37 +533,74 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lib-tree a.t-leaf {
-  align-items: center;
-  border-radius: 3px;
-  color: var(--ink-soft);
-  display: flex;
-  font-size: 0.79rem;
-  gap: 4px;
-  line-height: 1.25;
-  min-width: 0;
-  padding: 1px 4px;
-  text-decoration: none;
-}
-.lib-tree a.t-leaf:hover,
-.lib-tree a.t-leaf[aria-current="page"] {
-  background: var(--amber-soft);
-  color: var(--amber);
+.lib-tree .t-count {
+  color: var(--muted);
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  padding-inline-start: 2px;
 }
 .lib-tree .t-code {
   color: var(--amber);
   flex: none;
   font-family: var(--mono);
   font-size: 0.75rem;
+  font-weight: 700;
+}
+.lib-tree .t-code.is-building,
+.lib-tree .t-code.is-floor {
+  color: var(--cyan);
+}
+.lib-tree .t-code.is-curriculum,
+.lib-code-tag.is-curriculum {
+  background: rgba(169, 156, 240, 0.14);
+  border-color: rgba(169, 156, 240, 0.42);
+  color: #c2b6ff;
+}
+.lib-tree .t-code.is-lesson,
+.lib-code-tag.is-lesson {
+  background: rgba(68, 208, 140, 0.14);
+  border-color: rgba(68, 208, 140, 0.4);
+  color: var(--good);
+}
+.lib-tree .t-code.is-formula,
+.lib-code-tag.is-formula {
+  background: rgba(92, 194, 242, 0.14);
+  border-color: rgba(92, 194, 242, 0.42);
+  color: #7bd6ff;
+}
+.lib-tree .t-code.is-process,
+.lib-code-tag.is-process {
+  background: rgba(242, 178, 74, 0.14);
+  border-color: rgba(242, 178, 74, 0.4);
+  color: var(--amber);
+}
+.lib-tree .t-code.is-curriculum,
+.lib-tree .t-code.is-lesson,
+.lib-tree .t-code.is-formula,
+.lib-tree .t-code.is-process {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.lib-tree .t-code.is-muted {
+  color: var(--muted);
 }
 @media (pointer: coarse) {
+  .lib-side-filters button,
   #lib-tree-search,
-  .lib-tree details.t-node > summary,
-  .lib-tree a.t-leaf {
+  .lib-tree .t-row-link,
+  .lib-tree a.t-leaf,
+  .lib-tree .t-twist {
     min-height: 44px;
   }
-  .lib-tree .t-kids > .t-leaf::before,
-  .lib-tree .t-kids > details.t-node::before {
+  .lib-tree .t-twist {
+    min-width: 34px;
+    height: 44px;
+  }
+  .lib-tree .t-kids > .t-branch::before,
+  .lib-tree .t-kids > .t-leaf::before {
     top: 22px;
   }
 }
@@ -599,19 +667,32 @@ textarea {
   border: 1px solid var(--line);
   border-inline-start: 2px solid var(--cyan);
   border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  min-width: 0;
+  padding: 7px 9px;
+}
+.lib-ov-info .lib-stats-row {
+  gap: 5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 8px;
 }
 .lib-stat b {
   display: block;
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lib-stat span {
   color: var(--muted);
+  display: block;
   font-family: var(--mono);
   font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .lib-grid {
   display: grid;
@@ -1800,13 +1881,21 @@ a.lib-rel-tag:hover {
     display: grid;
   }
   .lib-top-strip {
-    padding: 10px 12px 0;
+    flex-wrap: nowrap;
+    padding: 6px 10px 0;
   }
   .lib-info-toggle {
     display: none;
   }
   .lib-crumbs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: 0;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .lib-crumbs::-webkit-scrollbar {
+    display: none;
   }
   .lib-shell,
   .lib-shell:has(.lib-infobox[hidden]) {
@@ -1818,20 +1907,73 @@ a.lib-rel-tag:hover {
     border-bottom: 1px solid var(--line-strong);
     display: none;
     height: auto;
-    max-height: 50dvh;
+    max-height: 55dvh;
     position: static;
   }
   .lib-sidebar.is-open {
     display: flex;
   }
   .lib-main {
-    padding: 12px;
+    padding: 8px 10px 56px;
+  }
+  .lib-hero {
+    margin-bottom: 8px;
+    padding: 9px 11px;
+  }
+  .lib-hero h1 {
+    font-size: 1.24rem;
+    margin-bottom: 3px;
+  }
+  .lib-hero p {
+    font-size: 0.85rem;
+    line-height: 1.38;
+  }
+  .lib-stats-row {
+    gap: 5px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 8px 0;
+  }
+  .lib-stat {
+    padding: 5px 7px;
+  }
+  .lib-stat b {
+    font-size: 1.04rem;
+    line-height: 1.1;
+  }
+  .lib-grid {
+    gap: 6px;
+  }
+  .lib-card {
+    gap: 3px;
+    padding: 8px 10px;
+  }
+  .lib-section-title {
+    margin: 10px 0 4px;
+  }
+  .lib-tabs {
+    margin: 8px 0;
+  }
+  .lib-ov-folds {
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .lib-ov-fold-head {
+    min-height: 36px;
+    padding: 0 24px 0 9px;
+  }
+  .lib-ov-fold-body {
+    padding: 7px 9px;
   }
   .lib-nav-links a:not(.lib-auth-btn) {
     display: none;
   }
   .lib-viewer-box {
-    min-height: 360px;
+    height: clamp(260px, 42dvh, 340px);
+    min-height: 260px;
+  }
+  .lib-viewer-box.is-entity-stage {
+    height: clamp(225px, 35dvh, 290px);
+    min-height: 225px;
   }
   .lib-viewer-box.is-viewer-pending {
     min-height: 0;
@@ -2018,7 +2160,7 @@ a.lib-rel-tag:hover {
 }
 .lib-ptree {
   display: grid;
-  gap: 6px;
+  gap: 2px;
 }
 .lib-ptree-branch,
 .lib-ptree-sub {
@@ -2035,11 +2177,11 @@ a.lib-rel-tag:hover {
   cursor: pointer;
   display: flex;
   flex-wrap: wrap;
-  font-size: 0.88rem;
-  gap: 8px;
+  font-size: 0.82rem;
+  gap: 6px;
   list-style: none;
-  min-height: 38px;
-  padding: 6px 10px;
+  min-height: 28px;
+  padding: 3px 7px;
 }
 .lib-ptree-branch > summary::-webkit-details-marker,
 .lib-ptree-sub > summary::-webkit-details-marker {
@@ -2056,12 +2198,12 @@ a.lib-rel-tag:hover {
   display: inline-flex;
   flex: none;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  height: 16px;
+  height: 15px;
   justify-content: center;
   line-height: 1;
-  width: 16px;
+  width: 15px;
 }
 .lib-ptree-branch[open] > summary::before,
 .lib-ptree-sub[open] > summary::before {
@@ -2078,16 +2220,16 @@ a.lib-rel-tag:hover {
 .lib-ptree-kids {
   border-inline-start: 1px solid var(--line-strong);
   display: grid;
-  gap: 5px;
-  margin: 0 8px 8px 16px;
-  padding-inline-start: 10px;
+  gap: 2px;
+  margin: 0 4px 4px 10px;
+  padding-inline-start: 7px;
 }
 .lib-ptree-leaves {
   border-inline-start: 1px solid var(--line);
   display: grid;
-  gap: 4px;
-  margin: 0 8px 8px 16px;
-  padding-inline-start: 10px;
+  gap: 1px;
+  margin: 0 4px 4px 10px;
+  padding-inline-start: 7px;
 }
 .lib-ptree-leaf {
   align-items: center;
@@ -2096,10 +2238,10 @@ a.lib-rel-tag:hover {
   border-radius: 3px;
   color: var(--ink);
   display: flex;
-  font-size: 0.84rem;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 8px;
+  font-size: 0.8rem;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 6px;
   text-decoration: none;
 }
 .lib-ptree-leaf:hover {
@@ -2310,9 +2452,49 @@ a.lib-rel-tag:hover {
   min-width: 0;
 }
 @media (min-width: 780px) {
+  .lib-home-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
   .lib-academy-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+.lib-home-fold {
+  margin-top: 12px;
+}
+.lib-formula-expr {
+  background: #061318;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: #7bd6ff;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  padding: 3px 6px;
+}
+.lib-formula-hero {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid #5cc2f2;
+  border-radius: var(--radius);
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 12px 14px;
+}
+.lib-formula-big {
+  color: #8ee0ff;
+  font-family: var(--mono);
+  font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.lib-chapter-list {
+  display: grid;
+  gap: 4px;
+}
+.lib-ov-fold.is-nested {
+  background: rgba(8, 21, 27, 0.7);
 }
 @media (pointer: coarse) {
   .lib-ptree-filter,

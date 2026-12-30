@@ -246,11 +246,7 @@ export function mountObjectViewer(
         const tools = node("div", [titleGroup, actions], "viewer-camera");
         const shell = node("div", undefined, "viewer-body");
         const stage = node("div", undefined, "viewer-canvas-wrap");
-        const hint = node(
-          "span",
-          "Drag to orbit · Ctrl+drag to move · Scroll to zoom",
-          "viewer-hint",
-        );
+        const hint = node("span", "Drag orbit · Scroll zoom", "viewer-hint");
         hint.setAttribute("aria-hidden", "true");
         let refreshDeck = null;
 

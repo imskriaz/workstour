@@ -99,6 +99,28 @@ export function changelogsFor(lib, type, meta, posts) {
       diff: null,
       note: meta.references.length + " sources",
     });
+  } else if (type === "curriculum") {
+    entries.push({
+      kind: "registered",
+      author: "Library",
+      title: `${meta.code} ${meta.title}`,
+      body: `${meta.roleTrack} · ${meta.chapterCount} source chapters · ${meta.lessonIds?.length ?? 0} lessons`,
+      date: "",
+      status: "active",
+      diff: null,
+      note: `${meta.formulaIds?.length ?? 0} formulas`,
+    });
+  } else if (type === "formula") {
+    entries.push({
+      kind: "registered",
+      author: "Library",
+      title: `${meta.code} ${meta.name}`,
+      body: `${meta.expression} (${meta.units})`,
+      date: "",
+      status: "active",
+      diff: null,
+      note: meta.example || "",
+    });
   } else if (type === "process") {
     entries.push(
       {

@@ -1,6 +1,5 @@
-// Two-column Process Overview renderer for /library/process/:id showing
-// origin/destination floors, linked campuses, related objects on both floors,
-// and connected upstream/downstream flows.
+// Compact 2-column Process Overview renderer for /library/process/:id,
+// merging operational route, academic lessons, formulas and references cleanly.
 import { el } from "./library-home.js";
 import { renderProcessFlowTree } from "./library-process-tree.js";
 
@@ -19,93 +18,70 @@ function floorCard(roleLabel, ref, fallbackId) {
       "span",
       "lib-muted",
       ref
-        ? `${ref.clusterCode} ${ref.clusterTitle} · ${ref.buildingCode}`
+        ? `${ref.clusterCode} ${ref.clusterTitle} · ${ref.buildingCode ?? "Park"}`
         : "Not linked to a floor code",
     ),
   );
   return card;
 }
 
-function objectChips(title, objects, total, floorRef) {
-  const sec = el("section", "lib-proc-block");
-  const head = el("div", "lib-proc-head");
-  head.append(el("h2", "lib-section-title", title));
-  if (floorRef?.code) {
-    const all = el(
-      "a",
-      "lib-proc-more",
-      total > objects.length ? `All ${total} →` : `Floor ${floorRef.code} →`,
-    );
-    all.href = `/library/floor/${floorRef.code}`;
-    head.append(all);
-  }
-  sec.append(head);
+function objectFold(title, objects, total, floorRef) {
+  const det = el("details", "lib-ov-fold");
+  det.append(el("summary", "lib-ov-fold-head", `${title} (${total})`));
+  const body = el("div", "lib-ov-fold-body");
   if (!objects.length) {
-    sec.append(el("p", "lib-muted", "No objects registered on this floor."));
-    return sec;
+    body.append(el("p", "lib-muted", "No objects registered on this floor."));
+  } else {
+    const grid = el("div", "lib-proc-chips");
+    for (const o of objects) {
+      const chip = el("a", "lib-proc-chip");
+      chip.href = `/library/object/${encodeURIComponent(o.id)}`;
+      chip.append(
+        el(
+          "span",
+          "lib-code-tag",
+          o.objectCode || o.category.slice(0, 3).toUpperCase(),
+        ),
+        el("span", "lib-proc-chip-name", o.title),
+        el("small", "lib-muted", `×${o.count}`),
+      );
+      grid.append(chip);
+    }
+    body.append(grid);
+    if (floorRef?.code && total > objects.length) {
+      const all = el(
+        "a",
+        "lib-proc-more",
+        `All ${total} on ${floorRef.code} →`,
+      );
+      all.href = `/library/floor/${floorRef.code}`;
+      body.append(all);
+    }
   }
-  const grid = el("div", "lib-proc-chips");
-  for (const o of objects) {
-    const chip = el("a", "lib-proc-chip");
-    chip.href = `/library/object/${encodeURIComponent(o.id)}`;
-    chip.append(
-      el(
-        "span",
-        "lib-code-tag",
-        o.objectCode || o.category.slice(0, 3).toUpperCase(),
-      ),
-      el("span", "lib-proc-chip-name", o.title),
-      el("small", "lib-muted", `×${o.count}`),
-    );
-    grid.append(chip);
-  }
-  sec.append(grid);
-  return sec;
+  det.append(body);
+  return det;
 }
 
-function processGuide(content) {
-  if (!content) return null;
-  const section = el("section", "lib-proc-block lib-proc-guide");
-  section.append(
-    el("h2", "lib-section-title", "Academic and operating guide"),
-    el("p", "lib-summary-copy", content.lesson),
-  );
-  const facts = el("div", "lib-proc-guide-facts");
-  for (const [label, value] of [
-    ["Academic category", content.category],
-    ["Discipline", content.discipline],
-    ["Inputs", content.inputs],
-    ["Outputs", content.outputs],
-    ["Controls", content.checks?.join(" · ")],
-  ]) {
-    const tile = el("div", "lib-proc-guide-fact");
-    tile.append(el("small", "lib-proc-role", label), el("span", "", value));
-    facts.append(tile);
+function renderRefsList(refs = []) {
+  const ul = el("ul", "lib-ref-list");
+  for (const ref of refs) {
+    const li = el("li");
+    if (typeof ref === "object" && ref?.url && /^https?:\/\//i.test(ref.url)) {
+      const a = el("a", "lib-ref-link", ref.title || ref.url);
+      a.href = ref.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      li.append(a);
+    } else {
+      li.append(
+        document.createTextNode(
+          typeof ref === "string" ? ref : ref?.title || ref?.url || "",
+        ),
+      );
+    }
+    ul.append(li);
   }
-  section.append(facts);
-  const sequence = el("details", "lib-proc-guide-detail");
-  sequence.open = false;
-  sequence.append(
-    el("summary", "", `Sequence · ${content.steps?.length ?? 0}`),
-  );
-  const steps = el("ol", "lib-proc-guide-list");
-  for (const step of content.steps ?? []) steps.append(el("li", "", step));
-  sequence.append(steps);
-  section.append(sequence);
-  const refs = el("details", "lib-proc-guide-detail");
-  refs.append(
-    el(
-      "summary",
-      "",
-      `Academic references · ${content.references?.length ?? 0}`,
-    ),
-  );
-  const list = el("ul", "lib-proc-guide-list");
-  for (const reference of content.references ?? [])
-    list.append(el("li", "", reference));
-  refs.append(list);
-  section.append(refs);
-  return section;
+  return ul;
 }
 
 export function drawProcessOverview(
@@ -115,9 +91,19 @@ export function drawProcessOverview(
   infoCol,
   viewCol,
 ) {
+  const stats = el("div", "lib-stats-row");
+  for (const [v, l] of [
+    [item.type, "Kind"],
+    [item.fromFloor?.code ?? item.from, "From"],
+    [item.toFloor?.code ?? item.to, "To"],
+    [item.academicLessons?.length ?? 0, "Lessons"],
+  ]) {
+    const s = el("div", "lib-stat");
+    s.append(el("b", "", String(v)), el("span", "", l));
+    stats.append(s);
+  }
   const flow = el("div", "lib-proc-flow");
   const arrow = el("div", "lib-proc-arrow");
-  const guide = processGuide(item.content);
   arrow.append(
     el("strong", "", "↓"),
     el("span", "lib-status-tag", item.type),
@@ -128,39 +114,91 @@ export function drawProcessOverview(
     arrow,
     floorCard("To floor", item.toFloor, item.to),
   );
-  infoCol.append(el("p", "lib-summary-copy", item.description));
-  if (guide) infoCol.append(guide);
-  infoCol.append(
-    flow,
-    renderProcessFlowTree(item),
-    objectChips(
-      `Linked objects · ${item.fromFloor?.code ?? `Floor ${item.from}`} (origin)`,
+
+  infoCol.append(stats, el("p", "lib-summary-copy", item.description), flow);
+
+  const folds = el("div", "lib-ov-folds");
+  if (item.content) {
+    const guideDet = el("details", "lib-ov-fold");
+    guideDet.open = true;
+    guideDet.append(
+      el("summary", "lib-ov-fold-head", "Academic & operating guide"),
+    );
+    const body = el("div", "lib-ov-fold-body");
+    if (item.content.lesson)
+      body.append(el("p", "lib-mat-p", item.content.lesson));
+    if (item.academicLessons?.length || item.formulas?.length) {
+      const chips = el("div", "lib-proc-chips");
+      for (const l of item.academicLessons ?? []) {
+        const a = el("a", "lib-proc-chip");
+        a.href = `/library/lesson/${encodeURIComponent(l.id)}`;
+        a.append(
+          el("span", "lib-code-tag is-lesson", l.code ?? l.id),
+          el("span", "lib-proc-chip-name", l.title),
+        );
+        chips.append(a);
+      }
+      for (const f of item.formulas ?? []) {
+        const a = el("a", "lib-proc-chip");
+        a.href = `/library/formula/${encodeURIComponent(f.id)}`;
+        a.append(
+          el("span", "lib-code-tag is-formula", f.code ?? f.id),
+          el("span", "lib-proc-chip-name", f.name),
+        );
+        chips.append(a);
+      }
+      body.append(chips);
+    }
+    if (item.content.steps?.length) {
+      const ol = el("ol", "lib-mat-list");
+      item.content.steps.forEach((s) => ol.append(el("li", "", s)));
+      body.append(ol);
+    }
+    if (item.content.references?.length)
+      body.append(renderRefsList(item.content.references));
+    guideDet.append(body);
+    folds.append(guideDet);
+  }
+  folds.append(
+    objectFold(
+      `Origin objects · ${item.fromFloor?.code ?? item.from}`,
       item.fromObjects ?? [],
       item.fromObjectTotal ?? 0,
       item.fromFloor,
     ),
-    objectChips(
-      `Linked objects · ${item.toFloor?.code ?? `Floor ${item.to}`} (destination)`,
+    objectFold(
+      `Destination objects · ${item.toFloor?.code ?? item.to}`,
       item.toObjects ?? [],
       item.toObjectTotal ?? 0,
       item.toFloor,
     ),
   );
-
   if (item.relatedProcesses?.length) {
+    const relDet = el("details", "lib-ov-fold");
+    relDet.append(
+      el(
+        "summary",
+        "lib-ov-fold-head",
+        `Connected flows (${item.relatedProcesses.length})`,
+      ),
+    );
+    const body = el("div", "lib-ov-fold-body");
     const rel = el("div", "lib-proc-chips");
     for (const p of item.relatedProcesses) {
       const chip = el("a", "lib-proc-chip");
       chip.href = `/library/process/${p.id}`;
       chip.append(
-        el("span", "lib-code-tag", p.shortId ?? p.id),
+        el("span", "lib-code-tag is-process", p.shortId ?? p.id),
         el("span", "lib-proc-chip-name", p.title),
         el("small", "lib-muted", `${p.fromCode}→${p.toCode}`),
       );
       rel.append(chip);
     }
-    infoCol.append(el("h2", "lib-section-title", "Connected flows"), rel);
+    body.append(rel);
+    relDet.append(body);
+    folds.append(relDet);
   }
+  infoCol.append(folds, renderProcessFlowTree(item));
 
   viewCol.append(
     sideSummary(
@@ -172,14 +210,12 @@ export function drawProcessOverview(
         ["To", item.toFloor?.code ?? item.to],
         [
           "Campuses",
-          (item.campuses ?? []).map((c) => c.code).join(", ") || "—",
+          (item.campuses ?? []).map((c) => c.code).join(", ") || "Park",
         ],
-        [
-          "Linked objects",
-          (item.fromObjectTotal ?? 0) + (item.toObjectTotal ?? 0),
-        ],
+        ["Lessons", item.academicLessons?.length ?? 0],
+        ["Formulas", item.formulas?.length ?? 0],
       ],
-      { label: "Browse all processes", href: "/library#processes" },
+      { label: "All processes", href: "/library#processes" },
     ),
   );
   split.append(infoCol, viewCol);
