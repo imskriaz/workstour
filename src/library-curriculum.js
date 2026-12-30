@@ -31,7 +31,9 @@ export function renderCurriculumDirectory(curriculum = []) {
           const ch = item.chapterCount ?? item.submodules?.length ?? 0;
           const lc = item.lessonIds?.length ?? 0;
           const fc = item.formulaIds?.length ?? 0;
-          return `${ch} ch · ${lc} ${lc === 1 ? "lesson" : "lessons"} · ${fc} ${fc === 1 ? "formula" : "formulas"}`;
+          const topics = item.topicCount ?? item.topics?.length ?? 0;
+          const folders = item.folders?.length ?? 0;
+          return `${topics} topics · ${ch} chapters · ${lc} ${lc === 1 ? "lesson" : "lessons"} · ${fc} ${fc === 1 ? "formula" : "formulas"} · ${folders} folders`;
         })(),
       ),
     );

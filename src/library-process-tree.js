@@ -27,7 +27,7 @@ function bindAccordion(det, groupSelector, host, disabled = false) {
 
 export function renderProcessTree({ processes = [], title = "Process flows" }) {
   const wrap = el("section", "lib-ptree-section");
-  wrap.id = "processes";
+  wrap.id = "process-tree";
   const head = el("div", "lib-ptree-head");
   const h = el("h2", "lib-section-title", `${title} (${processes.length})`);
   const filter = el("input", "lib-ptree-filter");

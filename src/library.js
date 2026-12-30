@@ -635,6 +635,11 @@ async function loadRoute(pathname) {
     if (!res.ok) throw new Error(json.error || "Entry not found.");
     if (serial !== routeSerial) return;
     renderEntity(json);
+    const anchor = decodeURIComponent(location.hash.slice(1));
+    if (anchor)
+      requestAnimationFrame(() =>
+        document.getElementById(anchor)?.scrollIntoView({ block: "start" }),
+      );
   } catch (err) {
     if (serial !== routeSerial) return;
     stopViewer();

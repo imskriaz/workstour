@@ -5,6 +5,9 @@ import { el, kpiStrip } from "./library-home.js";
 import { cleanMasterText } from "../core/teaching-map.js";
 import { renderFormulaCalculator } from "./library-formula-calc.js";
 
+const cleanSourceText = (value) =>
+  cleanMasterText(value).replace(/\s*\|\s*/g, " · ");
+
 function extAnchor(ref) {
   const a = el("a", "lib-ref-link", ref.title || ref.url);
   a.href = ref.url;
@@ -126,8 +129,11 @@ export function drawCurriculumOverview(item, infoCol) {
     );
   if (item.submodules?.length) {
     const list = el("div", "lib-chapter-list");
+    const lessonsById = new Map((item.lessons ?? []).map((l) => [l.id, l]));
+    const processesById = new Map((item.processes ?? []).map((p) => [p.id, p]));
     for (const sub of item.submodules) {
       const cDet = el("details", "lib-ov-fold is-nested");
+      cDet.id = `chapter-${sub.id}`;
       cDet.append(
         el("summary", "lib-ov-fold-head", `${sub.id} · ${sub.title}`),
       );
@@ -137,7 +143,44 @@ export function drawCurriculumOverview(item, infoCol) {
         ["3D assets", sub.assets],
         ["Make · See · Remake", sub.task],
       ])
-        if (v) body.append(el("p", "lib-mat-p", `${k}: ${cleanMasterText(v)}`));
+        if (v) body.append(el("p", "lib-mat-p", `${k}: ${cleanSourceText(v)}`));
+      const linkedLessons = (sub.lessonIds ?? [])
+        .map((id) => lessonsById.get(id))
+        .filter(Boolean);
+      if (linkedLessons.length) {
+        body.append(el("p", "lib-mat-p", "Lesson records"));
+        body.append(
+          chipRow(
+            linkedLessons,
+            (lesson) => `/library/lesson/${encodeURIComponent(lesson.id)}`,
+            (lesson) => lesson.code ?? lesson.id,
+            (lesson) => lesson.title,
+            "lesson",
+          ),
+        );
+      }
+      const linkedProcesses = (sub.processIds ?? [])
+        .map((id) => processesById.get(id))
+        .filter(Boolean);
+      if (sub.processIds?.length) {
+        body.append(
+          el(
+            "p",
+            "lib-mat-p",
+            `Process routes · ${sub.processIds.length}${linkedProcesses.length < sub.processIds.length ? " · showing registered links" : ""}`,
+          ),
+        );
+        if (linkedProcesses.length)
+          body.append(
+            chipRow(
+              linkedProcesses.slice(0, 8),
+              (process) => `/library/process/${encodeURIComponent(process.id)}`,
+              (process) => process.shortId ?? process.id,
+              (process) => process.title,
+              "process",
+            ),
+          );
+      }
       cDet.append(body);
       list.append(cDet);
     }

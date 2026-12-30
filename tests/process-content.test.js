@@ -5,6 +5,10 @@ import { buildProcessIndex } from "../server/library-processes.js";
 import { ACADEMY } from "../core/academy.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import {
+  buildFormulaRegistry,
+  enrichSourceDirectory,
+} from "../core/teaching-map.js";
+import {
   CURRICULUM,
   FOLDERS,
   LEARNING_LOOP,
@@ -98,6 +102,17 @@ test("the uploaded LMS master directory keeps every source chapter and task", ()
   assert.equal(MASTER_LMS_DIRECTORY.length, 9);
   assert.equal(chapters.length, 49);
   assert.ok(chapters.every((chapter) => chapter.id && chapter.task));
+  const linked = enrichSourceDirectory(MASTER_LMS_DIRECTORY, ACADEMY);
+  const linkedChapters = linked.flatMap((module) => module.submodules);
+  assert.ok(linkedChapters.every((chapter) => chapter.lessonIds.length > 0));
+  assert.ok(linkedChapters.some((chapter) => chapter.id === "04.4"));
+});
+
+test("canonical formula registry links formulas into lessons and modules", () => {
+  const registry = buildFormulaRegistry(ACADEMY);
+  assert.ok(registry.length >= 9);
+  assert.ok(registry.every((formula) => formula.curriculumIds.length > 0));
+  assert.ok(registry.some((formula) => formula.lessonIds.includes("weaving")));
 });
 
 test("public lesson and process summaries have compact stable codes", async () => {

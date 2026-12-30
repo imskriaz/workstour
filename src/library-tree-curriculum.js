@@ -88,6 +88,35 @@ export function buildTeachingTreeBranch({
       },
     });
     if (!query && isModActive) mBranch.style.order = "-1";
+    const chapterList = mod.submodules ?? [];
+    if (chapterList.length) {
+      const chapterGroup = makeTreeBranch({
+        code: "CH",
+        codeKind: "curriculum",
+        label: "Source chapters",
+        countText: String(chapterList.length),
+        open: Boolean(query || isModActive),
+        className: "t-chapters",
+      });
+      for (const chapter of chapterList) {
+        const chapterHit =
+          !query ||
+          `${chapter.id} ${chapter.title} ${chapter.lessons ?? ""}`
+            .toLowerCase()
+            .includes(query);
+        if (!chapterHit) continue;
+        chapterGroup.kids.append(
+          makeTreeLeaf({
+            code: chapter.id,
+            codeKind: "curriculum",
+            label: chapter.title,
+            href: `/library/curriculum/${encodeURIComponent(mod.id)}#chapter-${encodeURIComponent(chapter.id)}`,
+            title: `${chapter.id} · ${chapter.title}`,
+          }),
+        );
+      }
+      if (chapterGroup.kids.children.length) mBranch.kids.append(chapterGroup);
+    }
     const drawLessons = query && !hitMod ? matchedLessons : modLessons;
     for (const l of drawLessons) {
       const lFormulas = (l.formulaIds ?? [])
