@@ -6,6 +6,7 @@ import { el } from "./library-home.js";
 function procRow(p, prefix = "") {
   const row = el("a", "lib-ptree-leaf");
   row.href = `/library/process/${p.id}`;
+  row.title = `${p.id} · ${p.title} (${p.fromCode ?? p.from} → ${p.toCode ?? p.to})`;
   row.append(
     el("span", "lib-code-tag", p.id),
     el("span", "lib-ptree-name", `${prefix}${p.title}`),

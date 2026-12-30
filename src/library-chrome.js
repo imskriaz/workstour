@@ -18,66 +18,237 @@ export function renderCrumbs(nav, crumbs) {
   });
 }
 
+function buildingMatchesRoute(building, campus, route) {
+  if (!route?.id) return false;
+  const bKey = building.key || `${campus.slug}--${building.code}`;
+  if (route.type === "building")
+    return route.id === bKey || route.id === building.code;
+  if (route.type === "floor" || route.type === "object")
+    return (building.floors ?? []).some(
+      (f) => f.code === route.id || route.id.startsWith(`${f.code}-`),
+    );
+  return false;
+}
+
+function campusMatchesRoute(campus, route) {
+  if (!route?.id) return false;
+  if (["campus", "cluster"].includes(route.type))
+    return route.id === campus.slug;
+  if (route.type === "building")
+    return (
+      route.id.startsWith(`${campus.slug}--`) ||
+      campus.buildings.some((b) => b.key === route.id || b.code === route.id)
+    );
+  if (route.type === "floor" || route.type === "object")
+    return new RegExp(`^${campus.code}(?:F|-|$)`, "i").test(route.id);
+  return false;
+}
+
+const SIDE_W_KEY = "wt_lib_side_w";
+const SIDE_MIN = 180;
+const SIDE_MAX = 480;
+const SIDE_DEFAULT = 224;
+
+function bindSidebarResize(treeEl) {
+  const sidebar = treeEl.closest(".lib-sidebar");
+  const shell = sidebar?.closest(".lib-shell");
+  if (!sidebar || !shell || sidebar.dataset.resizeReady) return;
+  sidebar.dataset.resizeReady = "1";
+  const apply = (px) => {
+    const clamped = Math.max(SIDE_MIN, Math.min(SIDE_MAX, Math.round(px)));
+    shell.style.setProperty("--lib-side-w", `${clamped}px`);
+    return clamped;
+  };
+  try {
+    const saved = Number(localStorage.getItem(SIDE_W_KEY));
+    if (saved >= SIDE_MIN && saved <= SIDE_MAX) apply(saved);
+  } catch {
+    // ignore private-mode storage errors
+  }
+  const handle = el("div", "lib-side-resizer");
+  handle.setAttribute("role", "separator");
+  handle.setAttribute("aria-orientation", "vertical");
+  handle.setAttribute("aria-label", "Resize sidebar");
+  handle.tabIndex = 0;
+  handle.title = "Drag to resize · Double-click to reset";
+  shell.append(handle);
+
+  const save = (w) => {
+    try {
+      localStorage.setItem(SIDE_W_KEY, String(w));
+    } catch {
+      // ignore
+    }
+  };
+  handle.ondblclick = () => save(apply(SIDE_DEFAULT));
+  handle.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const cur = sidebar.getBoundingClientRect().width || SIDE_DEFAULT;
+    save(apply(cur + (e.key === "ArrowRight" ? 20 : -20)));
+  };
+  handle.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("is-dragging");
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+    const startX = e.clientX;
+    const startW = sidebar.getBoundingClientRect().width || SIDE_DEFAULT;
+    let latest = startW;
+    const move = (ev) => {
+      latest = apply(startW + (ev.clientX - startX));
+    };
+    const stop = () => {
+      handle.classList.remove("is-dragging");
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+      save(latest);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  };
+}
+
 export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
   if (!indexData) return;
+  bindSidebarResize(treeEl);
   const searchEl = document.querySelector("#lib-tree-search");
   sideCountEl.textContent = `${indexData.totals.campuses ?? indexData.totals.clusters}C · ${indexData.totals.floors}F`;
+
+  function promoteTop(det, container, selector) {
+    if (!det.open) return;
+    for (const other of container.querySelectorAll(selector))
+      if (other !== det) other.open = false;
+    det.style.order = "-1";
+    for (const other of container.querySelectorAll(selector))
+      if (other !== det) other.style.order = "";
+  }
 
   function draw(raw = "") {
     const q = raw.trim().toLowerCase();
     treeEl.replaceChildren();
     let shown = 0;
+    let activeDet = null;
     for (const campus of indexData.clusters) {
       const campusHay =
         `${campus.code} ${campus.title} ${campus.slug}`.toLowerCase();
       const matchingBuildings = q
-        ? campus.buildings.filter((b) =>
-            `${b.code} ${b.name} ${campusHay}`.toLowerCase().includes(q),
-          )
+        ? campus.buildings.filter((b) => {
+            const floorHit = (b.floors ?? []).some((f) =>
+              `${f.code} ${f.title}`.toLowerCase().includes(q),
+            );
+            return (
+              `${b.code} ${b.name} ${campusHay}`.toLowerCase().includes(q) ||
+              floorHit
+            );
+          })
         : campus.buildings;
       if (q && !campusHay.includes(q) && !matchingBuildings.length) continue;
       shown++;
-      const det = el("details");
-      det.name = "lib-campus-tree";
-      det.open = Boolean(q);
+      const det = el("details", "t-node t-campus");
+      const isCampusActive = campusMatchesRoute(campus, currentRoute);
+      det.open = q ? true : isCampusActive;
+      if (det.open && !q) {
+        det.style.order = "-1";
+        activeDet = det;
+      }
       det.addEventListener("toggle", () => {
-        if (!det.open || q) return;
-        for (const other of treeEl.querySelectorAll("details"))
-          if (other !== det) other.open = false;
+        if (q) return;
+        if (det.open) {
+          promoteTop(det, treeEl, ":scope > details.t-campus");
+          const side = treeEl.closest(".lib-sidebar");
+          if (side) side.scrollTop = 0;
+        } else {
+          det.style.order = "";
+        }
       });
       const sum = el("summary");
+      sum.title = `${campus.code} · ${campus.title}`;
       sum.append(
         el("span", "t-code", campus.code),
-        el("span", "", campus.title),
+        el("span", "t-label", campus.title),
       );
       det.append(sum);
-      const cLink = el("a");
+
+      const kids = el("div", "t-kids");
+      const cLink = el("a", "t-leaf");
       cLink.href = `/library/campus/${campus.slug}`;
-      cLink.append(el("span", "", "Overview & buildings"));
+      cLink.title = `${campus.code} · ${campus.title} — Overview & buildings`;
+      cLink.append(el("span", "t-label", "Overview & buildings"));
       if (
         ["campus", "cluster"].includes(currentRoute?.type) &&
         currentRoute.id === campus.slug
       )
         cLink.setAttribute("aria-current", "page");
-      det.append(cLink);
-      const list =
+      kids.append(cLink);
+
+      const bList =
         q && !campusHay.includes(q) ? matchingBuildings : campus.buildings;
-      for (const b of list) {
+      for (const b of bList) {
         const bKey = b.key || `${campus.slug}--${b.code}`;
-        const bLink = el("a");
+        const floors = b.floors ?? [];
+        const bActive = buildingMatchesRoute(b, campus, currentRoute);
+        const bDet = el("details", "t-node t-building");
+        bDet.open = q
+          ? floors.some((f) => `${f.code} ${f.title}`.toLowerCase().includes(q))
+          : bActive;
+        if (bDet.open && !q) bDet.style.order = "-1";
+        bDet.addEventListener("toggle", () => {
+          if (q) return;
+          if (bDet.open) promoteTop(bDet, kids, ":scope > details.t-building");
+          else bDet.style.order = "";
+        });
+        const bSum = el("summary");
+        bSum.title = `${b.code} · ${b.name}`;
+        bSum.append(
+          el("span", "t-code", b.code),
+          el("span", "t-label", b.name),
+        );
+        bDet.append(bSum);
+
+        const fKids = el("div", "t-kids");
+        const bLink = el("a", "t-leaf");
         bLink.href = `/library/building/${encodeURIComponent(bKey)}`;
-        bLink.append(el("span", "t-code", b.code), el("span", "", b.name));
+        bLink.title = `${b.code} · ${b.name} — Building overview`;
+        bLink.append(el("span", "t-label", "Building overview"));
         if (
           currentRoute?.type === "building" &&
           (currentRoute.id === bKey || currentRoute.id === b.code)
         )
           bLink.setAttribute("aria-current", "page");
-        det.append(bLink);
+        fKids.append(bLink);
+        for (const f of floors) {
+          const fLink = el("a", "t-leaf");
+          fLink.href = `/library/floor/${f.code}`;
+          fLink.title = `${f.code} · ${f.title}`;
+          fLink.append(
+            el("span", "t-code", f.code),
+            el("span", "t-label", f.title),
+          );
+          if (
+            (currentRoute?.type === "floor" && currentRoute.id === f.code) ||
+            (currentRoute?.type === "object" &&
+              currentRoute.id.startsWith(`${f.code}-`))
+          )
+            fLink.setAttribute("aria-current", "page");
+          fKids.append(fLink);
+        }
+        bDet.append(fKids);
+        kids.append(bDet);
       }
+      det.append(kids);
       treeEl.append(det);
     }
     if (!shown)
       treeEl.append(el("p", "lib-muted lib-tree-empty", "No matches."));
+    const side = treeEl.closest(".lib-sidebar");
+    if (activeDet && side) side.scrollTop = 0;
   }
 
   if (searchEl) searchEl.oninput = () => draw(searchEl.value);
