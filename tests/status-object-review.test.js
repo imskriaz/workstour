@@ -73,6 +73,7 @@ const registerPath = "docs/campus-register/23-visitor-centre.json";
 const visitorEvidence =
   "docs/evidence/real-world/campus-visitor-centre-route.md";
 const radioEvidence = "docs/evidence/office-guard-post.md";
+const roomEvidence = "docs/evidence/d03-room-access.md";
 const reviewIds = [
   "C23F1-floor-security-equipment-floor-entry-register",
   "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
@@ -80,6 +81,7 @@ const reviewIds = [
   "C23F1-floor-security-machine-two-way-radio-handset",
   "C23F1-floor-security-record-floor-entry-and-exit-log",
   "C23F1-floor-security-role-floor-security-guard",
+  "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
 ];
 
 function reviewedObjects({ inventory }) {
@@ -98,14 +100,14 @@ async function fixture(t) {
     mkdir(join(root, dirname(visitorEvidence)), { recursive: true }),
   ]);
   await Promise.all(
-    [visitorEvidence, radioEvidence].map((path) =>
+    [visitorEvidence, radioEvidence, roomEvidence].map((path) =>
       cp(join(project, path), join(root, path)),
     ),
   );
   return root;
 }
 
-test("only the six audited D01 groups carry software evidence and outstanding comparisons", async () => {
+test("audited object groups carry software evidence and outstanding comparisons", async () => {
   const snapshot = await statusInventory(project);
   assert.deepEqual(snapshot.errors, []);
   const reviewed = reviewedObjects(snapshot);
@@ -126,7 +128,10 @@ test("only the six audited D01 groups carry software evidence and outstanding co
     assert.equal(object.status, undefined);
     assert.equal(object.accepted, undefined);
   }
-  assert.match(reviewed[1].review.evidence, /#d01-guard-chair-/);
+  assert.match(
+    reviewed.find(({ id }) => id.includes("guard-desk"))?.review.evidence,
+    /#d01-guard-chair-/,
+  );
   assert.match(
     reviewed[3].review.evidence,
     /office-guard-post\.md#d01-training-call/,
@@ -151,12 +156,14 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
     reviewedObjects(missingAnchor).map(({ id }) => id),
     reviewIds.filter((id) => !id.endsWith("two-way-radio-handset")),
   );
-  await rm(join(root, visitorEvidence));
+  await Promise.all(
+    [visitorEvidence, roomEvidence].map((path) => rm(join(root, path))),
+  );
   const missingFiles = await statusInventory(root);
   assert.notEqual(missingFiles.revision, missingAnchor.revision);
   assert.deepEqual(reviewedObjects(missingFiles), []);
   await Promise.all(
-    [visitorEvidence, radioEvidence].map((path) =>
+    [visitorEvidence, radioEvidence, roomEvidence].map((path) =>
       cp(join(project, path), join(root, path)),
     ),
   );
@@ -182,7 +189,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
   const changed = await statusInventory(root);
   assert.deepEqual(
     reviewedObjects(changed).map(({ id }) => id),
-    [reviewIds[1], reviewIds[3]],
+    [reviewIds[1], reviewIds[3], reviewIds[5], reviewIds[6]],
   );
   register.sections.push(post);
   await writeFile(path, JSON.stringify(register));
@@ -190,7 +197,13 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
   assert.ok(
     duplicate.errors.some((error) => error.includes("duplicate section IDs")),
   );
-  assert.deepEqual(reviewedObjects(duplicate), []);
+  assert.deepEqual(
+    reviewedObjects(duplicate).map(({ id }) => id),
+    [reviewIds[6]],
+  );
   await rm(path);
-  assert.deepEqual(reviewedObjects(await statusInventory(root)), []);
+  assert.deepEqual(
+    reviewedObjects(await statusInventory(root)).map(({ id }) => id),
+    [reviewIds[6]],
+  );
 });

@@ -14,6 +14,18 @@ const WRITING_REVIEW = "Writing at E115, 21 December 2026";
 const PASS_REVIEW = "D01 pass review, 21 December 2026";
 const OBJECT_REVIEWS = new Map([
   [
+    "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+    {
+      title: "Ultra-pure water purification unit",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "Software checks, 22 December 2026",
+      software:
+        "The C23F3 chemistry-lab route selected the west purifier installation C23F3E175 on desktop and adaptive touch, showed its object label and dismissed it without changing the room access state.",
+      comparison:
+        "Confirm the installed purifier model, water-treatment capacity, service clearance, utilities and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
     {
       title: "Guard desk and wooden chair at the floor entrance",
@@ -185,7 +197,7 @@ function groupsFor(
         else Object.assign(group, target);
       }
       const candidate = reviews?.get(id);
-      if (candidate?.title === title && count === 1) {
+      if (candidate?.title === title) {
         group.review = candidate.review;
         const subject =
           section.id +
@@ -263,6 +275,7 @@ function floorGroups(
   const installed = [...(floor.sections ?? [])].map(({ id }) => ({
     id,
     section: local?.get(id),
+    reviews: doorPostReviews,
   }));
   if (floor.doorPost) {
     const { id } = floor.doorPost;
@@ -349,7 +362,9 @@ export async function statusInventory(root, milestones = []) {
         local = registers.get(floor.registerSlug),
         ambiguous = ambiguousRegisters.has(floor.registerSlug);
       const doorPostReviews =
-        building.code === "D01" && !ambiguous ? reviews : undefined;
+        !ambiguous && (building.code === "D01" || floor.code === "C23F3")
+          ? reviews
+          : undefined;
       const targetFor =
         local && !ambiguous ? targetsForFloor?.(floor, building) : undefined;
       return {

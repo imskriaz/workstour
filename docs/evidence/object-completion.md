@@ -2,6 +2,12 @@
 
 Request 312, measured from `/api/status` on 26 December 2026. This is a work order. Nothing here is a real-world pass.
 
+## 30 December 2026 - C23F3 purifier software review
+
+The C23F3 chemistry-lab `Ultra-pure water purification unit` is the next reviewed object group. Its installed target is **C23F3E175**. The D03 room-access route selected the west purifier on desktop and adaptive touch, displayed its label and dismissed it without changing the staff-card room state. The review is recorded in the Status inventory with the exact register group and installation code.
+
+This is software evidence only. The model, water-treatment capacity, utilities, service clearance, placement and Bangladesh factory comparison remain open until a measured chemistry-lab schedule or site observation is recorded. The group is therefore software checked and not fully accepted.
+
 ## 29 December 2026 - Inventory viewer
 
 The consolidated source displayed text in the viewer. The replacement uses the selected floor, section, category, name and quantity. Paired furniture and torch sets must stay together. A different count, ambiguous group or unplaced role must not borrow a model from another floor. The initial inventory scan matched 6,024 floor groups to scene data out of 13,108. This does not certify rendered quality. The viewer reuses the park geometry and mechanical inspection state. Test moving parts, X-ray, stopped separation, zoom, reassembly and the return to the object dialog. Keep the existing model sources and design values in effect. The preview omits repeated object descriptions and keeps one top-right search field beside the filter button.
