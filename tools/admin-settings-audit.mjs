@@ -17,8 +17,19 @@ await audit("admin-settings", async ({ page, mark }) => {
   await page.locator("#password").fill(password);
   await page.locator("#signin button").click();
   await page.locator("#app").waitFor({ state: "visible" });
-  await page.locator('.side nav [data-view="support"]').click();
-  await page.locator("#view-support:not([hidden])").waitFor();
+  await page.locator('.side nav [data-view="settings"]').click();
+  await page.locator("#view-settings:not([hidden])").waitFor();
+  assert.equal(await page.locator('#support-form [name="public3dEnabled"]').count(), 1);
+  await page.locator('[data-stab="ai"]').click();
+  for (const name of ["aiEndpoint", "aiModel", "aiFallback"])
+    assert.equal(
+      await page.locator(`#support-form [name="${name}"]`).count(),
+      1,
+    );
+  await page.locator('[data-stab="pricing"]').click();
+  await page.locator("#stab-pricing:not([hidden])").waitFor();
+  await page.locator('[data-stab="server"]').click();
+  await page.locator("#stab-server:not([hidden])").waitFor();
   await page.waitForFunction(
     () =>
       document.querySelectorAll("#runtime-settings-table tbody tr").length >=
@@ -33,11 +44,6 @@ await audit("admin-settings", async ({ page, mark }) => {
   assert.match(catalog, /PARK_RENDER_QUALITY/);
   assert.match(catalog, /Hidden secret/);
   assert.match(catalog, /On next restart/);
-  for (const name of ["aiEndpoint", "aiModel", "aiFallback"])
-    assert.equal(
-      await page.locator(`#support-form [name="${name}"]`).count(),
-      1,
-    );
   assert.match(
     await page.locator("#runtime-settings-title").innerText(),
     /All server settings/i,

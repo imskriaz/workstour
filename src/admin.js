@@ -166,10 +166,50 @@ const NAV = $(".side nav"),
   opened = {
     visitors: () => visitors.show(),
     activity: () => activity.show(),
-    support: () => community.loadSupport(),
+    settings: () => {
+      community.loadSupport();
+      settings.loadCatalog();
+    },
     feedback: () => community.loadFeedback(),
     wiki: () => community.loadWiki(),
     health: () => community.loadHealth(),
+  };
+const SUPPORT_TABS = new Set(["modules", "support", "ai"]);
+function openSettingsTab(tab = "modules") {
+  const buttons = [...document.querySelectorAll("[data-stab]")];
+  if (!buttons.length) return;
+  const active = buttons.some((b) => b.dataset.stab === tab) ? tab : "modules";
+  for (const b of buttons) {
+    const on = b.dataset.stab === active;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  for (const p of document.querySelectorAll("[data-spanel]"))
+    p.hidden = p.dataset.spanel !== active;
+  const bar = $("#support-savebar");
+  if (bar) bar.hidden = !SUPPORT_TABS.has(active);
+  if (active === "server") settings.loadCatalog();
+}
+for (const b of document.querySelectorAll("[data-stab]")) {
+  b.onclick = () => openSettingsTab(b.dataset.stab);
+  b.onkeydown = (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const all = [...document.querySelectorAll("[data-stab]")];
+    const i = all.indexOf(b);
+    const next =
+      all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+    openSettingsTab(next.dataset.stab);
+    next.focus();
+  };
+}
+const srvFilter = $("#runtime-settings-filter");
+if (srvFilter)
+  srvFilter.oninput = () => {
+    const q = srvFilter.value.trim().toLowerCase();
+    for (const tr of document.querySelectorAll(
+      "#runtime-settings-table tbody tr",
+    ))
+      tr.hidden = Boolean(q && !tr.textContent.toLowerCase().includes(q));
   };
 function view(name) {
   const left = document.activeElement?.closest("main > section");
@@ -238,8 +278,16 @@ async function signedIn() {
   $("#starting").hidden = true;
   $("#signin").hidden = true;
   $("#app").hidden = false;
-  const last = location.hash.slice(1);
-  view(document.getElementById("view-" + last) ? last : "overview");
+  const rawHash = location.hash.slice(1);
+  const alias =
+    rawHash === "support"
+      ? ["settings", "support"]
+      : rawHash === "pricing"
+        ? ["settings", "pricing"]
+        : [rawHash, "modules"];
+  const [target, stab] = alias;
+  view(document.getElementById("view-" + target) ? target : "overview");
+  if (target === "settings") openSettingsTab(stab);
   document.querySelector("main > section:not([hidden]) h1").focus();
   if (await load()) {
     visitors.probe();

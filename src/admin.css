@@ -798,6 +798,76 @@ dialog#modal::backdrop {
   border-color: var(--bad);
 }
 
+.top-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stabs {
+  border-bottom: 1px solid var(--line-hi);
+  display: flex;
+  gap: 2px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stabs::-webkit-scrollbar {
+  display: none;
+}
+.stabs [role="tab"] {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--soft);
+  cursor: pointer;
+  flex: none;
+  font-family: var(--display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-height: 40px;
+  padding: 0 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.stabs [role="tab"]:hover {
+  color: var(--ink);
+}
+.stabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--amber);
+  color: var(--amber);
+}
+#view-settings .support-grid {
+  display: block;
+}
+#view-settings [data-spanel] > fieldset.panel {
+  margin-bottom: 12px;
+}
+.server-tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#runtime-settings-filter {
+  background: #061318;
+  border: 1px solid var(--line-hi);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  height: 36px;
+  min-width: 180px;
+  padding: 0 10px;
+}
+@media (pointer: coarse) {
+  .stabs [role="tab"],
+  #runtime-settings-filter {
+    min-height: 44px;
+  }
+}
+
 .park-version {
   align-items: center;
   border-top: 1px solid var(--line);
