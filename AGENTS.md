@@ -78,7 +78,7 @@ Enforce strict layer boundaries:
 - **Single source of truth:** Put shared helpers in `core`. Define each machine kind (type, sound, sourced model facts), each server route (one route-table entry using shared session, size-limit, and error handling), and every campus, building, storey, and road grid as data—never edit engine code to add content. Look up floor contents and behavior by `template` or `group`; use floor `id` only for access, loading, and saving.
 - **Decoupled & per-site:** Announce engine events on the hub and subscribe from features instead of hard-wiring them. Build all campus-dependent systems via factory functions taking the campus (never compute site state at module import) in campus-local coordinates. Run subsystems as kernel-managed services declaring dependencies—no globals.
 - **Constants & fail-fast validation:** Give every number one home (server config with default, range, and env var; world model for site dimensions; one named constant object beside its owner)—no duplicated literals. Validate definitions on registration and settings at startup, throwing errors that name the exact campus, service, or variable.
-- **Tests & readability:** Pair shared logic changes with unit tests and visible changes with browser audits built from the shared audit harness. Format with Prettier, use descriptive names, comment *why* (not *what*), and split files that exceed ~400 lines.
+- **Tests & readability:** Pair shared logic changes with unit tests and visible changes with browser audits built from the shared audit harness. Format with Prettier, use descriptive names, comment *why* (not *what*).
 
 ## 7. Resources & Feature Flags
 

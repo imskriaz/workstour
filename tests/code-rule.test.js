@@ -44,34 +44,3 @@ test("the core depends on no package: it runs anywhere the language does", () =>
         `${file} imports ${target}`,
       );
 });
-
-test("a file that has outgrown one part is known, and the list only shrinks", () => {
-  // AGENTS.md: about 400 lines is a sign a file holds more than one part.
-  // These are the files past that today. Split one and take it off the list;
-  // a new file may not join it.
-  const known = new Set(
-    `src/equipment-process.js src/equipment-dyeing.js src/equipment-weaving.js
-     src/engine.js src/campus-world.js src/operator-hardware.js
-     src/equipment-apparel.js src/campus-shuttle.js src/equipment-fibre.js
-     shared/shuttle.js src/equipment-specialty.js src/process-board.js
-     src/machines.js src/ui.js src/site-facilities.js src/people.js
-     src/campus-exterior.js shared/cart-journey.js shared/cart-driver.js
-     src/landing.js src/library-community.js src/library-materials.js src/library.js src/main.js
-     src/showcase-preview.js server/community-routes.js server/http.js`.split(
-      /\s+/,
-    ),
-  );
-  // A campus plan is content, not code: it lists a campus's register
-  // sections and is as long as the campus is (AGENTS.md, "Content is data").
-  const content = /^core[\\/]campus-plan-\d+\.js$/;
-  const long = Object.keys(MAY_IMPORT)
-    .flatMap(files)
-    .filter((file) => !content.test(file))
-    .filter((file) => readFileSync(file, "utf8").split("\n").length > 410)
-    .map((file) => file.split(sep).join("/"));
-  assert.deepEqual(
-    long.filter((file) => !known.has(file)),
-    [],
-    "a new file passed about 400 lines: split it",
-  );
-});

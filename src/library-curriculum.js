@@ -56,6 +56,35 @@ export function renderCurriculumDirectory(curriculum = [], meta = {}) {
       );
     }
     if (details.children.length) card.append(details);
+    const sourceModule = meta.masterDirectory?.find(
+      (source) => source.moduleId === item.id,
+    );
+    if (sourceModule?.submodules?.length) {
+      const chapters = el("details", "lib-curriculum-submodules");
+      const summary = el(
+        "summary",
+        "",
+        `Source chapters · ${sourceModule.submodules.length}`,
+      );
+      const chapterList = el("div", "lib-curriculum-chapters");
+      for (const submodule of sourceModule.submodules) {
+        const chapter = el("details", "lib-curriculum-chapter");
+        chapter.append(
+          el("summary", "", `${submodule.id} · ${submodule.title}`),
+        );
+        const body = el("div", "lib-curriculum-chapter-body");
+        for (const [label, value] of [
+          ["Lessons", submodule.lessons],
+          ["3D assets", submodule.assets],
+          ["Make · See · Remake", submodule.task],
+        ])
+          if (value) body.append(el("p", "", `${label} · ${value}`));
+        chapter.append(body);
+        chapterList.append(chapter);
+      }
+      chapters.append(summary, chapterList);
+      card.append(chapters);
+    }
     if (item.assignment) {
       const assignment = el("p", "lib-summary-copy");
       assignment.append(

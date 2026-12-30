@@ -2249,6 +2249,51 @@ a.lib-rel-tag:hover {
   color: var(--muted);
   margin: 0;
 }
+.lib-curriculum-submodules {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.lib-curriculum-submodules > summary,
+.lib-curriculum-chapter > summary {
+  color: var(--cyan);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  list-style: none;
+}
+.lib-curriculum-submodules > summary::-webkit-details-marker,
+.lib-curriculum-chapter > summary::-webkit-details-marker {
+  display: none;
+}
+.lib-curriculum-submodules > summary::before,
+.lib-curriculum-chapter > summary::before {
+  content: "+";
+  color: var(--amber);
+  margin-right: 5px;
+}
+.lib-curriculum-submodules[open] > summary::before,
+.lib-curriculum-chapter[open] > summary::before {
+  content: "−";
+}
+.lib-curriculum-chapters {
+  display: grid;
+  gap: 4px;
+  margin-top: 5px;
+}
+.lib-curriculum-chapter {
+  border-inline-start: 1px solid var(--line-strong);
+  padding-inline-start: 8px;
+}
+.lib-curriculum-chapter-body {
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.4;
+  padding: 4px 0 4px 13px;
+}
+.lib-curriculum-chapter-body p {
+  margin: 0 0 4px;
+}
 @media (max-width: 820px) {
   .lib-lesson-columns {
     grid-template-columns: 1fr;

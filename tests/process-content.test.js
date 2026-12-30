@@ -3,6 +3,7 @@ import test from "node:test";
 import { FLOORS } from "../shared/campus.js";
 import { buildProcessIndex } from "../server/library-processes.js";
 import { ACADEMY } from "../core/academy.js";
+import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import {
   CURRICULUM,
   FOLDERS,
@@ -90,6 +91,13 @@ test("curriculum directory covers the complete LMS blueprint shape", () => {
   );
   assert.ok(LEARNING_LOOP.see && LEARNING_LOOP.make && LEARNING_LOOP.remake);
   assert.ok(CURRICULUM.every((item) => item.pillars.length >= 5));
+});
+
+test("the uploaded LMS master directory keeps every source chapter and task", () => {
+  const chapters = MASTER_LMS_DIRECTORY.flatMap((module) => module.submodules);
+  assert.equal(MASTER_LMS_DIRECTORY.length, 9);
+  assert.equal(chapters.length, 49);
+  assert.ok(chapters.every((chapter) => chapter.id && chapter.task));
 });
 
 test("public lesson and process summaries have compact stable codes", async () => {

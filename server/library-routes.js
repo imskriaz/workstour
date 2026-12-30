@@ -15,6 +15,7 @@ import { fail } from "./router.js";
 import { SECTOR_CLUSTER, objectStatusOf } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
 import { processSummary } from "./library-processes.js";
+import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 
 const ALLOWED_ATTACH_RE =
   /^data:(image\/(png|jpe?g|webp|gif)|application\/pdf|text\/(plain|csv)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/(x-)?zip(-compressed)?);base64,[A-Za-z0-9+/=]+$/;
@@ -97,6 +98,7 @@ export function mountLibraryRoutes(
           tags,
           pillars: PILLARS,
           learningLoop: LEARNING_LOOP,
+          masterDirectory: MASTER_LMS_DIRECTORY,
         },
       },
     };
