@@ -28,7 +28,7 @@ test("the board says when the work is ahead of its record", async (t) => {
     ["core/old.js", 300],
     // Saved while the clock ran ahead.
     ["src/ahead.js", -110],
-    ["docs/STATUS.md", 40],
+    ["server/status-data.js", 40],
     ["dist/index.html", 90],
   ]);
   const before = await liveState(root, "dist", NOW);
@@ -37,7 +37,7 @@ test("the board says when the work is ahead of its record", async (t) => {
   assert.equal(before.buildAt, minutes(90).toISOString());
   assert.equal(before.behind, true);
   assert.equal(before.published, null, "a copy without history has none");
-  await put("docs/STATUS.md", 1);
+  await put("server/status-data.js", 1);
   assert.equal((await liveState(root, "dist", NOW)).behind, false);
 });
 
@@ -71,7 +71,7 @@ test("browser checks show their latest run, and an interrupted one is not runnin
 });
 
 test("many visitors share one reading of the project", async (t) => {
-  const { root } = await project(t, [["docs/STATUS.md", 1]]);
+  const { root } = await project(t, [["server/status-data.js", 1]]);
   const read = liveReader(root, "dist"),
     [first, second] = await Promise.all([read(), read()]);
   assert.equal(first, second);

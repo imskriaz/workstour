@@ -9,12 +9,35 @@ await audit("library-academy", async ({ page, mark }) => {
     await tree.locator(".t-overview-link").first().innerText(),
     "HOME\nLibrary overview",
   );
+  const processBranch = tree
+    .locator("details.t-records")
+    .filter({ hasText: "Process flows" });
+  const lessonBranch = tree
+    .locator("details.t-records")
+    .filter({ hasText: "Lessons" });
+  await assertDirectOverviewFirst(processBranch);
+  await assertDirectOverviewFirst(lessonBranch);
+  const search = page.locator("#lib-search");
+  await search.fill("P1");
+  await page.locator("#lib-search-results a").first().waitFor();
+  assert.match(
+    await page.locator("#lib-search-results a").first().innerText(),
+    /^P1\s·/,
+  );
+  await search.fill("L1");
+  await page.waitForTimeout(260);
+  await page.locator("#lib-search-results a").first().waitFor();
+  assert.match(
+    await page.locator("#lib-search-results a").first().innerText(),
+    /^L1\s·/,
+  );
+  await search.fill("");
 
   await page.locator('#lib-cat-filters button[data-cat="lesson"]').click();
   await page.locator("#academy").waitFor();
   assert.ok((await page.locator("#academy .lib-academy-card").count()) > 0);
   assert.ok((await tree.locator('a[href^="/library/lesson/"]').count()) > 0);
-  const lessonLink = page.locator("#academy .lib-card-open").first();
+  const lessonLink = page.locator("#academy .lib-academy-card").first();
   await lessonLink.click();
   await page.locator(".lib-academy-process").waitFor();
   assert.match(page.url(), /\/library\/lesson\//);
@@ -24,7 +47,7 @@ await audit("library-academy", async ({ page, mark }) => {
       `lesson tab ${name}`,
     );
   }
-  assert.ok((await page.locator(".lib-card-open").count()) >= 0);
+  assert.ok((await page.locator(".lib-academy-card").count()) >= 1);
   mark("Lesson filter, compact cards, tree links and per-lesson page passed");
 
   await page.goto(origin + "/library", { waitUntil: "networkidle" });
@@ -45,3 +68,12 @@ await audit("library-academy", async ({ page, mark }) => {
   }
   mark("Process filter, shared cards and academic tabs passed");
 });
+
+async function assertDirectOverviewFirst(branch) {
+  const direct = branch.locator(":scope > .t-kids > *");
+  if (!(await branch.count())) return;
+  assert.equal(
+    await direct.first().getAttribute("class"),
+    "t-leaf t-process-link t-overview-link",
+  );
+}

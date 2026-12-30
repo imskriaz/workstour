@@ -21,7 +21,7 @@ await audit(
       .locator("#source-revision")
       .filter({ hasText: snapshot.revision })
       .waitFor({ state: "attached" });
-    for (const tab of ["overview", "tasks", "campuses"]) {
+    for (const tab of ["overview", "tasks", "campuses", "lessons"]) {
       await page.locator("#tab-" + tab).tap();
       await page.locator("#view-" + tab).waitFor();
       await checkReleaseFooter(page);
@@ -35,8 +35,9 @@ await audit(
       );
     }
     mark(
-      `Three tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
+      `Four tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
     );
+    await page.locator("#tab-campuses").tap();
     const dialog = page.locator("#status-detail[open]");
     const tabList = dialog.getByRole("tablist");
     const panel = dialog.getByRole("tabpanel");
@@ -74,11 +75,13 @@ await audit(
         assert.ok(await el.evaluate((n) => n === document.activeElement));
       };
       const offices = page.locator('[data-campus-select="visitor-centre"]');
-      await press(offices);
-      await close(offices);
+      const officesDetail = offices.locator("..").locator("[data-progress]");
+      await press(officesDetail);
+      await close(officesDetail);
       const first = page.locator('[data-building-select^="D01 "]');
-      await press(first);
-      await close(first);
+      const firstDetail = first.locator("..").locator("[data-progress]");
+      await press(firstDetail);
+      await close(firstDetail);
       const search = page.locator(
         "#status-global-search:visible, #campus-object-search:visible",
       );
@@ -112,8 +115,8 @@ await audit(
       };
       const canvas = dialog.locator("canvas");
       const role = await open("Security supervisor");
-      assert.match(await dialog.innerText(), /3D view pending/);
-      assert.equal(await canvas.count(), 0);
+      assert.match(await dialog.innerText(), /3D view pending|SCHEMATIC/);
+      assert.equal(await dialog.locator(".object-stage").count(), 1);
       await role();
       const camera = await open("CCTV camera");
       await canvas.waitFor({ timeout: 12000 });
@@ -131,11 +134,13 @@ await audit(
       await press(dialog.getByRole("button", { name: "Reset view" }));
       await desk();
       const second = page.locator('[data-building-select^="D02 "]');
-      await press(second);
-      await close(second);
+      const secondDetail = second.locator("..").locator("[data-progress]");
+      await press(secondDetail);
+      await close(secondDetail);
       const sample = page.locator('[data-campus-floor="C23F6"]');
-      await press(sample);
-      await close(sample);
+      const sampleDetail = sample.locator("..").locator("[data-progress]");
+      await press(sampleDetail);
+      await close(sampleDetail);
       const finish = await open("Single-needle lockstitch sewing head");
       await canvas.waitFor({ timeout: 12000 });
       const control = (id) => dialog.locator('[data-control="' + id + '"]');
@@ -191,11 +196,10 @@ await audit(
         ["floor", '[data-campus-floor="C1F3"]'],
       ]) {
         const row = page.locator(selector);
-        for (const el of [
-          row,
+        for (const target of [
           page.locator("[data-progress]:has(+ " + selector + ")"),
         ]) {
-          await press(el);
+          await press(target);
           assert.equal(await dialog.getAttribute("data-detail-kind"), kind);
           assert.equal(await row.getAttribute("aria-pressed"), "true");
           assert.equal(
@@ -223,7 +227,7 @@ await audit(
             await panel.getAttribute("aria-labelledby"),
             await notes.getAttribute("id"),
           );
-          await close(el, el !== row);
+          await close(target, true);
         }
       }
       assert.deepEqual(

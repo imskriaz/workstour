@@ -1,6 +1,6 @@
 # Learning coverage for a textile engineering degree
 
-2 December 2026 desk study. See [sources](#13-sources) and the [teaching plan](../../CAMPUSES.md#7-academic-coverage). Design values lack measurements or published support.
+2 December 2026 desk study. See [sources](#13-sources) and the [teaching plan](../../STATUS.md#campus-scope#7-academic-coverage). Design values lack measurements or published support.
 
 ## 0. Method and comparison set
 

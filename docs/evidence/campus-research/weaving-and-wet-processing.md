@@ -170,7 +170,7 @@ CAMPUSES' "ANSI (US) 10 seconds" wording should say ANSI guidance; OSHA's text h
 | Knit dye house, 10 t/day (design value) | Liquor per day = fabric (kg/day) × ratio | 10,000 kg × 6 = **60 m³ of liquor per day**; at 1,000 kg a chamber, 10 loads a day, about 2 machines if each runs 5 cycles (cycle time not sourced) | W22 | Design value |
 | Bangladesh 120-loom calculation | Machines = looms × (count ÷ looms in the reference mill) | Winders 24 for 299 looms: 120 looms need about 10; warpers 7 for 299: about 3; sizers 3 for 299: 1–2 | W3 (ratio applied to a 120-loom mill; design value) | Design value |
 
-## 10. Corrections for docs/CAMPUSES.md
+## 10. Corrections for docs/STATUS.md#campus-scope
 
 1. **4.5, weaving:** The Bangladesh counts are now sourced: 299 looms (one profile gives 293), Toyota JAT600RS190 and 610RS190 plus JAT710 (Japan), 40 Picanol in one mill; 24 winders, 7 warpers, 3 sizers, 3 Monforts stenters, one sanforizer, one calender. Stenter speed is 5–100 m/min (catalogue); the 1–50 m/min figure applies to an 8-chamber press model. Remove "Stenter 36–53 m" unless a drawing confirms the 36 m case.
 2. **4.5, looms:** A Toyota 1,250 rpm maximum is unverified; one student deck runs 800 rpm. Mark the speed as maker maximum and operating speed as a design value.

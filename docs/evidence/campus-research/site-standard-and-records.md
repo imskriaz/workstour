@@ -216,7 +216,7 @@ Source: https://www.apparelsearch.com/quality/aql/2.5_aql_clothing_inspection_ap
 | Office layout (merchandising, technical, sample room, colour, quality, compliance, shipping, showroom) | Campus document; design value | design value |
 | Buying office in Bangladesh: over 1,200 buying houses (one account) | Campus document | open (not re-checked) |
 
-## 5. Corrections for docs/CAMPUSES.md
+## 5. Corrections for docs/STATUS.md#campus-scope
 
 - **Section 3, medical room:** the statutory threshold for a sick room with a dispensary is 300 workers (secondary). The 500 figure is a voluntary garment-sector guide, not law.
 - **Section 3, first aid, canteen, rest room, child-care:** the thresholds match the secondary sources (1 per 150; over 100; over 50; over 40 women). Contents and the cited section numbers remain unverified.

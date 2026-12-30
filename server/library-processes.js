@@ -37,6 +37,7 @@ const parkFloorRef = (id) => {
 
 export const processSummary = (p) => ({
   id: p.id,
+  shortId: `P${Number(String(p.id).replace(/^P/, ""))}`,
   title: p.title,
   type: p.type,
   from: p.from,

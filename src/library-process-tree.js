@@ -6,10 +6,11 @@ import { el } from "./library-home.js";
 function procRow(p, prefix = "") {
   const row = el("a", "lib-card lib-process-card");
   row.href = `/library/process/${p.id}`;
-  row.title = `${p.id} · ${p.title} (${p.fromCode ?? p.from} → ${p.toCode ?? p.to})`;
+  const code = p.shortId ?? p.id;
+  row.title = `${code} · ${p.title} (${p.fromCode ?? p.from} → ${p.toCode ?? p.to})`;
   const head = el("div", "lib-card-head");
   head.append(
-    el("span", "lib-code-tag", p.id),
+    el("span", "lib-code-tag", code),
     el("span", "lib-status-tag", p.type || "flow"),
   );
   row.append(
@@ -48,7 +49,7 @@ export function renderProcessTree({ processes = [], title = "Process flows" }) {
     let shown = 0;
     for (const p of processes) {
       const hay =
-        `${p.id} ${p.title} ${p.type} ${p.fromCode ?? p.from} ${p.toCode ?? p.to} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`.toLowerCase();
+        `${p.shortId ?? p.id} ${p.id} ${p.title} ${p.type} ${p.fromCode ?? p.from} ${p.toCode ?? p.to} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`.toLowerCase();
       if (needle && !hay.includes(needle)) continue;
       const typeKey = p.type || "material";
       if (!byType.has(typeKey)) byType.set(typeKey, new Map());

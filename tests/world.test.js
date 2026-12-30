@@ -87,7 +87,7 @@ test("register-derived campuses keep every ordered section addressable", () => {
 });
 
 test("the jute building treatments follow their existing floor addresses", () => {
-  // A jute mill runs in one line on one storey (CAMPUSES.md §4.2).
+  // A jute mill runs in one line on one storey (Status campus scope §4.2).
   const weave = WORLD.floorAt("jute-mill/D12/1"),
     planning = WORLD.floorAt("jute-mill/D24/1"),
     maintenance = WORLD.floorAt("jute-mill/D25/1");

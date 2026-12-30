@@ -21,7 +21,7 @@ const storeys = (b) => b.last - b.first + 1;
 // Laboratory, design and teaching floors: a "wash" there is a bench test.
 const BENCH = new Set([26, 28, 56, 57, 58, 59]);
 
-test("wet, heavy and vibrating work stands alone on one storey (CAMPUSES.md §2)", () => {
+test("wet, heavy and vibrating work stands alone on one storey (Status campus scope §2)", () => {
   // The owner's example: washing is single-storey. Red team: look for any
   // wet or heavy process name in a building that has another storey.
   const heavy =

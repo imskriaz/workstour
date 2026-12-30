@@ -15,7 +15,7 @@ import {
   totals,
 } from "../tools/check-register.mjs";
 
-// Every place in docs/CAMPUSES.md section 1, and the teaching block.
+// Every place in docs/Status campus scope section 1, and the teaching block.
 const EXPECTED =
   `01-spinning 02-jute-mill 03-man-made-fibre 04-accessories-estate
   05-woven-fabric-mill 06-denim-mill 07-home-textile-terry 08-knit-composite

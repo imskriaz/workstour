@@ -1,11 +1,20 @@
 // Public Object Library HTTP routes (/api/library/*).
 // Payload builders live in library-item.js; cache helpers in library-cache.js.
 import { lessonSummary } from "../core/academy.js";
+import {
+  CURRICULUM,
+  FOLDERS,
+  LEARNING_LOOP,
+  PILLARS,
+  formulas,
+  tags,
+} from "../core/curriculum-directory.js";
 import { randomUUID } from "node:crypto";
 import { freeFloorsOf } from "./config.js";
 import { fail } from "./router.js";
 import { SECTOR_CLUSTER, objectStatusOf } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
+import { processSummary } from "./library-processes.js";
 
 const ALLOWED_ATTACH_RE =
   /^data:(image\/(png|jpe?g|webp|gif)|application\/pdf|text\/(plain|csv)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/(x-)?zip(-compressed)?);base64,[A-Za-z0-9+/=]+$/;
@@ -78,7 +87,17 @@ export function mountLibraryRoutes(
         clusters: lib.clusters,
         commons: lib.commons,
         processes: lib.processSummaries,
-        academy: lib.lessons.map(lessonSummary),
+        academy: lib.lessons.map((lesson, index) =>
+          lessonSummary(lesson, index),
+        ),
+        curriculum: CURRICULUM,
+        curriculumMeta: {
+          folders: FOLDERS,
+          formulas,
+          tags,
+          pillars: PILLARS,
+          learningLoop: LEARNING_LOOP,
+        },
       },
     };
   });
@@ -125,11 +144,12 @@ export function mountLibraryRoutes(
           });
     }
     if ((q || category === "lesson") && ["all", "lesson"].includes(category)) {
-      for (const l of lib.lessons)
+      for (const [index, l] of lib.lessons.entries()) {
+        const code = `L${index + 1}`;
         if (
           (cluster === "all" ||
             l.linkedFloors.some((f) => f.clusterSlug === cluster)) &&
-          [l.id, l.title, l.category, l.inputs, l.outputs]
+          [code, l.id, l.title, l.category, l.inputs, l.outputs]
             .join(" ")
             .toLowerCase()
             .includes(q)
@@ -137,28 +157,32 @@ export function mountLibraryRoutes(
           results.push({
             type: "lesson",
             id: l.id,
+            code,
             title: l.title,
             meta: l.category,
           });
+      }
     }
     if (
       (q || category === "process") &&
       ["all", "process"].includes(category)
     ) {
-      for (const p of lib.processes)
+      for (const p of lib.processes) {
+        const code = processSummary(p).shortId;
         if (cluster === "all" || p.campuses.some((c) => c.slug === cluster))
           if (
-            `${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
+            `${code} ${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
               .toLowerCase()
               .includes(q)
           )
             results.push({
               type: "process",
               id: p.id,
-              code: p.id,
+              code,
               title: p.title,
               meta: `${p.fromFloor?.code ?? p.from} → ${p.toFloor?.code ?? p.to} · ${p.type}`,
             });
+      }
     }
     let objectResults = 0;
     if (!["lesson", "process"].includes(category))
@@ -197,7 +221,10 @@ export function mountLibraryRoutes(
         count: Math.min(limit, results.length),
         results: results
           .sort(
-            (a, b) => Number(b.type === "object") - Number(a.type === "object"),
+            (a, b) =>
+              Number(b.type === "object") - Number(a.type === "object") ||
+              Number((a.code || "").toLowerCase() !== q) -
+                Number((b.code || "").toLowerCase() !== q),
           )
           .slice(0, limit),
       },

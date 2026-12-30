@@ -12,7 +12,7 @@ const LIVE = {
   // What counts as work, and the record that must keep up with it.
   folders: ["core", "shared", "server", "src", "tests", "tools"],
   files: ["index.html", "status.html", "admin.html"],
-  record: "docs/STATUS.md",
+  record: "server/status-data.js",
   checks: "data/checks.json",
   // The record may trail the work by this long before the board says so.
   behindMs: 20 * 60_000,

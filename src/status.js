@@ -16,6 +16,7 @@ import {
   renderSnapshot,
   renderTasks,
 } from "./status-view.js";
+import { loadLessonBoard } from "./status-lessons.js";
 
 // Keep the board current while a task is being checked or handed over. The
 // endpoints are read-only and send no-store, so a short poll gives visitors a
@@ -32,12 +33,16 @@ const globalSearchClear = byId("status-search-clear");
 const globalSearchLabel = byId("global-search-label");
 const tabs = [...document.querySelectorAll("[role=tab]")];
 
-const queries = { overview: "", tasks: "", campuses: "" };
+const queries = { overview: "", tasks: "", campuses: "", lessons: "" };
 const overviewState = { section: "all", lane: "all" };
 const searchMeta = {
   overview: ["Search status", "Search milestones, queue, checks or features"],
   tasks: ["Search tasks", "Search tasks by ID, order or keyword"],
   campuses: ["Search objects", "Search floor objects by code or name"],
+  lessons: [
+    "Search lessons and processes",
+    "Search lesson or process IDs and names",
+  ],
 };
 
 let activeView = "overview";
@@ -199,6 +204,8 @@ function applyGlobalSearch(value) {
     const campusSearch = byId("campus-object-search");
     if (campusSearch) campusSearch.value = value;
     refreshCampusObjects();
+  } else if (activeView === "lessons") {
+    void loadLessonBoard(value);
   }
 }
 
@@ -210,6 +217,7 @@ function selectTab(selected) {
   if (ovToggle) ovToggle.hidden = activeView !== "overview";
   byId("filter-toggle").hidden = activeView !== "tasks";
   showCampusFilters(activeView === "campuses");
+  if (activeView === "lessons") void loadLessonBoard(queries.lessons);
   for (const tab of tabs) {
     const active = tab === selected;
     tab.classList.toggle("is-active", active);
@@ -238,7 +246,7 @@ function openTabByView(view) {
 function selectLinkedTab() {
   const view = location.hash.slice(1);
   const target =
-    view === "tasks" || view === "campuses"
+    view === "tasks" || view === "campuses" || view === "lessons"
       ? byId("tab-" + view)
       : byId("tab-overview");
   selectTab(target);

@@ -1,6 +1,6 @@
 # Buildings and machines follow the work inside (requests 182–185)
 
-**10 December 2026 baseline.** Use the [current site findings](campus-comparison-gaps.md) for installed layouts and the [grouping criteria](campus-layout-findings.md#grouping-criteria) for proposed changes to [CAMPUSES.md](../CAMPUSES.md). This trial replaced four-section stacks and corrected mismatched equipment templates in 583 of 655 sections. The figures below predate [open halls](building-dimensions.md), shared floors and [Offices](offices-campus.md).
+**10 December 2026 baseline.** Use the [current site findings](campus-comparison-gaps.md) for installed layouts and the [grouping criteria](campus-layout-findings.md#grouping-criteria) for proposed changes to [STATUS.md#campus-scope](../STATUS.md#campus-scope). This trial replaced four-section stacks and corrected mismatched equipment templates in 583 of 655 sections. The figures below predate [open halls](building-dimensions.md), shared floors and [Offices](offices-campus.md).
 
 ## Trial rules
 

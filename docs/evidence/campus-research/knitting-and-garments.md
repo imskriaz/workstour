@@ -2,7 +2,7 @@
 
 See [line staffing and output](#3-operation-breakdowns-and-smv), [calculations](#6-calculations) and [open items](#8-open-items).
 
-**Corrections to CAMPUSES.md:** Mayer top speed at 30 in is 35 rpm (not 45); Tajima TMBP2-SC is rated 1,200 rpm by its maker, not 1,100 stitches a minute; the 2.1 m washer width is not found in any maker or dealer source checked.
+**Corrections to STATUS.md#campus-scope:** Mayer top speed at 30 in is 35 rpm (not 45); Tajima TMBP2-SC is rated 1,200 rpm by its maker, not 1,100 stitches a minute; the 2.1 m washer width is not found in any maker or dealer source checked.
 
 Checked 2 December 2026. Desk research only. Maker pages were opened where marked "fetched"; many catalogues returned 403 or 404, and those rows rely on search snippets. Nothing here is a site measurement.
 

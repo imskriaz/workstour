@@ -2,6 +2,8 @@
 // src/library.js so each module stays well under 400 lines.
 import { renderProcessTree } from "./library-process-tree.js";
 import { renderAcademyCatalogue } from "./library-academy.js";
+import { renderCurriculumDirectory } from "./library-curriculum.js";
+import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 
 export function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -114,6 +116,14 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     el("h2", "lib-section-title", "Industrial Clusters"),
     sectorGrid,
     el("h2", "lib-section-title", "Campuses in CL-01 · Textile & Garment"),
+    Object.assign(
+      el(
+        "p",
+        "lib-summary-copy",
+        `${CAMPUS_SCOPE_NOTE} Full campus scope is recorded on Status.`,
+      ),
+      { id: "campus-scope-note" },
+    ),
     grid,
   );
 
@@ -137,4 +147,8 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   }
   if (indexData.academy?.length)
     main.append(renderAcademyCatalogue(indexData.academy));
+  if (indexData.curriculum?.length)
+    main.append(
+      renderCurriculumDirectory(indexData.curriculum, indexData.curriculumMeta),
+    );
 }

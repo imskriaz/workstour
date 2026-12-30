@@ -2,7 +2,7 @@
 
 The 23 programme registers cover 21 public campuses. The visitor-centre, buying-office and teaching-block registers supply the three buildings at [Offices](../evidence/offices-campus.md). The container-depot register still belongs to C14.
 
-The complete list, campus by campus, of every section, every machine, every piece of handling equipment, every role and every record. [CAMPUSES.md](../CAMPUSES.md) explains each campus; this register is what must exist when it is built, and a check fails if something a real factory has is missing.
+The complete list, campus by campus, of every section, every machine, every piece of handling equipment, every role and every record. [STATUS.md#campus-scope](../STATUS.md#campus-scope) explains each campus; this register is what must exist when it is built, and a check fails if something a real factory has is missing.
 
 ```powershell
 node tools/check-register.mjs
@@ -12,7 +12,7 @@ The unit suite checks this structure and separately enforces the [real-world rev
 
 ## Files
 
-One JSON file per campus, `NN-slug.json`, numbered as in CAMPUSES.md section 1. `site-standard.json` holds the sections every factory campus shares (gate, offices, welfare, fire, utilities, general stores, workshop, transport); a campus file lists only its own.
+One JSON file per campus, `NN-slug.json`, numbered as in STATUS.md#campus-scope section 1. `site-standard.json` holds the sections every factory campus shares (gate, offices, welfare, fire, utilities, general stores, workshop, transport); a campus file lists only its own.
 
 ## Shape
 

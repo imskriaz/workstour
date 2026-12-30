@@ -108,7 +108,7 @@ export function planCampus(plan, SHELL) {
     (b, i) => formsFor(plan.slug, [b.profile], lines[i].shell)[0],
   );
   // Buildings stand side by side in process order, a joint apart, so a run
-  // of single-storey bays reads as one shed (CAMPUSES.md §2). A cross road
+  // of single-storey bays reads as one shed (Status campus scope §2). A cross road
   // splits each row into two runs: one-way cart lanes need it to reach doors
   // on both sides of the row. Every door faces an east-west road.
   const pitch = 2 * SHELL.halfWidth + BAY_JOINT,

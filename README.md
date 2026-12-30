@@ -2,7 +2,7 @@
 
 Visit a textile park from fibre bale to export carton. Start at Offices. Open the [live board](https://workstour.com/status) for progress and the campus inventory.
 
-[Handover](docs/HANDOVER.md) | [Project rules](AGENTS.md) | [Workflow](docs/EGM.md) | [Release gates](docs/PLAN.md) | [Test results](docs/STATUS.md) | [Campus research](docs/CAMPUSES.md) | [References](docs/REFERENCES.md)
+[Status](docs/STATUS.md) | [Project rules](AGENTS.md) | [Release gates](docs/PLAN.md)
 
 Generate a floor census with `node tools/building-setup-census.mjs` (add `--json` for data). Run `node tools/write-inventory.mjs` for the 64-floor regression site. Both reports describe software. Unmeasured dimensions remain design values.
 
@@ -21,34 +21,34 @@ npm start
 
 Open [the visitor entrance](http://127.0.0.1:4174). Rebuild after client edits and restart after server edits. Memory data disappears on restart. For persistent storage see [PostgreSQL](#the-database).
 
-| Demonstration pass | Password | Floors |
-| --- | --- | --- |
-| `demo` | `demo` | All floors |
-| `visitor` | `loom-pass` | All floors |
-| `weaver` | `shuttle-pass` | F01, F02, F06, F12, F16, F17, F19, F27, F51, F64 plus the free public floors |
+| Demonstration pass | Password       | Floors                                                                       |
+| ------------------ | -------------- | ---------------------------------------------------------------------------- |
+| `demo`             | `demo`         | All floors                                                                   |
+| `visitor`          | `loom-pass`    | All floors                                                                   |
+| `weaver`           | `shuttle-pass` | F01, F02, F06, F12, F16, F17, F19, F27, F51, F64 plus the free public floors |
 
 Use these shared credentials only for local demonstrations.
 
 ## Controls
 
-| Input | Action |
-| --- | --- |
-| Click or tap the ground | Walk there |
-| Double-click or double-tap the same open ground | Run there when the park enables `ground-run` |
-| Click or tap a door, sign, control or person | Walk up and use it, or start a conversation |
-| Drag | Look around. Releasing a drag never presses anything |
-| WASD or arrow keys; R | Walk; switch running on and off |
-| I J K L | Look, from the keyboard |
-| V | First-person or shoulder camera |
-| M, or the corner radar | Open the atlas. Escape closes it |
-| **Return to nearest landing** | In the atlas, and offered above the radar when you cannot move |
-| Information plate or panel | Read it close up. Walk or press Escape to step back |
-| Rest the mouse on something | A hand cursor, an outline and a prompt show what a click would do |
-| "Your figure" at the desk, or your ID card inside | Choose your body, headwear and clothing colour while watching the figure |
-| Select a floor door, its sign or its card reader | You walk to the reader and present your ID card; the door opens if the floor is on your pass |
-| Right click, the menu key or Shift+F10 | A menu on the thing: what it is, what a click would do, and walking up to it |
-| Bottom-left pad | Drag to walk. Double-tap and drag to run. Release to stop or tap to cancel a route. Atlas is at bottom right. |
-| On the cart, driving: arrows or WASD; Space; 1 2 3 | Drive and steer; brake; speed range. The same keys are on the cart's console |
+| Input                                              | Action                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Click or tap the ground                            | Walk there                                                                                                    |
+| Double-click or double-tap the same open ground    | Run there when the park enables `ground-run`                                                                  |
+| Click or tap a door, sign, control or person       | Walk up and use it, or start a conversation                                                                   |
+| Drag                                               | Look around. Releasing a drag never presses anything                                                          |
+| WASD or arrow keys; R                              | Walk; switch running on and off                                                                               |
+| I J K L                                            | Look, from the keyboard                                                                                       |
+| V                                                  | First-person or shoulder camera                                                                               |
+| M, or the corner radar                             | Open the atlas. Escape closes it                                                                              |
+| **Return to nearest landing**                      | In the atlas, and offered above the radar when you cannot move                                                |
+| Information plate or panel                         | Read it close up. Walk or press Escape to step back                                                           |
+| Rest the mouse on something                        | A hand cursor, an outline and a prompt show what a click would do                                             |
+| "Your figure" at the desk, or your ID card inside  | Choose your body, headwear and clothing colour while watching the figure                                      |
+| Select a floor door, its sign or its card reader   | You walk to the reader and present your ID card; the door opens if the floor is on your pass                  |
+| Right click, the menu key or Shift+F10             | A menu on the thing: what it is, what a click would do, and walking up to it                                  |
+| Bottom-left pad                                    | Drag to walk. Double-tap and drag to run. Release to stop or tap to cancel a route. Atlas is at bottom right. |
+| On the cart, driving: arrows or WASD; Space; 1 2 3 | Drive and steer; brake; speed range. The same keys are on the cart's console                                  |
 
 ## A first visit
 
@@ -58,12 +58,12 @@ Open the atlas at the Offices gate. Search a campus to see its site. For a diffe
 
 Without setup, crew answer from their floor notes. To let them answer open questions and speak, connect any OpenAI-compatible service through the environment before starting the server. It is set on the server only: a visitor is never asked for a provider, a model or a key.
 
-| Variable | Purpose |
-| --- | --- |
-| `PARK_AI_API_KEY` | Key for the park's shared service |
-| `PARK_AI_BASE_URL` | Service address; defaults to OpenAI's |
+| Variable                                                                                | Purpose                                        |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `PARK_AI_API_KEY`                                                                       | Key for the park's shared service              |
+| `PARK_AI_BASE_URL`                                                                      | Service address; defaults to OpenAI's          |
 | `PARK_AI_MODEL`, `PARK_AI_TRANSCRIPTION_MODEL`, `PARK_AI_SPEECH_MODEL`, `PARK_AI_VOICE` | Chat, speech-to-text, text-to-speech and voice |
-| `PARK_AI_NO_AUTH=1` | For a local service that needs no key |
+| `PARK_AI_NO_AUTH=1`                                                                     | For a local service that needs no key          |
 
 The park operator configures crew AI on the server.
 
@@ -106,7 +106,7 @@ Optional private account field `"staffRooms": ["teaching-block/chemistry-lab"]` 
 
 ## Payments
 
-The owner’s free-access policy covers the grounds, roads, atlas and one sample floor per campus. F01 is the compact park’s default sample. `PARK_FREE_FLOORS` defaults to the first floor of each site plus both buying office floors at Offices and can be overridden. The atlas is free by default and can be switched off or priced in the test park. Paid floor, campus and full passes are monthly. Making an account opens every floor free for a time the administrator sets (`PARK_SIGNUP_FREE`, one day by default); an account made by the administrator does not get it. Retaining learning progress after expiry is required and still needs implementation. [Owner decisions](docs/OWNER-REQUESTS.md#decisions-the-owner-has-settled)
+The owner’s free-access policy covers the grounds, roads, atlas and one sample floor per campus. F01 is the compact park’s default sample. `PARK_FREE_FLOORS` defaults to the first floor of each site plus both buying office floors at Offices and can be overridden. The atlas is free by default and can be switched off or priced in the test park. Paid floor, campus and full passes are monthly. Making an account opens every floor free for a time the administrator sets (`PARK_SIGNUP_FREE`, one day by default); an account made by the administrator does not get it. Retaining learning progress after expiry is required and still needs implementation. [Owner decisions](docs/STATUS.md#decisions-the-owner-has-settled)
 
 A visitor whose card is refused at a floor's reader is offered a checkout with three passes, each for one month: that floor (BDT 20), every floor of the campus (BDT 100), or every campus (BDT 500). It tells them to send the price by Send Money to the park's number for the wallet they choose, and takes the transaction ID from the wallet's message. A coupon from the park lowers the price. The request then waits. The park checks it against its own wallet statement and records the verdict at `/admin`, where the prices, the wallets' numbers and the coupons are also set, or from a terminal:
 
@@ -143,4 +143,4 @@ Open [/status](http://127.0.0.1:4173/status) and select the latest update to sea
 
 ## Check it
 
-Use the [run instructions](docs/HANDOVER.md#run-it-and-check-it) and [audit catalog](docs/STATUS.md#browser-audit-catalog). Follow the [module boundaries](AGENTS.md#code-rule).
+Use the [run instructions](docs/STATUS.md#run-it-and-check-it) and [audit catalog](docs/STATUS.md#browser-audit-catalog). Follow the [module boundaries](AGENTS.md#code-rule).

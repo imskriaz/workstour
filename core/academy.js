@@ -1,8 +1,16 @@
 import { YARN } from "./academy-yarn.js";
 import { FABRIC } from "./academy-fabric.js";
 import { APPAREL } from "./academy-apparel.js";
+import { EXTENSION } from "./academy-extension.js";
+import { EXTENSION_SUPPORT } from "./academy-extension-support.js";
 
-export const ACADEMY = Object.freeze([...YARN, ...FABRIC, ...APPAREL]);
+export const ACADEMY = Object.freeze([
+  ...YARN,
+  ...FABRIC,
+  ...APPAREL,
+  ...EXTENSION,
+  ...EXTENSION_SUPPORT,
+]);
 
 export function buildAcademyIndex(floorById) {
   const lessons = [],
@@ -53,9 +61,13 @@ export function buildAcademyIndex(floorById) {
   return { lessons, academyById, lessonIdsByFloor };
 }
 
-export function lessonSummary({ id, title, category, steps, linkedFloors }) {
+export function lessonSummary(
+  { id, title, category, steps, linkedFloors },
+  index = 0,
+) {
   return {
     id,
+    code: `L${index + 1}`,
     title,
     category,
     stepCount: steps.length,

@@ -123,8 +123,19 @@ test("the status board publishes the expected target for every floor security en
       }
       assert.equal(
         entries.filter(({ review }) => review).length,
-        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 2 : 0,
+        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 4 : 0,
       );
+      if (floor.code === "C23F3") {
+        const radio = siteOf("visitor-centre")
+          .floors.find(({ code }) => code === floor.code)
+          .doorPost.fixtures.find(({ form }) => form === "radio");
+        assert.equal(radio.code, "C23F3E215");
+        assert.equal(
+          entries.find(({ title }) => title === "Two-way radio handset")
+            ?.target,
+          "panel",
+        );
+      }
       floors++;
     }
   assert.equal(floors, 489);

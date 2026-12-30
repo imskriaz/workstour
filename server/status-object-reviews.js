@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-
 const VISITOR_ROUTE = "docs/evidence/real-world/campus-visitor-centre-route.md";
 const OFFICE_POST = "docs/evidence/office-guard-post.md";
 const SEATED_REVIEW = "D01 guard chair, 21 December 2026";
@@ -8,6 +5,32 @@ const WRITING_REVIEW = "Writing at E115, 21 December 2026";
 const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
+  [
+    "C23F3-floor-security-machine-door-access-card-reader",
+    {
+      title: "Door access card reader",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security card reader software review",
+      software:
+        "The C23F3 floor-post scene and status tests build the registered door access card reader at the floor entrance, keep its target clear of the door solids and resolve it to its own C23F3 subject.",
+      comparison:
+        "Confirm the installed reader model, mounting height, credential procedure, release behavior and placement at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-machine-two-way-radio-handset",
+    {
+      title: "Two-way radio handset",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security two-way radio software review",
+      software:
+        "The C23F3 D03 teaching-radio desktop and adaptive-touch audits selected installation C23F3E215, checked its approach, hold, pan and retreat views, and left the reader, door and floor-guard state unchanged.",
+      comparison:
+        "Confirm the installed handset model, body and antenna dimensions, mounting or storage, guard reach, radio procedure and control-room staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
   [
     "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
     {
@@ -182,3 +205,5 @@ export async function readObjectReviews(root) {
       });
   return reviews;
 }
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";

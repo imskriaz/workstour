@@ -5,7 +5,7 @@ Figures marked **design value** are estimates. Figures with `[S#]` have a source
 
 ## 0. Summary
 
-The coverage table records the original proposal. See [revised assignments](../../CAMPUSES.md#1-what-changed) and [remaining gaps](#4-open-items). The study found no Bangladesh wool-processing, viscose or acrylic wet-spinning plant. Overseas references cover these routes.
+The coverage table records the original proposal. See [revised assignments](../../STATUS.md#campus-scope#1-what-changed) and [remaining gaps](#4-open-items). The study found no Bangladesh wool-processing, viscose or acrylic wet-spinning plant. Overseas references cover these routes.
 
 ### 0.1 Confidence scale
 - **Opened**: the page was read in this pass.
@@ -275,7 +275,7 @@ The customs export procedure page was last updated 27 June 2016 [S34]. Time limi
 
 **Example.** Dhaka private ICD and CFS (Pangaon) and Chattogram port (CPA figures above). No named depot operator process was found.
 
-## 3. Corrections for docs/CAMPUSES.md
+## 3. Corrections for docs/STATUS.md#campus-scope
 
 1. Section 1 row 7 (home textile): FY2025 home textile exports are $871.57 m (EPB, press), not $928 m.
 2. Section 1 row 8 (knit): FY2025 knitwear $21.15 bn (EPB, press), not $20.6 bn.

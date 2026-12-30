@@ -31,7 +31,8 @@ const $ = (s) => document.querySelector(s);
 let indexData = null,
   activeViewer = null,
   currentRoute = null,
-  activeCat = "all";
+  activeCat = "all",
+  routeSerial = 0;
 
 const stopViewer = () => {
   activeViewer?.dispose();
@@ -39,7 +40,9 @@ const stopViewer = () => {
 };
 
 function parseRoute(pathname) {
-  const clean = pathname.replace(/\/+$/, "");
+  const clean = String(pathname || "")
+    .split(/[?#]/, 1)[0]
+    .replace(/\/+$/, "");
   if (!clean || clean === "/library") return { type: "home", id: "" };
   const parts = clean.split("/").filter(Boolean);
   if (parts[0] !== "library") return { type: "home", id: "" };
@@ -59,10 +62,13 @@ function parseRoute(pathname) {
 }
 
 function navigate(href, push = true) {
-  if (push && location.pathname !== href) history.pushState(null, "", href);
+  const target = new URL(href, location.href);
+  const current = location.pathname + location.search + location.hash;
+  const next = target.pathname + target.search + target.hash;
+  if (push && current !== next) history.pushState(null, "", next);
   $("#lib-sidebar")?.classList.remove("is-open");
   $("#lib-tree-toggle")?.setAttribute("aria-expanded", "false");
-  loadRoute(href);
+  loadRoute(location.pathname);
 }
 
 document.addEventListener("click", (event) => {
@@ -76,6 +82,7 @@ document.addEventListener("click", (event) => {
   navigate(href);
 });
 window.addEventListener("popstate", () => loadRoute(location.pathname));
+window.addEventListener("hashchange", () => loadRoute(location.pathname));
 
 $("#lib-tree-toggle").onclick = () => {
   const open = $("#lib-sidebar").classList.toggle("is-open");
@@ -166,9 +173,9 @@ function renderEntity(payload) {
       : type === "building"
         ? `${item.code} · ${item.name}`
         : type === "process"
-          ? `${item.id} · ${item.title}`
+          ? `${item.shortId ?? item.id} · ${item.title}`
           : type === "lesson"
-            ? `${item.id} · ${item.title}`
+            ? `${item.code ?? item.id} · ${item.title}`
             : `${item.code} · ${item.title}`;
   const seoDesc =
     type === "object"
@@ -308,7 +315,8 @@ function renderEntity(payload) {
       return bodyHost.append(renderProcessFormula(item));
     if (type === "process" && tab === "links")
       return bodyHost.append(renderProcessLinks(item));
-    if (type === "lesson") return bodyHost.append(renderLessonPage(item, tab));
+    if (type === "lesson" && ["overview", "steps", "sources"].includes(tab))
+      return bodyHost.append(renderLessonPage(item, tab));
     if (tab !== "overview")
       return bodyHost.append(
         renderCommunityTab({
@@ -341,9 +349,9 @@ function renderEntity(payload) {
     type === "object"
       ? shortCode(item.object, item.floorDescriptor, indexData)
       : type === "process"
-        ? item.id
+        ? (item.shortId ?? item.id)
         : type === "lesson"
-          ? item.id
+          ? (item.code ?? item.id)
           : item.code;
   top.append(
     el("span", "lib-code-tag", tagText),
@@ -442,8 +450,35 @@ function renderEntity(payload) {
           href: `/library/campus/${c.slug}`,
         })),
         ...(item.relatedProcesses ?? []).slice(0, 6).map((p) => ({
-          label: `${p.id} · ${p.title}`,
+          label: `${p.shortId ?? p.id} · ${p.title}`,
           href: `/library/process/${p.id}`,
+        })),
+      ],
+    );
+  } else if (type === "lesson") {
+    renderInfobox(
+      infobox,
+      [
+        ["Lesson", item.id],
+        ["Category", item.category],
+        ["Steps", item.steps?.length ?? 0],
+        ["Sources", item.references?.length ?? 0],
+        ["Linked floors", item.linkedFloors?.length ?? 0],
+        ["Linked objects", item.linkedObjects?.length ?? 0],
+        ["Process routes", item.processes?.length ?? 0],
+      ],
+      [
+        ...(item.linkedFloors ?? []).map((floor) => ({
+          label: `${floor.code} · ${floor.title}`,
+          href: `/library/floor/${encodeURIComponent(floor.code)}`,
+        })),
+        ...(item.processes ?? []).map((process) => ({
+          label: `${process.shortId ?? process.id} · ${process.title}`,
+          href: `/library/process/${encodeURIComponent(process.id)}`,
+        })),
+        ...(item.linkedObjects ?? []).map((object) => ({
+          label: `${object.code || object.id} · ${object.title}`,
+          href: `/library/object/${encodeURIComponent(object.id)}`,
         })),
       ],
     );
@@ -451,6 +486,7 @@ function renderEntity(payload) {
 }
 
 async function loadRoute(pathname) {
+  const serial = ++routeSerial;
   currentRoute = parseRoute(pathname);
   renderTree({
     indexData,
@@ -478,8 +514,10 @@ async function loadRoute(pathname) {
     );
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Entry not found.");
+    if (serial !== routeSerial) return;
     renderEntity(json);
   } catch (err) {
+    if (serial !== routeSerial) return;
     stopViewer();
     const card = el("div", "lib-gate-card");
     card.append(
@@ -505,7 +543,12 @@ for (const btn of document.querySelectorAll("#lib-cat-filters button"))
     for (const b of document.querySelectorAll("#lib-cat-filters button"))
       b.setAttribute("aria-pressed", String(b === btn));
     if (activeCat === "process" || activeCat === "lesson") {
-      const anchor = activeCat === "process" ? "processes" : "academy";
+      const anchor =
+        activeCat === "process"
+          ? "processes"
+          : activeCat === "lesson"
+            ? "academy"
+            : "curriculum";
       history.pushState(null, "", `/library#${anchor}`);
       loadRoute("/library");
       return;

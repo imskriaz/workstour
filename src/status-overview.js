@@ -15,6 +15,7 @@ import {
 } from "./status-cards.js";
 import { element } from "./status-detail.js";
 import { buildNow } from "./status-now.js";
+import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 
 function overallState(snapshot, health, healthState, connectionState) {
   if (connectionState === "offline")
@@ -288,6 +289,7 @@ export function renderOverview({
   if (now) frag.append(now);
   const stats = computeOverviewStats(snapshot);
   frag.append(buildKpis(stats, health, healthState, onNavigate));
+  frag.append(element("p", "ov-scope-note", CAMPUS_SCOPE_NOTE));
 
   const grid = element("div", "ov-grid");
   const left = element("div", "ov-col");

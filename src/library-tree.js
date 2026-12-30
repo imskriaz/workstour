@@ -166,68 +166,60 @@ export function renderTree({
     if (currentRoute?.type === "cluster")
       clLink.setAttribute("aria-current", "page");
     clusterKids.append(clLink);
-    const processLink = el("a", "t-leaf t-process-link");
-    processLink.href = "/library#processes";
-    processLink.title = `${indexData.totals.processes ?? 0} registered process flows`;
-    processLink.append(
-      el("span", "t-code", "P"),
-      el(
-        "span",
-        "t-label",
-        `Process flows (${indexData.totals.processes ?? 0})`,
-      ),
-    );
-    if (category === "all" || category === "process")
-      clusterKids.append(processLink);
-    if (
-      indexData.academy?.length &&
-      (category === "all" || category === "lesson")
-    ) {
-      const academyLink = el("a", "t-leaf t-process-link");
-      academyLink.href = "/library#academy";
-      academyLink.title = `${indexData.academy.length} academic process lessons`;
-      academyLink.append(
-        el("span", "t-code", "A"),
-        el("span", "t-label", `Lessons (${indexData.academy.length})`),
+    const recordBranch = (matches, label, code, hash, activeType) => {
+      if (!matches.length) return;
+      const det = el("details", "t-node t-records");
+      det.open = Boolean(q || currentRoute?.type === activeType);
+      if (!q && currentRoute?.type === activeType) det.style.order = "-1";
+      const sum = el("summary");
+      sum.title = `${matches.length} ${label.toLowerCase()}`;
+      sum.append(
+        el("span", "t-code", code),
+        el("span", "t-label", `${label} (${matches.length})`),
       );
-      clusterKids.append(academyLink);
-    }
-
-    if (category === "process" || q) {
-      const matches = (indexData.processes ?? []).filter(
-        (p) =>
-          !q ||
-          `${p.id} ${p.title} ${p.type} ${p.fromCode} ${p.toCode}`
-            .toLowerCase()
-            .includes(q),
+      const kids = el("div", "t-kids");
+      const overview = el("a", "t-leaf t-process-link t-overview-link");
+      overview.href = `/library#${hash}`;
+      overview.title = `Open ${label.toLowerCase()} catalogue`;
+      overview.append(
+        el("span", "t-code", code),
+        el("span", "t-label", "Overview"),
       );
-      for (const p of matches.slice(0, 24)) {
+      kids.append(overview);
+      for (const record of matches) {
         const link = el("a", "t-leaf t-process-link");
-        link.href = `/library/process/${encodeURIComponent(p.id)}`;
-        link.title = `${p.id} · ${p.title}`;
-        link.append(el("span", "t-code", p.id), el("span", "t-label", p.title));
-        clusterKids.append(link);
+        const id = record.id;
+        link.href = `/library/${activeType}/${encodeURIComponent(id)}`;
+        link.title = `${record.id} · ${record.title}`;
+        link.append(
+          el("span", "t-code", record.code ?? record.shortId ?? record.id),
+          el("span", "t-label", record.title),
+        );
+        if (currentRoute?.type === activeType && currentRoute.id === record.id)
+          link.setAttribute("aria-current", "page");
+        kids.append(link);
       }
-    }
-    if (category === "lesson" || q) {
-      const matches = (indexData.academy ?? []).filter(
-        (lesson) =>
-          !q ||
+      det.append(sum, kids);
+      clusterKids.append(det);
+    };
+    const processMatches = (indexData.processes ?? []).filter(
+      (p) =>
+        (category === "all" || category === "process") &&
+        (!q ||
+          `${p.id} ${p.title} ${p.type} ${p.fromCode} ${p.toCode} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`
+            .toLowerCase()
+            .includes(q)),
+    );
+    const lessonMatches = (indexData.academy ?? []).filter(
+      (lesson) =>
+        (category === "all" || category === "lesson") &&
+        (!q ||
           `${lesson.id} ${lesson.title} ${lesson.category}`
             .toLowerCase()
-            .includes(q),
-      );
-      for (const lesson of matches.slice(0, 24)) {
-        const link = el("a", "t-leaf t-process-link");
-        link.href = `/library/lesson/${encodeURIComponent(lesson.id)}`;
-        link.title = `${lesson.id} · ${lesson.title}`;
-        link.append(
-          el("span", "t-code", "L"),
-          el("span", "t-label", lesson.title),
-        );
-        clusterKids.append(link);
-      }
-    }
+            .includes(q)),
+    );
+    recordBranch(processMatches, "Process flows", "P", "processes", "process");
+    recordBranch(lessonMatches, "Lessons", "L", "academy", "lesson");
 
     clusterDet.append(clusterKids);
     if (recordsOnly) {

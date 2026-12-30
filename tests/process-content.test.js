@@ -3,6 +3,14 @@ import test from "node:test";
 import { FLOORS } from "../shared/campus.js";
 import { buildProcessIndex } from "../server/library-processes.js";
 import { ACADEMY } from "../core/academy.js";
+import {
+  CURRICULUM,
+  FOLDERS,
+  LEARNING_LOOP,
+  PILLARS,
+  formulas,
+  tags,
+} from "../core/curriculum-directory.js";
 
 test("every registered Library process has academic route content", () => {
   const index = buildProcessIndex(
@@ -37,6 +45,78 @@ test("academic catalogue stays independent and links only named operations", () 
     indexForNamedFloor("Carding").lessons.find(
       (lesson) => lesson.id === "fibre-preparation",
     ).linkedFloors.length > 0,
+  );
+});
+
+test("academic catalogue includes supporting factory disciplines", () => {
+  assert.ok(ACADEMY.length >= 44);
+  for (const id of [
+    "fibre-quality-testing",
+    "textile-quality-management",
+    "textile-worker-safety",
+    "textile-wastewater-treatment",
+    "circular-textile-recycling",
+    "factory-fire-emergency-response",
+  ]) {
+    const lesson = ACADEMY.find((item) => item.id === id);
+    assert.ok(lesson, id);
+    assert.ok(lesson.steps.length >= 4, id);
+    assert.ok(lesson.references.length >= 2, id);
+  }
+});
+
+test("curriculum directory covers the complete LMS blueprint shape", () => {
+  assert.equal(CURRICULUM.length, 9);
+  assert.deepEqual(FOLDERS, [
+    "00_3D_Scenes_and_Assets",
+    "01_Videos",
+    "02_Process_Flow_Diagrams",
+    "03_SOP_and_Checklists",
+    "04_Calculations",
+    "05_Defects_and_Fixes",
+    "06_Case_Studies",
+    "07_Make_See_Remake_Tasks",
+    "08_Assessments",
+  ]);
+  assert.ok(CURRICULUM.every((item) => item.topics.length >= 4));
+  assert.ok(
+    CURRICULUM.every((item) => item.assignment && item.folders === FOLDERS),
+  );
+  assert.ok(formulas.some((formula) => formula.id === "dhu"));
+  assert.ok(tags.roleTrack.includes("Quality Assurance"));
+  assert.deepEqual(
+    PILLARS.map((pillar) => pillar.tag),
+    ["Proc", "Mach", "Equip", "Role", "Rec", "Lessons"],
+  );
+  assert.ok(LEARNING_LOOP.see && LEARNING_LOOP.make && LEARNING_LOOP.remake);
+  assert.ok(CURRICULUM.every((item) => item.pillars.length >= 5));
+});
+
+test("public lesson and process summaries have compact stable codes", async () => {
+  const { lessonSummary } = await import("../core/academy.js");
+  const { processSummary } = await import("../server/library-processes.js");
+  assert.equal(
+    lessonSummary(
+      {
+        id: "fibre-preparation",
+        title: "Fibre",
+        category: "x",
+        steps: [],
+        linkedFloors: [],
+      },
+      0,
+    ).code,
+    "L1",
+  );
+  assert.equal(
+    processSummary({
+      id: "P0007",
+      title: "Flow",
+      type: "material",
+      from: 1,
+      to: 2,
+    }).shortId,
+    "P7",
   );
 });
 

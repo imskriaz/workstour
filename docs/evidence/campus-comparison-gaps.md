@@ -1,6 +1,6 @@
 # Campus comparison gaps
 
-The 21 public campuses include [Offices](offices-campus.md), where C13 and C22 identify source registers within C23. C14 remains separate. The compact park is a regression site. Dimensions and counts describe the model unless attributed to a named source. [Archived census](https://github.com/imskriaz/workstour/blob/4e79b20/docs/evidence/building-setup-census.md) · [Acceptance procedure](real-world-checks.md) · [Campus plans](../CAMPUSES.md) · [Building reference schedule](campus-building-forms.md)
+The 21 public campuses include [Offices](offices-campus.md), where C13 and C22 identify source registers within C23. C14 remains separate. The compact park is a regression site. Dimensions and counts describe the model unless attributed to a named source. [Archived census](https://github.com/imskriaz/workstour/blob/4e79b20/docs/evidence/building-setup-census.md) · [Acceptance procedure](real-world-checks.md) · [Campus plans](../STATUS.md#campus-scope) · [Building reference schedule](campus-building-forms.md)
 
 ## Visitor centre first
 

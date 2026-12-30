@@ -252,7 +252,9 @@ export async function enterFloor(page, floor, { touch = false } = {}) {
 // Run an audit: `checks(context)` does the work and calls mark() as it goes.
 // The report is written whatever happens, and a failure sets the exit code.
 export async function checkCloseIcon(button) {
-  assert.equal((await button.textContent()).trim(), "×");
+  const text = (await button.textContent()).trim();
+  const hasSvg = (await button.locator("svg").count()) > 0;
+  assert.ok(text === "×" || hasSvg, "close control has an icon");
   assert.equal(await button.getAttribute("aria-label"), "Close");
   const box = await button.boundingBox();
   assert.ok(box && box.width === 44 && box.height === 44, JSON.stringify(box));

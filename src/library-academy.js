@@ -1,34 +1,27 @@
 ﻿import { el } from "./library-home.js";
 
 function lessonCard(lesson) {
-  const card = el("article", "lib-card lib-academy-card");
-  card.append(
-    el("small", "lib-code-tag", lesson.category),
-    el("h3", "", lesson.title),
+  const card = el("a", "lib-card lib-academy-card");
+  card.href = `/library/lesson/${encodeURIComponent(lesson.id)}`;
+  card.title = `${lesson.id} · ${lesson.title}`;
+  const head = el("div", "lib-card-head");
+  head.append(
+    el("span", "lib-code-tag", lesson.code ?? lesson.id),
+    el("span", "lib-status-tag", lesson.category),
   );
+  card.append(head, el("h3", "", lesson.title));
   const facts = el("div", "lib-academy-facts");
+  const stepCount = lesson.stepCount ?? lesson.steps?.length ?? 0;
+  const floorCount = lesson.floorCount ?? lesson.linkedFloors?.length ?? 0;
   facts.append(
-    el("span", "", `Input · ${lesson.inputs}`),
-    el("span", "", `Output · ${lesson.outputs}`),
+    el("span", "", `${stepCount} steps · ${floorCount} linked floors`),
     el(
       "span",
       "",
-      `${lesson.steps?.length ?? 0} steps · ${lesson.references?.length ?? 0} sources`,
+      `${lesson.references?.length ?? lesson.referenceCount ?? 0} sources`,
     ),
   );
   card.append(facts);
-  const open = el("a", "lib-card-open", "Open lesson →");
-  open.href = `/library/lesson/${encodeURIComponent(lesson.id)}`;
-  card.append(open);
-  if (lesson.linkedFloors?.length) {
-    const links = el("div", "lib-academy-links");
-    for (const floor of lesson.linkedFloors.slice(0, 8)) {
-      const a = el("a", "lib-proc-chip", `${floor.code} · ${floor.title}`);
-      a.href = `/library/floor/${encodeURIComponent(floor.code)}`;
-      links.append(a);
-    }
-    card.append(el("small", "lib-proc-role", "Registered floors"), links);
-  }
   return card;
 }
 
@@ -114,7 +107,11 @@ export function renderProcessLinks(item) {
     ...(item.upstream ?? []),
     ...(item.downstream ?? []),
   ]) {
-    const a = el("a", "lib-proc-chip", `${process.id} · ${process.title}`);
+    const a = el(
+      "a",
+      "lib-proc-chip",
+      `${process.shortId ?? process.id} · ${process.title}`,
+    );
     a.href = `/library/process/${encodeURIComponent(process.id)}`;
     grid.append(a);
   }
@@ -125,10 +122,6 @@ export function renderProcessLinks(item) {
 export function renderLessonPage(lesson, tab = "overview") {
   const box = el("section", "lib-academy-process");
   const card = el("article", "lib-card lib-academy-card");
-  card.append(
-    el("small", "lib-code-tag", lesson.category),
-    el("h2", "", lesson.title),
-  );
   if (tab === "overview") {
     card.append(el("p", "lib-summary-copy", lesson.lesson));
     const facts = el("div", "lib-academy-facts");
@@ -154,7 +147,7 @@ export function renderLessonPage(lesson, tab = "overview") {
     card.append(list);
   }
   box.append(card);
-  if (lesson.linkedFloors?.length) {
+  if (tab === "overview" && lesson.linkedFloors?.length) {
     const links = el("div", "lib-academy-links");
     for (const floor of lesson.linkedFloors) {
       const link = el("a", "lib-card", `${floor.code} · ${floor.title}`);
@@ -163,10 +156,14 @@ export function renderLessonPage(lesson, tab = "overview") {
     }
     box.append(el("h3", "lib-section-title", "Registered floors"), links);
   }
-  if (lesson.processes?.length) {
+  if (tab === "overview" && lesson.processes?.length) {
     const links = el("div", "lib-academy-links");
-    for (const process of lesson.processes.slice(0, 24)) {
-      const link = el("a", "lib-card", `${process.id} · ${process.title}`);
+    for (const process of lesson.processes) {
+      const link = el(
+        "a",
+        "lib-card",
+        `${process.shortId ?? process.id} · ${process.title}`,
+      );
       link.href = `/library/process/${encodeURIComponent(process.id)}`;
       links.append(link);
     }
@@ -174,6 +171,19 @@ export function renderLessonPage(lesson, tab = "overview") {
       el("h3", "lib-section-title", "Registered process routes"),
       links,
     );
+  }
+  if (tab === "overview" && lesson.linkedObjects?.length) {
+    const links = el("div", "lib-academy-links");
+    for (const object of lesson.linkedObjects) {
+      const link = el(
+        "a",
+        "lib-card",
+        `${object.code || object.id} · ${object.title}`,
+      );
+      link.href = `/library/object/${encodeURIComponent(object.id)}`;
+      links.append(link);
+    }
+    box.append(el("h3", "lib-section-title", "Registered objects"), links);
   }
   return box;
 }

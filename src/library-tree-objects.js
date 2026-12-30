@@ -43,7 +43,6 @@ export async function loadFloorObjects(floorCode, targetBox, currentRoute) {
       a.append(el("span", "t-code", code), el("span", "t-label", o.title));
       if (currentRoute?.type === "object" && currentRoute.id === o.id) {
         a.setAttribute("aria-current", "page");
-        a.style.order = "-1";
       }
       targetBox.append(a);
     }

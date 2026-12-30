@@ -61,7 +61,7 @@ export function defaultArticle(type, item, code = "") {
     ].join("\n");
   if (type === "process")
     return [
-      `# ${item.id} · ${item.title}`,
+      `# ${item.shortId ?? item.id} · ${item.title}`,
       item.description ||
         `${item.type} flow connecting floor ${item.from} to floor ${item.to}.`,
       "",
@@ -87,6 +87,30 @@ export function defaultArticle(type, item, code = "") {
       "",
       "## Academic references",
       ...(item.content?.references ?? []).map((ref) => `- ${ref}`),
+    ].join("\n");
+  if (type === "lesson")
+    return [
+      `# ${item.code ?? item.id} · ${item.title}`,
+      item.lesson ||
+        "Registered academic lesson for the industrial process catalogue.",
+      "",
+      "## Lesson record",
+      `- Category: ${item.category || "Academic process"}`,
+      `- Inputs: ${item.inputs || "Registered input state"}`,
+      `- Outputs: ${item.outputs || "Registered output state"}`,
+      `- Checks: ${(item.checks ?? []).join(" · ") || "identity · quantity · release"}`,
+      "",
+      "## Working sequence",
+      ...(item.steps ?? []).map((step) => `- ${step}`),
+      "",
+      "## Registered links",
+      ...(item.linkedFloors ?? []).map(
+        (floor) => `- Floor: ${floor.code} · ${floor.title}`,
+      ),
+      ...(item.processes ?? []).map(
+        (process) =>
+          `- Process: ${process.shortId ?? process.id} · ${process.title}`,
+      ),
     ].join("\n");
   if (type === "floor")
     return [

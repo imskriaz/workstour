@@ -69,6 +69,18 @@
           >
             Campuses
           </button>
+          <button
+            class="tab"
+            id="tab-lessons"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-lessons"
+            type="button"
+            tabindex="-1"
+            data-view="lessons"
+          >
+            Lessons
+          </button>
         </div>
         <div class="bar-actions">
           <div class="cmd-search-group" role="search">
@@ -433,6 +445,18 @@
         </div>
         <div class="kanban" id="task-board">
           <p class="empty-state">Loading the task board…</p>
+        </div>
+      </section>
+      <section
+        class="view"
+        id="view-lessons"
+        role="tabpanel"
+        aria-labelledby="tab-lessons"
+        hidden
+      >
+        <p class="sr-only" id="lesson-filter-result" role="status"></p>
+        <div id="lesson-board-root">
+          <p class="empty-state">Loading lessons and processes…</p>
         </div>
       </section>
     </main>

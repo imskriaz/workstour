@@ -2,6 +2,18 @@
 
 Request 312, measured from `/api/status` on 26 December 2026. This is a work order. Nothing here is a real-world pass.
 
+## 30 December 2026 - C23F3 floor-security card reader software review
+
+The C23F3 floor-post scene and Status tests build and select the registered reader. The installed model, mounting, credentials and physical placement remain open.
+
+## 30 December 2026 - C23F3 floor-security two-way radio software review
+
+The C23F3 teaching-radio checks select installation C23F3E215 and exercise approach, hold, pan and retreat. Model, dimensions, storage, reach, procedure and staffing remain open.
+
+## 30 December 2026 - C23F3 floor-security register software review
+
+The C23F3 floor-post scene builds and selects the registered floor-entry register. Paper format, pen placement, writing reach and procedure remain open.
+
 ## 30 December 2026 - C23F3 block-store sliding room door review
 
 The C23F3 block-store pair of `Sliding room door with staff card reader` installations is now recorded separately from the chemistry-lab pair. The D03 teaching-door desktop and adaptive-touch audit checked both store leaves, staff-card refusal, closed-panel collision, aisle return and relocking. The exact register group is `C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader`.
@@ -31,12 +43,6 @@ This is software evidence only. The door pair, opening, header, reader height, t
 The C23F3 floor-security register group `Guard desk and stool at the floor entrance` now has its own review entry. `tests/floor-post.test.js` and `tests/floor-post-scene.test.js` build the C23F3 post, check the desk and stool against the floor solids, and select each installed post piece to its own C23F3 subject. The browser floor-post audit has been extended to include C23F3 for the next direct desktop and touch run.
 
 The software review does not measure the installed desk, stool, seat height, writing reach, guard clearance or placement. Record those against a Bangladesh teaching-block schedule or site observation before factory acceptance.
-
-## 30 December 2026 - C23F3 floor-security register software review
-
-The C23F3 floor-security register group `Floor entry register` now has its own exact review entry. The floor-post scene and status tests build the registered register, keep it within the post clearance and select it to the C23F3 subject. This is software coverage for the installed ID.
-
-The paper format, pen, writing reach, placement and actual entry procedure still require a Bangladesh teaching-block schedule or site observation. No factory acceptance is claimed.
 
 ## 29 December 2026 - Inventory viewer
 

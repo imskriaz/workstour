@@ -110,11 +110,19 @@ export function buildRelatedTags(type, item) {
     if (item.toFloor?.code)
       push("To", item.toFloor.code, `/library/floor/${item.toFloor.code}`);
     for (const p of (item.relatedProcesses ?? []).slice(0, 4))
-      push("Process", `${p.id} · ${p.title}`, `/library/process/${p.id}`);
+      push(
+        "Process",
+        `${p.shortId ?? p.id} · ${p.title}`,
+        `/library/process/${p.id}`,
+      );
   }
   if (["campus", "floor", "object"].includes(type))
     for (const p of (item.processes ?? []).slice(0, 4))
-      push("Process", `${p.id} · ${p.title}`, `/library/process/${p.id}`);
+      push(
+        "Process",
+        `${p.shortId ?? p.id} · ${p.title}`,
+        `/library/process/${p.id}`,
+      );
   if (type === "floor")
     for (const sec of (item.sections ?? []).slice(0, 5))
       tags.push({ kind: "Section", label: sec, href: "" });

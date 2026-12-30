@@ -1,6 +1,6 @@
 // What each register section is installed as: the floor template whose
 // machines do its work, whether it must stand on the ground, and the building
-// form around it. CAMPUSES.md §2: spinning, weaving and wet processing are
+// form around it. Status campus scope §2: spinning, weaving and wet processing are
 // single-storey sheds and ground-floor bays; garments, knitting, offices and
 // laboratories stack. The template is the nearest of the 64 compact-park
 // floors, a design value until a campus's structure review replaces it.
@@ -53,7 +53,7 @@ const FORM_SWAPS = {
 const STACKED = new Set(["testing-laboratory", "teaching-block"]);
 
 // Storeys in one block: export-zone standard factory buildings are six
-// storeys (CAMPUSES.md [36]); other blocks keep four (design value).
+// storeys (Status campus scope [36]); other blocks keep four (design value).
 export const STOREY_LIMIT = Object.freeze({
   garment: 6,
   knit: 6,

@@ -274,7 +274,7 @@ dialog.status-detail.is-expanded .object-stage {
   gap: 4px;
   justify-content: space-between;
   letter-spacing: 0.04em;
-  min-height: 20px;
+  min-height: 44px;
   padding: 0;
   text-transform: uppercase;
   white-space: nowrap;
@@ -314,9 +314,8 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: 4px;
   cursor: pointer;
   display: block;
-  height: 24px;
   margin: 0;
-  min-height: 24px;
+  min-height: 44px;
   width: 100%;
   --fill: 0%;
 }
@@ -546,11 +545,6 @@ dialog.status-detail.is-expanded .object-stage {
     gap: 4px;
     padding: 4px 6px 2px;
   }
-
-  .viewer-adjustments .detail-button {
-    font-size: 0.75rem;
-    padding: 0 6px;
-  }
 }
 
 /* ---- Phone Landscape (e.g. 844x390 — Split Side by Side) ---- */
@@ -595,16 +589,6 @@ dialog.status-detail.is-expanded .object-stage {
     padding: 3px 4px 0;
   }
 
-  .viewer-adjustments .detail-button {
-    min-height: 44px;
-    padding: 0 5px;
-  }
-
-  .viewer-adjustments input[type="range"] {
-    height: 44px;
-    min-height: 44px;
-  }
-
   .object-info-pane .status-info {
     padding: 6px 10px 8px;
   }
@@ -612,16 +596,12 @@ dialog.status-detail.is-expanded .object-stage {
 
 @media (pointer: coarse) {
   .viewer-camera select,
-  .viewer-camera .detail-button,
-  .viewer-adjustments input[type="range"] {
+  .viewer-camera .detail-button {
     height: 44px;
     min-height: 44px;
   }
   .viewer-camera .detail-button {
     min-width: 44px;
     width: 44px;
-  }
-  .viewer-slider-label {
-    min-height: 28px;
   }
 }

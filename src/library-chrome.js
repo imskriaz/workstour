@@ -23,12 +23,34 @@ export { renderTree } from "./library-tree.js";
 export function makeWikiTabs(tabDefs, activeKey, onSelect) {
   const bar = el("div", "lib-tabs");
   bar.setAttribute("role", "tablist");
+  const buttons = [];
   for (const [key, label] of tabDefs) {
     const btn = el("button", "", label);
     btn.type = "button";
     btn.setAttribute("role", "tab");
+    btn.id = `lib-tab-${key}`;
+    btn.tabIndex = key === activeKey ? 0 : -1;
     btn.setAttribute("aria-selected", String(key === activeKey));
     btn.onclick = () => onSelect(key);
+    btn.onkeydown = (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+        return;
+      event.preventDefault();
+      const index = buttons.indexOf(btn);
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? buttons.length - 1
+            : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) %
+              buttons.length;
+      const nextKey = tabDefs[next][0];
+      onSelect(nextKey);
+      requestAnimationFrame(() =>
+        document.getElementById(`lib-tab-${nextKey}`)?.focus(),
+      );
+    };
+    buttons.push(btn);
     bar.append(btn);
   }
   return bar;
@@ -98,16 +120,20 @@ export function renderInfobox(box, rows, relations = []) {
 
 export function bindLibrarySearch({ searchIn, resultsBox, getCat }) {
   let searchTimer = 0;
+  let searchSerial = 0;
   searchIn.oninput = () => {
     clearTimeout(searchTimer);
+    const serial = ++searchSerial;
     const q = searchIn.value.trim();
     if (!q) return (resultsBox.hidden = true);
+    resultsBox.hidden = true;
     searchTimer = setTimeout(async () => {
       try {
         const data = await fetch(
           `/api/library/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(getCat())}&limit=18`,
           { cache: "no-store" },
         ).then((r) => r.json());
+        if (serial !== searchSerial || searchIn.value.trim() !== q) return;
         resultsBox.replaceChildren();
         if (!data.results?.length)
           resultsBox.append(
@@ -128,7 +154,7 @@ export function bindLibrarySearch({ searchIn, resultsBox, getCat }) {
           }
         resultsBox.hidden = false;
       } catch {
-        resultsBox.hidden = true;
+        if (serial === searchSerial) resultsBox.hidden = true;
       }
     }, 180);
   };

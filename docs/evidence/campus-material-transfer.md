@@ -11,7 +11,7 @@ packages from spinning mills by covered van and checks the lot before storage.
 The campus plan specifies yarn cartons or pallets travelling between these sites
 in a covered van. The research names Noman Weaving Mills in Bangladesh as an
 example of yarn sourcing for weaving. The installed endpoints, carrier and
-transport route in the park are design values. [Campus transfers](../CAMPUSES.md#5-how-goods-move-between-campuses) · [Register research](campus-research/register-review-fabric.md)
+transport route in the park are design values. [Campus transfers](../STATUS.md#campus-scope#5-how-goods-move-between-campuses) · [Register research](campus-research/register-review-fabric.md)
 
 Atlas and campus map must both be enabled. Register identities survive floor renumbering. Selecting a link targets the other building. Shuttle travel and physical floor permission remain separate.
 

@@ -130,7 +130,7 @@ export function kindOf(key) {
 export const soundOf = (key, group) =>
   kindOf(key).sound ?? SOUND_BY_GROUP[group] ?? "fan";
 
-// The first facts, from the manufacturers' published figures cited in docs/REFERENCES.md.
+// The first facts come from the manufacturers' published figures recorded with each kind.
 machineFacts.define("jute-moisture", {
   model: "Aqua-Boy JFM I",
   envelope: { width: 0.115, height: 0.05, length: 0.17 },

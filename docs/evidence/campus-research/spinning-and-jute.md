@@ -221,7 +221,7 @@ Record formats were not found in any source opened. Lab sheets, production repor
 
 Not used or not reached: NPTEL spinning calculation outline (course outline only, formulas not read); Klein and Lord textbooks (not reachable); Atkinson's jute text (only a Scribd copy surfaced); NSDC ring-frame doffer standard (navigation page only); SEIP Bangladesh competency standard for ring frame (certificate error); ICAR host (not resolving); Indian and Bangladesh jute study PDFs (scanned, not readable).
 
-## Corrections to docs/CAMPUSES.md (for the report)
+## Corrections to docs/STATUS.md#campus-scope (for the report)
 
 - Section 2 and 4.1: shed area 12,000 m2 at 0.4 m2 a spindle is at the low end. An Indian project profile gives 0.48 m2 a spindle for the main building (summary). Use 12,000 to 14,300 m2 (design value) and add godown and humidifier areas.
 - 4.1 card count: 100 kg/h operating gives 8 running plus 1 spare, not 10. The 10 stands only as a design value.

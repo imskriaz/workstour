@@ -228,6 +228,7 @@ export function buildLibraryItemPayload({
       ],
       item: {
         ...process,
+        shortId: process.shortId ?? process.id,
         academicLessons: (process.academicIds ?? [])
           .map((lessonId) => lib.academyById?.get(lessonId))
           .filter(Boolean),
@@ -267,12 +268,13 @@ export function buildLibraryItemPayload({
         sectorCrumb,
         { label: "Lessons", href: "/library#academy" },
         {
-          label: `${lesson.id} · ${lesson.title}`,
+          label: `L${lib.lessons.indexOf(lesson) + 1} · ${lesson.title}`,
           href: `/library/lesson/${encodeURIComponent(lesson.id)}`,
         },
       ],
       item: {
         ...lesson,
+        code: `L${lib.lessons.indexOf(lesson) + 1}`,
         processes: lib.processSummaries.filter((p) =>
           p.academicIds.includes(id),
         ),

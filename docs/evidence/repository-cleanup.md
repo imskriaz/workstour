@@ -10,6 +10,6 @@
 - Duplicate `tour-*` project directories: removed.
 - Generated directories removed: `data`, `dist`, `dist-audit`, `logs`, `node_modules`, `test-results`, `tmp` and `website-dist`. They are ignored and can be recreated.
 - Git object store after pruning: 55.07 MiB, zero loose objects, zero garbage objects.
-- Owner register: 110 completed or recorded rows moved verbatim to `docs/REQUEST-HISTORY.md`; active, partial and queued rows remain in `docs/OWNER-REQUESTS.md`.
+- Owner register: 110 completed or recorded rows moved verbatim to `docs/STATUS.md`; active, partial and queued rows remain in `docs/STATUS.md`.
 - Check result: formatting and lint passed. The full test run reached the suite but was not clean. Parallel tests hit out-of-memory failures and existing evidence/status assertions failed. Reinstall dependencies before the next check with `npm install`.
 - Next check: reinstall dependencies, run `npm run check` with reduced test parallelism, then verify the published footer and `/status`.

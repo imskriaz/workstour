@@ -153,7 +153,7 @@ export function drawProcessOverview(
       const chip = el("a", "lib-proc-chip");
       chip.href = `/library/process/${p.id}`;
       chip.append(
-        el("span", "lib-code-tag", p.id),
+        el("span", "lib-code-tag", p.shortId ?? p.id),
         el("span", "lib-proc-chip-name", p.title),
         el("small", "lib-muted", `${p.fromCode}→${p.toCode}`),
       );
@@ -166,7 +166,7 @@ export function drawProcessOverview(
     sideSummary(
       "Process record",
       [
-        ["ID", item.id],
+        ["ID", item.shortId ?? item.id],
         ["Kind", item.type],
         ["From", item.fromFloor?.code ?? item.from],
         ["To", item.toFloor?.code ?? item.to],

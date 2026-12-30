@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -86,6 +86,8 @@ const reviewIds = [
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
   "C23F3-floor-security-equipment-floor-entry-register",
   "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+  "C23F3-floor-security-machine-door-access-card-reader",
+  "C23F3-floor-security-machine-two-way-radio-handset",
 ];
 
 function reviewedObjects({ inventory }) {
@@ -148,6 +150,24 @@ test("audited object groups carry software evidence and outstanding comparisons"
     /object-completion\.md#30-december-2026-c23f3-floor-security-register-software-review/,
   );
   assert.match(
+    reviewed.find(
+      ({ id }) => id === "C23F3-floor-security-machine-door-access-card-reader",
+    )?.review.evidence,
+    /object-completion\.md#30-december-2026-c23f3-floor-security-card-reader-software-review/,
+  );
+  assert.match(
+    reviewed.find(
+      ({ id }) => id === "C23F3-floor-security-machine-two-way-radio-handset",
+    )?.review.evidence,
+    /object-completion\.md#30-december-2026-c23f3-floor-security-two-way-radio-software-review/,
+  );
+  assert.match(
+    reviewed.find(
+      ({ id }) => id === "C23F3-floor-security-machine-two-way-radio-handset",
+    )?.review.software,
+    /C23F3E215/,
+  );
+  assert.match(
     reviewed[3].review.evidence,
     /office-guard-post\.md#d01-training-call/,
   );
@@ -173,7 +193,8 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
       (id) =>
         !id.endsWith("two-way-radio-handset") &&
         !id.endsWith("guard-desk-and-stool-at-the-floor-entrance") &&
-        id !== "C23F3-floor-security-equipment-floor-entry-register",
+        id !== "C23F3-floor-security-equipment-floor-entry-register" &&
+        id !== "C23F3-floor-security-machine-door-access-card-reader",
     ),
   );
   await Promise.all(

@@ -620,6 +620,45 @@ h2 {
   align-items: start;
 }
 
+.lesson-board {
+  align-items: start;
+}
+.lesson-column {
+  align-self: start;
+}
+.lesson-row {
+  color: inherit;
+  display: grid;
+  grid-template-columns: 1rem 4.1rem minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 7px;
+  text-decoration: none;
+}
+.lesson-row:hover {
+  background: var(--surface-hover);
+  border-color: rgba(244, 185, 86, 0.55);
+}
+.lesson-link-mark {
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.lesson-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lesson-card-meta {
+  color: var(--muted);
+  grid-column: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .campus-column {
   align-self: start;
   height: fit-content;

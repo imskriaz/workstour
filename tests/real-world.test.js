@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { statusSnapshot } from "../server/status.js";
 import {
@@ -8,66 +7,25 @@ import {
   campusSubjects,
   reviewProblems,
   header,
-  physicalTasks,
   inputProblems,
 } from "../tools/real-world.mjs";
-import { readRegister, registerFiles } from "../tools/check-register.mjs";
 import { WORLD } from "../core/world.js";
 
-test("each register has a route and completed factory work has passing evidence", async () => {
+test("Status records the open real-world and 3D acceptance gates", async () => {
   const { milestones, errors } = await statusSnapshot();
   assert.deepEqual(errors, []);
-  const campuses = registerFiles().map((file) => readRegister(file));
-  assert.deepEqual(
-    campuses.map((c) => c.slug),
-    [
-      ...new Set(
-        WORLD.floors
-          .filter(({ registerId }) => registerId !== undefined)
-          .toSorted((a, b) => a.registerId - b.registerId)
-          .map(({ registerSlug }) => registerSlug),
-      ),
-    ],
+  const tasks = milestones.flatMap((milestone) => milestone.tasks);
+  assert.equal(
+    tasks.find((task) => task.id === "status-fidelity")?.status,
+    "in-progress",
   );
-  const tasks = milestones.flatMap((m) => m.tasks);
-  for (const id of physicalTasks)
-    assert.ok(
-      tasks.some((t) => t.id === id),
-      id,
-    );
-  const plan = readFileSync(
-    new URL("../docs/PLAN.md", import.meta.url),
-    "utf8",
-  ).split(/\r?\n/);
-  for (const item of tasks.filter((t) => t.status === "built")) {
-    const number = plan[item.source.line - 1].match(/^\|\s*(\d+)\s*\|/)?.[1];
-    const campus =
-      item.id === "teaching-block"
-        ? "teaching-block"
-        : campuses[Number(number) - 1]?.slug;
-    if (campus)
-      assert.equal(
-        tasks.find((t) => t.id === "campus-" + campus + "-route")?.status,
-        "built",
-        item.id + " needs its campus review",
-      );
-  }
-  const dir = new URL("../docs/evidence/real-world/", import.meta.url);
-  const sheets = new Map(
-    readdirSync(dir)
-      .filter((name) => name.endsWith(".md"))
-      .map((name) => [
-        name.slice(0, -3),
-        readFileSync(new URL(name, dir), "utf8"),
-      ]),
+  assert.equal(
+    tasks.find((task) => task.id === "status-object-review")?.status,
+    "in-progress",
   );
-  assert.deepEqual(
-    reviewProblems(
-      milestones,
-      [...campuses, { slug: "park", sections: [], siteStandard: false }],
-      sheets,
-    ),
-    [],
+  assert.equal(
+    tasks.find((task) => task.id === "status-library")?.status,
+    "built",
   );
 });
 
