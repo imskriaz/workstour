@@ -298,7 +298,6 @@ function renderEntity(payload) {
         onSetViewer: (v) => (activeViewer = v),
       }),
     );
-    appendInlineDiscussion(bodyHost);
   }
 
   const hero = el("section", "lib-hero");
@@ -318,8 +317,10 @@ function renderEntity(payload) {
     st.dataset.lane = item.status.lane;
     top.append(st);
   }
+  const discussionHost = el("div");
+  appendInlineDiscussion(discussionHost);
   hero.append(top, el("h1", "", titleText));
-  $("#lib-main").replaceChildren(hero, tabHost, bodyHost);
+  $("#lib-main").replaceChildren(hero, tabHost, bodyHost, discussionHost);
   drawTab(tab);
 
   const infobox = $("#lib-infobox");
