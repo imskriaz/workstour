@@ -8,6 +8,7 @@ import { price } from "./passes.js";
 import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindWebsiteFeedbackForm } from "./landing-contact.js";
+import { createClusterPicker } from "./cluster-picker.js";
 
 const $ = (selector) => document.querySelector(selector);
 const listInEnglish = new Intl.ListFormat("en-GB");
@@ -192,6 +193,20 @@ export function createLanding({ buy, selling }) {
   });
   webFeedback.setInWorld(true);
   const support = mountSupportWidget({ onFeedback: () => webFeedback.open() });
+  const clusterPicker = createClusterPicker({
+    onEnterCluster: () =>
+      window.dispatchEvent(new CustomEvent("wt:enter-cluster")),
+  });
+  const brandLink = $(".mast .brand");
+  if (brandLink) {
+    brandLink.setAttribute("aria-haspopup", "dialog");
+    brandLink.title = "Choose industrial cluster";
+    brandLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      clusterPicker.open();
+    });
+  }
+  window.addEventListener("wt:open-cluster-picker", () => clusterPicker.open());
 
   // One dialog for both ways in: signing in, and making an account.
   const dialog = $("#signin-dialog"),

@@ -1,0 +1,180 @@
+/* Compact dark-steel / amber Cluster Picker dialog shared by header brand & Visit CTA. */
+.wt-cp-dialog {
+  background: #08161c;
+  border: 1px solid rgba(75, 184, 204, 0.36);
+  border-top: 2px solid #f2b24a;
+  border-radius: 8px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
+  color: #eef6f7;
+  font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  max-width: min(680px, calc(100vw - 24px));
+  padding: 0;
+  width: 100%;
+}
+.wt-cp-dialog::backdrop {
+  background: rgba(3, 9, 12, 0.72);
+  backdrop-filter: blur(5px);
+}
+.wt-cp-head {
+  align-items: center;
+  border-bottom: 1px solid rgba(75, 184, 204, 0.18);
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+.wt-cp-kicker {
+  color: #48b8d0;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 2px;
+}
+.wt-cp-head h2 {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 1.15rem;
+  margin: 0;
+}
+.wt-cp-close {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #9ab6be;
+  cursor: pointer;
+  font-size: 1.35rem;
+  height: 36px;
+  width: 36px;
+}
+.wt-cp-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.wt-cp-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px 16px;
+}
+.wt-cp-card {
+  background: #0c1d25;
+  border: 1px solid rgba(75, 184, 204, 0.22);
+  border-top: 2px solid rgba(75, 184, 204, 0.3);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+}
+.wt-cp-card.is-live {
+  border-top-color: #44d08c;
+}
+.wt-cp-top {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+.wt-cp-code {
+  color: #f2b24a;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.wt-cp-badge {
+  border: 1px solid rgba(154, 210, 222, 0.26);
+  border-radius: 999px;
+  color: #9ab6be;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+}
+.wt-cp-badge.is-live {
+  background: rgba(68, 208, 140, 0.14);
+  border-color: rgba(68, 208, 140, 0.45);
+  color: #44d08c;
+}
+.wt-cp-card h3 {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 1rem;
+  margin: 0;
+}
+.wt-cp-card p {
+  color: #96b2bb;
+  flex: 1 1 auto;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  margin: 0;
+}
+.wt-cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.wt-cp-btn {
+  align-items: center;
+  background: #10252f;
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  border-radius: 4px;
+  color: #eef6f7;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  text-decoration: none;
+}
+.wt-cp-btn:hover {
+  border-color: #f2b24a;
+  color: #f2b24a;
+}
+.wt-cp-btn.is-primary {
+  background: #f2b24a;
+  border-color: #f2b24a;
+  color: #071115;
+}
+.wt-cp-btn.is-primary:hover {
+  background: #ffca6e;
+  color: #071115;
+}
+.wt-cp-btn.is-ghost {
+  background: transparent;
+  color: #9ab6be;
+}
+.wt-cp-foot {
+  align-items: center;
+  border-top: 1px solid rgba(75, 184, 204, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+.wt-cp-note {
+  color: #84a1ab;
+  font-size: 0.8rem;
+}
+.wt-cp-link {
+  color: #48b8d0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.wt-cp-link:hover {
+  color: #f2b24a;
+}
+@media (max-width: 580px) {
+  .wt-cp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (pointer: coarse) {
+  .wt-cp-btn,
+  .wt-cp-close {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

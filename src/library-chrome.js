@@ -1,6 +1,7 @@
 // Shared chrome helpers for /library: breadcrumbs, sidebar tree, wiki tabs,
 // infobox and live search bar.
 import { el } from "./library-home.js";
+import { loadFloorObjects } from "./library-tree-objects.js";
 
 export function renderCrumbs(nav, crumbs) {
   nav.replaceChildren();
@@ -121,13 +122,10 @@ export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
   const searchEl = document.querySelector("#lib-tree-search");
   sideCountEl.textContent = `${indexData.totals.campuses ?? indexData.totals.clusters}C · ${indexData.totals.floors}F`;
 
-  function promoteTop(det, container, selector) {
+  function collapseSiblings(det, container, selector) {
     if (!det.open) return;
     for (const other of container.querySelectorAll(selector))
       if (other !== det) other.open = false;
-    det.style.order = "-1";
-    for (const other of container.querySelectorAll(selector))
-      if (other !== det) other.style.order = "";
   }
 
   function draw(raw = "") {
@@ -135,6 +133,34 @@ export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
     treeEl.replaceChildren();
     let shown = 0;
     let activeDet = null;
+    const rootList = indexData.sectorClusters?.[0];
+    const hasActiveRoute = Boolean(
+      currentRoute &&
+        ["cluster", "campus", "building", "floor", "object"].includes(
+          currentRoute.type,
+        ),
+    );
+    const clusterKids = el("div", "t-kids");
+    const clusterDet = el("details", "t-node t-cluster");
+    const onlyOneCluster = (indexData.sectorClusters?.length ?? 1) === 1;
+    clusterDet.open = Boolean(q || hasActiveRoute || onlyOneCluster);
+    const clusterSum = el("summary");
+    const clCode = rootList?.code || "CL-01";
+    const clTitle = rootList?.title || "Textile & Garment";
+    clusterSum.title = `${clCode} · ${clTitle}`;
+    clusterSum.append(
+      el("span", "t-code", clCode),
+      el("span", "t-label", clTitle),
+    );
+    clusterDet.append(clusterSum);
+    const clLink = el("a", "t-leaf");
+    clLink.href = `/library/cluster/${rootList?.slug || "textile-garment"}`;
+    clLink.title = `${clCode} · ${clTitle} — Cluster overview`;
+    clLink.append(el("span", "t-label", "Cluster overview"));
+    if (currentRoute?.type === "cluster")
+      clLink.setAttribute("aria-current", "page");
+    clusterKids.append(clLink);
+
     for (const campus of indexData.clusters) {
       const campusHay =
         `${campus.code} ${campus.title} ${campus.slug}`.toLowerCase();
@@ -159,14 +185,8 @@ export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
         activeDet = det;
       }
       det.addEventListener("toggle", () => {
-        if (q) return;
-        if (det.open) {
-          promoteTop(det, treeEl, ":scope > details.t-campus");
-          const side = treeEl.closest(".lib-sidebar");
-          if (side) side.scrollTop = 0;
-        } else {
-          det.style.order = "";
-        }
+        if (!q && det.open)
+          collapseSiblings(det, clusterKids, ":scope > details.t-campus");
       });
       const sum = el("summary");
       sum.title = `${campus.code} · ${campus.title}`;
@@ -200,9 +220,8 @@ export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
           : bActive;
         if (bDet.open && !q) bDet.style.order = "-1";
         bDet.addEventListener("toggle", () => {
-          if (q) return;
-          if (bDet.open) promoteTop(bDet, kids, ":scope > details.t-building");
-          else bDet.style.order = "";
+          if (!q && bDet.open)
+            collapseSiblings(bDet, kids, ":scope > details.t-building");
         });
         const bSum = el("summary");
         bSum.title = `${b.code} · ${b.name}`;
@@ -224,29 +243,46 @@ export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
           bLink.setAttribute("aria-current", "page");
         fKids.append(bLink);
         for (const f of floors) {
-          const fLink = el("a", "t-leaf");
-          fLink.href = `/library/floor/${f.code}`;
-          fLink.title = `${f.code} · ${f.title}`;
-          fLink.append(
+          const isFloorActive =
+            (currentRoute?.type === "floor" && currentRoute.id === f.code) ||
+            (currentRoute?.type === "object" &&
+              currentRoute.id.startsWith(`${f.code}-`));
+          const fDet = el("details", "t-node t-floor");
+          fDet.open = !q && isFloorActive;
+          if (fDet.open) fDet.style.order = "-1";
+          const fSum = el("summary");
+          fSum.title = `${f.code} · ${f.title}`;
+          fSum.append(
             el("span", "t-code", f.code),
             el("span", "t-label", f.title),
           );
-          if (
-            (currentRoute?.type === "floor" && currentRoute.id === f.code) ||
-            (currentRoute?.type === "object" &&
-              currentRoute.id.startsWith(`${f.code}-`))
-          )
+          const oKids = el("div", "t-kids");
+          const fLink = el("a", "t-leaf");
+          fLink.href = `/library/floor/${f.code}`;
+          fLink.title = `${f.code} · ${f.title} — Floor overview`;
+          fLink.append(el("span", "t-label", "Floor overview"));
+          if (currentRoute?.type === "floor" && currentRoute.id === f.code)
             fLink.setAttribute("aria-current", "page");
-          fKids.append(fLink);
+          oKids.append(fLink);
+          fDet.append(fSum, oKids);
+          if (fDet.open) loadFloorObjects(f.code, oKids, currentRoute);
+          fDet.addEventListener("toggle", () => {
+            if (!fDet.open) return;
+            if (!q) collapseSiblings(fDet, fKids, ":scope > details.t-floor");
+            loadFloorObjects(f.code, oKids, currentRoute);
+          });
+          fKids.append(fDet);
         }
         bDet.append(fKids);
         kids.append(bDet);
       }
       det.append(kids);
-      treeEl.append(det);
+      clusterKids.append(det);
     }
+    clusterDet.append(clusterKids);
     if (!shown)
       treeEl.append(el("p", "lib-muted lib-tree-empty", "No matches."));
+    else treeEl.append(clusterDet);
     const side = treeEl.closest(".lib-sidebar");
     if (activeDet && side) side.scrollTop = 0;
   }

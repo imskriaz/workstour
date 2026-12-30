@@ -86,7 +86,11 @@ export function createLandingAccount({ session, enter, profile, logout }) {
   let entering = false;
   const go = async () => {
     shut();
-    if (!current || entering) return;
+    if (!current) {
+      document.querySelector("#open-signin")?.click();
+      return;
+    }
+    if (entering) return;
     entering = true;
     try {
       await enter(current);
@@ -94,8 +98,14 @@ export function createLandingAccount({ session, enter, profile, logout }) {
       entering = false;
     }
   };
-  $("#account-enter").onclick = go;
-  $("#hero-enter").onclick = go;
+  const openPicker = () => {
+    shut();
+    if (!current) return;
+    window.dispatchEvent(new CustomEvent("wt:open-cluster-picker"));
+  };
+  window.addEventListener("wt:enter-cluster", go);
+  $("#account-enter").onclick = openPicker;
+  $("#hero-enter").onclick = openPicker;
   $("#account-profile").onclick = () => {
     shut();
     profile();
