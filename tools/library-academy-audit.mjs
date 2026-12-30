@@ -48,12 +48,19 @@ await audit("library-academy", async ({ page, mark }) => {
   await lessonLink.click();
   await page.locator(".lib-academy-process").waitFor();
   assert.match(page.url(), /\/library\/lesson\//);
-  for (const name of ["Overview", "Steps", "Formula", "Sources", "Content"]) {
+  for (const name of ["Overview", "Content"]) {
     assert.ok(
       (await page.getByRole("tab", { name, exact: false }).count()) > 0,
       `lesson tab ${name}`,
     );
   }
+  await page.getByRole("tab", { name: "Content", exact: true }).click();
+  assert.ok((await page.getByText("Steps", { exact: true }).count()) > 0);
+  assert.ok((await page.getByText("Checks", { exact: true }).count()) > 0);
+  assert.ok(
+    (await page.getByText("Formula references", { exact: true }).count()) > 0,
+  );
+  assert.ok((await page.getByText("Sources", { exact: true }).count()) > 0);
   assert.ok((await page.locator(".lib-academy-card").count()) >= 1);
   mark("Lesson filter, compact cards, tree links and per-lesson page passed");
 

@@ -31,15 +31,31 @@ export function renderCurriculumDirectory(curriculum = [], meta = {}) {
       el("small", "lib-proc-role", `${count} topic groups · 8 LMS folders`),
     );
     if (item.topics?.length) {
-      const list = el("ul", "lib-mat-list");
-      for (const topic of item.topics.slice(0, 5))
-        list.append(el("li", "", topic.title));
-      if (item.topics.length > 5)
-        list.append(
-          el("li", "", `+ ${item.topics.length - 5} more topic groups`),
-        );
+      const list = el("ol", "lib-curriculum-topics");
+      for (const topic of item.topics)
+        list.append(el("li", "", `${topic.id} · ${topic.title}`));
       card.append(list);
     }
+    const details = el("dl", "lib-curriculum-details");
+    const addDetail = (label, value) => {
+      if (!value) return;
+      details.append(el("dt", "", label), el("dd", "", value));
+    };
+    addDetail("Pillars", item.pillars?.join(" · "));
+    addDetail("Assets", item.assets?.join(" · "));
+    addDetail(
+      "Folders",
+      item.folders?.join(" · ") || meta.folders?.join(" · "),
+    );
+    if (item.tags) {
+      addDetail(
+        "Tags",
+        Object.entries(item.tags)
+          .map(([key, values]) => `${key} · ${(values ?? []).join(", ")}`)
+          .join(" | "),
+      );
+    }
+    if (details.children.length) card.append(details);
     if (item.assignment) {
       const assignment = el("p", "lib-summary-copy");
       assignment.append(

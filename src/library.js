@@ -189,8 +189,8 @@ function renderEntity(payload) {
 
   const reload = () => loadRoute(location.pathname, false);
   let tab =
-    type === "lesson" && location.hash.slice(1) === "formula"
-      ? "formula"
+    type === "lesson" && location.hash.slice(1) === "content"
+      ? "content"
       : "overview";
   let pageStops = [];
   const stopPage = () => {
@@ -235,14 +235,8 @@ function renderEntity(payload) {
           ["links", "Objects & links"],
         ]
       : []),
-    ...(type === "lesson"
-      ? [
-          ["steps", "Steps"],
-          ["formula", "Formula"],
-          ["sources", "Sources"],
-        ]
-      : []),
-    ["content", "Content"],
+    ...(type === "lesson" ? [["content", "Content"]] : []),
+    ...(type === "lesson" ? [] : [["content", "Content"]]),
     ...extraPages.map((p, i) => [`info-${i}`, p.title]),
     ["history", `History (${changelogs.length || posts.length})`],
   ];
@@ -301,6 +295,8 @@ function renderEntity(payload) {
       wrap.append(...content);
       return bodyHost.append(wrap);
     }
+    if (type === "lesson" && tab === "content")
+      return bodyHost.append(renderLessonPage(item, "content"));
     if (tab === "content")
       return bodyHost.append(
         renderMaterialsTab({
@@ -319,10 +315,7 @@ function renderEntity(payload) {
       return bodyHost.append(renderProcessFormula(item));
     if (type === "process" && tab === "links")
       return bodyHost.append(renderProcessLinks(item));
-    if (
-      type === "lesson" &&
-      ["overview", "steps", "formula", "sources"].includes(tab)
-    )
+    if (type === "lesson" && tab === "overview")
       return bodyHost.append(renderLessonPage(item, tab));
     if (tab !== "overview")
       return bodyHost.append(

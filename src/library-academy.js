@@ -131,10 +131,64 @@ export function renderLessonPage(lesson, tab = "overview") {
       el("span", "", `Checks · ${(lesson.checks ?? []).join(" · ")}`),
     );
     card.append(facts);
-  } else if (tab === "steps") {
-    const list = el("ol", "lib-mat-list");
-    for (const step of lesson.steps ?? []) list.append(el("li", "", step));
-    card.append(list);
+  } else if (tab === "content") {
+    card.append(
+      el("p", "lib-summary-copy", lesson.lesson),
+      el(
+        "div",
+        "lib-lesson-context",
+        `Input · ${lesson.inputs}  |  Output · ${lesson.outputs}`,
+      ),
+    );
+    const columns = el("div", "lib-lesson-columns");
+    const steps = el("section", "lib-lesson-column");
+    steps.append(el("h3", "", "Steps"));
+    const stepList = el("ol", "lib-mat-list");
+    for (const step of lesson.steps ?? []) stepList.append(el("li", "", step));
+    steps.append(stepList);
+    const checks = el("section", "lib-lesson-column");
+    checks.append(el("h3", "", "Checks"));
+    const checkList = el("ul", "lib-mat-list");
+    for (const check of lesson.checks ?? [])
+      checkList.append(el("li", "", check));
+    checks.append(checkList);
+    const formulas = el("section", "lib-lesson-column");
+    formulas.append(el("h3", "", "Formula references"));
+    formulas.append(
+      el(
+        "p",
+        "lib-summary-copy",
+        "Use measured inputs and the stated units. Formula references support the lesson and do not certify an installed factory setting.",
+      ),
+    );
+    const formulaList = el("ul", "lib-mat-list");
+    for (const formula of lesson.formulas ?? []) {
+      const item = el("li");
+      item.append(
+        el("b", "", `${formula.name} · `),
+        el("code", "", formula.expression),
+        el("small", "lib-proc-role", ` ${formula.units}`),
+      );
+      formulaList.append(item);
+    }
+    if (!(lesson.formulas ?? []).length)
+      formulaList.append(
+        el("li", "lib-empty-note", "No lesson-specific formula is registered."),
+      );
+    formulas.append(formulaList);
+    const sources = el("section", "lib-lesson-column");
+    sources.append(el("h3", "", "Sources"));
+    const sourceList = el("ul", "lib-mat-list");
+    for (const ref of lesson.references ?? []) {
+      const link = el("a", "lib-ref-link", ref.title);
+      link.href = ref.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      sourceList.append(el("li", "", link));
+    }
+    sources.append(sourceList);
+    columns.append(steps, checks, formulas, sources);
+    card.append(columns);
   } else if (tab === "sources") {
     const list = el("ul", "lib-mat-list");
     for (const ref of lesson.references ?? []) {
@@ -143,25 +197,6 @@ export function renderLessonPage(lesson, tab = "overview") {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       list.append(el("li", "", link));
-    }
-    card.append(list);
-  } else if (tab === "formula") {
-    card.append(
-      el(
-        "p",
-        "lib-summary-copy",
-        "Formula references available to this lesson. Apply the formula only with the stated units, measured inputs and process context.",
-      ),
-    );
-    const list = el("ul", "lib-mat-list");
-    for (const formula of lesson.formulas ?? []) {
-      const item = el("li");
-      item.append(
-        el("b", "", `${formula.name} · `),
-        el("code", "", formula.expression),
-        el("small", "lib-proc-role", ` ${formula.units}`),
-      );
-      list.append(item);
     }
     card.append(list);
   }

@@ -92,11 +92,11 @@ export function curriculumTree({ indexData, currentRoute, query, category }) {
     if (lessonActive) lessonLink.setAttribute("aria-current", "page");
     lessonNodeKids.append(lessonLink);
     const formulaLink = el("a", "t-leaf t-process-link");
-    formulaLink.href = `/library/lesson/${encodeURIComponent(lesson.id)}#formula`;
-    formulaLink.title = `${lesson.id} · Formula references`;
+    formulaLink.href = `/library/lesson/${encodeURIComponent(lesson.id)}#content`;
+    formulaLink.title = `${lesson.id} · Steps, formulas and sources`;
     formulaLink.append(
       el("span", "t-code", "F"),
-      el("span", "t-label", "Formula"),
+      el("span", "t-label", "Content · formula"),
     );
     lessonNodeKids.append(formulaLink);
     if (linkedProcesses.length) {

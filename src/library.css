@@ -1802,6 +1802,9 @@ a.lib-rel-tag:hover {
   .lib-top-strip {
     padding: 10px 12px 0;
   }
+  .lib-info-toggle {
+    display: none;
+  }
   .lib-crumbs {
     padding: 0;
   }
@@ -2186,6 +2189,73 @@ a.lib-rel-tag:hover {
 .lib-academy-links-page {
   display: grid;
   gap: 8px;
+}
+.lib-lesson-columns {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lib-lesson-column {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  padding: 9px 10px;
+}
+.lib-lesson-column h3 {
+  color: var(--cyan);
+  font-size: 0.86rem;
+  margin: 0 0 6px;
+}
+.lib-lesson-column .lib-mat-list {
+  margin: 0 0 0 18px;
+}
+.lib-lesson-context {
+  background: var(--panel-2);
+  border-inline-start: 2px solid var(--cyan);
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  padding: 7px 9px;
+}
+.lib-curriculum-topics {
+  column-count: 2;
+  column-gap: 22px;
+  margin: 4px 0 0 19px;
+  padding: 0;
+}
+.lib-curriculum-topics li {
+  break-inside: avoid;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  margin: 0 0 4px;
+}
+.lib-curriculum-details {
+  border-top: 1px solid var(--line);
+  display: grid;
+  font-size: 0.78rem;
+  gap: 3px 8px;
+  grid-template-columns: max-content 1fr;
+  margin: 4px 0 0;
+  padding-top: 6px;
+}
+.lib-curriculum-details dt {
+  color: var(--cyan);
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.lib-curriculum-details dd {
+  color: var(--muted);
+  margin: 0;
+}
+@media (max-width: 820px) {
+  .lib-lesson-columns {
+    grid-template-columns: 1fr;
+  }
+  .lib-curriculum-topics {
+    column-count: 1;
+  }
 }
 .lib-process-grid {
   gap: 7px;
