@@ -135,6 +135,10 @@ test("audited object groups carry software evidence and outstanding comparisons"
     /#d01-guard-chair-/,
   );
   assert.match(
+    reviewed.find(({ id }) => id.includes("block-store"))?.review.evidence,
+    /d03-room-access\.md#block-store-door-software-check-30-december-2026/,
+  );
+  assert.match(
     reviewed[3].review.evidence,
     /office-guard-post\.md#d01-training-call/,
   );

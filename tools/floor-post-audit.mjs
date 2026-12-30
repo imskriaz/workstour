@@ -22,10 +22,12 @@ const touch = process.argv.includes("--finger"),
   quality = touch ? "auto" : "high";
 const FLOORS = [
   // The mill's own deeper wall, a plain standard post, and an Offices post
-  // whose papers join the pieces it already had.
+  // whose papers join the pieces it already had. C23F3 is the next active
+  // Offices installation and keeps its own evidence slice.
   ["jute-mill", 0],
   ["spinning", 0],
   ["visitor-centre", 1],
+  ["visitor-centre", 2],
 ];
 
 await audit(
