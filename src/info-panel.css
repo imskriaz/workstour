@@ -1,11 +1,16 @@
 /* Unified in-park information & conversation shell — crisp game-grade
    industrial styling matching /status and HUD bars. */
 #info-panel {
-  --panel-gap: 8px;
+  --panel-gap: 7px;
   --panel-target: 44px;
   border-radius: 8px;
   font-size: 13px;
-  line-height: 1.35;
+  line-height: 1.32;
+}
+@media (pointer: fine) {
+  #info-panel {
+    --panel-target: 36px;
+  }
 }
 #info-panel .talk-top {
   flex: none;
@@ -82,7 +87,7 @@
   outline-offset: -2px;
 }
 .info-head h2 {
-  margin: 6px 0 5px;
+  margin: 4px 0 3px;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 14px;
@@ -211,7 +216,7 @@
   line-height: 1.35;
 }
 #info-panel .info-body h3 {
-  margin: 8px 0 3px;
+  margin: 6px 0 2px;
   font-size: 12.5px;
 }
 #info-panel .info-figures {

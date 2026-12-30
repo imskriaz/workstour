@@ -86,10 +86,11 @@ dialog.status-detail.is-expanded .object-stage {
   border-bottom: 1px solid var(--line);
   display: flex;
   flex: none;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 5px;
   justify-content: space-between;
-  min-height: 38px;
-  padding: 2px 6px 2px 10px;
+  min-height: 34px;
+  padding: 2px 5px 2px 8px;
 }
 
 .viewer-title-group {
@@ -122,7 +123,14 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: var(--radius-sm);
   display: inline-flex;
   flex: none;
-  overflow: hidden;
+}
+
+.viewer-camera .detail-button:first-child {
+  border-radius: calc(var(--radius-sm) - 1px) 0 0 calc(var(--radius-sm) - 1px);
+}
+
+.viewer-camera .detail-button:last-child {
+  border-radius: 0 calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0;
 }
 
 .viewer-camera select,
@@ -160,12 +168,13 @@ dialog.status-detail.is-expanded .object-stage {
   color: var(--muted-strong);
   cursor: pointer;
   flex: none;
-  font-size: 0.92rem;
-  height: 32px;
-  min-height: 32px;
-  min-width: 32px;
+  font-size: 0.88rem;
+  height: 28px;
+  min-height: 28px;
+  min-width: 28px;
   padding: 0;
-  width: 32px;
+  position: relative;
+  width: 30px;
 }
 
 .viewer-camera .detail-button:first-child {
@@ -254,9 +263,9 @@ dialog.status-detail.is-expanded .object-stage {
   border-top: 1px solid var(--line-strong);
   display: grid;
   flex: none;
-  gap: 4px;
+  gap: 3px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 4px 6px;
+  padding: 3px 5px;
 }
 
 .viewer-slider-field {
@@ -267,7 +276,7 @@ dialog.status-detail.is-expanded .object-stage {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding: 2px 7px 3px;
+  padding: 1px 6px 2px;
   position: relative;
 }
 
@@ -333,19 +342,19 @@ dialog.status-detail.is-expanded .object-stage {
 }
 @media (pointer: coarse) {
   .viewer-slider-field {
-    padding: 0 7px;
+    padding: 0 6px;
   }
   .viewer-slider-label {
-    inset: 3px 7px auto;
-    min-height: 18px;
+    inset: 2px 6px auto;
+    min-height: 16px;
     position: absolute;
-    width: calc(100% - 14px);
+    width: calc(100% - 12px);
     z-index: 2;
   }
   .viewer-adjustments input[type="range"] {
     height: 44px;
     min-height: 44px;
-    padding: 18px 0 0;
+    padding: 14px 0 0;
   }
 }
 
@@ -562,18 +571,18 @@ dialog.status-detail.is-expanded .object-stage {
   }
 
   .viewer-camera {
-    flex-wrap: wrap;
-    padding: 4px 6px;
+    flex-wrap: nowrap;
+    padding: 2px 5px;
   }
   .viewer-camera select {
-    height: 44px;
-    min-height: 44px;
-    max-width: 10rem;
+    height: 30px;
+    min-height: 30px;
+    max-width: 9rem;
   }
 
   .viewer-adjustments {
-    gap: 4px;
-    padding: 4px 6px 2px;
+    gap: 3px;
+    padding: 2px 4px;
   }
 }
 
@@ -626,13 +635,19 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 @media (pointer: coarse) {
-  .viewer-camera select,
-  .viewer-camera .detail-button {
-    height: 44px;
-    min-height: 44px;
+  .viewer-camera select {
+    height: 32px;
+    min-height: 32px;
   }
   .viewer-camera .detail-button {
-    min-width: 44px;
-    width: 44px;
+    height: 28px;
+    min-height: 28px;
+    min-width: 30px;
+    width: 30px;
+  }
+  .viewer-camera .detail-button::after {
+    content: "";
+    inset: -8px -2px;
+    position: absolute;
   }
 }

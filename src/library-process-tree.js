@@ -4,19 +4,15 @@
 import { el } from "./library-home.js";
 
 function procRow(p, prefix = "") {
-  const row = el("a", "lib-card lib-process-card");
+  const row = el("a", "lib-card lib-process-card is-row");
   row.href = `/library/process/${p.id}`;
   const code = p.shortId ?? p.id;
-  row.title = `${code} · ${p.title} (${p.fromCode ?? p.from} → ${p.toCode ?? p.to})`;
-  const head = el("div", "lib-card-head");
-  head.append(
-    el("span", "lib-code-tag", code),
-    el("span", "lib-status-tag", p.type || "flow"),
-  );
+  const route = `${p.fromCode ?? p.from}→${p.toCode ?? p.to}`;
+  row.title = `${code} · ${p.title} (${route}${p.type ? ` · ${p.type}` : ""})`;
   row.append(
-    head,
-    el("h3", "", `${prefix}${p.title}`),
-    el("small", "", `${p.fromCode ?? p.from} → ${p.toCode ?? p.to}`),
+    el("span", "lib-code-tag is-process", code),
+    el("span", "lib-proc-row-title", `${prefix}${p.title}`),
+    el("small", "lib-proc-row-route", route),
   );
   return row;
 }

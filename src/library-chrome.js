@@ -115,6 +115,18 @@ export function renderInfobox(box, rows, relations = []) {
   }
 }
 
+const TYPE_BADGES = {
+  object: "OBJ",
+  floor: "FLR",
+  building: "BLD",
+  campus: "CMP",
+  cluster: "CLS",
+  process: "PRC",
+  lesson: "LES",
+  curriculum: "MOD",
+  formula: "FRM",
+};
+
 export function bindLibrarySearch({ searchIn, resultsBox, getCat }) {
   let searchTimer = 0;
   let searchSerial = 0;
@@ -140,12 +152,24 @@ export function bindLibrarySearch({ searchIn, resultsBox, getCat }) {
           );
         else
           for (const r of data.results) {
-            const a = el("a");
+            const a = el("a", "lib-search-item");
             a.href = `/library/${r.type}/${encodeURIComponent(r.id)}`;
-            a.append(
-              el("span", "", `${r.code ? r.code + " · " : ""}${r.title}`),
-              el("small", "", `${r.type.toUpperCase()} · ${r.meta}`),
+            const top = el("div", "lib-search-top");
+            top.append(
+              el(
+                "span",
+                `lib-code-tag is-${r.type}`,
+                TYPE_BADGES[r.type] || r.type.slice(0, 3).toUpperCase(),
+              ),
+              el(
+                "span",
+                "lib-search-title",
+                `${r.code ? r.code + " · " : ""}${r.title}`,
+              ),
             );
+            const meta = el("small", "lib-search-meta", r.meta || "");
+            a.title = `${r.code ? r.code + " · " : ""}${r.title}${r.meta ? ` (${r.meta})` : ""}`;
+            a.append(top, meta);
             a.addEventListener("click", () => (resultsBox.hidden = true));
             resultsBox.append(a);
           }

@@ -27,7 +27,12 @@ export function renderCurriculumDirectory(curriculum = []) {
       el(
         "p",
         "",
-        `${item.chapterCount ?? item.submodules?.length ?? 0} ch · ${item.lessonIds?.length ?? 0} lessons · ${item.formulaIds?.length ?? 0} formulas`,
+        (() => {
+          const ch = item.chapterCount ?? item.submodules?.length ?? 0;
+          const lc = item.lessonIds?.length ?? 0;
+          const fc = item.formulaIds?.length ?? 0;
+          return `${ch} ch · ${lc} ${lc === 1 ? "lesson" : "lessons"} · ${fc} ${fc === 1 ? "formula" : "formulas"}`;
+        })(),
       ),
     );
     grid.append(card);

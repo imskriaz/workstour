@@ -230,8 +230,8 @@ h2 {
   display: flex;
   gap: 10px;
   justify-content: space-between;
-  margin-block-end: 8px;
-  min-height: 46px;
+  margin-block-end: 6px;
+  min-height: 40px;
   padding: env(safe-area-inset-top, 0px) 4px 0;
   position: sticky;
   top: 0;
@@ -629,11 +629,11 @@ h2 {
 .lesson-row {
   color: inherit;
   display: grid;
-  grid-template-columns: 1rem 4.1rem minmax(0, 1fr);
+  grid-template-columns: 0.9rem auto minmax(0, 1fr);
   gap: 5px;
   align-items: center;
-  min-height: 38px;
-  padding: 4px 7px;
+  min-height: 30px;
+  padding: 3px 6px;
   text-decoration: none;
 }
 .lesson-row:hover {
@@ -759,12 +759,12 @@ h2 {
   color: inherit;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 1.25rem auto minmax(0, 1fr);
+  grid-template-columns: 1.15rem auto minmax(0, 1fr);
   align-items: center;
   align-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 7px;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 6px;
   text-align: start;
   width: 100%;
   transition:
@@ -846,7 +846,7 @@ h2 {
 
 .campus-row {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-columns: 1.85rem minmax(0, 1fr);
 }
 
 .nested-floor-card {
@@ -881,15 +881,19 @@ h2 {
 .campus-select {
   align-items: center;
   display: grid;
-  gap: 6px;
-  grid-template-columns: 3.35rem minmax(0, 1fr);
-  min-height: 44px;
-  padding: 0 7px;
+  gap: 5px;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 32px;
+  padding: 0 6px;
   text-align: start;
 }
 
+.campus-select .card-id {
+  min-width: 1.75rem;
+}
+
 .campus-select[aria-expanded] {
-  grid-template-columns: 3.35rem minmax(0, 1fr) 10px;
+  grid-template-columns: auto minmax(0, 1fr) 10px;
 }
 
 .campus-select[aria-expanded]::after {
@@ -1829,16 +1833,29 @@ dialog.status-detail:modal {
 @media (max-width: 760px) {
   .kanban,
   .kanban.campus-board {
+    gap: 4px;
     grid-template-columns: 1fr;
   }
   .kanban-column {
-    max-height: min(42dvh, 20rem);
+    max-height: min(46dvh, 22rem);
+    padding: 0 2px 2px;
     scrollbar-gutter: auto;
+  }
+  .column-heading {
+    margin-block-end: 1px;
+    margin-inline: -2px;
+    padding: 1px 6px;
   }
   .column-toggle {
     cursor: pointer;
-    min-height: 44px;
+    min-height: 32px;
     pointer-events: auto;
+  }
+  .compact-card,
+  .campus-select,
+  .campus-progress,
+  .lesson-row {
+    min-height: 30px;
   }
   .column-chev {
     display: inline-block;

@@ -12,6 +12,7 @@
   max-width: 24rem;
   min-width: 0;
   padding: 2px 3px 2px 10px;
+  position: relative;
   transition:
     border-color 0.15s var(--ease-out),
     background-color 0.15s var(--ease-out),
@@ -326,25 +327,63 @@
 }
 
 @media (max-width: 520px) {
+  .tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .bar-actions {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding-inline-end: 2px;
+  }
   .cmd-filter-text {
     display: none;
   }
   .cmd-filter-btn {
-    padding-inline: 8px;
+    flex: 0 0 2rem;
+    min-width: 2rem;
+    padding-inline: 0;
+    width: 2rem;
   }
-  .cmd-search-label {
-    padding-inline: 6px 2px;
-    gap: 4px;
+  .cmd-search-group:not(:focus-within) {
+    flex: 0 0 auto;
+    gap: 2px;
+    max-width: none;
+    min-width: 0;
+    padding: 2px 3px;
+    width: auto;
+  }
+  .cmd-search-group:not(:focus-within) .cmd-search-label {
+    flex: 0 0 26px;
+    height: 26px;
+    justify-content: center;
+    padding-inline: 0;
+    position: relative;
+    width: 26px;
+  }
+  .cmd-search-group:not(:focus-within) #status-global-search {
+    cursor: pointer;
+    height: 100%;
+    inset: 0;
+    opacity: 0;
+    padding: 0;
+    position: absolute;
+    width: 100%;
+  }
+  .cmd-search-group:not(:focus-within) .cmd-clear-btn {
+    display: none;
   }
   .cmd-search-ico {
-    display: none;
+    display: block;
   }
 }
 
 @media (max-width: 420px) {
-  .cmd-search-group {
-    min-width: 4.5rem;
-  }
   .cmd-clear-btn {
     min-width: 28px;
   }

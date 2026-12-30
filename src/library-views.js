@@ -9,6 +9,7 @@ import {
   drawLessonOverview,
 } from "./library-academy.js";
 import { renderCompactProcessTree } from "./library-process-tree.js";
+import { drawFloorOverview } from "./library-floor-view.js";
 import { mountObjectViewer } from "./status-viewer.js";
 
 function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
@@ -193,6 +194,7 @@ export function drawOverview({
     for (const c of item.campuses) {
       const card = el("a", "lib-card lib-campus-card");
       card.href = `/library/campus/${c.slug}`;
+      card.title = `${c.code} · ${c.title}`;
       const h = el("div", "lib-card-head");
       h.append(
         el("span", "lib-code-tag", c.code),
@@ -206,6 +208,11 @@ export function drawOverview({
       );
       grid.append(card);
     }
+    const wide = el("div", "lib-ov-wide");
+    wide.append(
+      el("h2", "lib-section-title", "Campuses in this cluster"),
+      grid,
+    );
     infoCol.append(
       kpiStrip([
         [item.campusCount, "Campuses"],
@@ -213,11 +220,14 @@ export function drawOverview({
         [item.floorCount, "Floors"],
         [item.objectCount.toLocaleString("en"), "Objects"],
       ]),
-      el("h2", "lib-section-title", "Campuses in this cluster"),
-      grid,
+      el(
+        "p",
+        "lib-summary-copy",
+        `All ${item.campusCount} industrial campuses registered under ${item.code} · ${item.title}, spanning ${item.buildingCount} buildings and ${item.floorCount} floors.`,
+      ),
     );
     mountEntityViewer(viewCol, { type: "cluster", item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.append(infoCol, viewCol, wide);
     return split;
   }
   if (type === "campus") {
@@ -226,6 +236,7 @@ export function drawOverview({
       const bKey = b.key || `${item.slug}--${b.code}`;
       const card = el("a", "lib-card");
       card.href = `/library/building/${encodeURIComponent(bKey)}`;
+      card.title = `${b.code} · ${b.name}`;
       const h = el("div", "lib-card-head");
       h.append(
         el("span", "lib-code-tag", b.code),
@@ -239,6 +250,10 @@ export function drawOverview({
       );
       grid.append(card);
     }
+    const wide = el("div", "lib-ov-wide");
+    wide.append(el("h2", "lib-section-title", "Buildings"), grid);
+    if (item.processes?.length)
+      wide.append(renderCompactProcessTree("Process tree", item.processes));
     infoCol.append(
       kpiStrip([
         [item.buildingCount, "Buildings"],
@@ -246,13 +261,14 @@ export function drawOverview({
         [item.stats.total, "Objects"],
         [item.stats.software + item.stats.accepted, "Reviewed"],
       ]),
-      el("h2", "lib-section-title", "Buildings"),
-      grid,
+      el(
+        "p",
+        "lib-summary-copy",
+        `${item.code} comprises ${item.buildingCount} buildings and ${item.floorCount} floors with ${item.stats.total} registered object groups${item.processes?.length ? ` and ${item.processes.length} linked process flows` : ""}.`,
+      ),
     );
-    if (item.processes?.length)
-      infoCol.append(renderCompactProcessTree("Process tree", item.processes));
     mountEntityViewer(viewCol, { type: "campus", item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.append(infoCol, viewCol, wide);
     return split;
   }
   if (type === "building") {
@@ -260,6 +276,7 @@ export function drawOverview({
     for (const f of item.floors) {
       const card = el("a", "lib-card");
       card.href = `/library/floor/${f.code}`;
+      card.title = `${f.code} · ${f.title}`;
       const h = el("div", "lib-card-head");
       h.append(
         el("span", "lib-code-tag", f.code),
@@ -280,57 +297,34 @@ export function drawOverview({
       );
       grid.append(card);
     }
+    const wide = el("div", "lib-ov-wide");
+    wide.append(el("h2", "lib-section-title", "Floors"), grid);
     infoCol.append(
       kpiStrip([
         [item.floors.length, "Floors"],
         [item.stats.total, "Objects"],
         [item.stats.software + item.stats.accepted, "Reviewed"],
       ]),
-      el("h2", "lib-section-title", "Floors"),
-      grid,
+      el(
+        "p",
+        "lib-summary-copy",
+        `Building ${item.code} houses ${item.floors.length} ${item.floors.length === 1 ? "floor" : "floors"} with ${item.stats.total} registered object groups.`,
+      ),
     );
     mountEntityViewer(viewCol, { type: "building", item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.append(infoCol, viewCol, wide);
     return split;
   }
-  if (type === "floor") {
-    const table = el("table", "lib-table");
-    table.innerHTML =
-      "<thead><tr><th>Code</th><th>Object</th><th>Type</th><th>Section</th><th>Qty</th><th>Status</th></tr></thead>";
-    const tbody = el("tbody");
-    for (const o of item.objects) {
-      if (activeCat !== "all" && o.category !== activeCat) continue;
-      const tr = el("tr");
-      const codeTd = el("td");
-      codeTd.append(el("span", "lib-code-tag", o.objectCode || "—"));
-      const nameTd = el("td");
-      const link = el("a", "", o.title);
-      link.href = `/library/object/${encodeURIComponent(o.id)}`;
-      nameTd.append(link);
-      const stTd = el("td");
-      const st = el("span", "lib-status-tag", o.status);
-      st.dataset.lane = o.lane;
-      stTd.append(st);
-      tr.append(
-        codeTd,
-        nameTd,
-        el("td", "", o.category),
-        el("td", "", o.section),
-        el("td", "", String(o.count)),
-        stTd,
-      );
-      tbody.append(tr);
-    }
-    table.append(tbody);
-    const wrap = el("div", "lib-table-scroll");
-    wrap.append(table);
-    infoCol.append(el("h2", "lib-section-title", "Floor register"), wrap);
-    if (item.processes?.length)
-      infoCol.append(renderCompactProcessTree("Process tree", item.processes));
-    mountEntityViewer(viewCol, { type: "floor", item, access, onSetViewer });
-    split.append(infoCol, viewCol);
-    return split;
-  }
+  if (type === "floor")
+    return drawFloorOverview({
+      item,
+      activeCat,
+      infoCol,
+      viewCol,
+      split,
+      mountViewer: (col) =>
+        mountEntityViewer(col, { type: "floor", item, access, onSetViewer }),
+    });
   if (type === "process") {
     const out = drawProcessOverview(item, split, infoCol, viewCol);
     mountEntityViewer(viewCol, { type: "process", item, access, onSetViewer });
