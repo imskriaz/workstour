@@ -20,42 +20,68 @@ export function renderCrumbs(nav, crumbs) {
 
 export function renderTree({ indexData, currentRoute, treeEl, sideCountEl }) {
   if (!indexData) return;
-  treeEl.replaceChildren();
+  const searchEl = document.querySelector("#lib-tree-search");
   sideCountEl.textContent = `${indexData.totals.campuses ?? indexData.totals.clusters}C · ${indexData.totals.floors}F`;
-  for (const campus of indexData.clusters) {
-    const det = el("details");
-    if (
-      (["campus", "cluster"].includes(currentRoute?.type) &&
-        currentRoute.id === campus.slug) ||
-      currentRoute?.id?.startsWith?.(campus.code)
-    )
-      det.open = true;
-    const sum = el("summary");
-    sum.append(el("span", "t-code", campus.code), el("span", "", campus.title));
-    det.append(sum);
-    const cLink = el("a");
-    cLink.href = `/library/campus/${campus.slug}`;
-    cLink.append(el("span", "", "Overview & buildings"));
-    if (
-      ["campus", "cluster"].includes(currentRoute?.type) &&
-      currentRoute.id === campus.slug
-    )
-      cLink.setAttribute("aria-current", "page");
-    det.append(cLink);
-    for (const b of campus.buildings) {
-      const bKey = b.key || `${campus.slug}--${b.code}`;
-      const bLink = el("a");
-      bLink.href = `/library/building/${encodeURIComponent(bKey)}`;
-      bLink.append(el("span", "t-code", b.code), el("span", "", b.name));
+
+  function draw(raw = "") {
+    const q = raw.trim().toLowerCase();
+    treeEl.replaceChildren();
+    let shown = 0;
+    for (const campus of indexData.clusters) {
+      const campusHay =
+        `${campus.code} ${campus.title} ${campus.slug}`.toLowerCase();
+      const matchingBuildings = q
+        ? campus.buildings.filter((b) =>
+            `${b.code} ${b.name} ${campusHay}`.toLowerCase().includes(q),
+          )
+        : campus.buildings;
+      if (q && !campusHay.includes(q) && !matchingBuildings.length) continue;
+      shown++;
+      const det = el("details");
+      det.name = "lib-campus-tree";
+      det.open = Boolean(q);
+      det.addEventListener("toggle", () => {
+        if (!det.open || q) return;
+        for (const other of treeEl.querySelectorAll("details"))
+          if (other !== det) other.open = false;
+      });
+      const sum = el("summary");
+      sum.append(
+        el("span", "t-code", campus.code),
+        el("span", "", campus.title),
+      );
+      det.append(sum);
+      const cLink = el("a");
+      cLink.href = `/library/campus/${campus.slug}`;
+      cLink.append(el("span", "", "Overview & buildings"));
       if (
-        currentRoute?.type === "building" &&
-        (currentRoute.id === bKey || currentRoute.id === b.code)
+        ["campus", "cluster"].includes(currentRoute?.type) &&
+        currentRoute.id === campus.slug
       )
-        bLink.setAttribute("aria-current", "page");
-      det.append(bLink);
+        cLink.setAttribute("aria-current", "page");
+      det.append(cLink);
+      const list =
+        q && !campusHay.includes(q) ? matchingBuildings : campus.buildings;
+      for (const b of list) {
+        const bKey = b.key || `${campus.slug}--${b.code}`;
+        const bLink = el("a");
+        bLink.href = `/library/building/${encodeURIComponent(bKey)}`;
+        bLink.append(el("span", "t-code", b.code), el("span", "", b.name));
+        if (
+          currentRoute?.type === "building" &&
+          (currentRoute.id === bKey || currentRoute.id === b.code)
+        )
+          bLink.setAttribute("aria-current", "page");
+        det.append(bLink);
+      }
+      treeEl.append(det);
     }
-    treeEl.append(det);
+    if (!shown)
+      treeEl.append(el("p", "lib-muted lib-tree-empty", "No matches."));
   }
+
+  if (searchEl) searchEl.oninput = () => draw(searchEl.value);
+  draw(searchEl?.value || "");
 }
 
 export function makeWikiTabs(tabDefs, activeKey, onSelect) {

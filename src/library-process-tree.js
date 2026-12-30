@@ -14,6 +14,14 @@ function procRow(p, prefix = "") {
   return row;
 }
 
+function bindAccordion(det, groupSelector, host, disabled = false) {
+  det.addEventListener("toggle", () => {
+    if (!det.open || disabled) return;
+    for (const other of host.querySelectorAll(groupSelector))
+      if (other !== det) other.open = false;
+  });
+}
+
 export function renderProcessTree({ processes = [], title = "Process flows" }) {
   const wrap = el("section", "lib-ptree-section");
   wrap.id = "processes";
@@ -48,12 +56,16 @@ export function renderProcessTree({ processes = [], title = "Process flows" }) {
       treeHost.append(el("p", "lib-muted", "No matching processes."));
       return;
     }
-    let firstType = true;
     for (const [typeKey, byCampus] of [...byType.entries()].sort()) {
       const count = [...byCampus.values()].reduce((n, l) => n + l.length, 0);
       const typeDet = el("details", "lib-ptree-branch");
-      typeDet.open = Boolean(needle) || firstType;
-      firstType = false;
+      typeDet.open = Boolean(needle);
+      bindAccordion(
+        typeDet,
+        ":scope > .lib-ptree-branch",
+        treeHost,
+        Boolean(needle),
+      );
       const sum = el("summary");
       sum.append(
         el("span", "lib-status-tag", typeKey),
@@ -68,7 +80,13 @@ export function renderProcessTree({ processes = [], title = "Process flows" }) {
       const children = el("div", "lib-ptree-kids");
       for (const [campusLabel, list] of [...byCampus.entries()].sort()) {
         const cDet = el("details", "lib-ptree-sub");
-        cDet.open = Boolean(needle) || byCampus.size <= 3;
+        cDet.open = Boolean(needle);
+        bindAccordion(
+          cDet,
+          ":scope > .lib-ptree-sub",
+          children,
+          Boolean(needle),
+        );
         const cSum = el("summary");
         cSum.append(
           el("span", "", campusLabel),
@@ -107,9 +125,10 @@ export function renderCompactProcessTree(heading, processes = []) {
     ["Outgoing →", outgoing, "→ "],
     ["Linked flows", other, ""],
   ].filter(([, list]) => list.length);
-  groups.forEach(([label, list, prefix], idx) => {
+  groups.forEach(([label, list, prefix]) => {
     const det = el("details", "lib-ptree-branch");
-    det.open = idx === 0 || groups.length === 1;
+    det.open = false;
+    bindAccordion(det, ":scope > .lib-ptree-branch", host);
     const sum = el("summary");
     sum.append(
       el("strong", "", label),
@@ -126,7 +145,7 @@ export function renderCompactProcessTree(heading, processes = []) {
 
 function sectionBranch(roleLabel, floorRef, fallbackId, sections = []) {
   const det = el("details", "lib-ptree-sub");
-  det.open = true;
+  det.open = false;
   const sum = el("summary");
   sum.append(
     el("span", "lib-proc-role", roleLabel),
@@ -183,7 +202,8 @@ export function renderProcessFlowTree(item) {
   const tree = el("div", "lib-ptree");
   if (item.upstream?.length) {
     const up = el("details", "lib-ptree-branch");
-    up.open = true;
+    up.open = false;
+    bindAccordion(up, ":scope > .lib-ptree-branch", tree);
     up.append(Object.assign(el("summary"), {}));
     up.firstChild.append(
       el("span", "lib-status-tag", "Upstream"),
@@ -196,7 +216,8 @@ export function renderProcessFlowTree(item) {
     tree.append(up);
   }
   const active = el("details", "lib-ptree-branch is-active");
-  active.open = true;
+  active.open = false;
+  bindAccordion(active, ":scope > .lib-ptree-branch", tree);
   const aSum = el("summary");
   aSum.append(
     el("span", "lib-code-tag", item.id),
@@ -211,7 +232,8 @@ export function renderProcessFlowTree(item) {
   tree.append(active);
   if (item.downstream?.length) {
     const down = el("details", "lib-ptree-branch");
-    down.open = true;
+    down.open = false;
+    bindAccordion(down, ":scope > .lib-ptree-branch", tree);
     const dSum = el("summary");
     dSum.append(
       el("span", "lib-status-tag", "Downstream"),
