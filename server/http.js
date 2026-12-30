@@ -208,6 +208,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     settings,
     admin,
     features: config.features,
+    config,
   });
   router.get(
     "/api/status",

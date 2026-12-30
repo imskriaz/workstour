@@ -118,6 +118,7 @@ function show(next) {
   for (const addon of state.addons) PASSES[addon.id] = addon.title + " add-on";
   tables.show();
   settings.show(state.access, state.addons);
+  settings.loadCatalog();
   $("#settings").hidden = false;
   $("#settings-wait").hidden = true;
   back();

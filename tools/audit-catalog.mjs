@@ -32,6 +32,7 @@ export const AUDITS = {
   menu: ["tools/menu-audit.mjs"],
   card: ["tools/card-audit.mjs"],
   admin: ["tools/admin-audit.mjs"],
+  "admin-settings": ["tools/admin-settings-audit.mjs"],
   profile: ["tools/profile-audit.mjs"],
   "profile-touch": ["tools/profile-audit.mjs", "--finger"],
   "card-touch": ["tools/card-audit.mjs", "--finger"],

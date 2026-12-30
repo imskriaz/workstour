@@ -258,3 +258,38 @@ export function accessFrom(base, changes = {}) {
 
 // The defaults, for code and tests that run without an environment.
 export const DEFAULTS = loadConfig({});
+
+// The administrator may inspect every startup setting without receiving
+// passwords, database URLs or filesystem paths. Values are intentionally
+// read-only here because changing a startup setting needs a controlled restart.
+const PRIVATE_SETTINGS = new Set([
+  "PARK_ADMIN_PASSWORD",
+  "PARK_DATABASE_URL",
+  "PARK_DATA",
+]);
+const settingLabel = (key) =>
+  key
+    .replace(/^PARK_/, "")
+    .toLowerCase()
+    .replace(
+      /(^|_)([a-z])/g,
+      (_, space, letter) => (space ? " " : "") + letter.toUpperCase(),
+    );
+
+export function adminSettingCatalog(config = DEFAULTS) {
+  return Object.entries(SETTINGS).flatMap(([group, specs]) =>
+    Object.entries(specs).map(([key, spec]) => ({
+      group,
+      name: spec.name,
+      label: settingLabel(spec.name),
+      kind: spec.kind,
+      value: PRIVATE_SETTINGS.has(spec.name) ? null : config[group][key],
+      default: PRIVATE_SETTINGS.has(spec.name) ? null : spec.fallback,
+      private: PRIVATE_SETTINGS.has(spec.name),
+      restartRequired: true,
+      ...(spec.kind === "number"
+        ? { min: spec.min, max: spec.max, integer: spec.integer }
+        : {}),
+    })),
+  );
+}

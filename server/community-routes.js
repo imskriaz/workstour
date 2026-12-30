@@ -138,7 +138,16 @@ export function createPlatformSettings(keptSettings, features = {}) {
 
 export function communityRoutes(
   router,
-  { platform, feedback, wiki, readStatus, settings, admin, features = {} },
+  {
+    platform,
+    feedback,
+    wiki,
+    readStatus,
+    settings,
+    admin,
+    features = {},
+    config,
+  },
 ) {
   let cache = null;
   async function getLibrary() {
@@ -242,5 +251,11 @@ export function communityRoutes(
     cleanText,
     cleanUpload,
   });
-  mountAdminCommunityRoutes(router, { platform, feedback, wiki, features });
+  mountAdminCommunityRoutes(router, {
+    platform,
+    feedback,
+    wiki,
+    features,
+    config,
+  });
 }

@@ -150,6 +150,7 @@ test("community feedback, library wiki, and admin support routes work end to end
     // Admin routes reject unauthenticated callers
     assert.equal((await fetch(`${base}/api/admin/feedback`)).status, 401);
     assert.equal((await fetch(`${base}/api/admin/support`)).status, 401);
+    assert.equal((await fetch(`${base}/api/admin/config`)).status, 401);
 
     // Sign in as admin
     const loginRes = await fetch(`${base}/api/admin/login`, {
@@ -159,6 +160,19 @@ test("community feedback, library wiki, and admin support routes work end to end
     });
     assert.equal(loginRes.status, 200);
     const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+    const configRes = await fetch(`${base}/api/admin/config`, {
+      headers: { Cookie: cookie },
+    }).then((r) => r.json());
+    assert.ok(configRes.settings.some((s) => s.name === "PARK_RENDER_QUALITY"));
+    assert.equal(typeof configRes.platform.aiEndpoint, "string");
+    assert.ok(
+      configRes.settings.some(
+        (s) =>
+          s.name === "PARK_ADMIN_PASSWORD" && s.private && s.value === null,
+      ),
+    );
+    assert.equal(typeof configRes.communication.ai, "boolean");
 
     // Admin reads feedback inbox & updates state
     const inbox = await fetch(`${base}/api/admin/feedback`, {

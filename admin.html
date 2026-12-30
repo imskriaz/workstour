@@ -502,6 +502,24 @@
               <button type="submit" class="primary">Save settings</button>
             </div>
           </form>
+          <section class="panel settings-catalog" aria-labelledby="runtime-settings-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="runtime-settings-title">All server settings</h2>
+                <p class="hint">
+                  Complete startup catalog. Values marked restart-required come from the server environment and are shown here so the deployment setting is never hidden. Secrets stay masked.
+                </p>
+              </div>
+              <button type="button" class="quiet" id="runtime-settings-refresh">Refresh</button>
+            </div>
+            <div class="scroll" tabindex="0" role="region" aria-label="All server settings">
+              <table id="runtime-settings-table">
+                <thead><tr><th>Area</th><th>Setting</th><th>Current</th><th>Default</th><th>Applies</th></tr></thead>
+                <tbody><tr><td colspan="5" class="wait">Loading…</td></tr></tbody>
+              </table>
+            </div>
+            <p class="hint">The API key is never returned by the server. Set <code>PARK_AI_API_KEY</code> in the server environment. AI endpoint, model and fallback are editable above and apply without a restart.</p>
+          </section>
         </section>
 
         <section id="view-visitors" aria-labelledby="visitors-title" hidden>
