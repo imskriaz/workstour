@@ -17,15 +17,16 @@ test("the website carries the kit's logo and link picture", async () => {
   );
 });
 
-test("the website, the flyer's code and the kit give one address", async () => {
+test("the website canonical uses the live domain while the kit keeps its flyer address", async () => {
   const { address } = JSON.parse(await read("assets/src/site.json"));
-  const url = `https://${address}/`;
-  assert.ok(lines(await read("assets/src/qr.svg")).includes(url));
+  const flyerUrl = `https://${address}/`;
+  assert.ok(lines(await read("assets/src/qr.svg")).includes(flyerUrl));
+  const canonical = "https://workstour.com/";
   const page = lines(await read("index.html"));
   for (const tag of [
-    `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `content="${url}link-image.png"`,
+    `<link rel="canonical" href="${canonical}" />`,
+    `<meta property="og:url" content="${canonical}" />`,
+    `content="${canonical}link-image.png"`,
   ])
     assert.ok(page.includes(tag), tag);
 });

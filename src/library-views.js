@@ -3,6 +3,40 @@
 import { el, pctBar } from "./library-home.js";
 import { drawProcessOverview } from "./library-process-view.js";
 import { drawObjectOverview } from "./library-object-view.js";
+import { renderCompactProcessTree } from "./library-process-tree.js";
+import { mountObjectViewer } from "./status-viewer.js";
+
+function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
+  if (access?.canView3d === false) return;
+  const stage = el("div", "lib-viewer-box is-entity-stage");
+  viewCol.prepend(stage);
+  const specimen = {
+    entityType: type,
+    code: item.id || item.code || type.toUpperCase(),
+    title: item.title || item.name || item.code,
+    campuses: item.campuses,
+    buildings: item.buildings,
+    floors: item.floors,
+    sections: item.sections,
+  };
+  onSetViewer?.(
+    mountObjectViewer(
+      stage,
+      {
+        object: {
+          title: specimen.title,
+          category: type,
+          section: type.toUpperCase(),
+        },
+        status: "Schematic",
+        lane: "software",
+        models: [],
+        specimen,
+      },
+      { enforceAccess: false },
+    ),
+  );
+}
 
 function sideSummary(heading, rows, link) {
   const card = el("aside", "lib-side-card");
@@ -87,29 +121,6 @@ export function buildRelatedTags(type, item) {
   return tags;
 }
 
-function processStrip(heading, processes, total = processes.length) {
-  const sec = el("section", "lib-proc-block");
-  const head = el("div", "lib-proc-head");
-  head.append(el("h2", "lib-section-title", heading));
-  if (total > processes.length)
-    head.append(el("span", "lib-muted", `${processes.length} of ${total}`));
-  sec.append(head);
-  const grid = el("div", "lib-proc-chips");
-  for (const p of processes) {
-    const chip = el("a", "lib-proc-chip");
-    chip.href = `/library/process/${p.id}`;
-    const dir = p.direction === "in" ? "← " : p.direction === "out" ? "→ " : "";
-    chip.append(
-      el("span", "lib-code-tag", p.id),
-      el("span", "lib-proc-chip-name", `${dir}${p.title}`),
-      el("small", "lib-muted", `${p.fromCode}→${p.toCode}`),
-    );
-    grid.append(chip);
-  }
-  sec.append(grid);
-  return sec;
-}
-
 export function drawOverview({
   type,
   item,
@@ -176,6 +187,7 @@ export function drawOverview({
       snap.append(btn);
     }
     viewCol.append(snap);
+    mountEntityViewer(viewCol, { type: "cluster", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
@@ -216,13 +228,7 @@ export function drawOverview({
     }
     infoCol.append(stats, el("h2", "lib-section-title", "Buildings"), grid);
     if (item.processes?.length)
-      infoCol.append(
-        processStrip(
-          "Linked processes",
-          item.processes,
-          item.processCount ?? item.processes.length,
-        ),
-      );
+      infoCol.append(renderCompactProcessTree("Process tree", item.processes));
     const snap = sideSummary(
       "Campus overview",
       [
@@ -240,6 +246,7 @@ export function drawOverview({
       pctBar(item.stats.software + item.stats.accepted, item.stats.total),
     );
     viewCol.append(snap);
+    mountEntityViewer(viewCol, { type: "campus", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
@@ -286,6 +293,7 @@ export function drawOverview({
         },
       ),
     );
+    mountEntityViewer(viewCol, { type: "building", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
@@ -323,13 +331,7 @@ export function drawOverview({
     wrap.append(table);
     infoCol.append(el("h2", "lib-section-title", "Floor register"), wrap);
     if (item.processes?.length)
-      infoCol.append(
-        processStrip(
-          "Linked processes",
-          item.processes.slice(0, 20),
-          item.processes.length,
-        ),
-      );
+      infoCol.append(renderCompactProcessTree("Process tree", item.processes));
     viewCol.append(
       sideSummary(
         "Floor summary",
@@ -342,7 +344,9 @@ export function drawOverview({
           [
             "3D Access",
             access.canView3d
-              ? "Unlocked"
+              ? access.accessReason === "public"
+                ? "Public"
+                : "Unlocked"
               : access.isFreeFloor
                 ? "Free on login"
                 : "Pass required",
@@ -356,12 +360,16 @@ export function drawOverview({
           : { label: "Log in / Sign up", href: "/#signin" },
       ),
     );
+    mountEntityViewer(viewCol, { type: "floor", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
 
-  if (type === "process")
-    return drawProcessOverview(item, sideSummary, split, infoCol, viewCol);
+  if (type === "process") {
+    const out = drawProcessOverview(item, sideSummary, split, infoCol, viewCol);
+    mountEntityViewer(viewCol, { type: "process", item, access, onSetViewer });
+    return out;
+  }
 
   return drawObjectOverview({
     item,

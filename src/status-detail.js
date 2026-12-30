@@ -272,7 +272,7 @@ export function openStatusDetail({
   if (pages?.length) addPages(infoHost, pages);
 
   if (view) {
-    const hasModel = Boolean(view.models?.length);
+    const hasModel = true;
     dialog.dataset.hasModel = String(hasModel);
     const layout = element("div", "object-modal-layout");
     const stage = element("div", "object-stage");

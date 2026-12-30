@@ -18,10 +18,20 @@ export function buildLibraryItemPayload({
   session,
   freeFloors,
   isAdmin,
+  public3d = false,
 }) {
   const baseAccess = {
     signedIn: Boolean(session),
     isAdmin,
+    public3dEnabled: public3d,
+    canView3d: public3d || Boolean(session) || isAdmin,
+    accessReason: public3d
+      ? "public"
+      : isAdmin
+        ? "admin"
+        : session
+          ? "signed-in"
+          : "login-required",
     canContribute: Boolean(session),
   };
   const sectorCrumb = {
@@ -107,7 +117,7 @@ export function buildLibraryItemPayload({
           title: f.title,
           setup: f.setup,
           stats: f.stats,
-          access: floorAccess(f.id, session, freeFloors, isAdmin),
+          access: floorAccess(f.id, session, freeFloors, isAdmin, public3d),
         })),
       },
       posts,
@@ -118,7 +128,7 @@ export function buildLibraryItemPayload({
   if (type === "floor") {
     const f = lib.floorByCode.get(id);
     if (!f) throw fail(404, "Floor not found.");
-    const access = floorAccess(f.id, session, freeFloors, isAdmin);
+    const access = floorAccess(f.id, session, freeFloors, isAdmin, public3d);
     const processes = lib.processesByFloorId.get(Number(f.id)) ?? [];
     return {
       type,
@@ -178,12 +188,36 @@ export function buildLibraryItemPayload({
     const parkObjects = (lib.commons ?? []).flatMap((common) => common.objects);
     const fromObjects = fromFull ?? { objects: parkObjects };
     const toObjects = toFull ?? { objects: parkObjects };
+    const fromFid = Number(process.fromFloor?.id ?? process.from);
+    const toFid = Number(process.toFloor?.id ?? process.to);
+    const upstream = (lib.incomingByFloorId?.get(fromFid) ?? [])
+      .filter((p) => p.id !== process.id)
+      .slice(0, 12);
+    const downstream = (lib.outgoingByFloorId?.get(toFid) ?? [])
+      .filter((p) => p.id !== process.id)
+      .slice(0, 12);
+    const groupBySection = (floor) => {
+      const map = new Map();
+      for (const o of floor?.objects ?? []) {
+        const key = o.section || "General";
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push({
+          id: o.id,
+          objectCode: o.objectCode || null,
+          title: o.title,
+          category: o.category,
+          count: o.count,
+        });
+      }
+      return [...map.entries()].map(([section, objects]) => ({
+        section,
+        objects: objects.slice(0, 12),
+        total: objects.length,
+      }));
+    };
     const relatedMap = new Map();
-    for (const fid of [
-      process.fromFloor?.id ?? process.from,
-      process.toFloor?.id ?? process.to,
-    ])
-      for (const p of lib.processesByFloorId.get(Number(fid)) ?? [])
+    for (const fid of [fromFid, toFid])
+      for (const p of lib.processesByFloorId.get(fid) ?? [])
         if (p.id !== process.id && !relatedMap.has(p.id))
           relatedMap.set(p.id, p);
     return {
@@ -202,18 +236,32 @@ export function buildLibraryItemPayload({
         ...process,
         fromObjects: briefFloorObjects(fromObjects, objectStatusOf, 18),
         toObjects: briefFloorObjects(toObjects, objectStatusOf, 18),
+        fromSections: groupBySection(fromFull),
+        toSections: groupBySection(toFull),
+        upstream,
+        downstream,
         fromObjectTotal: fromFull?.objects?.length ?? 0,
         toObjectTotal: toFull?.objects?.length ?? 0,
         relatedProcesses: [...relatedMap.values()].slice(0, 14),
       },
       posts,
       changelogs: changelogsFor(lib, "process", process, posts),
-      access: baseAccess,
+      access: {
+        ...baseAccess,
+        canView3d: public3d || Boolean(session) || isAdmin,
+        accessReason: public3d
+          ? "public"
+          : isAdmin
+            ? "admin"
+            : session
+              ? "signed-in"
+              : "login-required",
+      },
     };
   }
   const e = lib.objectById.get(id);
   if (!e) throw fail(404, "Object not found.");
-  const access = floorAccess(e.floorId, session, freeFloors, isAdmin);
+  const access = floorAccess(e.floorId, session, freeFloors, isAdmin, public3d);
   const otherLocations = (
     lib.sameNameIndex.get(`${e.object.category}::${e.object.title}`) ?? []
   ).filter((l) => l.id !== id);

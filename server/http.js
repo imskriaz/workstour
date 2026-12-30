@@ -45,6 +45,9 @@ const mime = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
 };
 // Every API endpoint, in one table. To add one, add a line here.
 // `park` is what the park keeps while it runs: payment requests, the

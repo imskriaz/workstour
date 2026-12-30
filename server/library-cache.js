@@ -34,7 +34,17 @@ export function objectStatusOf(obj) {
   return { lane: "unverified", status: "Unverified" };
 }
 
-export function floorAccess(floorId, session, freeFloors, isAdmin) {
+export function floorAccess(
+  floorId,
+  session,
+  freeFloors,
+  isAdmin,
+  public3d = false,
+) {
+  if (public3d) {
+    const isFreeFloor = floorId ? freeFloors.includes(Number(floorId)) : false;
+    return { canView3d: true, accessReason: "public", isFreeFloor };
+  }
   if (!floorId) {
     if (isAdmin)
       return { canView3d: true, accessReason: "admin", isFreeFloor: false };

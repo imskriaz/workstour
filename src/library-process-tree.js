@@ -1,0 +1,228 @@
+// Collapsible interactive Process Trees for /library home (#processes),
+// /library/process/:id (upstream → sections/objects → downstream) and
+// Campus / Floor pages (incoming ← / outgoing →).
+import { el } from "./library-home.js";
+
+function procRow(p, prefix = "") {
+  const row = el("a", "lib-ptree-leaf");
+  row.href = `/library/process/${p.id}`;
+  row.append(
+    el("span", "lib-code-tag", p.id),
+    el("span", "lib-ptree-name", `${prefix}${p.title}`),
+    el("small", "lib-muted", `${p.fromCode ?? p.from} → ${p.toCode ?? p.to}`),
+  );
+  return row;
+}
+
+export function renderProcessTree({ processes = [], title = "Process flows" }) {
+  const wrap = el("section", "lib-ptree-section");
+  wrap.id = "processes";
+  const head = el("div", "lib-ptree-head");
+  const h = el("h2", "lib-section-title", `${title} (${processes.length})`);
+  const filter = el("input", "lib-ptree-filter");
+  filter.type = "search";
+  filter.placeholder = "Filter process tree…";
+  filter.setAttribute("aria-label", "Filter process tree");
+  head.append(h, filter);
+  const treeHost = el("div", "lib-ptree");
+  wrap.append(head, treeHost);
+
+  function draw(q = "") {
+    treeHost.replaceChildren();
+    const needle = q.trim().toLowerCase();
+    const byType = new Map();
+    let shown = 0;
+    for (const p of processes) {
+      const hay =
+        `${p.id} ${p.title} ${p.type} ${p.fromCode ?? p.from} ${p.toCode ?? p.to} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`.toLowerCase();
+      if (needle && !hay.includes(needle)) continue;
+      const typeKey = p.type || "material";
+      if (!byType.has(typeKey)) byType.set(typeKey, new Map());
+      const byCampus = byType.get(typeKey);
+      const campusKey = `${p.campusCode ?? "GLOBAL"} · ${p.campusTitle ?? "Global Commons"}`;
+      if (!byCampus.has(campusKey)) byCampus.set(campusKey, []);
+      byCampus.get(campusKey).push(p);
+      shown++;
+    }
+    if (!shown) {
+      treeHost.append(el("p", "lib-muted", "No matching processes."));
+      return;
+    }
+    let firstType = true;
+    for (const [typeKey, byCampus] of [...byType.entries()].sort()) {
+      const count = [...byCampus.values()].reduce((n, l) => n + l.length, 0);
+      const typeDet = el("details", "lib-ptree-branch");
+      typeDet.open = Boolean(needle) || firstType;
+      firstType = false;
+      const sum = el("summary");
+      sum.append(
+        el("span", "lib-status-tag", typeKey),
+        el(
+          "strong",
+          "",
+          `${typeKey[0].toUpperCase()}${typeKey.slice(1)} flows`,
+        ),
+        el("small", "lib-muted", `${count}`),
+      );
+      typeDet.append(sum);
+      const children = el("div", "lib-ptree-kids");
+      for (const [campusLabel, list] of [...byCampus.entries()].sort()) {
+        const cDet = el("details", "lib-ptree-sub");
+        cDet.open = Boolean(needle) || byCampus.size <= 3;
+        const cSum = el("summary");
+        cSum.append(
+          el("span", "", campusLabel),
+          el("small", "lib-muted", `${list.length}`),
+        );
+        const listBox = el("div", "lib-ptree-leaves");
+        for (const p of list) listBox.append(procRow(p));
+        cDet.append(cSum, listBox);
+        children.append(cDet);
+      }
+      typeDet.append(children);
+      treeHost.append(typeDet);
+    }
+  }
+
+  filter.oninput = () => draw(filter.value);
+  draw();
+  return wrap;
+}
+
+export function renderCompactProcessTree(heading, processes = []) {
+  const sec = el("section", "lib-proc-block");
+  const head = el("div", "lib-proc-head");
+  head.append(
+    el("h2", "lib-section-title", `${heading} (${processes.length})`),
+  );
+  sec.append(head);
+  const incoming = processes.filter((p) => p.direction === "in");
+  const outgoing = processes.filter((p) => p.direction === "out");
+  const other = processes.filter(
+    (p) => p.direction !== "in" && p.direction !== "out",
+  );
+  const host = el("div", "lib-ptree is-compact");
+  const groups = [
+    ["Incoming ←", incoming, "← "],
+    ["Outgoing →", outgoing, "→ "],
+    ["Linked flows", other, ""],
+  ].filter(([, list]) => list.length);
+  groups.forEach(([label, list, prefix], idx) => {
+    const det = el("details", "lib-ptree-branch");
+    det.open = idx === 0 || groups.length === 1;
+    const sum = el("summary");
+    sum.append(
+      el("strong", "", label),
+      el("small", "lib-muted", `${list.length}`),
+    );
+    const box = el("div", "lib-ptree-leaves");
+    for (const p of list) box.append(procRow(p, prefix));
+    det.append(sum, box);
+    host.append(det);
+  });
+  sec.append(host);
+  return sec;
+}
+
+function sectionBranch(roleLabel, floorRef, fallbackId, sections = []) {
+  const det = el("details", "lib-ptree-sub");
+  det.open = true;
+  const sum = el("summary");
+  sum.append(
+    el("span", "lib-proc-role", roleLabel),
+    el(
+      "strong",
+      "",
+      floorRef ? `${floorRef.code} · ${floorRef.title}` : `Floor ${fallbackId}`,
+    ),
+    el("small", "lib-muted", `${sections.length} sec`),
+  );
+  det.append(sum);
+  const kids = el("div", "lib-ptree-kids");
+  if (floorRef?.code) {
+    const floorLink = el("a", "lib-ptree-leaf");
+    floorLink.href = `/library/floor/${floorRef.code}`;
+    floorLink.append(
+      el("span", "lib-code-tag", floorRef.code),
+      el("span", "lib-ptree-name", `Open floor ${floorRef.title}`),
+    );
+    kids.append(floorLink);
+  }
+  for (const s of sections) {
+    const sDet = el("details", "lib-ptree-sub");
+    const sSum = el("summary");
+    sSum.append(
+      el("span", "", s.section),
+      el("small", "lib-muted", `${s.total}`),
+    );
+    const leaves = el("div", "lib-ptree-leaves");
+    for (const o of s.objects) {
+      const a = el("a", "lib-ptree-leaf");
+      a.href = `/library/object/${encodeURIComponent(o.id)}`;
+      a.append(
+        el(
+          "span",
+          "lib-code-tag",
+          o.objectCode || o.category.slice(0, 3).toUpperCase(),
+        ),
+        el("span", "lib-ptree-name", o.title),
+        el("small", "lib-muted", `×${o.count}`),
+      );
+      leaves.append(a);
+    }
+    sDet.append(sSum, leaves);
+    kids.append(sDet);
+  }
+  det.append(kids);
+  return det;
+}
+
+export function renderProcessFlowTree(item) {
+  const wrap = el("section", "lib-proc-block");
+  wrap.append(el("h2", "lib-section-title", "Process hierarchy tree"));
+  const tree = el("div", "lib-ptree");
+  if (item.upstream?.length) {
+    const up = el("details", "lib-ptree-branch");
+    up.open = true;
+    up.append(Object.assign(el("summary"), {}));
+    up.firstChild.append(
+      el("span", "lib-status-tag", "Upstream"),
+      el("strong", "", `Feeds ${item.fromFloor?.code ?? `Floor ${item.from}`}`),
+      el("small", "lib-muted", `${item.upstream.length}`),
+    );
+    const list = el("div", "lib-ptree-leaves");
+    for (const p of item.upstream) list.append(procRow(p, "← "));
+    up.append(list);
+    tree.append(up);
+  }
+  const active = el("details", "lib-ptree-branch is-active");
+  active.open = true;
+  const aSum = el("summary");
+  aSum.append(
+    el("span", "lib-code-tag", item.id),
+    el("strong", "", `${item.title} (${item.type})`),
+  );
+  const aKids = el("div", "lib-ptree-kids");
+  aKids.append(
+    sectionBranch("Origin", item.fromFloor, item.from, item.fromSections ?? []),
+    sectionBranch("Target", item.toFloor, item.to, item.toSections ?? []),
+  );
+  active.append(aSum, aKids);
+  tree.append(active);
+  if (item.downstream?.length) {
+    const down = el("details", "lib-ptree-branch");
+    down.open = true;
+    const dSum = el("summary");
+    dSum.append(
+      el("span", "lib-status-tag", "Downstream"),
+      el("strong", "", `From ${item.toFloor?.code ?? `Floor ${item.to}`}`),
+      el("small", "lib-muted", `${item.downstream.length}`),
+    );
+    const list = el("div", "lib-ptree-leaves");
+    for (const p of item.downstream) list.append(procRow(p, "→ "));
+    down.append(dSum, list);
+    tree.append(down);
+  }
+  wrap.append(tree);
+  return wrap;
+}

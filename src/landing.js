@@ -6,6 +6,7 @@ import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { freeTimeName } from "../shared/free-time.js";
 import { price } from "./passes.js";
 import { mountSupportWidget } from "./support-widget.js";
+import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindWebsiteFeedbackForm } from "./landing-contact.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -175,18 +176,22 @@ export function createLanding({ buy, selling }) {
     }
   }
 
-  // Website Contact / Feedback form wired to POST /api/feedback
   bindWebsiteFeedbackForm();
-  const fbForm = $("#website-feedback-form");
-
-  // Live Support / WhatsApp floating chat icon (controlled from /admin)
-  const support = mountSupportWidget({
-    onFeedback: () => {
-      const target = document.getElementById("contact");
-      target?.scrollIntoView({ behavior: "smooth" });
-      fbForm?.querySelector("textarea")?.focus({ preventScroll: true });
-    },
+  const jumpToContact = () => {
+    const t = $("#contact");
+    if (!t || t.hidden) return false;
+    t.scrollIntoView({ behavior: "smooth" });
+    $("#website-feedback-form textarea")?.focus({ preventScroll: true });
+    return true;
+  };
+  const webFeedback = createFeedbackFlyout({
+    source: "website",
+    className: "is-web",
+    getContext: () => ({ page: location.pathname, title: document.title }),
+    onTrigger: jumpToContact,
   });
+  webFeedback.setInWorld(true);
+  const support = mountSupportWidget({ onFeedback: () => webFeedback.open() });
 
   // One dialog for both ways in: signing in, and making an account.
   const dialog = $("#signin-dialog"),
@@ -284,6 +289,7 @@ export function createLanding({ buy, selling }) {
     },
     setPlatform(platform) {
       support.update(platform);
+      webFeedback.setEnabled(platform?.feedbackEnabled !== false);
     },
     // What is on sale, as the server set it: the three passes and their
     // prices, or a line saying none is on sale.

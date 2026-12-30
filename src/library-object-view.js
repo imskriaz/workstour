@@ -39,12 +39,22 @@ export function drawObjectOverview({
     }
     infoCol.append(stack);
   }
-  if (access.canView3d) {
+  if (access.canView3d !== false) {
     const stage = el("div", "lib-viewer-box");
     viewCol.append(stage);
     const models = item.floorDescriptor
       ? installations(item.object, item.floorDescriptor)
       : [];
+    const specimen = models.length
+      ? null
+      : {
+          entityType: "object",
+          category: item.object.category,
+          title: item.object.title,
+          section: item.object.section,
+          code: item.object.objectCode || item.floorCode || "ITEM",
+          count: item.object.count,
+        };
     onSetViewer(
       mountObjectViewer(
         stage,
@@ -53,6 +63,7 @@ export function drawObjectOverview({
           status: item.status.status,
           lane: item.status.lane,
           models,
+          specimen,
           floorId: item.floorId ?? null,
         },
         { enforceAccess: false },
@@ -73,6 +84,12 @@ export function drawObjectOverview({
       );
       const a = el("a", "lib-btn", "Log in / Sign up");
       a.href = "/#signin";
+      a.onclick = (e) => {
+        e.preventDefault();
+        import("./auth-modal.js").then(({ openAuthModal }) =>
+          openAuthModal({ mode: "login", onSignedIn: () => location.reload() }),
+        );
+      };
       gate.append(copy, a);
     } else {
       copy.append(

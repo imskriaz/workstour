@@ -41,6 +41,7 @@ test("community feedback, library wiki, and admin support routes work end to end
     assert.equal(cfg.platform.feedbackEnabled, true);
     assert.equal(cfg.platform.supportEnabled, true);
     assert.equal(cfg.platform.libraryEnabled, true);
+    assert.equal(cfg.platform.public3dEnabled, true);
 
     // Feedback rejects SVG data URLs
     const badFb = await fetch(`${base}/api/feedback`, {
@@ -82,14 +83,36 @@ test("community feedback, library wiki, and admin support routes work end to end
       `${base}/api/library/search?q=security&limit=5`,
     ).then((r) => r.json());
     assert.ok(search.results.length > 0);
+
+    // SEO & AI discovery endpoints serve valid responses
+    const robotsTxt = await fetch(`${base}/robots.txt`).then((r) => r.text());
+    assert.ok(robotsTxt.includes("https://workstour.com/sitemap.xml"));
+    assert.ok(robotsTxt.includes("GPTBot"));
+    const llmsTxt = await fetch(`${base}/llms.txt`).then((r) => r.text());
+    assert.ok(llmsTxt.includes("Works Tour"));
+    const sitemap = await fetch(`${base}/sitemap.xml`).then((r) => r.text());
+    assert.ok(sitemap.includes("<loc>https://workstour.com/</loc>"));
+    assert.ok(sitemap.includes("/library/campus/"));
     const firstObj = search.results.find((r) => r.type === "object");
     assert.ok(firstObj);
 
     const objPage = await fetch(
       `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}`,
     ).then((r) => r.json());
-    assert.equal(objPage.access.canView3d, false);
-    assert.equal(objPage.access.accessReason, "login-required");
+    assert.equal(objPage.access.canView3d, true);
+    assert.equal(objPage.access.accessReason, "public");
+
+    // Process payload includes upstream/downstream trees & section groupings
+    const firstProc = libIdx.processes?.[0];
+    assert.ok(firstProc);
+    const procPage = await fetch(
+      `${base}/api/library/item/process/${encodeURIComponent(firstProc.id)}`,
+    ).then((r) => r.json());
+    assert.ok(Array.isArray(procPage.item.upstream));
+    assert.ok(Array.isArray(procPage.item.downstream));
+    assert.ok(Array.isArray(procPage.item.fromSections));
+    assert.ok(Array.isArray(procPage.item.toSections));
+    assert.equal(procPage.access.canView3d, true);
 
     // Public discussion posts require Name + valid Email; email never leaks publicly.
     const badPub = await fetch(
@@ -189,17 +212,31 @@ test("community feedback, library wiki, and admin support routes work end to end
     });
     assert.equal(resolveRes.status, 200);
 
-    // Admin toggles WhatsApp number & switches feedback OFF live
+    // Admin toggles WhatsApp number & switches feedback + public 3D OFF live
     const supRes = await fetch(`${base}/api/admin/support`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: cookie },
       body: JSON.stringify({
         whatsappNumber: "+880 1700-000111",
         feedbackEnabled: false,
+        public3dEnabled: false,
       }),
     }).then((r) => r.json());
     assert.equal(supRes.settings.whatsappNumber, "8801700000111");
     assert.equal(supRes.settings.feedbackEnabled, false);
+    assert.equal(supRes.settings.public3dEnabled, false);
+
+    // Signed-out 3D access gates immediately when public3dEnabled is turned OFF
+    const gatedObj = await fetch(
+      `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}`,
+    ).then((r) => r.json());
+    assert.equal(gatedObj.access.canView3d, false);
+    assert.equal(gatedObj.access.accessReason, "login-required");
+    await fetch(`${base}/api/admin/support`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ public3dEnabled: true }),
+    });
 
     // Feedback endpoint honors live OFF toggle
     const disabledFb = await fetch(`${base}/api/feedback`, {

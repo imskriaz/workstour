@@ -83,9 +83,43 @@ dialog.status-detail.is-expanded .object-stage {
   border-bottom: 1px solid var(--line);
   display: flex;
   flex: none;
-  gap: 2px;
-  min-height: 44px;
-  padding: 0 4px 0 8px;
+  gap: 6px;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 2px 6px 2px 10px;
+}
+
+.viewer-title-group {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewer-schematic-badge {
+  background: rgba(72, 184, 208, 0.14);
+  border: 1px solid rgba(72, 184, 208, 0.42);
+  border-radius: 999px;
+  color: #48b8d0;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  padding: 2px 7px;
+  text-transform: uppercase;
+}
+
+.viewer-actions {
+  align-items: center;
+  background: rgba(16, 38, 46, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
 }
 
 .viewer-camera select,
@@ -94,7 +128,6 @@ dialog.status-detail.is-expanded .object-stage {
   font-family: var(--mono);
   font-size: 0.78rem;
   font-weight: 700;
-  margin-inline-end: auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,10 +138,10 @@ dialog.status-detail.is-expanded .object-stage {
   background: var(--surface-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  height: 36px;
-  min-height: 36px;
-  max-width: 14rem;
-  padding: 0 8px;
+  height: 30px;
+  min-height: 30px;
+  max-width: 12rem;
+  padding: 0 7px;
 }
 
 .viewer-camera option {
@@ -118,32 +151,32 @@ dialog.status-detail.is-expanded .object-stage {
 
 .viewer-camera .detail-button {
   background: transparent;
-  border-color: transparent;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0;
   color: var(--muted-strong);
+  cursor: pointer;
   flex: none;
-  font-size: 1.15rem;
-  height: 44px;
-  min-height: 44px;
-  min-width: 44px;
+  font-size: 0.92rem;
+  height: 32px;
+  min-height: 32px;
+  min-width: 32px;
   padding: 0;
-  width: 44px;
+  width: 32px;
 }
 
-.viewer-camera .detail-button:hover {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
+.viewer-camera .detail-button:first-child {
+  border-inline-start: 0;
+}
+
+.viewer-camera .detail-button:hover,
+.viewer-camera .detail-button[aria-pressed="true"] {
+  background: rgba(244, 185, 86, 0.14);
   color: var(--accent);
 }
 
 .viewer-expand {
-  border-inline-start: 1px solid var(--line);
-  margin-inline-start: 3px;
-}
-
-.viewer-expand[aria-pressed="true"] {
-  background: var(--accent-soft);
-  border-color: rgba(244, 185, 86, 0.5);
-  color: var(--accent);
+  border-inline-start: 1px solid var(--line-strong) !important;
 }
 
 .viewer-canvas-wrap {
@@ -206,7 +239,7 @@ dialog.status-detail.is-expanded .object-stage {
   position: absolute;
 }
 
-/* ---- Control Slider Deck (label + live readout above full-width slider) ---- */
+/* ---- Compact Control Slider Deck (label + value above full-width slider) ---- */
 .viewer-adjustments {
   background: #08171c;
   border-top: 1px solid var(--line-strong);
@@ -214,7 +247,7 @@ dialog.status-detail.is-expanded .object-stage {
   flex: none;
   gap: 6px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 6px 8px 4px;
+  padding: 6px 8px;
 }
 
 .viewer-slider-field {
@@ -223,16 +256,17 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
-  padding: 2px 4px 0;
+  padding: 4px 8px;
 }
 
-.viewer-adjustments .detail-button {
+.viewer-slider-label {
   align-items: center;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
+  border: 0;
   color: var(--muted-strong);
+  cursor: pointer;
   display: flex;
   font-family: var(--display);
   font-size: 0.75rem;
@@ -240,33 +274,36 @@ dialog.status-detail.is-expanded .object-stage {
   gap: 4px;
   justify-content: space-between;
   letter-spacing: 0.04em;
-  min-height: 44px;
-  padding: 0 6px;
+  min-height: 20px;
+  padding: 0;
   text-transform: uppercase;
+  white-space: nowrap;
   width: 100%;
 }
 
-.viewer-adjustments .detail-button strong {
+.viewer-slider-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-slider-label strong {
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
-.viewer-slider-field:has(.detail-button[aria-pressed="true"]) {
+.viewer-slider-field:has(.viewer-slider-label[aria-pressed="true"]) {
   background: rgba(244, 185, 86, 0.08);
   border-color: rgba(244, 185, 86, 0.48);
 }
 
-.viewer-adjustments .detail-button[aria-pressed="true"] {
+.viewer-slider-label[aria-pressed="true"],
+.viewer-slider-label[aria-pressed="true"] strong {
   color: var(--accent);
 }
 
-.viewer-adjustments .detail-button[aria-pressed="true"] strong {
-  color: var(--accent);
-}
-
-.viewer-adjustments .detail-button:disabled {
+.viewer-slider-label:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
@@ -277,9 +314,9 @@ dialog.status-detail.is-expanded .object-stage {
   border-radius: 4px;
   cursor: pointer;
   display: block;
-  height: 44px;
+  height: 24px;
   margin: 0;
-  min-height: 44px;
+  min-height: 24px;
   width: 100%;
   --fill: 0%;
 }
@@ -495,6 +532,10 @@ dialog.status-detail.is-expanded .object-stage {
     display: none;
   }
 
+  .viewer-camera {
+    flex-wrap: wrap;
+    padding: 4px 6px;
+  }
   .viewer-camera select {
     height: 44px;
     min-height: 44px;
@@ -570,8 +611,17 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 @media (pointer: coarse) {
-  .viewer-camera select {
+  .viewer-camera select,
+  .viewer-camera .detail-button,
+  .viewer-adjustments input[type="range"] {
     height: 44px;
     min-height: 44px;
+  }
+  .viewer-camera .detail-button {
+    min-width: 44px;
+    width: 44px;
+  }
+  .viewer-slider-label {
+    min-height: 28px;
   }
 }

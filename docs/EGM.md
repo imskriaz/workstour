@@ -11,6 +11,12 @@ Works Tour uses the [Google Elephant–Goldfish Model](https://github.com/google
 5. Implement only the approved scope. Add unit coverage for shared logic and a real-browser audit for visitor-visible behavior.
 6. Run the repository checks, update [HANDOVER.md](HANDOVER.md), [STATUS.md](STATUS.md) and [OWNER-REQUESTS.md](OWNER-REQUESTS.md), then commit and push to `main`.
 
+### Delegated work and Redis rule
+
+Delegated work may run in parallel only for bounded, named reviews or implementation slices. The lead owns the final decision and must inspect every delegated diff, resolve material findings, run the repository checks, and verify the live result before acceptance. A delegated result is evidence for review, not an automatic approval.
+
+When Redis is selected, `PARK_DATABASE_URL` accepts `redis://` and `rediss://`. Redis is a persistent backend only when the configured service is reachable. Keep memory and PostgreSQL modes working, preserve the records and journals interface, and verify the configured Redis endpoint plus TLS, backups, failover and capacity before production acceptance.
+
 ## Review standards
 
 - A Goldfish reviewer receives the specification, its referenced source files and the proposed change without the earlier conversation.

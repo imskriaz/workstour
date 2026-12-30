@@ -2,6 +2,7 @@
 // origin/destination floors, linked campuses, related objects on both floors,
 // and connected upstream/downstream flows.
 import { el } from "./library-home.js";
+import { renderProcessFlowTree } from "./library-process-tree.js";
 
 function floorCard(roleLabel, ref, fallbackId) {
   const href = ref?.code ? `/library/floor/${ref.code}` : "";
@@ -84,6 +85,7 @@ export function drawProcessOverview(
   infoCol.append(
     el("p", "lib-summary-copy", item.description),
     flow,
+    renderProcessFlowTree(item),
     objectChips(
       `Linked objects · ${item.fromFloor?.code ?? `Floor ${item.from}`} (origin)`,
       item.fromObjects ?? [],

@@ -1,0 +1,233 @@
+// Universal Speed / X-ray / Tear-away controller for every 3D model or
+// schematic specimen that does not come from core/machine-models/index.js.
+import * as T from "three";
+
+export function createGenericInspector(root, radius, renderNow) {
+  const parts = [];
+  const meshes = [];
+  const spinners = [];
+  const movers = [];
+  let hasCovers = false;
+
+  const rootCenter = new T.Box3()
+    .setFromObject(root)
+    .getCenter(new T.Vector3());
+
+  root.children.forEach((child, idx) => {
+    const base = child.position.clone();
+    let dir;
+    if (Array.isArray(child.userData?.explodeDir)) {
+      dir = new T.Vector3(...child.userData.explodeDir);
+    } else {
+      const box = new T.Box3().setFromObject(child);
+      const c = box.isEmpty() ? base.clone() : box.getCenter(new T.Vector3());
+      dir = c.sub(rootCenter);
+      if (dir.lengthSq() < 0.001) {
+        const angle = (idx * 2.39996) % (Math.PI * 2);
+        dir.set(
+          Math.cos(angle) * 0.4,
+          (idx % 3) * 0.25 + 0.15,
+          Math.sin(angle) * 0.4,
+        );
+      } else {
+        dir.multiplyScalar(0.85);
+        dir.y += 0.08 * radius;
+      }
+    }
+    parts.push({ node: child, base, dir });
+  });
+
+  root.traverse((obj) => {
+    if (obj.userData?.spin)
+      spinners.push({
+        obj,
+        axis: obj.userData.spin,
+        baseRot: obj.rotation[obj.userData.spin],
+      });
+    if (typeof obj.userData?.flowOffset === "number")
+      movers.push({ obj, offset: obj.userData.flowOffset });
+    if (obj.isMesh && obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const cloned = mats.map((m) => m.clone());
+      obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
+      const isCover = Boolean(obj.userData?.cover);
+      if (isCover) hasCovers = true;
+      meshes.push({ mesh: obj, mats: cloned, isCover, edge: null });
+    }
+  });
+
+  let running = movers.length > 0 || spinners.length > 0;
+  let speed = 1;
+  let transparency = 0;
+  let apartPct = 0;
+  let phase = 0;
+  let refresh = null;
+  const turnBase = root.rotation.y;
+
+  function ensureEdge(entry) {
+    if (entry.edge || !entry.mesh.geometry) return;
+    const wire = new T.LineSegments(
+      new T.EdgesGeometry(entry.mesh.geometry, 24),
+      new T.LineBasicMaterial({
+        color: 0x48b8d0,
+        transparent: true,
+        opacity: 0.42,
+      }),
+    );
+    wire.userData.owned = true;
+    entry.mesh.add(wire);
+    entry.edge = wire;
+  }
+
+  function applyXray() {
+    for (const entry of meshes) {
+      const fade = transparency > 0 && (!hasCovers || entry.isCover);
+      const opacity = fade ? Math.max(0.08, 1 - transparency / 100) : 1;
+      for (const m of entry.mats) {
+        if (m.transparent !== fade) {
+          m.transparent = fade;
+          m.needsUpdate = true;
+        }
+        m.depthWrite = !fade;
+        m.opacity = opacity;
+      }
+      if (fade && transparency >= 15) {
+        ensureEdge(entry);
+        entry.edge.visible = true;
+      } else if (entry.edge) {
+        entry.edge.visible = false;
+      }
+    }
+  }
+
+  function applyApart() {
+    const k = apartPct / 100;
+    for (const p of parts) {
+      p.node.position.copy(p.base).addScaledVector(p.dir, k);
+    }
+  }
+
+  function step(dt) {
+    if (!running) return false;
+    phase += dt * speed;
+    if (spinners.length) {
+      for (const s of spinners)
+        s.obj.rotation[s.axis] = s.baseRot + phase * 2.4;
+    } else if (!movers.length) {
+      root.rotation.y = turnBase + phase * 0.45;
+    }
+    if (movers.length) {
+      for (const m of movers) {
+        const t = (phase * 0.35 + m.offset) % 1;
+        m.obj.position.x = -0.78 + t * 1.56;
+      }
+    }
+    return true;
+  }
+
+  const controls = () => [
+    {
+      id: "run",
+      title: running ? "Pause" : "Run",
+      range: {
+        label: "Speed",
+        min: 0.25,
+        max: 2.5,
+        step: 0.25,
+        value: speed,
+        unit: "×",
+      },
+      pressed: running,
+      disabled: false,
+      tip: running ? "Pause animation" : "Run animated preview",
+    },
+    {
+      id: "xray",
+      title: "X-ray",
+      range: {
+        label: "X-ray",
+        min: 0,
+        max: 100,
+        step: 1,
+        value: transparency,
+        unit: "%",
+      },
+      pressed: transparency > 0,
+      disabled: false,
+      tip:
+        transparency > 0 ? "Restore solid shells" : "Look through outer shells",
+    },
+    {
+      id: "apart",
+      title: apartPct > 0 ? "Join" : "Tear",
+      range: {
+        label: "Tear",
+        min: 0,
+        max: 100,
+        step: 1,
+        value: apartPct,
+        unit: "%",
+      },
+      pressed: apartPct > 0,
+      disabled: parts.length <= 1,
+      tip:
+        parts.length <= 1
+          ? "Single solid mesh"
+          : apartPct > 0
+            ? "Reassemble parts"
+            : "Separate parts for inspection",
+    },
+  ];
+
+  return {
+    simplified: true,
+    onProgress(fn) {
+      refresh = fn;
+    },
+    controls,
+    use(id) {
+      if (id === "run") running = !running;
+      else if (id === "xray") {
+        transparency = transparency > 0 ? 0 : 78;
+        applyXray();
+      } else if (id === "apart" && parts.length > 1) {
+        apartPct = apartPct > 0 ? 0 : 100;
+        applyApart();
+      }
+      refresh?.();
+      renderNow();
+    },
+    adjust(id, value) {
+      if (!Number.isFinite(value)) return;
+      if (id === "run") {
+        speed = Math.min(2.5, Math.max(0.25, Math.round(value / 0.25) * 0.25));
+      } else if (id === "xray") {
+        transparency = Math.min(100, Math.max(0, Math.round(value)));
+        applyXray();
+      } else if (id === "apart" && parts.length > 1) {
+        apartPct = Math.min(100, Math.max(0, Math.round(value)));
+        applyApart();
+      }
+      refresh?.();
+      renderNow();
+    },
+    step,
+    state: () => ({
+      running,
+      xray: transparency > 0,
+      transparency,
+      speed,
+      apart: apartPct / 100,
+      turn: phase,
+      open: true,
+    }),
+    release() {
+      refresh = null;
+      for (const entry of meshes) {
+        entry.edge?.geometry.dispose();
+        entry.edge?.material.dispose();
+        entry.mats.forEach((m) => m.dispose());
+      }
+    },
+  };
+}

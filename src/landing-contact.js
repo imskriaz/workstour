@@ -1,5 +1,7 @@
-// Website contact / feedback form extracted from landing.js so both files
-// stay compact and single-purpose.
+// Website contact / feedback form sharing wt_lib_commenter persistence and
+// the compact WhatsApp-style pill composer layout with Library Discussion.
+import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
+
 const $ = (selector) => document.querySelector(selector);
 
 export function bindWebsiteFeedbackForm() {
@@ -7,15 +9,39 @@ export function bindWebsiteFeedbackForm() {
   const fbFile = $("#contact-image-input");
   const fbPreview = $("#contact-image-preview");
   const fbStatus = $("#contact-status");
+  if (!fbForm) return;
+  const nameIn = fbForm.querySelector('input[name="name"]');
+  const emailIn = fbForm.querySelector('input[name="email"]');
+  const msgIn = fbForm.querySelector('textarea[name="message"]');
+  const clipLbl = fbForm.querySelector(".wt-fb-clip");
+  const saved = readSavedCommenter();
+  if (nameIn && !nameIn.value) nameIn.value = saved.name;
+  if (emailIn && !emailIn.value) emailIn.value = saved.email;
   let fbImageData = null;
+
+  if (msgIn) {
+    msgIn.addEventListener("input", () => {
+      msgIn.style.height = "auto";
+      msgIn.style.height = Math.min(msgIn.scrollHeight, 120) + "px";
+    });
+    msgIn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        fbForm.requestSubmit?.();
+      }
+    });
+  }
 
   if (fbFile) {
     fbFile.onchange = () => {
       const file = fbFile.files?.[0];
       if (!file) {
         fbImageData = null;
-        fbPreview.hidden = true;
-        fbPreview.replaceChildren();
+        clipLbl?.classList.remove("has-file");
+        if (fbPreview) {
+          fbPreview.hidden = true;
+          fbPreview.replaceChildren();
+        }
         return;
       }
       if (file.size > 1_500_000) {
@@ -27,6 +53,8 @@ export function bindWebsiteFeedbackForm() {
       const reader = new FileReader();
       reader.onload = () => {
         fbImageData = typeof reader.result === "string" ? reader.result : null;
+        clipLbl?.classList.toggle("has-file", Boolean(fbImageData));
+        if (!fbPreview) return;
         fbPreview.replaceChildren();
         if (fbImageData) {
           const img = document.createElement("img");
@@ -40,6 +68,7 @@ export function bindWebsiteFeedbackForm() {
           rm.onclick = () => {
             fbImageData = null;
             fbFile.value = "";
+            clipLbl?.classList.remove("has-file");
             fbPreview.hidden = true;
             fbPreview.replaceChildren();
           };
@@ -51,50 +80,55 @@ export function bindWebsiteFeedbackForm() {
     };
   }
 
-  if (fbForm) {
-    fbForm.onsubmit = async (event) => {
-      event.preventDefault();
-      const submitBtn = $("#contact-submit");
-      const data = new FormData(fbForm);
-      const message = String(data.get("message") || "").trim();
-      if (message.length < 3) {
-        fbStatus.textContent =
-          "Please write a message (at least 3 characters).";
-        fbStatus.classList.add("err");
-        return;
+  fbForm.onsubmit = async (event) => {
+    event.preventDefault();
+    const submitBtn = $("#contact-submit");
+    const data = new FormData(fbForm);
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const message = String(data.get("message") || "").trim();
+    if (message.length < 3) {
+      fbStatus.textContent = "Please write a message (at least 3 characters).";
+      fbStatus.classList.add("err");
+      return;
+    }
+    submitBtn.disabled = true;
+    fbStatus.classList.remove("err");
+    fbStatus.textContent = "Sending…";
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "website",
+          name,
+          email,
+          category: String(data.get("category") || "general"),
+          message,
+          context: { page: location.pathname },
+          imageData: fbImageData,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not send message.");
+      if (name || email) saveCommenter(name, email);
+      fbStatus.textContent = `Received (${json.id}). Thank you for your feedback!`;
+      if (msgIn) {
+        msgIn.value = "";
+        msgIn.style.height = "";
       }
-      submitBtn.disabled = true;
-      fbStatus.classList.remove("err");
-      fbStatus.textContent = "Sending…";
-      try {
-        const res = await fetch("/api/feedback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            source: "website",
-            name: String(data.get("name") || "").trim(),
-            email: String(data.get("email") || "").trim(),
-            category: String(data.get("category") || "general"),
-            message,
-            context: { page: location.pathname },
-            imageData: fbImageData,
-          }),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Could not send message.");
-        fbStatus.textContent = `Received (${json.id}). Thank you for your feedback!`;
-        fbForm.reset();
-        fbImageData = null;
-        if (fbPreview) {
-          fbPreview.hidden = true;
-          fbPreview.replaceChildren();
-        }
-      } catch (err) {
-        fbStatus.classList.add("err");
-        fbStatus.textContent = err.message || "Could not send message.";
-      } finally {
-        submitBtn.disabled = false;
+      if (fbFile) fbFile.value = "";
+      clipLbl?.classList.remove("has-file");
+      fbImageData = null;
+      if (fbPreview) {
+        fbPreview.hidden = true;
+        fbPreview.replaceChildren();
       }
-    };
-  }
+    } catch (err) {
+      fbStatus.classList.add("err");
+      fbStatus.textContent = err.message || "Could not send message.";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  };
 }

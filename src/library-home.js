@@ -1,5 +1,7 @@
 // Object Library home dashboard & shared small DOM helpers extracted from
 // src/library.js so each module stays well under 400 lines.
+import { renderProcessTree } from "./library-process-tree.js";
+
 export function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
@@ -30,7 +32,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     el(
       "p",
       "",
-      "Browse every cluster, campus, building, floor, machine, role and record. Log in with a floor pass for live 3D inspection.",
+      "Browse every cluster, campus, building, floor, process, machine, role and record with live 3D inspection.",
     ),
   );
 
@@ -130,25 +132,6 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     main.append(el("h2", "lib-section-title", "Global Commons Standards"), cg);
   }
   if (processes.length) {
-    const pg = el("div", "lib-grid");
-    for (const process of processes.slice(0, 24)) {
-      const card = el("a", "lib-card");
-      card.href = `/library/process/${process.id}`;
-      const head = el("div", "lib-card-head");
-      head.append(el("span", "lib-code-tag", process.id));
-      card.append(
-        head,
-        el("h3", "", process.title),
-        el(
-          "p",
-          "",
-          `${process.fromCode ?? process.from} → ${process.toCode ?? process.to} · ${process.type}`,
-        ),
-      );
-      pg.append(card);
-    }
-    const heading = el("h2", "lib-section-title", "Process flows");
-    heading.id = "processes";
-    main.append(heading, pg);
+    main.append(renderProcessTree({ processes, title: "Process tree" }));
   }
 }

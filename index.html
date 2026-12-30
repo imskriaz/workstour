@@ -9,31 +9,154 @@
     <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Explore interactive 3D industrial clusters, digital twin floors and the wiki-style library on Works Tour."
+      content="Walk interactive 3D industrial clusters in your browser. Inspect machines with Run speed, X-ray and Tear-away sliders, trace process trees, talk to floor crew and browse the public engineering Library."
     />
-    <title>Works Tour — Interactive Industrial Clusters</title>
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="author" content="Works Tour" />
+    <meta name="application-name" content="Works Tour" />
+    <meta
+      name="keywords"
+      content="3D factory tour, digital twin factory, industrial clusters, textile and garment mill 3D, X-ray machine viewer, industrial process tree, engineering library, virtual factory visit"
+    />
+    <title>Works Tour — Interactive 3D Industrial Clusters &amp; Library</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- What a shared link shows. Those who read these need full addresses. -->
-    <link rel="canonical" href="https://app.workstour.com/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="sitemap"
+      type="application/xml"
+      href="/sitemap.xml"
+      title="Sitemap"
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href="/llms.txt"
+      title="Works Tour AI Context"
+    />
+    <link rel="canonical" href="https://workstour.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Works Tour" />
-    <meta property="og:url" content="https://app.workstour.com/" />
-    <meta property="og:title" content="Works Tour: walk the factory floor" />
+    <meta property="og:url" content="https://workstour.com/" />
+    <meta
+      property="og:title"
+      content="Works Tour — Interactive 3D Industrial Clusters &amp; Library"
+    />
     <meta
       property="og:description"
-      content="Walk through textile and garment factories in your browser. Watch the machines, operate them, and ask the crew. One sample floor on every campus is free."
+      content="Walk through 21 connected textile and garment campuses in your browser. Inspect every machine with Run speed, X-ray and Tear-away sliders, trace process trees and browse the public Library."
     />
-    <meta
-      property="og:image"
-      content="https://app.workstour.com/link-image.png"
-    />
+    <meta property="og:image" content="https://workstour.com/link-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Works Tour: walk the factory floor. A jacquard loom in the park."
+      content="Works Tour: walk interactive 3D industrial factory floors in your browser."
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Works Tour — Interactive 3D Industrial Clusters &amp; Library"
+    />
+    <meta
+      name="twitter:description"
+      content="Interactive 3D factory floors, X-ray and tear-away machine inspection, process trees and public wiki-style engineering Library."
+    />
+    <meta name="twitter:image" content="https://workstour.com/link-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Works Tour interactive 3D factory floor viewer"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://workstour.com/#organization",
+            "name": "Works Tour",
+            "url": "https://workstour.com/",
+            "logo": "https://workstour.com/link-image.png",
+            "description": "Interactive 3D industrial cluster, digital twin floor and public engineering Library platform."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://workstour.com/#website",
+            "url": "https://workstour.com/",
+            "name": "Works Tour",
+            "publisher": { "@id": "https://workstour.com/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://workstour.com/library?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://workstour.com/#app",
+            "name": "Works Tour",
+            "url": "https://workstour.com/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web browser",
+            "browserRequirements": "Requires WebGL-capable browser",
+            "description": "Walk 21 connected textile and garment campuses in 3D with X-ray, tear-away, speed sliders, process trees and collaborative wiki discussions.",
+            "featureList": [
+              "Interactive 3D industrial campuses and floors",
+              "Run speed, X-ray and Tear-away slider controls",
+              "Schematic 3D views for every registry item",
+              "Hierarchical process trees linking upstream and downstream flows",
+              "Public wiki-style Library with threaded discussions"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "BDT",
+              "description": "Free grounds, roads, atlas, public Library and sample floors. Optional monthly floor and campus passes available."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What do I need?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A current web browser on a computer or a phone. There is nothing to install. A computer with a graphics card gives the sharpest picture; the park fits its picture to what your device can do."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it a real factory?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Works Tour is a simulated park based on documented factories. Unmeasured sizes and quantities are design values."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I look around before I buy?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The grounds, the roads, the atlas and a sample floor are free. Any other floor's door stays shut until that floor is on your pass."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I move around?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Click or tap the ground to walk there, and a door, sign or control to use it. Drag to look. On a keyboard, the arrow keys or W A S D walk and R switches running on and off."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <main id="desk">
@@ -729,57 +852,84 @@
               >
             </div>
           </div>
-          <form class="contact-form" id="website-feedback-form" novalidate>
-            <div class="contact-row">
-              <label>
-                Name
-                <input
-                  name="name"
-                  type="text"
-                  maxlength="80"
-                  placeholder="Your name"
-                />
-              </label>
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  maxlength="160"
-                  placeholder="you@company.com"
-                />
-              </label>
+          <form
+            class="contact-form wt-fb-form"
+            id="website-feedback-form"
+            novalidate
+          >
+            <div class="wt-fb-id-row">
+              <input
+                name="name"
+                type="text"
+                maxlength="80"
+                autocomplete="name"
+                aria-label="Your name"
+                placeholder="Your name *"
+              />
+              <input
+                name="email"
+                type="email"
+                maxlength="160"
+                autocomplete="email"
+                aria-label="Your email (private)"
+                placeholder="Your email * (private)"
+              />
             </div>
-            <label>
-              Category
-              <select name="category">
-                <option value="general">General feedback</option>
-                <option value="bug">Bug / defect report</option>
-                <option value="accuracy">Factory accuracy note</option>
-                <option value="feature">Feature suggestion</option>
-                <option value="sales">New cluster / enterprise inquiry</option>
-              </select>
-            </label>
-            <label>
-              Message
-              <textarea
-                name="message"
-                maxlength="3000"
-                required
-                placeholder="Tell us what you saw, need or want built…"
-              ></textarea>
-            </label>
-            <div class="contact-attach">
-              <label class="contact-file-btn">
+            <select name="category" aria-label="Category">
+              <option value="general">General feedback</option>
+              <option value="bug">Bug / defect report</option>
+              <option value="accuracy">Factory accuracy note</option>
+              <option value="feature">Feature suggestion</option>
+              <option value="sales">New cluster / enterprise inquiry</option>
+            </select>
+            <div class="wt-fb-compose">
+              <label
+                class="wt-fb-icon wt-fb-clip"
+                title="Attach screenshot or photo (max 1.5 MB)"
+                aria-label="Attach image"
+              >
                 <input
                   type="file"
+                  class="wt-fb-sr"
                   id="contact-image-input"
                   accept="image/png,image/jpeg,image/webp,image/gif"
                 />
-                Attach screenshot / photo (max 1.5 MB)
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </label>
-              <button type="submit" class="cta" id="contact-submit">
-                Send message
+              <textarea
+                name="message"
+                rows="1"
+                maxlength="3000"
+                required
+                aria-label="Message"
+                placeholder="Write a message…"
+              ></textarea>
+              <button
+                type="submit"
+                class="wt-fb-icon wt-fb-send"
+                id="contact-submit"
+                title="Send message"
+                aria-label="Send message"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </button>
             </div>
             <div

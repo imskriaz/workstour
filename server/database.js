@@ -27,7 +27,8 @@ const types = {
 // The address with its password hidden, for messages.
 export function addressOf(url) {
   const at = new URL(url);
-  return `${at.hostname}:${at.port || 5432}${at.pathname}`;
+  const port = at.port || (at.protocol.startsWith("redis") ? 6379 : 5432);
+  return `${at.hostname}:${port}${at.pathname}`;
 }
 
 export async function openDatabase(url, { log = () => {} } = {}) {

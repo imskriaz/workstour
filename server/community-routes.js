@@ -8,6 +8,7 @@ import { buildLibraryCache } from "./library-cache.js";
 import { mountLibraryRoutes } from "./library-routes.js";
 import { mountAdminCommunityRoutes } from "./admin-community-routes.js";
 import { mountSupportChatRoute } from "./support-chat.js";
+import { mountSeoRoutes } from "./seo-routes.js";
 
 const MAX_DATA_URL_LEN = 2_200_000;
 const ALLOWED_IMAGE_RE =
@@ -32,6 +33,7 @@ const PLATFORM_DEFAULTS = Object.freeze({
   supportHours: "Sat–Thu · 09:00–18:00 BST",
   feedbackEnabled: true,
   libraryEnabled: true,
+  public3dEnabled: true,
   brand: "Works Tour",
   tagline:
     "Interactive 3D industrial clusters, digital twin floors and live library.",
@@ -47,6 +49,7 @@ const SETTING_KEYS = {
   supportHours: "UI_SUPPORT_HOURS",
   feedbackEnabled: "UI_FEEDBACK_ENABLED",
   libraryEnabled: "UI_LIBRARY_ENABLED",
+  public3dEnabled: "UI_PUBLIC_3D_ENABLED",
   brand: "UI_SITE_BRAND",
   tagline: "UI_TAGLINE",
   aiEndpoint: "PARK_AI_BASE_URL",
@@ -99,6 +102,10 @@ export function createPlatformSettings(keptSettings, features = {}) {
     libraryEnabled:
       features.library !== false &&
       readBool("libraryEnabled", PLATFORM_DEFAULTS.libraryEnabled),
+    public3dEnabled: readBool(
+      "public3dEnabled",
+      PLATFORM_DEFAULTS.public3dEnabled,
+    ),
     brand: readStr("brand", PLATFORM_DEFAULTS.brand, 48),
     tagline: readStr("tagline", PLATFORM_DEFAULTS.tagline, 200),
     aiEndpoint: readStr("aiEndpoint", PLATFORM_DEFAULTS.aiEndpoint, 300),
@@ -120,7 +127,12 @@ export function createPlatformSettings(keptSettings, features = {}) {
       const s = (k, max, fn = (v) => v) =>
         typeof patch[k] === "string" &&
         put.push({ name: SETTING_KEYS[k], value: fn(patch[k]).slice(0, max) });
-      ["supportEnabled", "feedbackEnabled", "libraryEnabled"].forEach(b);
+      [
+        "supportEnabled",
+        "feedbackEnabled",
+        "libraryEnabled",
+        "public3dEnabled",
+      ].forEach(b);
       s("whatsappNumber", 15, cleanWhatsapp);
       s("whatsappMessage", 240, (v) => v.trim());
       s("supportLabel", 40, (v) => v.trim() || PLATFORM_DEFAULTS.supportLabel);
@@ -171,6 +183,7 @@ export function communityRoutes(
       username: session?.username ?? null,
       grants: session?.grants ?? [],
       freeFloors: freeFloorsOf(settings.access()),
+      public3dEnabled: Boolean(platform.get().public3dEnabled),
     },
   }));
 
@@ -248,10 +261,12 @@ export function communityRoutes(
     getLibrary,
     wiki,
     settings,
+    platform,
     admin,
     cleanText,
     cleanUpload,
   });
+  mountSeoRoutes(router, { getLibrary });
   mountSupportChatRoute(router, { platform, checkRate, cleanText });
   mountAdminCommunityRoutes(router, {
     platform,

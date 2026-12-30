@@ -11,8 +11,14 @@ import { inspectMachine } from "./object-inspection.js";
 import { Batch, disposeGroup, solid } from "./render-kit.js";
 import { makeBody } from "./people.js";
 import { cardFor } from "../core/identity.js";
+import { buildRegistrySpecimen } from "./registry-specimen.js";
+import { createGenericInspector } from "./generic-inspector.js";
 
 function draw(root, model, frames, people, disposePeople) {
+  if (model.specimen) {
+    buildRegistrySpecimen(root, model.specimen, people, disposePeople);
+    return null;
+  }
   if (model.pieces) {
     const finish = model.pieces.some((p) => p.form === "chair") && postFinish();
     for (const piece of model.pieces) {
@@ -74,7 +80,6 @@ function draw(root, model, frames, people, disposePeople) {
       frames,
     );
     if (inspection) {
-      // Start assembled with the park's moving parts already in place.
       inspection.adjust("xray", 0);
       return inspection;
     }
@@ -88,7 +93,15 @@ export function showModel(canvas, model) {
   const scene = new T.Scene(),
     root = new T.Group();
   scene.add(root);
-  let step, inspection, orbit, renderer, resize, frame, last;
+  let stepFn = null,
+    inspection = null,
+    generic = null,
+    orbit = null,
+    renderer = null,
+    resize = null,
+    frame = 0,
+    last = 0,
+    autoOrbit = false;
   const people = [],
     disposePeople = [];
   function dispose() {
@@ -96,6 +109,7 @@ export function showModel(canvas, model) {
     resize?.disconnect();
     orbit?.dispose();
     inspection?.release();
+    generic?.release();
     for (const disposePerson of disposePeople) disposePerson();
     disposeGroup(scene);
     renderer?.dispose();
@@ -106,9 +120,9 @@ export function showModel(canvas, model) {
       root,
       model,
       (tick) => {
-        step = tick;
+        stepFn = tick;
         return () => {
-          step = null;
+          stepFn = null;
         };
       },
       people,
@@ -124,6 +138,7 @@ export function showModel(canvas, model) {
     const radius = Math.max(
       bounds.getBoundingSphere(new T.Sphere()).radius,
       modelRadius,
+      0.4,
     );
     if (!Number.isFinite(radius) || radius <= 0)
       throw Error("No model geometry");
@@ -131,9 +146,9 @@ export function showModel(canvas, model) {
     root.traverse((mesh) => {
       if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
     });
-    scene.background = new T.Color(0xd6e1e4);
-    scene.add(new T.HemisphereLight(0xf4faff, 0xc3c5c9, 1.85));
-    const sun = new T.DirectionalLight(0xfff4db, 2.25);
+    scene.background = new T.Color(0xdce6e9);
+    scene.add(new T.HemisphereLight(0xf6fbff, 0x9aaab0, 1.85));
+    const sun = new T.DirectionalLight(0xfff4de, 2.2);
     sun.position.set(3, 5, 3).multiplyScalar(radius);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -150,15 +165,24 @@ export function showModel(canvas, model) {
     sun.shadow.normalBias = radius * 0.002;
     sun.addEventListener("removed", () => sun.shadow.dispose());
     scene.add(sun);
+
+    const floorY = -bounds.getSize(new T.Vector3()).y / 2 - radius * 0.003;
     const ground = new T.Mesh(
       new T.PlaneGeometry(radius * 40, radius * 40),
-      new T.ShadowMaterial({ opacity: 0.21 }),
+      new T.ShadowMaterial({ opacity: 0.2 }),
     );
     ground.userData.owned = true;
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -bounds.getSize(new T.Vector3()).y / 2 - radius * 0.002;
+    ground.position.y = floorY;
     ground.receiveShadow = true;
     scene.add(ground);
+
+    const grid = new T.GridHelper(radius * 7, 14, 0x73929b, 0xb8c8cd);
+    grid.position.y = floorY + 0.001;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.42;
+    scene.add(grid);
+
     const camera = new T.PerspectiveCamera(34, 1, radius / 100, radius * 80);
     renderer = new T.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -168,16 +192,10 @@ export function showModel(canvas, model) {
     orbit.minDistance = radius * 0.4;
     orbit.maxDistance = radius * 16;
     orbit.enablePan = false;
-    const direction = new T.Vector3(0.58, 0.38, 1);
-    const personHeight =
-      model.pieces?.reduce(
-        (height, piece) =>
-          piece.form === "person"
-            ? Math.max(height, piece.size?.[1] ?? 0)
-            : height,
-        0,
-      ) ?? 0;
-    if (personHeight) orbit.target.set(0, personHeight / 2, 0);
+    orbit.autoRotate = false;
+    orbit.autoRotateSpeed = 1.6;
+    const direction = new T.Vector3(0.62, 0.36, 1);
+    if (people.length) direction.set(0.28, 0.16, 1);
     if (model.pieces?.some((p) => p.form === "desk"))
       direction.set(1, 0.6, -0.7);
     if (inspection && model.item.along !== "x")
@@ -206,14 +224,14 @@ export function showModel(canvas, model) {
       const half = Math.atan(
         Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect),
       );
-      distance = (radius * 1.09) / Math.sin(half);
+      distance = (radius * (people.length ? 1.32 : 1.18)) / Math.sin(half);
       if (book) {
-        const [w, h, d] = book.size;
+        const [bw, bh, bd] = book.size;
         const vertical = Math.tan((camera.fov * Math.PI) / 360);
         distance =
-          (Math.max((w + d * 0.08) / camera.aspect, d + h * 0.3) * 0.55) /
+          (Math.max((bw + bd * 0.08) / camera.aspect, bd + bh * 0.3) * 0.55) /
             vertical +
-          h;
+          bh;
       }
       reset();
     }
@@ -221,13 +239,22 @@ export function showModel(canvas, model) {
     resize.observe(canvas);
     fit();
     orbit.addEventListener("change", render);
+
+    if (!inspection) generic = createGenericInspector(root, radius, render);
+    const activeInspector = inspection ?? generic;
+
     let previous;
     function animate(now) {
-      if (step) step(Math.min((now - last) / 1000, 0.1));
+      const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
-      const state = inspection?.state();
+      if (stepFn) stepFn(dt);
+      const genericMoved = generic?.step(dt) ?? false;
+      if (autoOrbit) orbit.update();
+      const state = activeInspector?.state();
       if (
         people.length ||
+        genericMoved ||
+        autoOrbit ||
         !previous ||
         state?.turn !== previous.turn ||
         state?.apart !== previous.apart ||
@@ -237,17 +264,22 @@ export function showModel(canvas, model) {
       previous = state;
       frame = requestAnimationFrame(animate);
     }
-    if (step || people.length) {
-      last = performance.now();
-      frame = requestAnimationFrame(animate);
-    }
+    last = performance.now();
+    frame = requestAnimationFrame(animate);
+
     return {
       dispose,
-      inspection,
+      inspection: activeInspector,
+      isSchematic: Boolean(model.specimen),
       reset,
       zoom(factor) {
         camera.position.multiplyScalar(factor);
         orbit.update();
+      },
+      setAutoOrbit(on) {
+        autoOrbit = Boolean(on);
+        orbit.autoRotate = autoOrbit;
+        render();
       },
     };
   } catch (error) {

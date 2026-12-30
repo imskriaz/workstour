@@ -1,6 +1,9 @@
-// In-app right-middle compact feedback icon + flyout with auto screenshot.
-// Admin can toggle ON/OFF live via platform.feedbackEnabled (/api/config).
+// Shared right-middle compact feedback icon + slide-out flyout matching the
+// Library Discussion composer layout (half-and-half Name/Email remembered in
+// localStorage + inline pill bar with paperclip inside left and send inside
+// right). Admin can toggle ON/OFF live via platform.feedbackEnabled.
 import "./feedback-flyout.css";
+import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -9,16 +12,38 @@ function el(tag, className, text) {
   return n;
 }
 
+function svg(markup) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = markup;
+  return s;
+}
+
+const CLIP_SVG =
+  '<path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+const SEND_SVG =
+  '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+const TAB_SVG =
+  '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+
 export function createFeedbackFlyout({
+  source = "app",
+  className = "",
   getContext = () => ({}),
   captureScreenshot = () => null,
+  onTrigger,
 } = {}) {
-  const dock = el("aside", "wt-fb-dock");
-  dock.setAttribute("aria-label", "In-app feedback");
+  const isPublic = source !== "app";
+  const dock = el(
+    "aside",
+    className ? `wt-fb-dock ${className}` : "wt-fb-dock",
+  );
+  dock.setAttribute("aria-label", "Feedback");
   dock.hidden = true;
 
   const flyout = el("div", "wt-fb-flyout");
-  flyout.id = "wt-fb-flyout";
+  flyout.id = `wt-fb-flyout-${source}`;
   flyout.hidden = true;
 
   const head = el("div", "wt-fb-head");
@@ -28,10 +53,10 @@ export function createFeedbackFlyout({
   close.setAttribute("aria-label", "Close feedback");
   head.append(close);
 
-  const form = el("form");
-  form.style.cssText = "display:grid;gap:7px;";
+  const form = el("form", "wt-fb-form");
   const cat = el("select");
   cat.name = "category";
+  cat.setAttribute("aria-label", "Category");
   for (const [val, text] of [
     ["bug", "Bug / defect"],
     ["ui", "Layout / UI issue"],
@@ -40,16 +65,31 @@ export function createFeedbackFlyout({
     ["general", "General"],
   ])
     cat.add(new Option(text, val));
-  const catL = el("label", "", "Category");
-  catL.append(cat);
 
-  const msgBox = el("textarea");
-  msgBox.name = "message";
-  msgBox.required = true;
-  msgBox.maxLength = 3000;
-  msgBox.placeholder = "Describe what happened or could be better…";
-  const msgL = el("label", "", "Message");
-  msgL.append(msgBox);
+  const saved = isPublic ? readSavedCommenter() : { name: "", email: "" };
+  const idRow = el("div", "wt-fb-id-row");
+  const nameIn = el("input");
+  Object.assign(nameIn, {
+    name: "name",
+    maxLength: 60,
+    required: isPublic,
+    autocomplete: "name",
+    placeholder: "Your name *",
+    value: saved.name,
+  });
+  nameIn.setAttribute("aria-label", "Your name (required)");
+  const emailIn = el("input");
+  Object.assign(emailIn, {
+    name: "email",
+    type: "email",
+    maxLength: 160,
+    required: isPublic,
+    autocomplete: "email",
+    placeholder: "Your email * (private)",
+    value: saved.email,
+  });
+  emailIn.setAttribute("aria-label", "Your email (required, kept private)");
+  idRow.append(nameIn, emailIn);
 
   const shotWrap = el("div", "wt-fb-shot");
   shotWrap.hidden = true;
@@ -62,24 +102,61 @@ export function createFeedbackFlyout({
   shotImg.alt = "Auto-captured park view";
   shotWrap.append(shotBar, shotImg);
 
-  const fileNote = el("span", "", "");
-  fileNote.style.cssText =
-    "font-size:0.7rem;color:#48b8d0;font-family:ui-monospace,monospace;";
-  const fileIn = el("input");
+  const fileIn = el("input", "wt-fb-sr");
   fileIn.type = "file";
   fileIn.accept = "image/png,image/jpeg,image/webp,image/gif";
-  const fileLbl = el("label", "wt-fb-file", "+ Attach image");
-  fileLbl.append(fileIn);
+  const attachBtn = el("button", "wt-fb-icon wt-fb-clip");
+  attachBtn.type = "button";
+  attachBtn.title = "Attach image";
+  attachBtn.setAttribute("aria-label", "Attach image");
+  attachBtn.append(svg(CLIP_SVG));
+  attachBtn.onclick = () => fileIn.click();
 
-  const send = el("button", "wt-fb-send", "Send");
+  const msgBox = el("textarea");
+  Object.assign(msgBox, {
+    name: "message",
+    rows: 1,
+    required: true,
+    maxLength: 3000,
+    placeholder: "Write a message…",
+  });
+  msgBox.setAttribute("aria-label", "Message");
+  msgBox.addEventListener("input", () => {
+    msgBox.style.height = "auto";
+    msgBox.style.height = Math.min(msgBox.scrollHeight, 120) + "px";
+  });
+  msgBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit?.();
+    }
+  });
+
+  const send = el("button", "wt-fb-icon wt-fb-send");
   send.type = "submit";
-  const actions = el("div", "wt-fb-actions");
-  actions.append(fileLbl, send);
+  send.title = "Send feedback";
+  send.setAttribute("aria-label", "Send");
+  send.append(svg(SEND_SVG));
+
+  const composeRow = el("div", "wt-fb-compose");
+  composeRow.append(attachBtn, fileIn, msgBox, send);
+
+  const fileChip = el("button", "wt-fb-chip");
+  fileChip.type = "button";
+  fileChip.hidden = true;
+  fileChip.onclick = () => {
+    fileIn.value = "";
+    attachedImage = null;
+    fileChip.hidden = true;
+    attachBtn.classList.remove("has-file");
+  };
 
   const status = el("p", "wt-fb-status");
   status.setAttribute("role", "status");
 
-  form.append(catL, msgL, shotWrap, fileNote, actions, status);
+  form.append(cat, shotWrap);
+  if (isPublic) form.append(idRow);
+  form.append(composeRow, fileChip, status);
   flyout.append(head, form);
 
   const tab = el("button", "wt-fb-tab");
@@ -88,8 +165,7 @@ export function createFeedbackFlyout({
   tab.setAttribute("aria-label", "Send feedback");
   tab.setAttribute("aria-expanded", "false");
   tab.setAttribute("aria-controls", flyout.id);
-  tab.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  tab.append(svg(TAB_SVG));
 
   dock.append(flyout, tab);
   document.body.append(dock);
@@ -103,19 +179,16 @@ export function createFeedbackFlyout({
     dock.hidden = !(enabled && inWorld);
     if (dock.hidden) setOpen(false);
   };
-
   function capture() {
     autoShot = captureScreenshot();
     if (autoShot) {
       shotImg.src = autoShot;
       shotWrap.hidden = false;
+      shotImg.hidden = false;
       shotInfo.textContent = "Auto screenshot attached";
       shotToggle.textContent = "Remove";
-    } else {
-      shotWrap.hidden = true;
-    }
+    } else shotWrap.hidden = true;
   }
-
   function setOpen(open) {
     flyout.hidden = !open;
     tab.setAttribute("aria-expanded", String(open));
@@ -123,11 +196,22 @@ export function createFeedbackFlyout({
     status.classList.remove("err");
     if (open) {
       capture();
-      msgBox.focus();
+      if (isPublic && (!nameIn.value.trim() || !emailIn.value.trim())) {
+        const s = readSavedCommenter();
+        if (!nameIn.value.trim()) nameIn.value = s.name;
+        if (!emailIn.value.trim()) emailIn.value = s.email;
+      }
+      (isPublic && !nameIn.value.trim() ? nameIn : msgBox).focus();
     }
   }
 
-  tab.onclick = () => setOpen(flyout.hidden);
+  tab.onclick = () => {
+    if (onTrigger?.()) return setOpen(false);
+    setOpen(flyout.hidden);
+  };
+  document.addEventListener("click", (e) => {
+    if (!flyout.hidden && !dock.contains(e.target)) setOpen(false);
+  });
   close.onclick = () => {
     setOpen(false);
     tab.focus();
@@ -138,16 +222,14 @@ export function createFeedbackFlyout({
       shotImg.hidden = true;
       shotInfo.textContent = "Screenshot removed";
       shotToggle.textContent = "Retake";
-    } else {
-      shotImg.hidden = false;
-      capture();
-    }
+    } else capture();
   };
   fileIn.onchange = () => {
     const f = fileIn.files?.[0];
     if (!f) {
       attachedImage = null;
-      fileNote.textContent = "";
+      fileChip.hidden = true;
+      attachBtn.classList.remove("has-file");
       return;
     }
     if (f.size > 1_500_000) {
@@ -159,7 +241,9 @@ export function createFeedbackFlyout({
     const r = new FileReader();
     r.onload = () => {
       attachedImage = typeof r.result === "string" ? r.result : null;
-      fileNote.textContent = `Attached: ${f.name}`;
+      fileChip.textContent = `${f.name.slice(0, 26)} ×`;
+      fileChip.hidden = false;
+      attachBtn.classList.add("has-file");
     };
     r.readAsDataURL(f);
   };
@@ -177,6 +261,20 @@ export function createFeedbackFlyout({
       status.textContent = "Write at least 3 characters.";
       return;
     }
+    const postedName = nameIn.value.trim();
+    const postedEmail = emailIn.value.trim();
+    if (isPublic) {
+      if (postedName.length < 2) {
+        status.classList.add("err");
+        status.textContent = "Please enter your name.";
+        return nameIn.focus();
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(postedEmail)) {
+        status.classList.add("err");
+        status.textContent = "Please enter a valid email.";
+        return emailIn.focus();
+      }
+    }
     send.disabled = true;
     status.classList.remove("err");
     status.textContent = "Sending…";
@@ -185,8 +283,10 @@ export function createFeedbackFlyout({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          source: "app",
+          source,
           category: cat.value,
+          name: isPublic ? postedName : undefined,
+          email: isPublic ? postedEmail : undefined,
           message,
           context: {
             url: location.pathname,
@@ -199,10 +299,14 @@ export function createFeedbackFlyout({
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not send feedback.");
-      status.textContent = `Sent (${json.id}). Thank you!`;
-      form.reset();
+      if (isPublic) saveCommenter(postedName, postedEmail);
+      msgBox.value = "";
+      msgBox.style.height = "";
+      fileIn.value = "";
       attachedImage = null;
-      fileNote.textContent = "";
+      fileChip.hidden = true;
+      attachBtn.classList.remove("has-file");
+      status.textContent = `Sent (${json.id}). Thank you!`;
     } catch (err) {
       status.classList.add("err");
       status.textContent = err.message;
@@ -212,6 +316,10 @@ export function createFeedbackFlyout({
   };
 
   return {
+    open() {
+      if (onTrigger?.()) return;
+      if (!dock.hidden) setOpen(true);
+    },
     setEnabled(flag) {
       enabled = Boolean(flag);
       syncVisible();

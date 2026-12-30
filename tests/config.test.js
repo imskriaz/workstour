@@ -123,6 +123,16 @@ test("the environment overrides a setting, and a bad value stops start-up by nam
     "an empty variable means the default",
   );
   assert.equal(c.render.shadowMapSize, 0);
+  assert.equal(
+    loadConfig({ PARK_DATABASE_URL: "redis://user:pass@localhost:6379/park" })
+      .server.database,
+    "redis://user:pass@localhost:6379/park",
+  );
+  assert.equal(
+    loadConfig({ PARK_DATABASE_URL: "rediss://localhost/park" }).server
+      .database,
+    "rediss://localhost/park",
+  );
   assert.throws(
     () => loadConfig({ PORT: "70000" }),
     /PORT must be a whole number from 1 to 65535/,

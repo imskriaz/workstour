@@ -59,13 +59,14 @@ export const SETTINGS = Object.freeze({
     presenceRadius: number("PARK_PRESENCE_RADIUS", 60, 10, 500),
     presenceMax: number("PARK_PRESENCE_MAX", 200, 2, 100000),
     // The PostgreSQL database everything the park keeps is in:
-    // postgres://user:password@host:5432/name. "memory" keeps nothing after
+    // postgres://user:password@host:5432/name or redis://host:6379/name.
+    // "memory" keeps nothing after
     // a restart, for trials and audits. It is never sent to a browser or
     // written to a log; keep it in .env.local.
     database: text(
       "PARK_DATABASE_URL",
       "",
-      /^(memory|postgres(ql)?:\/\/\S+)?$/,
+      /^(memory|postgres(ql)?:\/\/\S+|rediss?:\/\/\S+)?$/,
     ),
     // How many days the visitors' log is kept.
     activityDays: number("PARK_ACTIVITY_DAYS", 365, 1, 3650),

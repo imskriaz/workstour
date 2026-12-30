@@ -639,7 +639,8 @@ textarea {
   border-radius: var(--radius);
   display: flex;
   flex-direction: column;
-  min-height: 440px;
+  height: clamp(360px, 54dvh, 480px);
+  min-height: 360px;
   overflow: hidden;
 }
 .lib-gate-card {
@@ -1805,5 +1806,133 @@ a.lib-rel-tag:hover {
   }
   .lib-proc-arrow {
     max-width: none;
+  }
+}
+
+/* ---- Entity Schematic Stage & Interactive Process Trees ---- */
+.lib-viewer-box.is-entity-stage {
+  height: clamp(300px, 44dvh, 380px);
+  margin-bottom: 12px;
+  min-height: 290px;
+}
+.lib-ptree-section {
+  margin-top: 20px;
+}
+.lib-ptree-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.lib-ptree-head .lib-section-title {
+  margin: 0;
+}
+.lib-ptree-filter {
+  background: #08151b;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  height: 36px;
+  max-width: 260px;
+  padding: 0 10px;
+  width: 100%;
+}
+.lib-ptree {
+  display: grid;
+  gap: 6px;
+}
+.lib-ptree-branch,
+.lib-ptree-sub {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.lib-ptree-branch.is-active {
+  border-color: rgba(242, 178, 74, 0.55);
+}
+.lib-ptree-branch > summary,
+.lib-ptree-sub > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  gap: 8px;
+  list-style: none;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+.lib-ptree-branch > summary::-webkit-details-marker,
+.lib-ptree-sub > summary::-webkit-details-marker {
+  display: none;
+}
+.lib-ptree-branch > summary::before,
+.lib-ptree-sub > summary::before {
+  color: var(--amber);
+  content: "▸";
+  font-size: 0.8rem;
+  transition: transform 0.14s ease;
+}
+.lib-ptree-branch[open] > summary::before,
+.lib-ptree-sub[open] > summary::before {
+  transform: rotate(90deg);
+}
+.lib-ptree-branch > summary small,
+.lib-ptree-sub > summary small {
+  margin-inline-start: auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+.lib-ptree-kids {
+  border-inline-start: 1px solid var(--line-strong);
+  display: grid;
+  gap: 5px;
+  margin: 0 8px 8px 16px;
+  padding-inline-start: 10px;
+}
+.lib-ptree-leaves {
+  border-inline-start: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  margin: 0 8px 8px 16px;
+  padding-inline-start: 10px;
+}
+.lib-ptree-leaf {
+  align-items: center;
+  background: rgba(8, 21, 27, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  display: flex;
+  font-size: 0.84rem;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 8px;
+  text-decoration: none;
+}
+.lib-ptree-leaf:hover {
+  background: var(--panel-hi);
+  border-color: var(--cyan);
+}
+.lib-ptree-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-ptree-leaf small {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+@media (pointer: coarse) {
+  .lib-ptree-filter,
+  .lib-ptree-branch > summary,
+  .lib-ptree-sub > summary,
+  .lib-ptree-leaf {
+    min-height: 44px;
   }
 }

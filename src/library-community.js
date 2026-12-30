@@ -6,31 +6,7 @@ import {
   renderHistoryTab,
   visibleDiffEntries,
 } from "./library-history.js";
-
-const COMMENTER_KEY = "wt_lib_commenter";
-function readSavedCommenter() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(COMMENTER_KEY) || "null");
-    return raw && typeof raw === "object"
-      ? {
-          name: typeof raw.name === "string" ? raw.name.slice(0, 60) : "",
-          email: typeof raw.email === "string" ? raw.email.slice(0, 160) : "",
-        }
-      : { name: "", email: "" };
-  } catch {
-    return { name: "", email: "" };
-  }
-}
-function saveCommenter(name, email) {
-  try {
-    localStorage.setItem(
-      COMMENTER_KEY,
-      JSON.stringify({ name: name.slice(0, 60), email: email.slice(0, 160) }),
-    );
-  } catch {
-    // ignore private-mode storage errors
-  }
-}
+import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);

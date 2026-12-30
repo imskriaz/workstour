@@ -55,6 +55,9 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       supportForm.supportEnabled.checked = Boolean(settings.supportEnabled);
       supportForm.feedbackEnabled.checked = Boolean(settings.feedbackEnabled);
       supportForm.libraryEnabled.checked = Boolean(settings.libraryEnabled);
+      if (supportForm.public3dEnabled)
+        supportForm.public3dEnabled.checked =
+          settings.public3dEnabled !== false;
       supportForm.whatsappNumber.value = settings.whatsappNumber || "";
       supportForm.supportLabel.value = settings.supportLabel || "";
       supportForm.supportHours.value = settings.supportHours || "";
@@ -84,6 +87,9 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
           supportEnabled: supportForm.supportEnabled.checked,
           feedbackEnabled: supportForm.feedbackEnabled.checked,
           libraryEnabled: supportForm.libraryEnabled.checked,
+          public3dEnabled: supportForm.public3dEnabled
+            ? supportForm.public3dEnabled.checked
+            : true,
           whatsappNumber: supportForm.whatsappNumber.value,
           supportLabel: supportForm.supportLabel.value,
           supportHours: supportForm.supportHours.value,

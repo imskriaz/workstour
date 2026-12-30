@@ -13,6 +13,7 @@ import { createCoupons, createParkSettings } from "./park.js";
 import { createPayments } from "./payments.js";
 import { createPresence } from "./presence.js";
 import { memoryRecords, openRecords } from "./records.js";
+import { openRedisRecords } from "./redis-store.js";
 import { communicationOptions } from "./conversation.js";
 import { addonsFor } from "../shared/addons.js";
 import { freeHours } from "../shared/free-time.js";
@@ -36,10 +37,14 @@ export function createServer({
     const url = config.server.database;
     if (!url)
       throw Error(
-        "PARK_DATABASE_URL is not set. Give the PostgreSQL database the park keeps its records in, or memory to keep nothing after a restart.",
+        "PARK_DATABASE_URL is not set. Give the park a PostgreSQL or Redis database, or use memory to keep nothing after a restart.",
       );
     const records =
-      url === "memory" ? memoryRecords() : await openRecords({ url, log });
+      url === "memory"
+        ? memoryRecords()
+        : url.startsWith("redis://") || url.startsWith("rediss://")
+          ? await openRedisRecords({ url, log })
+          : await openRecords({ url, log });
     log(
       url === "memory"
         ? "Records are in memory and are lost when the park stops."

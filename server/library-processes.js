@@ -43,6 +43,9 @@ export const processSummary = (p) => ({
   toCode: p.toFloor?.code ?? String(p.to),
   fromTitle: p.fromFloor?.title ?? "",
   toTitle: p.toFloor?.title ?? "",
+  campusCode: p.fromFloor?.clusterCode ?? "GLOBAL",
+  campusSlug: p.fromFloor?.clusterSlug ?? "commons",
+  campusTitle: p.fromFloor?.clusterTitle ?? "Global Commons",
 });
 
 export function buildProcessIndex(floorById) {
@@ -97,10 +100,19 @@ export function buildProcessIndex(floorById) {
     const list = processesByCampusSlug.get(slug);
     if (!list.some((x) => x.id === p.id)) list.push(processSummary(p));
   };
+  const incomingByFloorId = new Map();
+  const outgoingByFloorId = new Map();
+  const addDir = (map, fid, sum) => {
+    const k = Number(fid);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(sum);
+  };
   for (const p of processes) {
     const sum = processSummary(p);
     addFloorProc(p.fromFloor?.id ?? p.from, { ...sum, direction: "out" });
     addFloorProc(p.toFloor?.id ?? p.to, { ...sum, direction: "in" });
+    addDir(outgoingByFloorId, p.fromFloor?.id ?? p.from, sum);
+    addDir(incomingByFloorId, p.toFloor?.id ?? p.to, sum);
     for (const c of p.campuses) addCampusProc(c.slug, p);
   }
   return {
@@ -108,6 +120,8 @@ export function buildProcessIndex(floorById) {
     processSummaries: processes.map(processSummary),
     processById: new Map(processes.map((p) => [p.id, p])),
     processesByFloorId,
+    incomingByFloorId,
+    outgoingByFloorId,
     processesByCampusSlug,
   };
 }

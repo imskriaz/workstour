@@ -6,7 +6,7 @@ import { journal, table } from "./store.js";
 
 const same = (...fields) => Object.fromEntries(fields.map((f) => [f, f]));
 
-const TABLES = {
+export const TABLES = {
   accounts: {
     table: "accounts",
     key: "username",
@@ -97,7 +97,7 @@ const TABLES = {
     order: "at desc, id desc",
   },
 };
-const JOURNALS = {
+export const JOURNALS = {
   messages: {
     table: "visitor_messages",
     columns: {
@@ -129,17 +129,24 @@ const JOURNALS = {
   },
 };
 
-function recordsOver(db) {
+export function recordsOver(
+  db,
+  {
+    tableFactory = table,
+    journalFactory = journal,
+    close = () => db?.close(),
+  } = {},
+) {
   const records = { db, kept: db ? "database" : "this run only" };
   for (const [name, def] of Object.entries(TABLES))
-    records[name] = table(db, def);
+    records[name] = tableFactory(db, def);
   for (const [name, def] of Object.entries(JOURNALS))
-    records[name] = journal(db, def);
+    records[name] = journalFactory(db, def);
   // What was asked for is kept before the connection closes.
   records.close = async () => {
     for (const name of [...Object.keys(TABLES), ...Object.keys(JOURNALS)])
       await records[name].settled();
-    await db?.close();
+    await close();
   };
   return records;
 }
@@ -164,7 +171,11 @@ export async function openRecords({ url, log }) {
 export function recordsFor({ server: { database: url } }) {
   if (!url || url === "memory")
     throw Error(
-      "PARK_DATABASE_URL must give the PostgreSQL database the park keeps its records in.",
+      "PARK_DATABASE_URL must give the PostgreSQL or Redis database the park keeps its records in.",
     );
-  return openRecords({ url, log: console.error });
+  return url.startsWith("redis://") || url.startsWith("rediss://")
+    ? import("./redis-store.js").then(({ openRedisRecords }) =>
+        openRedisRecords({ url, log: console.error }),
+      )
+    : openRecords({ url, log: console.error });
 }

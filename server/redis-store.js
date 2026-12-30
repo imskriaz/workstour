@@ -1,0 +1,175 @@
+import { createClient } from "redis";
+import { JOURNALS, recordsOver, TABLES } from "./records.js";
+import { JOURNAL } from "./store.js";
+
+const encode = JSON.stringify;
+const decode = JSON.parse;
+
+function redisTable(client, def) {
+  const key = `table:${def.table}`;
+  const held = new Map();
+  let turn = Promise.resolve();
+  const next = (work) => {
+    const done = turn.then(work);
+    turn = done.catch(() => {});
+    return done;
+  };
+  const normalize = (entry) =>
+    Object.fromEntries(
+      Object.keys(def.columns)
+        .map((field) => [field, entry[field]])
+        .filter(
+          ([field, value]) =>
+            value !== undefined && (value !== null || def.nulls?.has(field)),
+        ),
+    );
+  const read = async () => {
+    const values = await client.hGetAll(key);
+    held.clear();
+    for (const [id, value] of Object.entries(values)) {
+      const entry = normalize(decode(value));
+      held.set(entry[def.key] ?? id, entry);
+    }
+  };
+  const ready = next(read);
+  const apply = ({ put = [], drop = [] }) =>
+    next(async () => {
+      if (drop.length) await client.hDel(key, drop);
+      for (const entry of put) {
+        const value = normalize({ ...def.defaults, ...entry });
+        await client.hSet(key, value[def.key], encode(value));
+        held.set(value[def.key], value);
+      }
+      for (const id of drop) held.delete(id);
+    });
+  return {
+    ready,
+    all: () => [...held.values()],
+    get: (id) => held.get(id),
+    apply,
+    put: (entry) => apply({ put: [entry] }),
+    drop: (id) => apply({ drop: [id] }),
+    add: (entry) =>
+      next(async () => {
+        const value = normalize({ ...def.defaults, ...entry });
+        const added = await client.hSetNX(key, value[def.key], encode(value));
+        if (!added) {
+          await read();
+          return false;
+        }
+        held.set(value[def.key], value);
+        return true;
+      }),
+    change: (id, turnInto) =>
+      next(async () => {
+        const changed = normalize({
+          ...def.defaults,
+          ...turnInto(held.get(id)),
+        });
+        await client.hSet(key, changed[def.key], encode(changed));
+        held.set(changed[def.key], changed);
+        return changed;
+      }),
+    settled: () => turn,
+  };
+}
+
+function redisJournal(client, def) {
+  const key = `journal:${def.table}`;
+  const kept = [];
+  let n = 0;
+  let turn = Promise.resolve();
+  const next = (work) => {
+    const done = turn.then(work);
+    turn = done.catch(() => {});
+    return done;
+  };
+  const read = async () => {
+    const values = await client.lRange(key, 0, -1);
+    kept.splice(0, kept.length, ...values.map(decode));
+    n = kept.reduce((max, entry) => Math.max(max, entry.n ?? 0), 0);
+  };
+  const ready = next(read);
+  const add = (entry) =>
+    next(async () => {
+      const value = { n: ++n, ...entry };
+      await client.rPush(key, encode(value));
+      kept.push(value);
+      while (kept.length > JOURNAL.memory) {
+        kept.shift();
+        await client.lPop(key);
+      }
+    });
+  return {
+    ready,
+    add,
+    fill: (entries) =>
+      next(async () => {
+        if (kept.length) return 0;
+        const values = entries.map((entry) => ({ n: ++n, ...entry }));
+        if (values.length) await client.rPush(key, values.map(encode));
+        kept.push(...values);
+        return values.length;
+      }),
+    search: async (tests = [], limit = JOURNAL.page) => {
+      await turn;
+      const most = Math.min(
+        JOURNAL.most,
+        Math.max(1, Math.floor(Number(limit)) || JOURNAL.page),
+      );
+      const low = (value) => String(value ?? "").toLowerCase();
+      const passes = (entry, test) =>
+        "is" in test
+          ? test.fields.some((field) => low(entry[field]) === low(test.is))
+          : "has" in test
+            ? test.fields.some((field) =>
+                low(entry[field]).includes(low(test.has)),
+              )
+            : "after" in test
+              ? entry[test.field] >= test.after
+              : entry[test.field] < test.before;
+      const found = kept.filter((entry) =>
+        tests.every((test) => passes(entry, test)),
+      );
+      return { entries: found.slice(-most).reverse(), total: found.length };
+    },
+    forget: (before) =>
+      next(async () => {
+        const fresh = kept.filter((entry) => entry.at >= before);
+        const old = kept.length - fresh.length;
+        if (!old) return 0;
+        await client.del(key);
+        if (fresh.length) await client.rPush(key, fresh.map(encode));
+        kept.splice(0, kept.length, ...fresh);
+        return old;
+      }),
+    settled: () => turn,
+  };
+}
+
+export async function openRedisRecords({ url, log = () => {} }) {
+  const client = createClient({ url });
+  client.on("error", (error) => log(`Redis connection: ${error.message}`));
+  try {
+    await client.connect();
+  } catch (error) {
+    await client.disconnect().catch(() => {});
+    throw Error(
+      `PARK_DATABASE_URL: Redis at ${new URL(url).hostname} cannot be used: ${error.message}`,
+      { cause: error },
+    );
+  }
+  const records = recordsOver(client, {
+    tableFactory: redisTable,
+    journalFactory: redisJournal,
+    close: () => client.quit(),
+  });
+  await Promise.all(
+    [...Object.keys(TABLES), ...Object.keys(JOURNALS)].map(
+      (name) => records[name].ready,
+    ),
+  );
+  records.url = url;
+  records.kept = "Redis";
+  return records;
+}

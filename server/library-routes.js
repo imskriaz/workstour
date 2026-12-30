@@ -57,7 +57,7 @@ function postsFor(wiki, entityType, entityId, session, isAdmin) {
 
 export function mountLibraryRoutes(
   router,
-  { getLibrary, wiki, settings, admin, cleanText, cleanUpload },
+  { getLibrary, wiki, settings, platform, admin, cleanText, cleanUpload },
 ) {
   router.get("/api/library/index", async () => {
     const lib = await getLibrary();
@@ -185,6 +185,7 @@ export function mountLibraryRoutes(
       const lib = await getLibrary();
       const isAdmin = Boolean(admin?.of?.(req));
       const freeFloors = freeFloorsOf(settings.access());
+      const public3d = Boolean(platform?.get?.().public3dEnabled);
       const posts = postsFor(
         wiki,
         type === "campus" ? "cluster" : type,
@@ -201,6 +202,7 @@ export function mountLibraryRoutes(
           session,
           freeFloors,
           isAdmin,
+          public3d,
         }),
       };
     },

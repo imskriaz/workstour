@@ -10,13 +10,18 @@ function button(label, text, run, className = "detail-button") {
   return b;
 }
 
-function adjustments(inspection) {
+function adjustments(inspection, onSyncRun) {
   const strip = node("div", undefined, "viewer-adjustments");
   const slots = inspection.controls().map(({ id, range }) => {
-    const caption = button("", "", () => {
-      inspection.use(id);
-      update();
-    });
+    const caption = button(
+      "",
+      "",
+      () => {
+        inspection.use(id);
+        update();
+      },
+      "viewer-slider-label",
+    );
     caption.dataset.control = id;
     const value = node("strong");
     const input = node("input");
@@ -39,16 +44,26 @@ function adjustments(inspection) {
       .controls()
       .forEach(({ id, title, pressed, range, disabled, tip }, i) => {
         const { caption, value, input } = slots[i];
-        const label = id === "apart" && !pressed ? "Split" : title;
+        const shortLabel =
+          id === "run"
+            ? range.label || "Speed"
+            : id === "xray"
+              ? "X-ray"
+              : id === "apart"
+                ? "Tear"
+                : title;
         caption.title = tip;
-        caption.setAttribute("aria-label", label);
+        caption.setAttribute("aria-label", shortLabel);
         caption.setAttribute("aria-pressed", String(pressed));
         caption.disabled = !!disabled;
-        caption.replaceChildren(node("span", label), value);
-        value.textContent = range.value + (range.unit ?? "%");
+        caption.replaceChildren(node("span", shortLabel), value);
+        value.textContent =
+          (range.step && range.step < 1
+            ? Number(range.value).toFixed(2).replace(/\.00$/, "")
+            : range.value) + (range.unit ?? "%");
         input.setAttribute("aria-valuetext", value.textContent);
         const pct =
-          input.max !== input.min
+          Number(input.max) !== Number(input.min)
             ? ((range.value - Number(input.min)) /
                 (Number(input.max) - Number(input.min))) *
               100
@@ -58,21 +73,51 @@ function adjustments(inspection) {
           `${Math.max(0, Math.min(100, pct))}%`,
         );
         if (input.valueAsNumber !== range.value) input.value = range.value;
+        if (id === "run") onSyncRun?.(pressed, disabled);
       });
   }
-  inspection.onProgress(update);
+  inspection.onProgress?.(update);
   update();
-  return strip;
+  return { strip, update };
+}
+
+function defaultSpecimenFor(object) {
+  return {
+    entityType: "object",
+    category: object?.category || "machine",
+    title: object?.title || "Registry item",
+    section: object?.section || "General",
+    code: object?.objectCode || object?.category?.toUpperCase() || "ITEM",
+    count: object?.count ?? 1,
+  };
 }
 
 export function mountObjectViewer(
   container,
-  { object, status, lane = "unverified", models = [], floorId = null },
+  {
+    object,
+    status = "Unverified",
+    lane = "unverified",
+    models = [],
+    specimen = null,
+    floorId = null,
+  },
   { onExpand, enforceAccess = true } = {},
 ) {
   let disposed = false;
   let current = null;
   let expanded = false;
+  let autoOrbit = false;
+
+  const effectiveModels = models.length
+    ? models
+    : [
+        {
+          code: specimen?.code || object?.objectCode || "SCHEMATIC",
+          specimen: specimen || defaultSpecimenFor(object),
+        },
+      ];
+  const isSchematic = models.length === 0;
 
   const lockCard = (heading, detail, href, actionText) => {
     const wrap = node("div", undefined, "viewer-empty viewer-locked");
@@ -114,28 +159,7 @@ export function mountObjectViewer(
     }
     const badge = node("strong", heading, "viewer-status-pill");
     badge.dataset.lane = lane;
-    if (!showSpinner) {
-      const icon = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "svg",
-      );
-      icon.setAttribute("viewBox", "0 0 24 24");
-      icon.setAttribute("class", "viewer-empty-icon");
-      icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML =
-        '<path d="M12 2.5 20.5 7.2v9.6L12 21.5 3.5 16.8V7.2L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 7.2 12 12l8.5-4.8M12 12v9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" opacity=".55"/>';
-      wrap.append(icon);
-    }
     wrap.append(badge, node("span", detail, "viewer-empty-text"));
-    if (!showSpinner && object.count != null) {
-      wrap.append(
-        node(
-          "span",
-          `${object.category} · ${object.section} · ${object.count}`,
-          "viewer-empty-meta",
-        ),
-      );
-    }
     container.replaceChildren(wrap);
   };
 
@@ -146,25 +170,32 @@ export function mountObjectViewer(
     onExpand?.(false);
   }
 
-  if (!models.length) {
-    container.classList.add("is-viewer-pending");
-    message(
-      status,
-      "3D view pending · this registered subject has no installed model yet",
-    );
-    return { dispose };
-  }
   container.classList.remove("is-viewer-pending");
 
   function startViewer() {
-    message(status, "Loading 3D model…", true);
+    message(status, "Loading 3D view…", true);
     import("./status-model.js")
       .then(({ showModel }) => {
         if (disposed) return;
         const selector = node("select");
         selector.setAttribute("aria-label", "Installation");
-        for (const model of models)
+        for (const model of effectiveModels)
           selector.add(new Option(model.code, model.code));
+
+        const runBtn = button("Play / Pause", "▶", () => {
+          current?.inspection?.use("run");
+          refreshDeck?.();
+        });
+        runBtn.classList.add("viewer-tool-toggle");
+        runBtn.setAttribute("aria-pressed", "false");
+
+        const orbitBtn = button("Auto-orbit camera", "⟳", () => {
+          autoOrbit = !autoOrbit;
+          orbitBtn.setAttribute("aria-pressed", String(autoOrbit));
+          current?.setAutoOrbit?.(autoOrbit);
+        });
+        orbitBtn.classList.add("viewer-tool-toggle");
+        orbitBtn.setAttribute("aria-pressed", "false");
 
         const expandBtn = onExpand
           ? button(
@@ -186,20 +217,33 @@ export function mountObjectViewer(
           : null;
         if (expandBtn) expandBtn.setAttribute("aria-pressed", "false");
 
-        const tools = node(
+        const titleGroup = node("div", undefined, "viewer-title-group");
+        titleGroup.append(
+          effectiveModels.length > 1
+            ? selector
+            : node("span", effectiveModels[0].code, "viewer-code"),
+        );
+        if (isSchematic) {
+          const pill = node("span", "Schematic", "viewer-schematic-badge");
+          pill.title =
+            "Interactive schematic preview (no measured floor model installed yet)";
+          titleGroup.append(pill);
+        }
+
+        const actions = node(
           "div",
           [
-            models.length > 1
-              ? selector
-              : node("span", models[0].code, "viewer-code"),
+            runBtn,
+            orbitBtn,
             button("Zoom out", "−", () => current?.zoom(1.22)),
             button("Zoom in", "+", () => current?.zoom(1 / 1.22)),
             button("Reset view", "↺", () => current?.reset()),
             ...(expandBtn ? [expandBtn] : []),
           ],
-          "viewer-camera",
+          "viewer-actions",
         );
 
+        const tools = node("div", [titleGroup, actions], "viewer-camera");
         const shell = node("div", undefined, "viewer-body");
         const stage = node("div", undefined, "viewer-canvas-wrap");
         const hint = node(
@@ -208,22 +252,38 @@ export function mountObjectViewer(
           "viewer-hint",
         );
         hint.setAttribute("aria-hidden", "true");
+        let refreshDeck = null;
 
         function load() {
           current?.dispose();
           current = null;
-          const model = models[selector.selectedIndex] ?? models[0];
+          const model =
+            effectiveModels[selector.selectedIndex] ?? effectiveModels[0];
           const canvas = node("canvas");
-          canvas.setAttribute("aria-label", object.title + " · " + model.code);
+          canvas.setAttribute(
+            "aria-label",
+            (object?.title || "3D preview") + " · " + model.code,
+          );
           stage.replaceChildren(canvas, hint);
           shell.replaceChildren(tools, stage);
           container.replaceChildren(shell);
           try {
             current = showModel(canvas, model);
+            current.setAutoOrbit?.(autoOrbit);
             if (current.inspection) {
-              shell.append(adjustments(current.inspection));
+              const deck = adjustments(
+                current.inspection,
+                (running, disabled) => {
+                  runBtn.textContent = running ? "❚❚" : "▶";
+                  runBtn.setAttribute("aria-pressed", String(running));
+                  runBtn.disabled = Boolean(disabled);
+                },
+              );
+              refreshDeck = deck.update;
+              shell.append(deck.strip);
               shell.classList.add("has-controls");
             } else {
+              refreshDeck = null;
               shell.classList.remove("has-controls");
             }
           } catch {
@@ -243,47 +303,46 @@ export function mountObjectViewer(
 
   function checkAccess() {
     message(status, "Checking 3D access…", true);
-    fetch("/api/me/access", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((acc) => {
-        if (disposed) return;
-        const num = floorId == null ? null : Number(floorId);
-        const free = Array.isArray(acc?.freeFloors)
-          ? acc.freeFloors.map(Number)
-          : [];
-        const grants = Array.isArray(acc?.grants) ? acc.grants.map(Number) : [];
-        if (acc?.isAdmin) return startViewer();
-        if (!acc?.signedIn) {
-          return lockCard(
-            "Sign in required",
-            "Public status shows metadata and checks. Log in to inspect interactive 3D models" +
-              (num != null && free.includes(num)
-                ? " (this sample floor is free once signed in)."
-                : "."),
-            "/#signin",
-            "Log in / Sign up",
-          );
-        }
-        if (num != null && !free.includes(num) && !grants.includes(num)) {
-          return lockCard(
-            "Floor pass required",
-            "Your account does not yet include access to this floor. Activate a floor or cluster pass to unlock its 3D model.",
-            "/#passes",
-            "Get access pass",
-          );
-        }
-        startViewer();
-      })
-      .catch(() => {
-        if (!disposed) {
-          lockCard(
-            "Sign in required",
-            "Could not verify floor access. Log in to inspect interactive 3D models.",
-            "/#signin",
-            "Log in / Sign up",
-          );
-        }
-      });
+    Promise.all([
+      fetch("/api/me/access", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/config", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([acc, cfg]) => {
+      if (disposed) return;
+      const public3d =
+        acc?.public3dEnabled === true ||
+        cfg?.platform?.public3dEnabled === true;
+      if (public3d) return startViewer();
+      const num = floorId == null ? null : Number(floorId);
+      const free = Array.isArray(acc?.freeFloors)
+        ? acc.freeFloors.map(Number)
+        : [];
+      const grants = Array.isArray(acc?.grants) ? acc.grants.map(Number) : [];
+      if (acc?.isAdmin) return startViewer();
+      if (!acc?.signedIn) {
+        return lockCard(
+          "Sign in required",
+          "Log in to inspect interactive 3D models" +
+            (num != null && free.includes(num)
+              ? " (this sample floor is free once signed in)."
+              : "."),
+          "/#signin",
+          "Log in / Sign up",
+        );
+      }
+      if (num != null && !free.includes(num) && !grants.includes(num)) {
+        return lockCard(
+          "Floor pass required",
+          "Your account does not yet include access to this floor. Activate a floor or cluster pass to unlock its 3D model.",
+          "/#passes",
+          "Get access pass",
+        );
+      }
+      startViewer();
+    });
   }
 
   if (!enforceAccess) {

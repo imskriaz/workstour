@@ -1,0 +1,20 @@
+# Works Tour
+
+> Interactive browser-based 3D industrial clusters, digital twin factory floors, process trees and public wiki-style engineering library.
+
+Works Tour lets engineers, learners, buyers and operators walk through realistic industrial factories directly in a web browser — no installation required. Each machine, equipment unit, role, record and material flow is organized across **Cluster → Campus → Building → Floor → Object** with live 3D inspection (Run speed, X-ray transparency, Tear-away disassembly, auto-orbit), process hierarchy trees and collaborative wiki discussions.
+
+## Key Pages
+
+- [Home — Works Tour](https://workstour.com/): Interactive 21-campus cluster map, capabilities showcase (Watch, Operate, Trace, Collaborate), pass pricing, FAQ and contact form.
+- [Public Library](https://workstour.com/library): Wiki-style industrial registry covering every cluster, campus, building, floor, process tree, machine, role and record with live 3D views.
+- [CL-01 Textile & Garment Cluster](https://workstour.com/library/cluster/textile-garment): 21 connected campuses spanning spinning, weaving, wet processing, denim, knitting, jute, wool, silk, recycling, embroidery, labs and offices.
+- [Process Flows Tree](https://workstour.com/library#processes): Searchable hierarchical tree linking upstream inputs, origin floors, target floors and downstream outputs.
+- [Full AI Context](https://workstour.com/llms-full.txt): Complete structured facts, campus list, inspection features and FAQ answers.
+
+## Core Capabilities
+
+- **3D Inspection Tools**: Speed / Run-Pause animation slider, X-ray cover transparency slider, Tear-away exploded assembly slider, zoom, reset and auto-orbit across every installed model and schematic registry specimen.
+- **Factory Fidelity & Honesty**: Dimensions are documented in metres against named real references (Bangladesh first, then international best practice). Unmeasured or placeholder items are explicitly labelled as design values or schematic previews.
+- **Access & Pricing**: Grounds, roads, atlas and sample floors are free; paid monthly passes unlock additional floors, campuses or full cluster access (starting at 20 BDT for a floor pass).
+- **Platform Architecture**: Modular cluster engine supporting Textile & Garment today and expandable to Food & Beverage, Pharmaceuticals and custom industrial sectors.

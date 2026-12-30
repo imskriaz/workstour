@@ -1,0 +1,21 @@
+{
+  "name": "Works Tour — Interactive Industrial Clusters",
+  "short_name": "Works Tour",
+  "description": "Walk interactive 3D industrial clusters, inspect machines with X-ray and tear-away sliders, trace process trees and browse the public engineering Library.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071115",
+  "theme_color": "#071115",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/link-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

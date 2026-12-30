@@ -18,6 +18,7 @@ import { buildRelatedTags, drawOverview } from "./library-views.js";
 import { renderCommunityTab } from "./library-community.js";
 import { renderMaterialsTab } from "./library-materials.js";
 import { mountSupportWidget } from "./support-widget.js";
+import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindAuthLinks } from "./auth-modal.js";
 
 const $ = (s) => document.querySelector(s);
@@ -74,15 +75,71 @@ $("#lib-tree-toggle").onclick = () => {
   $("#lib-tree-toggle").setAttribute("aria-expanded", String(open));
 };
 
-$("#lib-feedback-link")?.addEventListener("click", (e) => {
+const jumpToDiscussion = () => {
   const target = $("#lib-discussion");
-  if (!target) return;
-  e.preventDefault();
+  if (!target) return false;
   target.scrollIntoView({ behavior: "smooth", block: "start" });
   target.querySelector("textarea, input")?.focus({ preventScroll: true });
-});
+  return true;
+};
 
 const drawCrumbs = (crumbs) => renderCrumbs($("#lib-crumbs"), crumbs);
+
+function syncPageSeo(title, description, path, breadcrumbs = []) {
+  const url = `https://workstour.com${path}`;
+  document.title = `${title} — Works Tour Library`;
+  const setMeta = (sel, attr, val) => {
+    const n = document.querySelector(sel);
+    if (n && val) n.setAttribute(attr, val);
+  };
+  setMeta('meta[name="description"]', "content", description);
+  setMeta('link[rel="canonical"]', "href", url);
+  setMeta('meta[property="og:url"]', "content", url);
+  setMeta(
+    'meta[property="og:title"]',
+    "content",
+    `${title} — Works Tour Library`,
+  );
+  setMeta('meta[property="og:description"]', "content", description);
+  setMeta(
+    'meta[name="twitter:title"]',
+    "content",
+    `${title} — Works Tour Library`,
+  );
+  setMeta('meta[name="twitter:description"]', "content", description);
+  const ld = document.querySelector("#lib-ld-json");
+  if (ld) {
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          headline: title,
+          description,
+          url,
+          publisher: {
+            "@type": "Organization",
+            name: "Works Tour",
+            url: "https://workstour.com/",
+          },
+        },
+        ...(breadcrumbs.length
+          ? [
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: breadcrumbs.map((c, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  name: c.label,
+                  item: `https://workstour.com${c.href}`,
+                })),
+              },
+            ]
+          : []),
+      ],
+    });
+  }
+}
 
 function renderEntity(payload) {
   stopViewer();
@@ -104,7 +161,13 @@ function renderEntity(payload) {
         : type === "process"
           ? `${item.id} · ${item.title}`
           : `${item.code} · ${item.title}`;
-  document.title = `${titleText} — Library`;
+  const seoDesc =
+    type === "object"
+      ? `${item.object.title} (${item.object.category}) in ${item.location} — interactive 3D inspection, technical specs and discussion on Works Tour Library.`
+      : type === "process"
+        ? `${item.title} (${item.type} flow): ${item.fromFloor?.code ?? item.from} to ${item.toFloor?.code ?? item.to} with process hierarchy tree on Works Tour Library.`
+        : `${titleText} (${type}) in the Works Tour public industrial cluster Library with interactive 3D view.`;
+  syncPageSeo(titleText, seoDesc, location.pathname, breadcrumbs);
 
   const reload = () => loadRoute(location.pathname, false);
   let tab = "overview";
@@ -425,7 +488,17 @@ async function boot() {
     await syncAccessUi();
     await loadRoute(location.pathname);
   });
-  mountSupportWidget({ onFeedback: () => navigate(location.pathname) });
+  const libFeedback = createFeedbackFlyout({
+    source: "library",
+    getContext: () => ({ page: location.pathname, title: document.title }),
+    onTrigger: jumpToDiscussion,
+  });
+  libFeedback.setInWorld(true);
+  fetch("/api/config", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => libFeedback.setEnabled(d?.platform?.feedbackEnabled !== false))
+    .catch(() => libFeedback.setEnabled(true));
+  mountSupportWidget({ onFeedback: () => libFeedback.open() });
   try {
     const [idxRes] = await Promise.all([
       fetch("/api/library/index", { cache: "no-store" }),

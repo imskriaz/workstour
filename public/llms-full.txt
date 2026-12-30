@@ -1,0 +1,64 @@
+# Works Tour — Full Public Reference for Search & AI Systems
+
+Canonical site: https://workstour.com/
+Public Library: https://workstour.com/library
+Sitemap: https://workstour.com/sitemap.xml
+
+## Summary
+
+Works Tour is an interactive 3D industrial campus and digital-twin learning platform that runs directly in desktop and mobile web browsers without downloads or plugins. Visitors can walk campuses, enter factory floors, inspect running machinery, examine X-ray and exploded (tear-away) views, trace floor-to-floor process trees, talk to floor crew and read or contribute to a public wiki-style industrial registry.
+
+## Hierarchy Model
+
+`Cluster → Campus → Building → Floor → Section → Object (Machine / Equipment / Role / Record)`
+
+Parallel `Process Flows` connect origin and destination floors with upstream and downstream tree relationships.
+
+## Live Sector Cluster: CL-01 Textile & Garment
+
+21 interconnected campuses covering the complete textile & apparel value chain:
+- Spinning, carding, drawing, combing and yarn manufacture
+- Weaving, sizing, warping and power-loom clusters
+- Knitting (circular & flat knitting)
+- Wet processing, commission dyeing, printing and finishing
+- Denim production and garment laundry/washing
+- Garment cutting, sewing, finishing and packing
+- Embroidery and garment printing
+- Jute, wool, silk and fibre recycling mills
+- Physical/chemical testing laboratories, utilities, offices, visitor centre and teaching blocks
+
+Planned sector clusters on the same engine: Food & Beverage (CL-02), Pharmaceuticals (CL-03) and Custom Sector Clusters (CL-04).
+
+## Interactive 3D Inspection
+
+Every Library object, cluster, campus, building, floor and process page includes an interactive WebGL 3D viewer with:
+- **Run / Pause & Speed slider** (`0.25×`–`2.5×`) for shaft/roller rotation, flow capsules or turntable preview
+- **X-ray slider** (`0%`–`100%`) fading outer covers/enclosures to expose internal assemblies
+- **Tear-away slider** (`0%`–`100%`) separating parts, storeys or ledger layers radially and vertically
+- **Camera controls**: drag to orbit, scroll/buttons to zoom, reset view, auto-orbit, expand viewport
+- **Transparency**: Measured floor models display their installation code; uncalibrated registry entries clearly carry a `SCHEMATIC` badge.
+- Public 3D access is open by default and configurable live by platform administrators.
+
+## Wiki Library & Collaboration
+
+- Breadcrumb navigation and collapsible campus/building tree sidebar
+- Two-column Overview with inline details, live 3D stage and related tags
+- Content dossier tab for technical references, commercial examples and documentation
+- History tab showing changelogs and revisions
+- Unified threaded Discussion (public posts require name and email; remembered locally)
+- Smart right-middle Feedback flyout across `/`, `/library` and the 3D park (scrolls directly to existing Discussion/Contact form when present)
+- AI Support Chat widget with WhatsApp handoff when human help is requested
+
+## Frequently Asked Questions
+
+### What do I need to use Works Tour?
+A current web browser on a computer or phone. Nothing needs to be installed. Adaptive quality fits rendering performance to your device.
+
+### Is Works Tour a real factory?
+Works Tour is a simulated industrial park grounded in documented real factories (Bangladesh references first, then international best practice). Unmeasured sizes and quantities are clearly labelled as design values.
+
+### Can I explore before buying a pass?
+Yes. The grounds, roads, atlas, public Library, schematic 3D views and sample floors are free. Optional monthly passes unlock additional floor access (floor pass, campus pass or all-campus pass).
+
+### How do visitors move around inside the park?
+Click or tap the ground to walk, click doors/signs/controls to interact, drag to turn the view. Arrow keys, WASD, R (run toggle) and a progressive mobile touch pad are also supported.

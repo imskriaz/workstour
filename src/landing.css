@@ -1136,65 +1136,6 @@
   gap: 9px;
   padding: 14px;
 }
-#desk .contact-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-#desk .contact-form label {
-  display: grid;
-  gap: 4px;
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-}
-#desk .contact-form :is(input, select, textarea) {
-  background: #08151b;
-  border: 1px solid var(--rule-hi);
-  border-radius: 4px;
-  color: var(--ink);
-  font: 14px/1.35 var(--sans);
-  min-height: 40px;
-  padding: 6px 10px;
-  width: 100%;
-}
-#desk .contact-form textarea {
-  min-height: 82px;
-  resize: vertical;
-}
-#desk .contact-attach {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  justify-content: space-between;
-}
-#desk .contact-file-btn {
-  align-items: center;
-  background: var(--panel-2);
-  border: 1px dashed var(--rule-hi);
-  border-radius: 4px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  display: inline-flex;
-  font-family: var(--mono);
-  font-size: 12px;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px;
-}
-#desk .contact-file-btn:hover {
-  border-color: var(--amber);
-  color: var(--amber);
-}
-#desk .contact-file-btn input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
 #desk .contact-preview {
   display: flex;
   align-items: center;
@@ -1399,8 +1340,7 @@
   #desk .cluster-grid,
   #desk .cards.four,
   #desk .steps,
-  #desk #landing-features,
-  #desk .contact-row {
+  #desk #landing-features {
     grid-template-columns: 1fr;
   }
   #desk .hero-facts {
