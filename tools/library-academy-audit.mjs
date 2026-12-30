@@ -19,9 +19,9 @@ await audit("library-academy", async ({ page, mark }) => {
   assert.ok(
     (await curriculumBranch.locator('a[href^="/library/lesson/"]').count()) > 0,
   );
-  assert.ok(
-    (await curriculumBranch.locator('a[href^="/library/formula/"]').count()) >
-      0,
+  assert.equal(
+    await curriculumBranch.locator('a[href^="/library/formula/"]').count(),
+    0,
   );
   assert.ok(
     (await curriculumBranch.locator('a[href*="#chapter-"]').count()) > 0,

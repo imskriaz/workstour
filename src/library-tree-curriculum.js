@@ -1,4 +1,4 @@
-// Compact Teaching (Curriculum → Lessons → Formulas) and Processes (by flow
+// Compact Teaching (Curriculum → Lessons) and Processes (by flow
 // type) branches for the Library sidebar tree. Zero duplicate rows.
 import { el } from "./library-home.js";
 
@@ -24,10 +24,7 @@ export function buildTeachingTreeBranch({
 }) {
   const modules = indexData.curriculum ?? [];
   const lessons = indexData.academy ?? [];
-  const formulas =
-    indexData.formulas ?? indexData.curriculumMeta?.formulas ?? [];
   const lessonById = new Map(lessons.map((l) => [l.id, l]));
-  const formulaById = new Map(formulas.map((f) => [f.id, f]));
 
   const teachBranch = makeTreeBranch({
     code: "TEACH",
@@ -55,18 +52,7 @@ export function buildTeachingTreeBranch({
             .includes(query),
         )
       : modLessons;
-    const modFormulas = (mod.formulaIds ?? [])
-      .map((id) => formulaById.get(id))
-      .filter(Boolean);
-    const matchedFormulas = query
-      ? modFormulas.filter((f) =>
-          `${f.code ?? f.id} ${f.name} ${f.expression}`
-            .toLowerCase()
-            .includes(query),
-        )
-      : modFormulas;
-    if (query && !hitMod && !matchedLessons.length && !matchedFormulas.length)
-      continue;
+    if (query && !hitMod && !matchedLessons.length) continue;
     anyShown++;
     const isModActive =
       (currentRoute?.type === "curriculum" && currentRoute.id === mod.id) ||
@@ -119,100 +105,19 @@ export function buildTeachingTreeBranch({
     }
     const drawLessons = query && !hitMod ? matchedLessons : modLessons;
     for (const l of drawLessons) {
-      const lFormulas = (l.formulaIds ?? [])
-        .map((fid) => formulaById.get(fid))
-        .filter(Boolean);
       const lActive =
         currentRoute?.type === "lesson" && currentRoute.id === l.id;
-      if (lFormulas.length) {
-        const lBranch = makeTreeBranch({
-          code: l.code ?? l.id,
-          codeKind: "lesson",
-          label: l.title,
-          href: `/library/lesson/${encodeURIComponent(l.id)}`,
-          countText: `${lFormulas.length}F`,
-          open: Boolean(
-            query ||
-              lActive ||
-              lFormulas.some(
-                (f) =>
-                  currentRoute?.type === "formula" && currentRoute.id === f.id,
-              ),
-          ),
-          active: lActive,
-          className: "t-lesson",
-        });
-        if (!query && lActive) lBranch.style.order = "-1";
-        for (const f of lFormulas)
-          lBranch.kids.append(
-            makeTreeLeaf({
-              code: f.code ?? f.id,
-              codeKind: "formula",
-              label: f.name,
-              href: `/library/formula/${encodeURIComponent(f.id)}`,
-              title: `${f.code} · ${f.name} = ${f.expression}`,
-              active:
-                currentRoute?.type === "formula" && currentRoute.id === f.id,
-            }),
-          );
-        mBranch.kids.append(lBranch);
-      } else {
-        const leaf = makeTreeLeaf({
-          code: l.code ?? l.id,
-          codeKind: "lesson",
-          label: l.title,
-          href: `/library/lesson/${encodeURIComponent(l.id)}`,
-          active: lActive,
-        });
-        if (!query && lActive) leaf.style.order = "-1";
-        mBranch.kids.append(leaf);
-      }
+      const leaf = makeTreeLeaf({
+        code: l.code ?? l.id,
+        codeKind: "lesson",
+        label: l.title,
+        href: `/library/lesson/${encodeURIComponent(l.id)}`,
+        active: lActive,
+      });
+      if (!query && lActive) leaf.style.order = "-1";
+      mBranch.kids.append(leaf);
     }
     teachBranch.kids.append(mBranch);
-  }
-
-  const matchedAllFormulas = query
-    ? formulas.filter((f) =>
-        `${f.code ?? f.id} ${f.name} ${f.expression} ${f.units}`
-          .toLowerCase()
-          .includes(query),
-      )
-    : formulas;
-  if (matchedAllFormulas.length) {
-    const fActive = currentRoute?.type === "formula";
-    const fGroup = makeTreeBranch({
-      code: "FORM",
-      codeKind: "formula",
-      label: "Formulas",
-      href: "/library#formulas",
-      countText: String(matchedAllFormulas.length),
-      open: Boolean(query || fActive),
-      className: "t-mod",
-      onToggle: (isOpen, wrap) => {
-        if (!query && isOpen)
-          collapseOtherBranches(wrap, teachBranch.kids, ":scope > .t-mod");
-      },
-    });
-    if (!query && fActive) fGroup.style.order = "-1";
-    for (const f of matchedAllFormulas) {
-      const leaf = makeTreeLeaf({
-        code: f.code ?? f.id,
-        codeKind: "formula",
-        label: f.name,
-        href: `/library/formula/${encodeURIComponent(f.id)}`,
-        title: `${f.code} · ${f.name}: ${f.expression} (${f.units})`,
-        active: currentRoute?.type === "formula" && currentRoute.id === f.id,
-      });
-      if (
-        !query &&
-        currentRoute?.type === "formula" &&
-        currentRoute.id === f.id
-      )
-        leaf.style.order = "-1";
-      fGroup.kids.append(leaf);
-    }
-    teachBranch.kids.append(fGroup);
-    anyShown++;
   }
   if (!anyShown && query) {
     teachBranch.kids.append(
