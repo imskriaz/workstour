@@ -123,7 +123,7 @@ test("the status board publishes the expected target for every floor security en
       }
       assert.equal(
         entries.filter(({ review }) => review).length,
-        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 1 : 0,
+        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 2 : 0,
       );
       floors++;
     }

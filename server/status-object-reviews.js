@@ -22,6 +22,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-floor-security-equipment-floor-entry-register",
+    {
+      title: "Floor entry register",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security register software review",
+      software:
+        "The C23F3 floor-post scene builds the registered floor-entry register, keeps it within the post clearance and selects it to its own C23F3 subject in the scene and status inventory tests.",
+      comparison:
+        "Compare the installed register, paper format, pen placement, writing reach and entry procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
     "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
     {
       title: "Sliding room door with staff card reader",

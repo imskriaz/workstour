@@ -84,6 +84,7 @@ const reviewIds = [
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+  "C23F3-floor-security-equipment-floor-entry-register",
   "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
 ];
 
@@ -140,6 +141,13 @@ test("audited object groups carry software evidence and outstanding comparisons"
     /d03-room-access\.md#block-store-door-software-check-30-december-2026/,
   );
   assert.match(
+    reviewed.find(
+      ({ id }) =>
+        id.startsWith("C23F3-") && id.endsWith("floor-entry-register"),
+    )?.review.evidence,
+    /object-completion\.md#30-december-2026-c23f3-floor-security-register-software-review/,
+  );
+  assert.match(
     reviewed[3].review.evidence,
     /office-guard-post\.md#d01-training-call/,
   );
@@ -164,7 +172,8 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
     reviewIds.filter(
       (id) =>
         !id.endsWith("two-way-radio-handset") &&
-        !id.endsWith("guard-desk-and-stool-at-the-floor-entrance"),
+        !id.endsWith("guard-desk-and-stool-at-the-floor-entrance") &&
+        id !== "C23F3-floor-security-equipment-floor-entry-register",
     ),
   );
   await Promise.all(
