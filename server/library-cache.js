@@ -240,6 +240,7 @@ export function buildLibraryCache(snapshot) {
     checked: 0,
     accepted: 0,
     processes: procIdx.processes.length,
+    lessons: procIdx.lessons.length,
   };
   for (const item of objectById.values()) {
     if (item.object.acceptance) totals.accepted++;

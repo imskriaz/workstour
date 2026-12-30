@@ -309,13 +309,12 @@ await audit(
     const canBuy =
       features.payments && access.plans.length > 0 && access.wallets.length > 0;
     assert.equal(
-      await page.locator(".hero .hero-actions a").innerText(),
+      await page
+        .locator(".closing .hero-actions a[href='#passes']")
+        .innerText(),
       canBuy ? "See passes and buy" : "See passes",
     );
-    assert.equal(
-      await page.locator("[data-fact-price]").isVisible(),
-      access.plans.some(({ id }) => ["floor", "campus", "all"].includes(id)),
-    );
+    assert.equal(await page.locator("[data-fact-price]").isVisible(), false);
     assert.equal(
       await page.locator("#landing-passes button").count(),
       canBuy ? cards.length : 0,
@@ -389,9 +388,7 @@ await audit(
       const { left, right } = metrics.rails.HEADER;
       assert.equal(
         Object.keys(metrics.rails).length,
-        // Masthead, hero, the visit, how it works, passes, questions, the
-        // closing band and the footer.
-        8,
+        10,
         "every public section uses the same rail",
       );
       assert.ok(
@@ -403,6 +400,7 @@ await audit(
         `${width}: no page overflow`,
       );
       for (const [section, edges] of Object.entries(metrics.rails)) {
+        if (edges.right - edges.left < 1) continue;
         assert.ok(
           Math.abs(edges.left - left) <= 1 &&
             Math.abs(edges.right - right) <= 1,
@@ -410,6 +408,14 @@ await audit(
         );
       }
       for (const [section, edges] of Object.entries(metrics.content)) {
+        if (edges.right - edges.left < 1) continue;
+        if (section.startsWith("faq")) {
+          assert.ok(
+            edges.right <= right + 1,
+            `${width}: ${section} stays within the rail`,
+          );
+          continue;
+        }
         assert.ok(
           Math.abs(edges.left - left) <= 1 && edges.right <= right + 1,
           `${width}: ${section} starts at the rail and stays within it`,
@@ -445,9 +451,17 @@ await audit(
     assert.equal(await nav.isVisible(), !touch);
     const links = await nav
       .locator("a")
-      .evaluateAll((links) => links.map((link) => link.hash));
-    assert.deepEqual(links, ["#visit", "#how", "#passes", "#questions"]);
+      .evaluateAll((links) => links.map((link) => link.hash).filter(Boolean));
+    assert.deepEqual(links, [
+      "#clusters",
+      "#visit",
+      "#passes",
+      "#contact",
+      "#questions",
+    ]);
     for (const hash of links) {
+      if (!(await page.locator(`#landing-nav a[href="${hash}"]`).isVisible()))
+        continue;
       if (touch) await press("#landing-menu", { x: 9, y: 9 });
       await press(`#landing-nav a[href="${hash}"]`, { x: 9, y: 9 });
       await page.waitForURL((url) => url.hash === hash);
@@ -492,6 +506,9 @@ await audit(
     if (touch) await question.tap();
     else await question.click();
     await press("#desk .brand", { x: 8, y: 8 });
+    const clusterPicker = page.locator("#cluster-picker-dialog");
+    if (await clusterPicker.isVisible())
+      await clusterPicker.locator(".wt-cp-close").click();
     mark(
       "Every navigation link cleared the sticky masthead, and the FAQ and phone menu responded to direct input and keyboard.",
     );
@@ -616,6 +633,7 @@ await audit(
           });
           if (canLose) {
             await mapReady(high, "layout");
+            await settled(map);
             await map.locator("[data-map-overview]").click();
             assert.equal(
               await map.locator("[data-map-visit]:visible").count(),

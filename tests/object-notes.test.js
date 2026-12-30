@@ -133,3 +133,22 @@ test("subject tabs use short distinct labels and keep their own actions", () => 
     ["About", "Stitch", "Parts", "Setup", "Faults", "Learn"],
   );
 });
+
+test("the floor detector note describes the sourced Super Scanner V procedure", () => {
+  const note = noteFor("Hand-held metal detector, floor");
+  assert.match(note.sources[0].url, /garrett\.com/);
+  assert.equal(note.parts.length, 5);
+  assert.deepEqual(
+    note.flow.steps.map(({ name, part }) => [name, part]),
+    [
+      ["Power", "Three-color LEDs"],
+      ["Sweep", "Detection coil"],
+      ["Respond", "Three-way switch"],
+    ],
+  );
+  assert.equal(
+    note.work.settings[1].value,
+    "Move within approximately 25 mm of the person or item",
+  );
+  assert.equal(note.work.checks.length, 4);
+});

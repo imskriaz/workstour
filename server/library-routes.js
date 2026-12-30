@@ -1,5 +1,6 @@
 // Public Object Library HTTP routes (/api/library/*).
 // Payload builders live in library-item.js; cache helpers in library-cache.js.
+import { lessonSummary } from "../core/academy.js";
 import { randomUUID } from "node:crypto";
 import { freeFloorsOf } from "./config.js";
 import { fail } from "./router.js";
@@ -77,6 +78,7 @@ export function mountLibraryRoutes(
         clusters: lib.clusters,
         commons: lib.commons,
         processes: lib.processSummaries,
+        academy: lib.lessons.map(lessonSummary),
       },
     };
   });
@@ -93,7 +95,7 @@ export function mountLibraryRoutes(
       Math.max(1, Number(url.searchParams.get("limit")) || 30),
     );
     const results = [];
-    if (q) {
+    if (q && category === "all") {
       for (const c of lib.clusters)
         if (`${c.code} ${c.title} ${c.slug}`.toLowerCase().includes(q))
           results.push({
@@ -121,49 +123,85 @@ export function mountLibraryRoutes(
             title: f.title,
             meta: `${f.clusterCode} ${f.clusterTitle} · ${f.buildingCode}`,
           });
-      for (const p of lib.processes)
+    }
+    if ((q || category === "lesson") && ["all", "lesson"].includes(category)) {
+      for (const l of lib.lessons)
         if (
-          `${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
+          (cluster === "all" ||
+            l.linkedFloors.some((f) => f.clusterSlug === cluster)) &&
+          [l.id, l.title, l.category, l.inputs, l.outputs]
+            .join(" ")
             .toLowerCase()
             .includes(q)
         )
           results.push({
-            type: "process",
-            id: p.id,
-            code: p.id,
-            title: p.title,
-            meta: `${p.fromFloor?.code ?? p.from} → ${p.toFloor?.code ?? p.to} · ${p.type}`,
+            type: "lesson",
+            id: l.id,
+            title: l.title,
+            meta: l.category,
           });
     }
-    for (const item of lib.objectById.values()) {
-      const obj = item.object;
-      if (cluster !== "all" && item.clusterSlug !== cluster) continue;
-      if (category !== "all" && obj.category !== category) continue;
-      const st = objectStatusOf(obj);
-      if (status !== "all" && st.lane !== status) continue;
-      if (
-        q &&
-        !`${obj.id} ${obj.objectCode ?? ""} ${obj.title} ${obj.section} ${item.floorCode ?? ""} ${item.clusterTitle}`
-          .toLowerCase()
-          .includes(q)
-      )
-        continue;
-      results.push({
-        type: "object",
-        id: obj.id,
-        code: obj.objectCode || item.floorCode || "GLOBAL",
-        title: obj.title,
-        category: obj.category,
-        lane: st.lane,
-        status: st.status,
-        count: obj.count,
-        meta: item.location,
-        clusterSlug: item.clusterSlug,
-        floorCode: item.floorCode,
-      });
-      if (results.length >= limit) break;
+    if (
+      (q || category === "process") &&
+      ["all", "process"].includes(category)
+    ) {
+      for (const p of lib.processes)
+        if (cluster === "all" || p.campuses.some((c) => c.slug === cluster))
+          if (
+            `${p.id} ${p.title} ${p.type} ${p.fromFloor?.code ?? p.from} ${p.toFloor?.code ?? p.to} ${p.fromFloor?.title ?? ""} ${p.toFloor?.title ?? ""}`
+              .toLowerCase()
+              .includes(q)
+          )
+            results.push({
+              type: "process",
+              id: p.id,
+              code: p.id,
+              title: p.title,
+              meta: `${p.fromFloor?.code ?? p.from} → ${p.toFloor?.code ?? p.to} · ${p.type}`,
+            });
     }
-    return { json: { query: q, count: results.length, results } };
+    let objectResults = 0;
+    if (!["lesson", "process"].includes(category))
+      for (const item of lib.objectById.values()) {
+        const obj = item.object;
+        if (cluster !== "all" && item.clusterSlug !== cluster) continue;
+        if (category !== "all" && obj.category !== category) continue;
+        const st = objectStatusOf(obj);
+        if (status !== "all" && st.lane !== status) continue;
+        if (
+          q &&
+          !`${obj.id} ${obj.objectCode ?? ""} ${obj.title} ${obj.section} ${item.floorCode ?? ""} ${item.clusterTitle}`
+            .toLowerCase()
+            .includes(q)
+        )
+          continue;
+        results.push({
+          type: "object",
+          id: obj.id,
+          code: obj.objectCode || item.floorCode || "GLOBAL",
+          title: obj.title,
+          category: obj.category,
+          lane: st.lane,
+          status: st.status,
+          count: obj.count,
+          meta: item.location,
+          clusterSlug: item.clusterSlug,
+          floorCode: item.floorCode,
+        });
+        objectResults++;
+        if (objectResults >= limit) break;
+      }
+    return {
+      json: {
+        query: q,
+        count: Math.min(limit, results.length),
+        results: results
+          .sort(
+            (a, b) => Number(b.type === "object") - Number(a.type === "object"),
+          )
+          .slice(0, limit),
+      },
+    };
   });
 
   router.get(
@@ -179,6 +217,7 @@ export function mountLibraryRoutes(
           "floor",
           "object",
           "process",
+          "lesson",
         ].includes(type)
       )
         throw fail(404, "Unknown library entry type.");
@@ -211,7 +250,7 @@ export function mountLibraryRoutes(
   router.post(
     "/api/library/item/:type/:id/post",
     async ({ req, params, session, body }) => {
-      await getLibrary();
+      const lib = await getLibrary();
       const type = params.type;
       const id = decodeURIComponent(params.id);
       if (
@@ -222,9 +261,12 @@ export function mountLibraryRoutes(
           "floor",
           "object",
           "process",
+          "lesson",
         ].includes(type)
       )
         throw fail(404, "Unknown library entry type.");
+      if (type === "lesson" && !lib.academyById.has(id))
+        throw fail(404, "Lesson not found.");
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));
       if (kind !== "feedback" && !session && !isAdmin)

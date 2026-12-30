@@ -248,7 +248,7 @@ export function mountObjectViewer(
         const stage = node("div", undefined, "viewer-canvas-wrap");
         const hint = node(
           "span",
-          "Drag to orbit · Scroll to zoom",
+          "Drag to orbit · Ctrl+drag to move · Scroll to zoom",
           "viewer-hint",
         );
         hint.setAttribute("aria-hidden", "true");

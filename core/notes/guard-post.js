@@ -164,8 +164,70 @@ objectNotes.define("hand-held-metal-detector", {
   names: [/^hand-held metal detector, floor$/i],
   what: "A guard moves this wand near a person to locate metal during a security check.",
   work: {
+    who: "The floor security guard carries it for a secondary search after the pass check or when a walk-through alarm needs locating.",
+    settings: [
+      {
+        name: "Alarm mode",
+        value: "Audible, off or silent vibration",
+        source: 0,
+      },
+      {
+        name: "Scan distance",
+        value: "Move within approximately 25 mm of the person or item",
+        source: 0,
+      },
+    ],
     checks: [
-      "Look and listen for the detector's alarm as the wand moves. Some models also vibrate.",
+      "Switch on and confirm the green power light before the check.",
+      "Move the coil continuously around the front, back and pocket areas. A stationary wand does not detect.",
+      "Check the red light and audible or vibration alarm, then record the result in the entry procedure.",
+      "Check battery condition and detector response daily with a known test piece or large coin.",
+    ],
+    safety: [
+      "Keep the wand moving close to the person without touching them, and follow medical-device guidance from the manufacturer.",
+    ],
+  },
+  parts: [
+    {
+      name: "Detection coil",
+      does: "senses ferrous, non-ferrous and stainless-steel objects on both paddle faces",
+    },
+    {
+      name: "Three-color LEDs",
+      does: "show power, low battery and alarm states",
+    },
+    {
+      name: "Three-way switch",
+      does: "selects audible alarm, off or silent vibration",
+    },
+    {
+      name: "Interference button",
+      does: "temporarily reduces sensitivity near stationary rebar or metal walls",
+    },
+    {
+      name: "Rubber grip and sling",
+      does: "keeps the guard in control during a close sweep",
+    },
+  ],
+  flow: {
+    in: "person or item awaiting a secondary search",
+    out: "screening result and any recorded alarm",
+    steps: [
+      {
+        name: "Power",
+        does: "turn on and confirm the green LED",
+        part: "Three-color LEDs",
+      },
+      {
+        name: "Sweep",
+        does: "move the coil around the front, back and pocket areas",
+        part: "Detection coil",
+      },
+      {
+        name: "Respond",
+        does: "identify the alarm mode and locate the metal",
+        part: "Three-way switch",
+      },
     ],
   },
   study: {
@@ -179,6 +241,20 @@ objectNotes.define("hand-held-metal-detector", {
     },
   },
   sources: [
+    {
+      title:
+        "Garrett Super Scanner V 1165190 specification sheet, revision F, United States",
+      url: "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F.pdf#page=2",
+      gives:
+        "The model number, 420 × 83 × 41 mm envelope, 8-inch scan surface, three LEDs, rubber grip, automatic tuning and alarm controls.",
+    },
+    {
+      title:
+        "Garrett Super Scanner V user manual, components and operation, United States",
+      url: "https://media.s-bol.com/x96BN16G64Pz/original.pdf#page=5",
+      gives:
+        "The switch modes, LED meanings, moving scan procedure, interference button, daily test and 9V battery.",
+    },
     {
       title:
         "US National Institute of Standards and Technology, Metal detector testing",

@@ -183,10 +183,10 @@ define("metal-detector", {
   size: [0.42, 0.0413, 0.083],
   registeredAs: ["Hand-held metal detector, floor"],
   basis: cited(
-    "Garrett SuperScanner 1165180 envelope, United States",
-    "https://www.interconnective.co.uk/wp-content/uploads/2020/12/Garrett-Super-Scanner-V-Manual.pdf#page=8",
+    "Garrett Super Scanner V 1165190 specification, United States",
+    "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F.pdf#page=2",
   ),
-  use: "Security uses this hand-held detector for checks when needed.",
+  use: "Security sweeps this hand-held detector within about one inch of a person while moving it, then checks any alarm.",
 });
 define("guard-torch", {
   form: "torch",

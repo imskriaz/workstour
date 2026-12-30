@@ -256,30 +256,62 @@ export function populateScene(next, content) {
     });
     extraDisposables.push(batchGeo);
   } else if (next === "park") {
-    const padGeo = new T.BoxGeometry(0.46, 0.04, 0.36);
-    const shedGeo = new T.BoxGeometry(0.34, 0.18, 0.24);
-    const tallGeo = new T.BoxGeometry(0.28, 0.38, 0.24);
+    const padGeo = new T.BoxGeometry(0.56, 0.04, 0.42);
+    const shedGeo = new T.BoxGeometry(0.18, 0.14, 0.14);
+    const tallGeo = new T.BoxGeometry(0.14, 0.28, 0.14);
+    const roadGeo = new T.BoxGeometry(0.03, 0.012, 0.9);
     const padMat = new T.MeshStandardMaterial({
       color: 0x1e3844,
       roughness: 0.85,
     });
+    const roadMat = new T.MeshStandardMaterial({
+      color: 0x08151b,
+      roughness: 0.92,
+    });
     const pinGeo = new T.SphereGeometry(0.055, 10, 10);
-    extraDisposables.push(padGeo, shedGeo, tallGeo, padMat, pinGeo);
+    extraDisposables.push(
+      padGeo,
+      shedGeo,
+      tallGeo,
+      roadGeo,
+      padMat,
+      roadMat,
+      pinGeo,
+    );
     for (const c of normalizeCampuses(PUBLIC_CAMPUSES)) {
       const grp = new T.Group();
       grp.position.set(c.nx, 0.02, c.nz);
       const floors = c.floors?.length ?? 1;
       const isTall = floors >= 18;
       grp.add(new T.Mesh(padGeo, padMat));
-      const bodyMat = new T.MeshStandardMaterial({
+      // Each marker contains a small site cluster. It mirrors the live park's
+      // roads and building massing while staying light enough for the landing page.
+      const siteMat = new T.MeshStandardMaterial({
         color: isTall ? 0x2c6075 : 0x3b5863,
         roughness: 0.6,
         metalness: 0.18,
       });
-      const block = new T.Mesh(isTall ? tallGeo : shedGeo, bodyMat);
-      block.position.y = isTall ? 0.21 : 0.11;
-      block.castShadow = true;
-      grp.add(block);
+      extraDisposables.push(siteMat);
+      const count = Math.min(
+        5,
+        Math.max(3, Math.round((c.buildings?.length ?? 1) / 9)),
+      );
+      for (let i = 0; i < count; i += 1) {
+        const building = new T.Mesh(
+          isTall && i === 0 ? tallGeo : shedGeo,
+          siteMat,
+        );
+        const x = (i - (count - 1) / 2) * 0.105;
+        const z = i % 2 === 0 ? -0.07 : 0.07;
+        building.position.set(x, isTall && i === 0 ? 0.17 : 0.09, z);
+        building.scale.set(i % 2 ? 1.28 : 1, 1, i % 3 === 0 ? 1.24 : 1);
+        building.castShadow = true;
+        grp.add(building);
+      }
+      const siteRoad = new T.Mesh(roadGeo, roadMat);
+      siteRoad.rotation.y = Math.PI / 2;
+      siteRoad.position.set(0, 0.025, 0.2);
+      grp.add(siteRoad);
       const pinMat = new T.MeshBasicMaterial({
         color: c.id === 23 ? 0xf2b24a : isTall ? 0x48b8d0 : 0x44d08c,
       });
@@ -287,7 +319,7 @@ export function populateScene(next, content) {
       pin.position.y = isTall ? 0.5 : 0.31;
       grp.add(pin);
       campusPins.push({ pin, baseY: pin.position.y, phase: c.id * 0.4 });
-      extraDisposables.push(bodyMat, pinMat);
+      extraDisposables.push(pinMat);
       grp.userData.demoMeta = {
         kind: "campus",
         label: `C${c.id} · ${c.name}`,

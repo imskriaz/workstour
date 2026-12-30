@@ -99,6 +99,7 @@ Visitors should know what they can touch, what it does and how to return. Machin
 **Essentials**
 
 - **Gate reception and floor security.** Check reception, briefing, card and kit issue, searches and return. Verify guards, boom checks, pedestrian crossing logs, floor decisions and clear exits at every site. [Security](evidence/gate-and-floor-security.md) <!-- task: reception-and-security partly -->
+- **C23F1 hand-held detector.** Compare the named Super Scanner V envelope, control parts, sweep procedure and guard-post placement against Bangladesh evidence before accepting the shared detector fixture. [Detector evidence](evidence/real-world/c23f1-detector.md) <!-- task: c23f1-detector in-progress -->
 - **Spatial interface sound.** Mix nearby machines over hall ambience by family and count. Synchronize controls, alarms, stack lights, footsteps, vehicles, lifts, conveyors, voices and outdoor sounds. Match room size, surfaces and wall attenuation. Caption speech by default. <!-- task: interface-sound queued -->
 - **Double-click or double-tap to run.** Select nearby ground twice to run. Dragging cancels. A physical target acts once. <!-- task: ground-run built -->
 - **Your own figure, an ID card and a colour code.** Save body, headwear and clothing with the account. Show name, role, pass floors and distinct pass, department, security and manager colours. <!-- task: figure-and-id-card partly -->
@@ -531,3 +532,4 @@ The board follows table order. Move rows to reprioritise. Keep completed rows an
 | PT-156 | handover-and-work-records |
 | PT-157 | live-status-board |
 | PT-158 | release-checks |
+| PT-159 | c23f1-detector |

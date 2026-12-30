@@ -33,7 +33,7 @@ const visitorEquipment = [
     "detector",
     "Hand-held metal detector, floor",
     [0.42, 0.0413, 0.083],
-    /Garrett SuperScanner 1165180/,
+    /Garrett Super Scanner V 1165190/,
   ],
   [
     "torch",

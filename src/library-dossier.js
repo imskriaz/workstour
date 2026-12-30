@@ -65,14 +65,28 @@ export function defaultArticle(type, item, code = "") {
       item.description ||
         `${item.type} flow connecting floor ${item.from} to floor ${item.to}.`,
       "",
+      ...(item.content?.lesson ? [item.content.lesson, ""] : []),
+      ...(item.content?.category
+        ? [`Academic category: ${item.content.category}`, ""]
+        : []),
       "## Process Route",
       `- Kind: ${item.type}`,
       `- From floor: ${item.fromFloor ? `${item.fromFloor.code} · ${item.fromFloor.title}` : item.from}`,
       `- To floor: ${item.toFloor ? `${item.toFloor.code} · ${item.toFloor.title}` : item.to}`,
       `- Campuses: ${(item.campuses ?? []).map((c) => `${c.code} ${c.title}`).join(", ") || "Pending"}`,
       "",
-      "## Materials, Controls & Verification",
-      "Document transferred material state, lot/tag records, handling equipment, quality checks and operating SOPs for this handoff.",
+      "## Inputs & outputs",
+      `- Inputs: ${item.content?.inputs ?? "Registered input state"}`,
+      `- Outputs: ${item.content?.outputs ?? "Registered output state"}`,
+      "",
+      "## Working sequence",
+      ...(item.content?.steps ?? []).map((step) => `- ${step}`),
+      "",
+      "## Checks",
+      `- ${item.content?.checks?.join(" · ") ?? "identity · quantity · release"}`,
+      "",
+      "## Academic references",
+      ...(item.content?.references ?? []).map((ref) => `- ${ref}`),
     ].join("\n");
   if (type === "floor")
     return [
@@ -156,6 +170,28 @@ export function buildDossier(type, item) {
     box.append(card);
   };
 
+  if (type === "process") {
+    const content = item.content;
+    const textCard = (title, text) => {
+      if (text) addCard(title, [el("p", "lib-mat-p", text)]);
+    };
+    textCard("Academic context", content?.lesson);
+    textCard(
+      "Inputs and outputs",
+      content ? `Inputs · ${content.inputs}\nOutputs · ${content.outputs}` : "",
+    );
+    if (content?.steps?.length) {
+      const list = el("ol", "lib-mat-list");
+      content.steps.forEach((step) => list.append(el("li", "", step)));
+      addCard("Registered sequence", [list]);
+    }
+    if (content?.references?.length) {
+      const list = el("ul", "lib-mat-list");
+      content.references.forEach((ref) => list.append(el("li", "", ref)));
+      addCard("Academic references", [list]);
+    }
+    return box;
+  }
   if (type !== "object") return box;
   const obj = item.object;
   const kinds = objectKinds

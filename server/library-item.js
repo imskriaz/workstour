@@ -157,6 +157,7 @@ export function buildLibraryItemPayload({
         buildingCode: f.buildingCode,
         buildingName: f.buildingName,
         sections: f.sections,
+        academicIds: lib.lessonIdsByFloor.get(Number(f.id)),
         stats: f.stats,
         processes,
         objects: f.objects.map((o) => ({
@@ -179,15 +180,8 @@ export function buildLibraryItemPayload({
   if (type === "process") {
     const process = lib.processById.get(id);
     if (!process) throw fail(404, "Process not found.");
-    const fromFull =
-      lib.floorById.get(Number(process.from)) ??
-      lib.floorByCode.get(process.fromFloor?.code);
-    const toFull =
-      lib.floorById.get(Number(process.to)) ??
-      lib.floorByCode.get(process.toFloor?.code);
-    const parkObjects = (lib.commons ?? []).flatMap((common) => common.objects);
-    const fromObjects = fromFull ?? { objects: parkObjects };
-    const toObjects = toFull ?? { objects: parkObjects };
+    const fromFull = lib.floorById.get(Number(process.from)),
+      toFull = lib.floorById.get(Number(process.to));
     const fromFid = Number(process.fromFloor?.id ?? process.from);
     const toFid = Number(process.toFloor?.id ?? process.to);
     const upstream = (lib.incomingByFloorId?.get(fromFid) ?? [])
@@ -234,8 +228,11 @@ export function buildLibraryItemPayload({
       ],
       item: {
         ...process,
-        fromObjects: briefFloorObjects(fromObjects, objectStatusOf, 18),
-        toObjects: briefFloorObjects(toObjects, objectStatusOf, 18),
+        academicLessons: (process.academicIds ?? [])
+          .map((lessonId) => lib.academyById?.get(lessonId))
+          .filter(Boolean),
+        fromObjects: briefFloorObjects(fromFull, objectStatusOf, 18),
+        toObjects: briefFloorObjects(toFull, objectStatusOf, 18),
         fromSections: groupBySection(fromFull),
         toSections: groupBySection(toFull),
         upstream,
@@ -257,6 +254,32 @@ export function buildLibraryItemPayload({
               ? "signed-in"
               : "login-required",
       },
+    };
+  }
+  if (type === "lesson") {
+    const lesson = lib.academyById?.get(id);
+    if (!lesson) throw fail(404, "Lesson not found.");
+    return {
+      type,
+      id,
+      breadcrumbs: [
+        libCrumb,
+        sectorCrumb,
+        { label: "Lessons", href: "/library#academy" },
+        {
+          label: `${lesson.id} · ${lesson.title}`,
+          href: `/library/lesson/${encodeURIComponent(lesson.id)}`,
+        },
+      ],
+      item: {
+        ...lesson,
+        processes: lib.processSummaries.filter((p) =>
+          p.academicIds.includes(id),
+        ),
+      },
+      posts,
+      changelogs: changelogsFor(lib, "lesson", lesson, posts),
+      access: baseAccess,
     };
   }
   const e = lib.objectById.get(id);
@@ -295,6 +318,9 @@ export function buildLibraryItemPayload({
     breadcrumbs: crumbs,
     item: {
       object: e.object,
+      academicIds: lib.lessons
+        .filter((l) => l.linkedObjects.some((o) => o.id === id))
+        .map((l) => l.id),
       status: objectStatusOf(e.object),
       clusterSlug: e.clusterSlug,
       clusterCode: e.clusterCode,

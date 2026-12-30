@@ -20,6 +20,12 @@ import { renderMaterialsTab } from "./library-materials.js";
 import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindAuthLinks } from "./auth-modal.js";
+import {
+  renderProcessAcademy,
+  renderProcessFormula,
+  renderProcessLinks,
+  renderLessonPage,
+} from "./library-academy.js";
 
 const $ = (s) => document.querySelector(s);
 let indexData = null,
@@ -46,6 +52,7 @@ function parseRoute(pathname) {
     "floor",
     "object",
     "process",
+    "lesson",
   ].includes(type) && id
     ? { type, id }
     : { type: "home", id: "" };
@@ -160,13 +167,17 @@ function renderEntity(payload) {
         ? `${item.code} · ${item.name}`
         : type === "process"
           ? `${item.id} · ${item.title}`
-          : `${item.code} · ${item.title}`;
+          : type === "lesson"
+            ? `${item.id} · ${item.title}`
+            : `${item.code} · ${item.title}`;
   const seoDesc =
     type === "object"
       ? `${item.object.title} (${item.object.category}) in ${item.location} — interactive 3D inspection, technical specs and discussion on Works Tour Library.`
       : type === "process"
         ? `${item.title} (${item.type} flow): ${item.fromFloor?.code ?? item.from} to ${item.toFloor?.code ?? item.to} with process hierarchy tree on Works Tour Library.`
-        : `${titleText} (${type}) in the Works Tour public industrial cluster Library with interactive 3D view.`;
+        : type === "lesson"
+          ? `${item.title} lesson with steps, checks, sources and linked registered floors on Works Tour Library.`
+          : `${titleText} (${type}) in the Works Tour public industrial cluster Library with interactive 3D view.`;
   syncPageSeo(titleText, seoDesc, location.pathname, breadcrumbs);
 
   const reload = () => loadRoute(location.pathname, false);
@@ -207,6 +218,19 @@ function renderEntity(payload) {
 
   const tabs = [
     ["overview", "Overview"],
+    ...(type === "process"
+      ? [
+          ["academic", "Academic"],
+          ["formula", "Formula"],
+          ["links", "Objects & links"],
+        ]
+      : []),
+    ...(type === "lesson"
+      ? [
+          ["steps", "Steps"],
+          ["sources", "Sources"],
+        ]
+      : []),
     ["content", "Content"],
     ...extraPages.map((p, i) => [`info-${i}`, p.title]),
     ["history", `History (${changelogs.length || posts.length})`],
@@ -278,6 +302,13 @@ function renderEntity(payload) {
           onPosted: reload,
         }),
       );
+    if (type === "process" && tab === "academic")
+      return bodyHost.append(renderProcessAcademy(item));
+    if (type === "process" && tab === "formula")
+      return bodyHost.append(renderProcessFormula(item));
+    if (type === "process" && tab === "links")
+      return bodyHost.append(renderProcessLinks(item));
+    if (type === "lesson") return bodyHost.append(renderLessonPage(item, tab));
     if (tab !== "overview")
       return bodyHost.append(
         renderCommunityTab({
@@ -311,7 +342,9 @@ function renderEntity(payload) {
       ? shortCode(item.object, item.floorDescriptor, indexData)
       : type === "process"
         ? item.id
-        : item.code;
+        : type === "lesson"
+          ? item.id
+          : item.code;
   top.append(
     el("span", "lib-code-tag", tagText),
     el("span", "lib-kicker", type.toUpperCase()),
@@ -424,13 +457,19 @@ async function loadRoute(pathname) {
     currentRoute,
     treeEl: $("#lib-tree"),
     sideCountEl: $("#lib-side-count"),
+    category: activeCat,
   });
   const main = $("#lib-main");
-  if (currentRoute.type === "home")
-    return (
-      indexData &&
-      renderLibraryHome(indexData, drawCrumbs, main, $("#lib-infobox"))
-    );
+  if (currentRoute.type === "home") {
+    if (!indexData) return;
+    renderLibraryHome(indexData, drawCrumbs, main, $("#lib-infobox"));
+    const hash = location.hash.slice(1);
+    if (hash)
+      requestAnimationFrame(() =>
+        document.getElementById(hash)?.scrollIntoView({ block: "start" }),
+      );
+    return;
+  }
   main.replaceChildren(el("p", "lib-loading", "Loading entry…"));
   try {
     const res = await fetch(
@@ -465,6 +504,12 @@ for (const btn of document.querySelectorAll("#lib-cat-filters button"))
     activeCat = btn.dataset.cat;
     for (const b of document.querySelectorAll("#lib-cat-filters button"))
       b.setAttribute("aria-pressed", String(b === btn));
+    if (activeCat === "process" || activeCat === "lesson") {
+      const anchor = activeCat === "process" ? "processes" : "academy";
+      history.pushState(null, "", `/library#${anchor}`);
+      loadRoute("/library");
+      return;
+    }
     if (currentRoute?.type === "floor") loadRoute(location.pathname);
     if (searchIn.value.trim()) searchIn.oninput();
   };

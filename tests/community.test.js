@@ -79,6 +79,21 @@ test("community feedback, library wiki, and admin support routes work end to end
     assert.ok(libIdx.totals.clusters >= 20);
     assert.ok(libIdx.totals.objects > 100);
 
+    const firstLesson = libIdx.academy?.[0];
+    assert.ok(firstLesson);
+    const lessonSearch = await fetch(
+      `${base}/api/library/search?q=${encodeURIComponent(firstLesson.title)}&category=lesson`,
+    ).then((r) => r.json());
+    assert.ok(
+      lessonSearch.results.some((result) => result.id === firstLesson.id),
+    );
+    const lessonPage = await fetch(
+      `${base}/api/library/item/lesson/${encodeURIComponent(firstLesson.id)}`,
+    ).then((r) => r.json());
+    assert.equal(lessonPage.type, "lesson");
+    assert.equal(lessonPage.item.id, firstLesson.id);
+    assert.ok(lessonPage.item.steps.length >= 3);
+
     const search = await fetch(
       `${base}/api/library/search?q=security&limit=5`,
     ).then((r) => r.json());
@@ -103,7 +118,9 @@ test("community feedback, library wiki, and admin support routes work end to end
     assert.equal(objPage.access.accessReason, "public");
 
     // Process payload includes upstream/downstream trees & section groupings
-    const firstProc = libIdx.processes?.[0];
+    const firstProc = libIdx.processes?.find(
+      (process) => process.campusCode && process.campusCode !== "GLOBAL",
+    );
     assert.ok(firstProc);
     const procPage = await fetch(
       `${base}/api/library/item/process/${encodeURIComponent(firstProc.id)}`,
@@ -286,7 +303,10 @@ test("community feedback, library wiki, and admin support routes work end to end
     // Process library entries link campuses, floors, objects and accept posts
     assert.ok(libIdx.totals.processes > 0);
     assert.ok(libIdx.processes.length > 0);
-    const procId = libIdx.processes[0].id;
+    const procId =
+      libIdx.processes.find(
+        (process) => process.campusCode && process.campusCode !== "GLOBAL",
+      )?.id ?? libIdx.processes[0].id;
     const procItem = await fetch(
       `${base}/api/library/item/process/${procId}`,
     ).then((r) => r.json());

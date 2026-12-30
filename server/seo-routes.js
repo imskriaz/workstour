@@ -64,6 +64,15 @@ export function mountSeoRoutes(router, { getLibrary }) {
             today,
           ),
         );
+      for (const lesson of lib.lessons ?? [])
+        urls.push(
+          urlTag(
+            `/library/lesson/${encodeURIComponent(lesson.id)}`,
+            "0.6",
+            "monthly",
+            today,
+          ),
+        );
       for (const id of lib.objectById.keys())
         urls.push(
           urlTag(

@@ -191,7 +191,8 @@ export function showModel(canvas, model) {
     orbit = new OrbitControls(camera, canvas);
     orbit.minDistance = radius * 0.4;
     orbit.maxDistance = radius * 16;
-    orbit.enablePan = false;
+    orbit.enablePan = true;
+    orbit.screenSpacePanning = true;
     orbit.autoRotate = false;
     orbit.autoRotateSpeed = 1.6;
     const direction = new T.Vector3(0.62, 0.36, 1);
@@ -210,6 +211,7 @@ export function showModel(canvas, model) {
     let distance;
     const render = () => renderer.render(scene, camera);
     function reset() {
+      orbit.target.set(0, 0, 0);
       camera.position.copy(direction).setLength(distance).add(orbit.target);
       orbit.update();
       render();
@@ -239,7 +241,6 @@ export function showModel(canvas, model) {
     resize.observe(canvas);
     fit();
     orbit.addEventListener("change", render);
-
     if (!inspection) generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 
@@ -273,7 +274,10 @@ export function showModel(canvas, model) {
       isSchematic: Boolean(model.specimen),
       reset,
       zoom(factor) {
-        camera.position.multiplyScalar(factor);
+        camera.position
+          .sub(orbit.target)
+          .multiplyScalar(factor)
+          .add(orbit.target);
         orbit.update();
       },
       setAutoOrbit(on) {

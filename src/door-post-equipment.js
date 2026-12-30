@@ -46,8 +46,8 @@ const whistleProfile = whistleGeometry();
 export const securityEquipmentForms = {
   detector({ size: [length, height, width] }, put) {
     const paddle = length * 0.63;
-    // The search coil sits in a flat, broad housing. The grip is narrow
-    // enough to distinguish the wand from the floor's walkthrough detector.
+    // Garrett Super Scanner V 1165190. The coil is a broad ABS paddle with a
+    // control shoulder and grooved rubber grip in the measured envelope.
     put(
       "rounded",
       (paddle - length) / 2,
@@ -88,9 +88,31 @@ export const securityEquipmentForms = {
       width * 0.7,
       plastic,
     );
+    // Molded grip ribs and an end cap make the handheld form readable on the desk.
+    for (const x of [0.22, 0.25, 0.28])
+      put(
+        "box",
+        x * length,
+        height * 0.5,
+        0,
+        0.006,
+        height * 0.78,
+        width * 0.58,
+        "#1e2221",
+      );
+    put(
+      "rounded",
+      length * 0.39,
+      height * 0.5,
+      0,
+      length * 0.06,
+      height,
+      width * 0.55,
+      "#252a29",
+    );
     const panelY = height * 0.86;
     put("rounded", -0.014, panelY, 0, 0.044, 0.006, 0.027, "#171c1b");
-    for (const [i, tint] of ["#5b6943", "#8b612d", "#7e3633"].entries())
+    for (const [i, tint] of ["#5b9f68", "#c08b30", "#c33f3c"].entries())
       put(
         "box",
         -0.026 + i * 0.011,
@@ -101,6 +123,38 @@ export const securityEquipmentForms = {
         0.008,
         tint,
       );
+    // Three-way Audible / Off / Silent switch, interference button and the
+    // yellow Garrett identification panel are separate tactile details.
+    put(
+      "rounded",
+      -length * 0.015,
+      height * 0.5,
+      width * 0.36,
+      0.012,
+      0.006,
+      0.006,
+      "#87918d",
+    );
+    put(
+      "rounded",
+      length * 0.085,
+      height * 0.5,
+      -width * 0.32,
+      0.009,
+      0.005,
+      0.006,
+      "#68716e",
+    );
+    put(
+      "box",
+      -length * 0.025,
+      height * 0.64,
+      width * 0.31,
+      0.033,
+      0.004,
+      0.002,
+      "#c89d28",
+    );
     put(
       "rounded",
       length * 0.19,

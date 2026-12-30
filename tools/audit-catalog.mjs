@@ -1,4 +1,5 @@
 export const AUDITS = {
+  "library-academy": ["tools/library-academy-audit.mjs"],
   "object-library": ["tools/object-library-audit.mjs"],
   walkthrough: ["tools/browser-audit.mjs"],
   operators: ["tools/browser-audit.mjs", "--operators"],

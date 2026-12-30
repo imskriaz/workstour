@@ -2,6 +2,8 @@
 // shared/process.js LINKS and linked to campuses, floors and objects.
 import { LINKS } from "../shared/process.js";
 import { FLOORS } from "../shared/campus.js";
+import { processContentFor } from "../core/process-content.js";
+import { buildAcademyIndex } from "../core/academy.js";
 
 const floorRef = (f) =>
   f
@@ -16,8 +18,7 @@ const floorRef = (f) =>
         clusterTitle: f.clusterTitle,
       }
     : null;
-const parkFloorRef = (id, installed) => {
-  if (installed) return floorRef(installed);
+const parkFloorRef = (id) => {
   const f = FLOORS[Number(id) - 1];
   return f
     ? {
@@ -25,7 +26,8 @@ const parkFloorRef = (id, installed) => {
         code: f.code,
         title: f.name,
         buildingCode: null,
-        buildingName: "Works Tour park",
+        buildingName: "Training park",
+        compact: true,
         clusterSlug: "commons",
         clusterCode: "GLOBAL",
         clusterTitle: "Global Commons",
@@ -46,21 +48,20 @@ export const processSummary = (p) => ({
   campusCode: p.fromFloor?.clusterCode ?? "GLOBAL",
   campusSlug: p.fromFloor?.clusterSlug ?? "commons",
   campusTitle: p.fromFloor?.clusterTitle ?? "Global Commons",
+  academicIds: p.academicIds ?? [],
 });
 
 export function buildProcessIndex(floorById) {
-  const installedFloors = [...floorById.values()].sort((a, b) => a.id - b.id);
+  const academy = buildAcademyIndex(floorById);
   const processes = LINKS.map((link, index) => {
     const fromFloor =
-      floorRef(floorById.get(Number(link.from))) ??
-      parkFloorRef(link.from, installedFloors[Number(link.from) - 1]);
+      floorRef(floorById.get(Number(link.from))) ?? parkFloorRef(link.from);
     const toFloor =
-      floorRef(floorById.get(Number(link.to))) ??
-      parkFloorRef(link.to, installedFloors[Number(link.to) - 1]);
+      floorRef(floorById.get(Number(link.to))) ?? parkFloorRef(link.to);
     const campuses = [];
     const seen = new Set();
     for (const ref of [fromFloor, toFloor]) {
-      if (!ref || seen.has(ref.clusterSlug)) continue;
+      if (!ref || ref.compact || seen.has(ref.clusterSlug)) continue;
       seen.add(ref.clusterSlug);
       campuses.push({
         slug: ref.clusterSlug,
@@ -74,6 +75,9 @@ export function buildProcessIndex(floorById) {
     const toLabel = toFloor
       ? `${toFloor.code} ${toFloor.title}`
       : `floor ${link.to}`;
+    const academicIds = [link.from, link.to].flatMap(
+      (id) => academy.lessonIdsByFloor.get(id) ?? [],
+    );
     return Object.freeze({
       id: `P${String(index + 1).padStart(4, "0")}`,
       title: link.label,
@@ -83,7 +87,12 @@ export function buildProcessIndex(floorById) {
       fromFloor,
       toFloor,
       campuses,
-      description: `${link.type} flow from ${fromLabel} to ${toLabel}.`,
+      description:
+        link.type === "register"
+          ? fromLabel + " and " + toLabel + " in register order."
+          : `${link.type} flow from ${fromLabel} to ${toLabel}.`,
+      content: processContentFor(link, fromFloor, toFloor),
+      academicIds: [...new Set(academicIds)],
     });
   });
 
@@ -123,6 +132,7 @@ export function buildProcessIndex(floorById) {
     incomingByFloorId,
     outgoingByFloorId,
     processesByCampusSlug,
+    ...academy,
   };
 }
 

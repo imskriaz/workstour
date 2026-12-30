@@ -4,13 +4,18 @@
 import { el } from "./library-home.js";
 
 function procRow(p, prefix = "") {
-  const row = el("a", "lib-ptree-leaf");
+  const row = el("a", "lib-card lib-process-card");
   row.href = `/library/process/${p.id}`;
   row.title = `${p.id} · ${p.title} (${p.fromCode ?? p.from} → ${p.toCode ?? p.to})`;
-  row.append(
+  const head = el("div", "lib-card-head");
+  head.append(
     el("span", "lib-code-tag", p.id),
-    el("span", "lib-ptree-name", `${prefix}${p.title}`),
-    el("small", "lib-muted", `${p.fromCode ?? p.from} → ${p.toCode ?? p.to}`),
+    el("span", "lib-status-tag", p.type || "flow"),
+  );
+  row.append(
+    head,
+    el("h3", "", `${prefix}${p.title}`),
+    el("small", "", `${p.fromCode ?? p.from} → ${p.toCode ?? p.to}`),
   );
   return row;
 }
@@ -93,7 +98,7 @@ export function renderProcessTree({ processes = [], title = "Process flows" }) {
           el("span", "", campusLabel),
           el("small", "lib-muted", `${list.length}`),
         );
-        const listBox = el("div", "lib-ptree-leaves");
+        const listBox = el("div", "lib-grid lib-process-grid");
         for (const p of list) listBox.append(procRow(p));
         cDet.append(cSum, listBox);
         children.append(cDet);

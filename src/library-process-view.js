@@ -63,6 +63,51 @@ function objectChips(title, objects, total, floorRef) {
   return sec;
 }
 
+function processGuide(content) {
+  if (!content) return null;
+  const section = el("section", "lib-proc-block lib-proc-guide");
+  section.append(
+    el("h2", "lib-section-title", "Academic and operating guide"),
+    el("p", "lib-summary-copy", content.lesson),
+  );
+  const facts = el("div", "lib-proc-guide-facts");
+  for (const [label, value] of [
+    ["Academic category", content.category],
+    ["Discipline", content.discipline],
+    ["Inputs", content.inputs],
+    ["Outputs", content.outputs],
+    ["Controls", content.checks?.join(" · ")],
+  ]) {
+    const tile = el("div", "lib-proc-guide-fact");
+    tile.append(el("small", "lib-proc-role", label), el("span", "", value));
+    facts.append(tile);
+  }
+  section.append(facts);
+  const sequence = el("details", "lib-proc-guide-detail");
+  sequence.open = false;
+  sequence.append(
+    el("summary", "", `Sequence · ${content.steps?.length ?? 0}`),
+  );
+  const steps = el("ol", "lib-proc-guide-list");
+  for (const step of content.steps ?? []) steps.append(el("li", "", step));
+  sequence.append(steps);
+  section.append(sequence);
+  const refs = el("details", "lib-proc-guide-detail");
+  refs.append(
+    el(
+      "summary",
+      "",
+      `Academic references · ${content.references?.length ?? 0}`,
+    ),
+  );
+  const list = el("ul", "lib-proc-guide-list");
+  for (const reference of content.references ?? [])
+    list.append(el("li", "", reference));
+  refs.append(list);
+  section.append(refs);
+  return section;
+}
+
 export function drawProcessOverview(
   item,
   sideSummary,
@@ -72,6 +117,7 @@ export function drawProcessOverview(
 ) {
   const flow = el("div", "lib-proc-flow");
   const arrow = el("div", "lib-proc-arrow");
+  const guide = processGuide(item.content);
   arrow.append(
     el("strong", "", "↓"),
     el("span", "lib-status-tag", item.type),
@@ -82,8 +128,9 @@ export function drawProcessOverview(
     arrow,
     floorCard("To floor", item.toFloor, item.to),
   );
+  infoCol.append(el("p", "lib-summary-copy", item.description));
+  if (guide) infoCol.append(guide);
   infoCol.append(
-    el("p", "lib-summary-copy", item.description),
     flow,
     renderProcessFlowTree(item),
     objectChips(

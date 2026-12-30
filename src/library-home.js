@@ -1,6 +1,7 @@
 // Object Library home dashboard & shared small DOM helpers extracted from
 // src/library.js so each module stays well under 400 lines.
 import { renderProcessTree } from "./library-process-tree.js";
+import { renderAcademyCatalogue } from "./library-academy.js";
 
 export function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -134,4 +135,6 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   if (processes.length) {
     main.append(renderProcessTree({ processes, title: "Process tree" }));
   }
+  if (indexData.academy?.length)
+    main.append(renderAcademyCatalogue(indexData.academy));
 }

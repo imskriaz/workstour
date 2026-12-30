@@ -88,6 +88,17 @@ export function changelogsFor(lib, type, meta, posts) {
         limit: 15,
       }),
     );
+  } else if (type === "lesson") {
+    entries.push({
+      kind: "registered",
+      author: "Library",
+      title: meta.title,
+      body: meta.category,
+      date: "",
+      status: "active",
+      diff: null,
+      note: meta.references.length + " sources",
+    });
   } else if (type === "process") {
     entries.push(
       {
