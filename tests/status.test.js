@@ -9,6 +9,13 @@ test("Status is the single owner instruction and progress source", async () => {
   assert.ok(
     snapshot.tasks.some((task) => /owner instruction/i.test(task.title)),
   );
+  assert.ok(
+    snapshot.tasks.some(
+      (task) =>
+        task.id === "status-all-systems" &&
+        /process, lesson, reference, inventory/i.test(task.title),
+    ),
+  );
   assert.equal(snapshot.summary.archived, 0);
   assert.ok(
     snapshot.sources.every(({ path }) => path === "server/status-data.js"),

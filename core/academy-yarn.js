@@ -165,7 +165,7 @@ export const YARN = Object.freeze([
       },
       {
         title: "Textured Yarn Technology, NPTEL IIT Delhi",
-        url: "https://www.nptel.ac.in/courses/116102053?semester=jan2027",
+        url: "https://nptel.ac.in/courses/116102053",
       },
     ],
     match: exact("Melt spinning"),

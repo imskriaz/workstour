@@ -48,7 +48,7 @@ export const EXTENSION_SUPPORT = Object.freeze([
       ISO14001,
       source(
         "U.S. DOE, textile manufacturing energy efficiency",
-        "https://www.energy.gov/indianenergy/textile-manufacturing",
+        "https://www.energy.gov/cmei/energy-efficiency-vs-energy-intensity",
       ),
     ],
   }),
@@ -175,7 +175,7 @@ export const EXTENSION_SUPPORT = Object.freeze([
       ILO,
       source(
         "Bangladesh Fire Service and Civil Defence",
-        "https://fireservice.gov.bd/",
+        "https://www.fscdtraining.com/",
       ),
       source(
         "Better Work, building and fire safety",

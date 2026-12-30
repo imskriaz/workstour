@@ -5,11 +5,11 @@
 const BPI_FABRIC = {
   title:
     "Bangladesh Technical Education Board, Fabric Manufacturing-I syllabus",
-  url: "https://bpi.ac.bd/assets/uploads/syllabus/Textile_3RD_SEMESTER.pdf",
+  url: "https://bpi.ac.bd/textile-engineering/",
 };
 const BPI_WET = {
   title: "Bangladesh Technical Education Board, Wet Processing syllabus",
-  url: "https://bpi.ac.bd/assets/uploads/syllabus/13-Wet_Processing_Technolgy.pdf",
+  url: "https://bpi.ac.bd/textile-engineering/",
 };
 const BUTEX_FABRIC = {
   title: "Bangladesh University of Textiles, Fabric Engineering",
@@ -21,7 +21,7 @@ const BUTEX_WET = {
 };
 const NPTEL_FABRIC = {
   title: "IIT Delhi NPTEL, Fabric Manufacture-I",
-  url: "https://nptel.ac.in/courses/116102005?tab=lessons",
+  url: "https://nptel.ac.in/courses/116102005",
 };
 const NPTEL_KNIT = {
   title: "IIT Delhi NPTEL, Science and Technology of Weft and Warp Knitting",

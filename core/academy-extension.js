@@ -258,10 +258,7 @@ export const EXTENSION = Object.freeze([
     ],
     references: [
       OEKO,
-      source(
-        "ZDHC, chemical management system",
-        "https://www.roadmaptozero.com/chemical-management-system",
-      ),
+      source("ZDHC, chemical management system", "https://www.zdhc.org/"),
     ],
   }),
   standalone({
@@ -291,7 +288,7 @@ export const EXTENSION = Object.freeze([
       ISO14001,
       source(
         "IFC, Environmental, Health and Safety Guidelines for textile manufacturing",
-        "https://www.ifc.org/en/insights-reports/2007/ehs-guidelines",
+        "https://www.ifc.org/content/dam/ifc/doc/2000/2007-textiles-manufacturing-ehs-guidelines-en.pdf#page=1",
       ),
     ],
   }),

@@ -12,7 +12,7 @@ const BANGLADESH_PGD = {
 const BTEB_GARMENTS = {
   title:
     "Bangladesh Technical Education Board, Craft and Garments Finishing syllabus",
-  url: "https://bteb.gov.bd/sites/default/files/files/bteb.portal.gov.bd/notices/6ec6ea11_5216_4d60_b936_022c7851d2a3/HSC-VOC.pdf#page=32",
+  url: "https://bteb.gov.bd/pages/static-pages/691997b7933eb65569dde613",
 };
 const BUTEX_APPAREL = {
   title: "Bangladesh University of Textiles, apparel engineering curriculum",
@@ -29,7 +29,7 @@ const IGC_LINE = {
 };
 const GSM_SOURCE = {
   title: "PSSCIVE, Fabric GSM and textile testing",
-  url: "https://psscive.ac.in/storage/uploads/textbooks/pdf/english/store-keeper-english-class-12.pdf#page=38",
+  url: "https://psscive.ac.in/storage/uploads/textbooks/pdf/english/finisher-and-packer-english-class-%2012.pdf#page=6",
 };
 const SHRINK_SOURCE = {
   title: "IS 1299, dimensional change on washing",

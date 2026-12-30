@@ -80,6 +80,13 @@ export const STATUS_TASKS = Object.freeze([
     "in-progress",
     "3D fidelity and physical acceptance remain open by request.",
   ],
+  [
+    "all-systems",
+    "Finish every process, lesson, reference, inventory and visitor UI surface end to end",
+    "delivery",
+    "in-progress",
+    "Goal: implement the attached Textile & Garment Engineering LMS master directory end to end. Every registered process and academic lesson must have complete content, valid references and working links; every campus, floor and object must be represented by the shared inventory; and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale or duplicate UI.",
+  ],
 ]);
 
 export const STATUS_CHECKS = Object.freeze([
@@ -134,7 +141,7 @@ export const STATUS_PLAN_OUTLINE = Object.freeze([
   {
     title: "Current delivery",
     entries: [
-      "Library, lessons, process routes, Status board and shared viewer",
+      "Library, lessons, process routes, Status board, shared viewer and the all-surfaces completion goal",
     ],
   },
   {

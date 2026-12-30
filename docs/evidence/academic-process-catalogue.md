@@ -4,7 +4,7 @@
 
 The Library keeps the registered process graph as the operational record. It supplies the installed floor order, route direction, connected flows and object links. The academic catalogue is a separate set of reusable lessons so the same operation is explained once rather than repeated as generic prose on every route.
 
-The current catalogue has 30 lessons across fibre preparation, staple and alternative spinning, man-made fibre, jute, wool, silk, recycling, weaving, warp preparation, knitting, nonwovens, dyeing, printing, finishing, wet processing and apparel production. Each lesson records its inputs, outputs, four or more working steps, checks and at least one external reference. References include Bangladesh Technical Education Board, Bangladesh University of Textiles, BGMEA, Fair Wear, CottonWorks, ASTM, ISO and IIT Delhi NPTEL sources.
+The current catalogue has 45 lessons across fibre preparation, staple and alternative spinning, man-made fibre, jute, wool, silk, recycling, weaving, warp preparation, knitting, nonwovens, dyeing, printing, finishing, wet processing and apparel production. Each lesson records its inputs, outputs, four or more working steps, checks and at least one external reference. References include Bangladesh Technical Education Board, Bangladesh University of Textiles, BGMEA, Fair Wear, CottonWorks, ASTM, ISO and IIT Delhi NPTEL sources.
 
 ## Linking rule
 
@@ -16,6 +16,6 @@ The Library home has a compact **Lessons** catalogue grouped by category. Each l
 
 ## Checks and open gate
 
-`tests/process-content.test.js` verifies all 960 registered routes retain route content and that the academic set is independent, source-linked and exact-match based. The local API returned 960 processes and 30 lessons after the build. The detector object slice passed its focused software tests. The built `library-academy` browser audit passed the Lessons and Process filters, shared cards, per-lesson tabs and process academic tabs. Physical Bangladesh measurements, installation counts, placement and the 1152×720, 390×844 and 844×390 pixel comparison remain open under the real-world and pixel-perfect gates.
+`tests/process-content.test.js` verifies all 960 registered routes retain route content and that the academic set is independent, source-linked and exact-match based. The local API returned 960 processes and 45 lessons after the build. The detector object slice passed its focused software tests. The built `library-academy` browser audit passed the Lessons and Process filters, shared cards, per-lesson tabs and process academic tabs. Physical Bangladesh measurements, installation counts, placement and the 1152×720, 390×844 and 844×390 pixel comparison remain open under the real-world and pixel-perfect gates.
 
 
