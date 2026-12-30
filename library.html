@@ -93,7 +93,13 @@
         </svg>
       </button>
       <a class="lib-brand" href="/library" aria-label="Library home">
-        <span class="lib-mark">WT</span>
+        <img
+          class="lib-mark-img"
+          src="/favicon.svg"
+          alt=""
+          width="28"
+          height="28"
+        />
         <span class="lib-brand-text">Library</span>
       </a>
       <div class="lib-search-wrap" role="search">
@@ -122,6 +128,14 @@
         <div class="lib-side-head">
           <span>Hierarchy</span>
           <span class="lib-side-count" id="lib-side-count">—</span>
+          <button
+            type="button"
+            class="lib-side-close"
+            id="lib-tree-close"
+            aria-label="Close hierarchy"
+          >
+            ×
+          </button>
         </div>
         <div
           class="lib-side-filters"
@@ -166,6 +180,7 @@
           <p class="lib-muted">Loading hierarchy…</p>
         </nav>
       </aside>
+      <div class="lib-tree-backdrop" id="lib-tree-backdrop" hidden></div>
 
       <div class="lib-main-wrap">
         <div class="lib-top-strip">

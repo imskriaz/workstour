@@ -1,4 +1,4 @@
-// Compact 2-column Curriculum module cards & Formula cards for /library home.
+// Balanced 3-column Curriculum module cards & Formula tiles for /library home.
 import { el } from "./library-home.js";
 
 export function renderCurriculumDirectory(curriculum = []) {
@@ -11,7 +11,7 @@ export function renderCurriculumDirectory(curriculum = []) {
       `Teaching · Curriculum (${curriculum.length} modules)`,
     ),
   );
-  const grid = el("div", "lib-grid");
+  const grid = el("div", "lib-grid lib-three-grid");
   for (const item of curriculum) {
     const card = el("a", "lib-card lib-curriculum-card");
     card.href = `/library/curriculum/${encodeURIComponent(item.id)}`;
@@ -42,7 +42,7 @@ export function renderFormulaStrip(formulas = []) {
   section.append(
     el("h2", "lib-section-title", `Formulas (${formulas.length})`),
   );
-  const grid = el("div", "lib-grid lib-formula-grid");
+  const grid = el("div", "lib-grid lib-three-grid lib-formula-grid");
   for (const f of formulas) {
     const card = el("a", "lib-card lib-formula-card");
     card.href = `/library/formula/${encodeURIComponent(f.id)}`;

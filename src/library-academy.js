@@ -1,8 +1,9 @@
-﻿// Compact 2-column Teaching renderers for /library:
-// Lesson, Curriculum module, and Formula pages (matching Object/Campus chrome),
-// plus collapsed Academy catalogue on /library home.
-import { el } from "./library-home.js";
+﻿// Compact Teaching renderers for /library:
+// Lesson, Curriculum module, and Formula pages (zero duplicate summaries,
+// single-row KPI strips, live formula calculator), plus collapsed Academy list.
+import { el, kpiStrip } from "./library-home.js";
 import { cleanMasterText } from "../core/teaching-map.js";
+import { renderFormulaCalculator } from "./library-formula-calc.js";
 
 function extAnchor(ref) {
   const a = el("a", "lib-ref-link", ref.title || ref.url);
@@ -37,10 +38,12 @@ function fold(title, contentNodes, open = false) {
   return det;
 }
 
-export function renderAcademyCatalogue(lessons = []) {
+export function renderAcademyCatalogue(lessons = [], withHeading = true) {
   const wrap = el("section", "lib-academy");
-  wrap.id = "academy";
-  wrap.append(el("h2", "lib-section-title", `Lessons (${lessons.length})`));
+  if (withHeading) {
+    wrap.id = "academy";
+    wrap.append(el("h2", "lib-section-title", `Lessons (${lessons.length})`));
+  }
   const groups = new Map();
   for (const l of lessons) {
     const key = l.curriculumId ? `Module ${l.curriculumId}` : l.category;
@@ -48,7 +51,7 @@ export function renderAcademyCatalogue(lessons = []) {
     groups.get(key).push(l);
   }
   for (const [label, group] of [...groups.entries()].sort()) {
-    const det = el("details", "lib-ov-fold lib-academy-group");
+    const det = el("details", "lib-ov-fold is-nested lib-academy-group");
     det.append(el("summary", "lib-ov-fold-head", `${label} (${group.length})`));
     const body = el("div", "lib-ov-fold-body");
     const grid = el("div", "lib-grid lib-academy-grid");
@@ -79,19 +82,15 @@ export function renderAcademyCatalogue(lessons = []) {
   return wrap;
 }
 
-export function drawCurriculumOverview(item, sideSummary, infoCol, viewCol) {
-  const stats = el("div", "lib-stats-row");
-  for (const [v, l] of [
-    [item.chapterCount ?? item.submodules?.length ?? 0, "Chapters"],
-    [item.lessons?.length ?? 0, "Lessons"],
-    [item.formulas?.length ?? 0, "Formulas"],
-    [item.processes?.length ?? 0, "Processes"],
-  ]) {
-    const s = el("div", "lib-stat");
-    s.append(el("b", "", String(v)), el("span", "", l));
-    stats.append(s);
-  }
-  infoCol.append(stats);
+export function drawCurriculumOverview(item, infoCol) {
+  infoCol.append(
+    kpiStrip([
+      [item.chapterCount ?? item.submodules?.length ?? 0, "Chapters"],
+      [item.lessons?.length ?? 0, "Lessons"],
+      [item.formulas?.length ?? 0, "Formulas"],
+      [item.processes?.length ?? 0, "Processes"],
+    ]),
+  );
   if (item.assignment)
     infoCol.append(
       el("p", "lib-summary-copy", `Assignment: ${item.assignment}`),
@@ -157,36 +156,16 @@ export function drawCurriculumOverview(item, sideSummary, infoCol, viewCol) {
       ]),
     );
   infoCol.append(folds);
-  viewCol.append(
-    sideSummary(
-      "Module summary",
-      [
-        ["Code", item.code || `M${item.id}`],
-        ["Track", item.roleTrack],
-        ["Chapters", item.chapterCount ?? 0],
-        ["Lessons", item.lessons?.length ?? 0],
-        ["Formulas", item.formulas?.length ?? 0],
-        ["Processes", item.processes?.length ?? 0],
-      ],
-      { label: "All modules", href: "/library#curriculum" },
-    ),
-  );
 }
 
-export function drawLessonOverview(lesson, sideSummary, infoCol, viewCol) {
-  const stats = el("div", "lib-stats-row");
-  for (const [v, l] of [
-    [lesson.steps?.length ?? 0, "Steps"],
-    [lesson.formulas?.length ?? 0, "Formulas"],
-    [lesson.linkedFloors?.length ?? 0, "Floors"],
-    [lesson.processes?.length ?? 0, "Processes"],
-  ]) {
-    const s = el("div", "lib-stat");
-    s.append(el("b", "", String(v)), el("span", "", l));
-    stats.append(s);
-  }
+export function drawLessonOverview(lesson, infoCol) {
   infoCol.append(
-    stats,
+    kpiStrip([
+      [lesson.steps?.length ?? 0, "Steps"],
+      [lesson.formulas?.length ?? 0, "Formulas"],
+      [lesson.linkedFloors?.length ?? 0, "Floors"],
+      [lesson.processes?.length ?? 0, "Processes"],
+    ]),
     el("p", "lib-summary-copy", lesson.lesson),
     el(
       "div",
@@ -261,41 +240,22 @@ export function drawLessonOverview(lesson, sideSummary, infoCol, viewCol) {
       ]),
     );
   infoCol.append(folds);
-  viewCol.append(
-    sideSummary(
-      "Lesson summary",
-      [
-        ["Code", lesson.code ?? lesson.id],
-        [
-          "Module",
-          lesson.curriculum
-            ? `${lesson.curriculum.code} · ${lesson.curriculum.title}`
-            : "—",
-        ],
-        ["Category", lesson.category],
-        ["Steps", lesson.steps?.length ?? 0],
-        ["Formulas", lesson.formulas?.length ?? 0],
-        ["Floors", lesson.linkedFloors?.length ?? 0],
-        ["Processes", lesson.processes?.length ?? 0],
-      ],
-      lesson.curriculum
-        ? {
-            label: `↑ ${lesson.curriculum.code}`,
-            href: `/library/curriculum/${encodeURIComponent(lesson.curriculum.id)}`,
-          }
-        : { label: "All lessons", href: "/library#academy" },
-    ),
-  );
 }
 
-export function drawFormulaOverview(formula, sideSummary, infoCol, viewCol) {
+export function drawFormulaOverview(formula, infoCol) {
   const box = el("section", "lib-formula-hero");
-  box.append(
+  const top = el("div", "lib-formula-top");
+  top.append(
     el("code", "lib-formula-big", formula.expression),
     el("span", "lib-status-tag", `Units: ${formula.units || "—"}`),
   );
+  box.append(top);
   if (formula.example)
-    box.append(el("p", "lib-summary-copy", `Example: ${formula.example}`));
+    box.append(
+      el("p", "lib-summary-copy lib-muted", `Example: ${formula.example}`),
+    );
+  const calc = renderFormulaCalculator(formula.id);
+  if (calc) box.append(calc);
   infoCol.append(box);
   const folds = el("div", "lib-ov-folds");
   if (formula.modules?.length)
@@ -343,17 +303,4 @@ export function drawFormulaOverview(formula, sideSummary, infoCol, viewCol) {
       ]),
     );
   infoCol.append(folds);
-  viewCol.append(
-    sideSummary(
-      "Formula record",
-      [
-        ["Code", formula.code],
-        ["Units", formula.units || "—"],
-        ["Modules", formula.modules?.length ?? 0],
-        ["Lessons", formula.lessons?.length ?? 0],
-        ["Processes", formula.processes?.length ?? 0],
-      ],
-      { label: "All formulas", href: "/library#formulas" },
-    ),
-  );
 }

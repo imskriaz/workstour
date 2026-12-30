@@ -57,13 +57,22 @@ function parseRoute(pathname) {
     : { type: "home", id: "" };
 }
 
+function setTreeDrawer(open) {
+  const sidebar = $("#lib-sidebar");
+  const backdrop = $("#lib-tree-backdrop");
+  const toggle = $("#lib-tree-toggle");
+  sidebar?.classList.toggle("is-open", open);
+  if (backdrop) backdrop.hidden = !open;
+  toggle?.setAttribute("aria-expanded", String(open));
+  if (open) $("#lib-tree-close")?.focus({ preventScroll: true });
+}
+
 function navigate(href, push = true) {
   const target = new URL(href, location.href);
   const current = location.pathname + location.search + location.hash;
   const next = target.pathname + target.search + target.hash;
   if (push && current !== next) history.pushState(null, "", next);
-  $("#lib-sidebar")?.classList.remove("is-open");
-  $("#lib-tree-toggle")?.setAttribute("aria-expanded", "false");
+  setTreeDrawer(false);
   loadRoute(location.pathname);
 }
 
@@ -80,10 +89,22 @@ document.addEventListener("click", (event) => {
 window.addEventListener("popstate", () => loadRoute(location.pathname));
 window.addEventListener("hashchange", () => loadRoute(location.pathname));
 
-$("#lib-tree-toggle").onclick = () => {
-  const open = $("#lib-sidebar").classList.toggle("is-open");
-  $("#lib-tree-toggle").setAttribute("aria-expanded", String(open));
-};
+$("#lib-tree-toggle").onclick = () =>
+  setTreeDrawer(!$("#lib-sidebar").classList.contains("is-open"));
+$("#lib-tree-close")?.addEventListener("click", () => {
+  setTreeDrawer(false);
+  $("#lib-tree-toggle")?.focus({ preventScroll: true });
+});
+$("#lib-tree-backdrop")?.addEventListener("click", () => setTreeDrawer(false));
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    $("#lib-sidebar")?.classList.contains("is-open")
+  ) {
+    setTreeDrawer(false);
+    $("#lib-tree-toggle")?.focus({ preventScroll: true });
+  }
+});
 
 const jumpToDiscussion = () => {
   const target = $("#lib-discussion");
@@ -350,12 +371,77 @@ function renderEntity(payload) {
     st.dataset.lane = item.status.lane;
     top.append(st);
   }
-  hero.append(top, el("h1", "", titleText));
+  const heroTitle =
+    type === "object"
+      ? item.object.title
+      : type === "building" || type === "formula"
+        ? item.name
+        : item.title;
+  hero.append(top, el("h1", "", heroTitle));
   $("#lib-main").replaceChildren(hero, tabHost, bodyHost, discussionHost);
   drawTab(tab);
 
   const infobox = $("#lib-infobox");
-  if (type === "object") {
+  if (type === "cluster") {
+    renderInfobox(
+      infobox,
+      [
+        ["Code", item.code],
+        ["Campuses", item.campusCount],
+        ["Buildings", item.buildingCount],
+        ["Floors", item.floorCount],
+        ["Objects", item.objectCount?.toLocaleString("en")],
+        ["Processes", item.processCount ?? 0],
+        ["Modules", item.curriculumCount ?? 0],
+      ],
+      [
+        { label: "Open live map", href: "/" },
+        { label: "Teaching modules", href: "/library#curriculum" },
+        { label: "Process tree", href: "/library#processes" },
+      ],
+    );
+  } else if (type === "campus") {
+    renderInfobox(
+      infobox,
+      [
+        ["Campus", item.code],
+        ["Cluster", "CL-01"],
+        ["Buildings", item.buildingCount],
+        ["Floors", item.floorCount],
+        ["Objects", item.stats.total],
+        ["Processes", item.processCount ?? item.processes?.length ?? 0],
+        ["Reviewed", item.stats.software + item.stats.accepted],
+      ],
+      [
+        { label: "↑ Cluster CL-01", href: "/library/cluster/textile-garment" },
+        ...(item.buildings ?? []).slice(0, 8).map((b) => ({
+          label: `${b.code} · ${b.name}`,
+          href: `/library/building/${encodeURIComponent(b.key || `${item.slug}--${b.code}`)}`,
+        })),
+      ],
+    );
+  } else if (type === "building") {
+    renderInfobox(
+      infobox,
+      [
+        ["Building", item.code],
+        ["Campus", item.clusterCode],
+        ["Floors", item.floors.length],
+        ["Objects", item.stats.total],
+        ["Reviewed", item.stats.software + item.stats.accepted],
+      ],
+      [
+        {
+          label: `↑ Campus ${item.clusterCode}`,
+          href: `/library/campus/${item.clusterSlug}`,
+        },
+        ...(item.floors ?? []).map((f) => ({
+          label: `${f.code} · ${f.title}`,
+          href: `/library/floor/${f.code}`,
+        })),
+      ],
+    );
+  } else if (type === "object") {
     const o = item.object;
     renderInfobox(
       infobox,
@@ -394,7 +480,8 @@ function renderEntity(payload) {
         ["Setup", item.setup],
         ["Sections", item.sections.length],
         ["Objects", item.stats.total],
-        ["3D", access.canView3d ? "Unlocked" : access.accessReason],
+        ["Processes", item.processes?.length ?? 0],
+        ["3D", access.canView3d ? "Open" : access.accessReason],
       ],
       [
         {
@@ -608,15 +695,27 @@ async function boot() {
   });
   const libFeedback = createFeedbackFlyout({
     source: "library",
+    showTab: false,
     getContext: () => ({ page: location.pathname, title: document.title }),
     onTrigger: jumpToDiscussion,
   });
   libFeedback.setInWorld(true);
+  const support = mountSupportWidget({
+    platform: null,
+    onFeedback: () => libFeedback.open(),
+  });
   fetch("/api/config", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d) => libFeedback.setEnabled(d?.platform?.feedbackEnabled !== false))
-    .catch(() => libFeedback.setEnabled(true));
-  mountSupportWidget({ onFeedback: () => libFeedback.open() });
+    .then((d) => {
+      const p = d?.platform;
+      support.update(p);
+      libFeedback.setEnabled(p?.feedbackEnabled !== false);
+      libFeedback.setShowTab(p?.supportEnabled === false);
+    })
+    .catch(() => {
+      libFeedback.setEnabled(true);
+      libFeedback.setShowTab(true);
+    });
   try {
     const [idxRes] = await Promise.all([
       fetch("/api/library/index", { cache: "no-store" }),

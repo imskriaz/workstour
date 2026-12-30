@@ -166,8 +166,18 @@ body:has(#atlas:not([hidden])) .wt-support {
 }
 
 .wt-support-foot {
+  align-items: center;
   display: flex;
-  justify-content: flex-end;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.wt-support-human[hidden] {
+  display: none !important;
+}
+
+.wt-support-fb-link {
+  margin-inline-end: auto;
 }
 
 .wt-support-foot[hidden],

@@ -107,7 +107,10 @@ export function mountObjectViewer(
   let disposed = false;
   let current = null;
   let expanded = false;
-  let autoOrbit = false;
+  const reducedMotion = Boolean(
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
+  let autoOrbit = !reducedMotion;
 
   const effectiveModels = models.length
     ? models
@@ -195,7 +198,7 @@ export function mountObjectViewer(
           current?.setAutoOrbit?.(autoOrbit);
         });
         orbitBtn.classList.add("viewer-tool-toggle");
-        orbitBtn.setAttribute("aria-pressed", "false");
+        orbitBtn.setAttribute("aria-pressed", String(autoOrbit));
 
         const expandBtn = onExpand
           ? button(
@@ -267,6 +270,13 @@ export function mountObjectViewer(
             current = showModel(canvas, model);
             current.setAutoOrbit?.(autoOrbit);
             if (current.inspection) {
+              if (
+                autoOrbit &&
+                !current.inspection.controls().find((c) => c.id === "run")
+                  ?.pressed
+              ) {
+                current.inspection.use("run");
+              }
               const deck = adjustments(
                 current.inspection,
                 (running, disabled) => {

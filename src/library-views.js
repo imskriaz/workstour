@@ -1,6 +1,6 @@
-// Two-column Overview renderers & related tags row for Cluster, Campus,
-// Building, Floor, Object, Process, Curriculum, Lesson and Formula pages.
-import { el, pctBar } from "./library-home.js";
+// Two-column Overview renderers & related tags row for every Library type.
+// Authoritative metadata lives once in the right Infobox rail (no duplicates).
+import { el, kpiStrip, pctBar } from "./library-home.js";
 import { drawProcessOverview } from "./library-process-view.js";
 import { drawObjectOverview } from "./library-object-view.js";
 import {
@@ -41,22 +41,6 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
       { enforceAccess: false },
     ),
   );
-}
-
-function sideSummary(heading, rows, link) {
-  const card = el("aside", "lib-side-card");
-  card.append(el("h3", "lib-section-title", heading));
-  const dl = el("dl", "lib-side-dl");
-  for (const [k, v] of rows)
-    if (v != null && v !== "")
-      dl.append(el("dt", "", k), el("dd", "", String(v)));
-  card.append(dl);
-  if (link) {
-    const a = el("a", "lib-btn quiet", link.label);
-    a.href = link.href;
-    card.append(a);
-  }
-  return card;
 }
 
 export function buildRelatedTags(type, item) {
@@ -180,7 +164,6 @@ export function drawOverview({
   activeCat,
   inlinePages,
   pageStops,
-  onOpenContent,
   onSetViewer,
 }) {
   const split = el("div", "lib-ov-split");
@@ -188,43 +171,32 @@ export function drawOverview({
   const viewCol = el("div", "lib-ov-view");
 
   if (type === "curriculum") {
-    drawCurriculumOverview(item, sideSummary, infoCol, viewCol);
+    drawCurriculumOverview(item, infoCol);
     mountEntityViewer(viewCol, { type, item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
   if (type === "lesson") {
-    drawLessonOverview(item, sideSummary, infoCol, viewCol);
+    drawLessonOverview(item, infoCol);
     mountEntityViewer(viewCol, { type, item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
   if (type === "formula") {
-    drawFormulaOverview(item, sideSummary, infoCol, viewCol);
+    drawFormulaOverview(item, infoCol);
     mountEntityViewer(viewCol, { type, item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
   if (type === "cluster" && item.campuses) {
-    const stats = el("div", "lib-stats-row");
-    for (const [v, l] of [
-      [item.campusCount, "Campuses"],
-      [item.buildingCount, "Buildings"],
-      [item.floorCount, "Floors"],
-      [item.objectCount.toLocaleString("en"), "Objects"],
-    ]) {
-      const s = el("div", "lib-stat");
-      s.append(el("b", "", String(v)), el("span", "", l));
-      stats.append(s);
-    }
-    const grid = el("div", "lib-grid");
+    const grid = el("div", "lib-grid lib-campus-grid");
     for (const c of item.campuses) {
-      const card = el("a", "lib-card");
+      const card = el("a", "lib-card lib-campus-card");
       card.href = `/library/campus/${c.slug}`;
       const h = el("div", "lib-card-head");
       h.append(
         el("span", "lib-code-tag", c.code),
-        el("span", "lib-status-tag", `${c.floorCount} floors`),
+        el("span", "lib-status-tag", `${c.floorCount}F`),
       );
       card.append(
         h,
@@ -235,47 +207,21 @@ export function drawOverview({
       grid.append(card);
     }
     infoCol.append(
-      stats,
+      kpiStrip([
+        [item.campusCount, "Campuses"],
+        [item.buildingCount, "Buildings"],
+        [item.floorCount, "Floors"],
+        [item.objectCount.toLocaleString("en"), "Objects"],
+      ]),
       el("h2", "lib-section-title", "Campuses in this cluster"),
       grid,
     );
-    const snap = sideSummary(
-      "Cluster snapshot",
-      [
-        ["Code", item.code],
-        ["Campuses", item.campusCount],
-        ["Buildings", item.buildingCount],
-        ["Floors", item.floorCount],
-        ["Objects", item.objectCount.toLocaleString("en")],
-        ["Processes", item.processCount ?? 0],
-        ["Modules", item.curriculumCount ?? 0],
-      ],
-      { label: "Open live map", href: "/" },
-    );
-    if (access.signedIn || access.isAdmin) {
-      const btn = el("button", "lib-btn", "Edit content");
-      btn.type = "button";
-      btn.onclick = onOpenContent;
-      snap.append(btn);
-    }
-    viewCol.append(snap);
     mountEntityViewer(viewCol, { type: "cluster", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
-  if (type === "campus" || type === "cluster") {
-    const stats = el("div", "lib-stats-row");
-    for (const [v, l] of [
-      [item.buildingCount, "Buildings"],
-      [item.floorCount, "Floors"],
-      [item.stats.total, "Objects"],
-      [item.stats.software + item.stats.accepted, "Reviewed"],
-    ]) {
-      const s = el("div", "lib-stat");
-      s.append(el("b", "", String(v)), el("span", "", l));
-      stats.append(s);
-    }
-    const grid = el("div", "lib-grid");
+  if (type === "campus") {
+    const grid = el("div", "lib-grid lib-campus-grid");
     for (const b of item.buildings) {
       const bKey = b.key || `${item.slug}--${b.code}`;
       const card = el("a", "lib-card");
@@ -283,11 +229,7 @@ export function drawOverview({
       const h = el("div", "lib-card-head");
       h.append(
         el("span", "lib-code-tag", b.code),
-        el(
-          "span",
-          "lib-status-tag",
-          `${b.floorCount} ${b.floorCount === 1 ? "floor" : "floors"}`,
-        ),
+        el("span", "lib-status-tag", `${b.floorCount}F`),
       );
       card.append(
         h,
@@ -297,32 +239,24 @@ export function drawOverview({
       );
       grid.append(card);
     }
-    infoCol.append(stats, el("h2", "lib-section-title", "Buildings"), grid);
+    infoCol.append(
+      kpiStrip([
+        [item.buildingCount, "Buildings"],
+        [item.floorCount, "Floors"],
+        [item.stats.total, "Objects"],
+        [item.stats.software + item.stats.accepted, "Reviewed"],
+      ]),
+      el("h2", "lib-section-title", "Buildings"),
+      grid,
+    );
     if (item.processes?.length)
       infoCol.append(renderCompactProcessTree("Process tree", item.processes));
-    const snap = sideSummary(
-      "Campus overview",
-      [
-        ["Code", item.code],
-        ["Cluster", "CL-01 Textile & Garment"],
-        ["Buildings", item.buildingCount],
-        ["Floors", item.floorCount],
-        ["Objects", item.stats.total],
-        ["Processes", item.processCount ?? item.processes?.length ?? 0],
-        ["Reviewed", item.stats.software + item.stats.accepted],
-      ],
-      { label: "↑ Cluster CL-01", href: "/library/cluster/textile-garment" },
-    );
-    snap.append(
-      pctBar(item.stats.software + item.stats.accepted, item.stats.total),
-    );
-    viewCol.append(snap);
     mountEntityViewer(viewCol, { type: "campus", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
   if (type === "building") {
-    const grid = el("div", "lib-grid");
+    const grid = el("div", "lib-grid lib-campus-grid");
     for (const f of item.floors) {
       const card = el("a", "lib-card");
       card.href = `/library/floor/${f.code}`;
@@ -335,33 +269,25 @@ export function drawOverview({
           f.access.canView3d
             ? "3D open"
             : f.access.isFreeFloor
-              ? "Free on login"
+              ? "Free"
               : "Pass",
         ),
       );
       card.append(
         h,
         el("h3", "", f.title),
-        el("p", "", `${f.setup} · ${f.stats.total} objects`),
+        el("p", "", `${f.setup} · ${f.stats.total} obj`),
       );
       grid.append(card);
     }
-    infoCol.append(el("h2", "lib-section-title", "Floors"), grid);
-    viewCol.append(
-      sideSummary(
-        "Building overview",
-        [
-          ["Building", `${item.code} · ${item.name}`],
-          ["Campus", `${item.clusterCode} · ${item.clusterTitle}`],
-          ["Floors", item.floors.length],
-          ["Objects", item.stats.total],
-          ["Reviewed", item.stats.software + item.stats.accepted],
-        ],
-        {
-          label: `↑ Campus ${item.clusterCode}`,
-          href: `/library/campus/${item.clusterSlug}`,
-        },
-      ),
+    infoCol.append(
+      kpiStrip([
+        [item.floors.length, "Floors"],
+        [item.stats.total, "Objects"],
+        [item.stats.software + item.stats.accepted, "Reviewed"],
+      ]),
+      el("h2", "lib-section-title", "Floors"),
+      grid,
     );
     mountEntityViewer(viewCol, { type: "building", item, access, onSetViewer });
     split.append(infoCol, viewCol);
@@ -370,7 +296,7 @@ export function drawOverview({
   if (type === "floor") {
     const table = el("table", "lib-table");
     table.innerHTML =
-      "<thead><tr><th>Code</th><th>Object</th><th>Category</th><th>Section</th><th>Qty</th><th>Status</th></tr></thead>";
+      "<thead><tr><th>Code</th><th>Object</th><th>Type</th><th>Section</th><th>Qty</th><th>Status</th></tr></thead>";
     const tbody = el("tbody");
     for (const o of item.objects) {
       if (activeCat !== "all" && o.category !== activeCat) continue;
@@ -401,40 +327,12 @@ export function drawOverview({
     infoCol.append(el("h2", "lib-section-title", "Floor register"), wrap);
     if (item.processes?.length)
       infoCol.append(renderCompactProcessTree("Process tree", item.processes));
-    viewCol.append(
-      sideSummary(
-        "Floor summary",
-        [
-          ["Floor", item.code],
-          ["Setup", item.setup],
-          ["Sections", item.sections.length],
-          ["Objects", item.stats.total],
-          ["Processes", item.processes?.length ?? 0],
-          [
-            "3D Access",
-            access.canView3d
-              ? access.accessReason === "public"
-                ? "Public"
-                : "Unlocked"
-              : access.isFreeFloor
-                ? "Free on login"
-                : "Pass required",
-          ],
-        ],
-        access.canView3d
-          ? {
-              label: `↑ ${item.buildingCode}`,
-              href: `/library/building/${encodeURIComponent(`${item.clusterSlug}--${item.buildingCode}`)}`,
-            }
-          : { label: "Log in / Sign up", href: "/#signin" },
-      ),
-    );
     mountEntityViewer(viewCol, { type: "floor", item, access, onSetViewer });
     split.append(infoCol, viewCol);
     return split;
   }
   if (type === "process") {
-    const out = drawProcessOverview(item, sideSummary, split, infoCol, viewCol);
+    const out = drawProcessOverview(item, split, infoCol, viewCol);
     mountEntityViewer(viewCol, { type: "process", item, access, onSetViewer });
     return out;
   }

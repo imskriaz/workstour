@@ -1,6 +1,6 @@
 // Compact 2-column Process Overview renderer for /library/process/:id,
-// merging operational route, academic lessons, formulas and references cleanly.
-import { el } from "./library-home.js";
+// horizontal From → To bar, single KPI strip, zero duplicated summary rail.
+import { el, kpiStrip } from "./library-home.js";
 import { renderProcessFlowTree } from "./library-process-tree.js";
 
 function floorCard(roleLabel, ref, fallbackId) {
@@ -18,8 +18,8 @@ function floorCard(roleLabel, ref, fallbackId) {
       "span",
       "lib-muted",
       ref
-        ? `${ref.clusterCode} ${ref.clusterTitle} · ${ref.buildingCode ?? "Park"}`
-        : "Not linked to a floor code",
+        ? `${ref.clusterCode} · ${ref.buildingCode ?? "Park"}`
+        : "Unlinked floor code",
     ),
   );
   return card;
@@ -84,38 +84,26 @@ function renderRefsList(refs = []) {
   return ul;
 }
 
-export function drawProcessOverview(
-  item,
-  sideSummary,
-  split,
-  infoCol,
-  viewCol,
-) {
-  const stats = el("div", "lib-stats-row");
-  for (const [v, l] of [
-    [item.type, "Kind"],
-    [item.fromFloor?.code ?? item.from, "From"],
-    [item.toFloor?.code ?? item.to, "To"],
-    [item.academicLessons?.length ?? 0, "Lessons"],
-  ]) {
-    const s = el("div", "lib-stat");
-    s.append(el("b", "", String(v)), el("span", "", l));
-    stats.append(s);
-  }
-  const flow = el("div", "lib-proc-flow");
+export function drawProcessOverview(item, split, infoCol, viewCol) {
+  const flow = el("div", "lib-proc-flow is-horizontal");
   const arrow = el("div", "lib-proc-arrow");
-  arrow.append(
-    el("strong", "", "↓"),
-    el("span", "lib-status-tag", item.type),
-    el("small", "", item.title),
-  );
+  arrow.append(el("strong", "", "→"), el("span", "lib-status-tag", item.type));
   flow.append(
-    floorCard("From floor", item.fromFloor, item.from),
+    floorCard("From", item.fromFloor, item.from),
     arrow,
-    floorCard("To floor", item.toFloor, item.to),
+    floorCard("To", item.toFloor, item.to),
   );
 
-  infoCol.append(stats, el("p", "lib-summary-copy", item.description), flow);
+  infoCol.append(
+    kpiStrip([
+      [item.type, "Kind"],
+      [item.fromFloor?.code ?? item.from, "From"],
+      [item.toFloor?.code ?? item.to, "To"],
+      [item.academicLessons?.length ?? 0, "Lessons"],
+    ]),
+    el("p", "lib-summary-copy", item.description),
+    flow,
+  );
 
   const folds = el("div", "lib-ov-folds");
   if (item.content) {
@@ -199,25 +187,6 @@ export function drawProcessOverview(
     folds.append(relDet);
   }
   infoCol.append(folds, renderProcessFlowTree(item));
-
-  viewCol.append(
-    sideSummary(
-      "Process record",
-      [
-        ["ID", item.shortId ?? item.id],
-        ["Kind", item.type],
-        ["From", item.fromFloor?.code ?? item.from],
-        ["To", item.toFloor?.code ?? item.to],
-        [
-          "Campuses",
-          (item.campuses ?? []).map((c) => c.code).join(", ") || "Park",
-        ],
-        ["Lessons", item.academicLessons?.length ?? 0],
-        ["Formulas", item.formulas?.length ?? 0],
-      ],
-      { label: "All processes", href: "/library#processes" },
-    ),
-  );
   split.append(infoCol, viewCol);
   return split;
 }

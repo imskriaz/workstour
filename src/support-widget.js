@@ -76,11 +76,20 @@ export function mountSupportWidget({ platform, onFeedback } = {}) {
 
   const foot = document.createElement("div");
   foot.className = "wt-support-foot";
+  const feedbackLink = document.createElement("button");
+  feedbackLink.type = "button";
+  feedbackLink.className = "wt-support-human wt-support-fb-link";
+  feedbackLink.textContent = "Feedback";
+  feedbackLink.hidden = true;
+  feedbackLink.onclick = () => {
+    setOpen(false);
+    onFeedback?.();
+  };
   const humanBtn = document.createElement("button");
   humanBtn.type = "button";
   humanBtn.className = "wt-support-human";
   humanBtn.textContent = "Need a human?";
-  foot.append(humanBtn);
+  foot.append(feedbackLink, humanBtn);
 
   card.append(head, hours, log, handoffBox, form, foot);
 
@@ -232,12 +241,13 @@ export function mountSupportWidget({ platform, onFeedback } = {}) {
     hours.textContent = cfg.supportHours
       ? `AI assistant · ${cfg.supportHours}`
       : "AI assistant online";
+    feedbackLink.hidden = !(onFeedback && cfg.feedbackEnabled !== false);
     renderHandoff();
     root.hidden = false;
   }
 
   if (platform) apply(platform);
-  else {
+  else if (platform === undefined) {
     fetch("/api/config", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => apply(data?.platform))

@@ -74,7 +74,7 @@ export function applyInfoboxState(hasInfobox) {
   if (toggle) {
     toggle.hidden = !hasInfobox;
     toggle.setAttribute("aria-expanded", String(!hiddenPref));
-    toggle.textContent = hiddenPref ? "Show Infobox" : "Hide Infobox";
+    toggle.textContent = hiddenPref ? "Show Info" : "Hide Info";
   }
 }
 
@@ -92,11 +92,7 @@ export function renderInfobox(box, rows, relations = []) {
   if (toggle) toggle.onclick = () => setHidden(!readInfoboxHidden());
 
   const head = el("div", "lib-info-head");
-  const hideBtn = el("button", "lib-info-hide", "Hide");
-  hideBtn.type = "button";
-  hideBtn.setAttribute("aria-label", "Hide Infobox");
-  hideBtn.onclick = () => setHidden(true);
-  head.append(el("h3", "", "Infobox"), hideBtn);
+  head.append(el("h3", "", "Infobox"));
   box.replaceChildren(head);
   applyInfoboxState(true);
   const dl = el("dl");
@@ -105,12 +101,13 @@ export function renderInfobox(box, rows, relations = []) {
       dl.append(el("dt", "", k), el("dd", "", String(v)));
   box.append(dl);
   if (relations.length) {
-    box.append(el("h3", "", "Related Pages"));
+    box.append(el("h3", "", "Related"));
     const ul = el("ul", "lib-rel-list");
-    for (const r of relations.slice(0, 16)) {
+    for (const r of relations.slice(0, 14)) {
       const li = el("li");
       const a = el("a", "", r.label);
       a.href = r.href;
+      a.title = r.label;
       li.append(a);
       ul.append(li);
     }

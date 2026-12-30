@@ -30,6 +30,7 @@ const TAB_SVG =
 export function createFeedbackFlyout({
   source = "app",
   className = "",
+  showTab: initialShowTab = true,
   getContext = () => ({}),
   captureScreenshot = () => null,
   onTrigger,
@@ -172,12 +173,13 @@ export function createFeedbackFlyout({
 
   let enabled = false;
   let inWorld = false;
+  let showTab = Boolean(initialShowTab);
   let autoShot = null;
   let attachedImage = null;
 
   const syncVisible = () => {
-    dock.hidden = !(enabled && inWorld);
-    if (dock.hidden) setOpen(false);
+    tab.hidden = !showTab;
+    dock.hidden = !(enabled && inWorld && (showTab || !flyout.hidden));
   };
   function capture() {
     autoShot = captureScreenshot();
@@ -192,6 +194,7 @@ export function createFeedbackFlyout({
   function setOpen(open) {
     flyout.hidden = !open;
     tab.setAttribute("aria-expanded", String(open));
+    syncVisible();
     status.textContent = "";
     status.classList.remove("err");
     if (open) {
@@ -318,14 +321,20 @@ export function createFeedbackFlyout({
   return {
     open() {
       if (onTrigger?.()) return;
-      if (!dock.hidden) setOpen(true);
+      if (enabled && inWorld) setOpen(true);
     },
     setEnabled(flag) {
       enabled = Boolean(flag);
+      if (!enabled) flyout.hidden = true;
       syncVisible();
     },
     setInWorld(flag) {
       inWorld = Boolean(flag);
+      if (!inWorld) flyout.hidden = true;
+      syncVisible();
+    },
+    setShowTab(flag) {
+      showTab = Boolean(flag);
       syncVisible();
     },
   };
