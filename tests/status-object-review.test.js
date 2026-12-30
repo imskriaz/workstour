@@ -81,6 +81,7 @@ const reviewIds = [
   "C23F1-floor-security-machine-two-way-radio-handset",
   "C23F1-floor-security-record-floor-entry-and-exit-log",
   "C23F1-floor-security-role-floor-security-guard",
+  "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
 ];
 
@@ -189,7 +190,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
   const changed = await statusInventory(root);
   assert.deepEqual(
     reviewedObjects(changed).map(({ id }) => id),
-    [reviewIds[1], reviewIds[3], reviewIds[5], reviewIds[6]],
+    [reviewIds[1], reviewIds[3], reviewIds[5], reviewIds[6], reviewIds[7]],
   );
   register.sections.push(post);
   await writeFile(path, JSON.stringify(register));
@@ -199,11 +200,11 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
   );
   assert.deepEqual(
     reviewedObjects(duplicate).map(({ id }) => id),
-    [reviewIds[6]],
+    [reviewIds[6], reviewIds[7]],
   );
   await rm(path);
   assert.deepEqual(
     reviewedObjects(await statusInventory(root)).map(({ id }) => id),
-    [reviewIds[6]],
+    [reviewIds[6], reviewIds[7]],
   );
 });

@@ -8,6 +8,12 @@ The C23F3 chemistry-lab `Ultra-pure water purification unit` is the next reviewe
 
 This is software evidence only. The model, water-treatment capacity, utilities, service clearance, placement and Bangladesh factory comparison remain open until a measured chemistry-lab schedule or site observation is recorded. The group is therefore software checked and not fully accepted.
 
+## 30 December 2026 - C23F3 chemistry-lab sliding room door review
+
+The next C23F3 group is the pair of `Sliding room door with staff card reader` installations in the chemistry lab. The D03 route exercised both leaves, staff-card grant and refusal, partial travel, relock, exit and the selectable panel cue on desktop and adaptive touch. The group is recorded against its exact register identity and remains software checked.
+
+The two opening dimensions, header, reader height, travel and hold timing, escape route, shelf clearance and supervised access procedure are design values or open comparisons. No factory acceptance is claimed until a measured local schedule or site observation closes those gaps.
+
 ## 29 December 2026 - Inventory viewer
 
 The consolidated source displayed text in the viewer. The replacement uses the selected floor, section, category, name and quantity. Paired furniture and torch sets must stay together. A different count, ambiguous group or unplaced role must not borrow a model from another floor. The initial inventory scan matched 6,024 floor groups to scene data out of 13,108. This does not certify rendered quality. The viewer reuses the park geometry and mechanical inspection state. Test moving parts, X-ray, stopped separation, zoom, reassembly and the return to the object dialog. Keep the existing model sources and design values in effect. The preview omits repeated object descriptions and keeps one top-right search field beside the filter button.
