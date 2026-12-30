@@ -104,7 +104,7 @@ function renderEntity(payload) {
         : type === "process"
           ? `${item.id} · ${item.title}`
           : `${item.code} · ${item.title}`;
-  document.title = `${titleText} — Object Library`;
+  document.title = `${titleText} — Library`;
 
   const reload = () => loadRoute(location.pathname, false);
   let tab = "overview";
@@ -441,7 +441,7 @@ async function boot() {
     }
   } catch (err) {
     $("#lib-main").replaceChildren(
-      el("p", "lib-msg err", err.message || "Could not load Object Library."),
+      el("p", "lib-msg err", err.message || "Could not load Library."),
     );
   }
 }

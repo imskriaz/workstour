@@ -99,7 +99,7 @@ function detailDialog() {
   extLink.target = "_blank";
   extLink.rel = "noopener noreferrer";
   extLink.textContent = "Details ↗";
-  extLink.title = "Open full Object Library page in new tab";
+  extLink.title = "Open full Library page in new tab";
   extLink.hidden = true;
 
   header.append(headingWrap, extLink, close);

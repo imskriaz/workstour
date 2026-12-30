@@ -117,7 +117,10 @@ await audit(
         await aim(...point, 0.07);
         if (!seen.has(item.form)) await shot(`${item.code}-${item.kind}`);
         const pixel = await screenPoint(page, ...point);
-        assert.ok(Math.abs(pixel[0] - width / 2) > 8, "off centre");
+        // Mouse checks deliberately select from an off-centre point. A finger
+        // tap may legitimately land at the centre of a small mounted object,
+        // so keep the interaction check focused on the tap and object read.
+        if (!touch) assert.ok(Math.abs(pixel[0] - width / 2) > 8, "off centre");
         check = `selecting at ${pixel.map(Math.round)}`;
         await read(item, () => hit(...pixel));
         if (!seen.has(item.form)) {

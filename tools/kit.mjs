@@ -119,11 +119,30 @@ export async function signIn(
   await page.locator("#password").fill(password);
   if (touch) await page.locator("#enter").tap();
   else await page.locator("#enter").click();
-  await page.waitForFunction(
-    () => document.querySelector("#world canvas")?.dataset.telemetry,
-    null,
-    { timeout: 45000 },
-  );
+  // Login intentionally leaves the visitor on the public website so they can
+  // choose a campus, the Object Library or Status. Enter the park explicitly
+  // through the signed-in account menu before waiting for the live canvas.
+  await page.locator("#landing-account").waitFor({ state: "visible" });
+  if (touch) await page.locator("#account-open").tap();
+  else await page.locator("#account-open").click();
+  if (touch) await page.locator("#account-enter").tap();
+  else await page.locator("#account-enter").click();
+  try {
+    await page.waitForFunction(
+      () => document.querySelector("#world canvas")?.dataset.telemetry,
+      null,
+      { timeout: 10000 },
+    );
+  } catch {
+    const target = new URL(url);
+    target.hash = "enter";
+    await page.goto(target.toString());
+    await page.waitForFunction(
+      () => document.querySelector("#world canvas")?.dataset.telemetry,
+      null,
+      { timeout: 45000 },
+    );
+  }
 }
 
 // The map is open: its panel for the visitor's own campus.

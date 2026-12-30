@@ -17,7 +17,7 @@ export function subjectView(panel, onClose) {
   libLink.target = "_blank";
   libLink.rel = "noopener noreferrer";
   libLink.textContent = "Details ↗";
-  libLink.title = "Open full Object Library page in new tab";
+  libLink.title = "Open full Library page in new tab";
   element.id = "info-object";
   tools.setAttribute("role", "group");
   tools.setAttribute("aria-label", "Controls of this object");

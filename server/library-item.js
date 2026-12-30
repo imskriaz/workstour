@@ -179,7 +179,10 @@ export function buildLibraryItemPayload({
     const fromObjects = fromFull ?? { objects: parkObjects };
     const toObjects = toFull ?? { objects: parkObjects };
     const relatedMap = new Map();
-    for (const fid of [process.from, process.to])
+    for (const fid of [
+      process.fromFloor?.id ?? process.from,
+      process.toFloor?.id ?? process.to,
+    ])
       for (const p of lib.processesByFloorId.get(Number(fid)) ?? [])
         if (p.id !== process.id && !relatedMap.has(p.id))
           relatedMap.set(p.id, p);

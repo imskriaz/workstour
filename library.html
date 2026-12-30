@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Works Tour public wiki-style Object Library: browse every industrial cluster, building, floor, section, machine, role and record."
+      content="Works Tour public wiki-style Library: browse every industrial cluster, building, floor, section, process, machine, role and record."
     />
-    <title>Works Tour — Object Library</title>
+    <title>Works Tour — Library</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/library.css" />
     <link rel="stylesheet" href="/src/status-viewer.css" />
@@ -38,9 +38,9 @@
           />
         </svg>
       </button>
-      <a class="lib-brand" href="/library">
+      <a class="lib-brand" href="/library" aria-label="Library home">
         <span class="lib-mark">WT</span>
-        <span>Library</span>
+        <span class="lib-brand-text">Library</span>
       </a>
       <div class="lib-search-wrap" role="search">
         <input
@@ -48,7 +48,7 @@
           type="search"
           placeholder="Search clusters, floors, objects, codes…"
           autocomplete="off"
-          aria-label="Search object library"
+          aria-label="Search library"
         />
         <div id="lib-search-results" class="lib-search-results" hidden></div>
       </div>
@@ -102,7 +102,7 @@
       <div class="lib-main-wrap">
         <nav class="lib-crumbs" id="lib-crumbs" aria-label="Breadcrumb"></nav>
         <main class="lib-main" id="lib-main" tabindex="-1">
-          <p class="lib-loading">Loading Object Library…</p>
+          <p class="lib-loading">Loading Library…</p>
         </main>
       </div>
 

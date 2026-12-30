@@ -1554,6 +1554,9 @@ a.lib-rel-tag:hover {
   }
 }
 @media (max-width: 760px) {
+  .lib-brand-text {
+    display: none;
+  }
   .lib-tree-toggle {
     display: grid;
   }
@@ -1590,8 +1593,8 @@ a.lib-rel-tag:hover {
 .lib-proc-flow {
   align-items: stretch;
   display: grid;
-  gap: 10px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  grid-template-columns: 1fr;
   margin: 12px 0;
 }
 .lib-proc-node {
@@ -1601,8 +1604,8 @@ a.lib-rel-tag:hover {
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
+  gap: 3px;
+  padding: 10px 12px;
   text-decoration: none;
 }
 .lib-proc-node:hover {
@@ -1620,20 +1623,20 @@ a.lib-rel-tag:hover {
 .lib-proc-arrow {
   align-items: center;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  justify-content: center;
-  max-width: 150px;
-  text-align: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 0 4px;
 }
 .lib-proc-arrow strong {
   color: var(--cyan);
-  font-size: 1.4rem;
+  font-size: 1.05rem;
   line-height: 1;
 }
 .lib-proc-arrow small {
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
 }
 .lib-proc-block {
   margin-top: 14px;

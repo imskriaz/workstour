@@ -326,7 +326,7 @@ export function createUI(cb, entrance, preview) {
       account.show(s);
       landing.close();
       hud.toast(
-        `Signed in as ${s.name || s.username}. Choose Visit park, Object Library or Status.`,
+        `Signed in as ${s.name || s.username}. Choose Visit park, Library or Status.`,
       );
     } catch (ex) {
       error(ex.message || "The visitor desk is unavailable.");

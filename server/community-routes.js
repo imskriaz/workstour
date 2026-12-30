@@ -7,6 +7,7 @@ import { fail } from "./router.js";
 import { buildLibraryCache } from "./library-cache.js";
 import { mountLibraryRoutes } from "./library-routes.js";
 import { mountAdminCommunityRoutes } from "./admin-community-routes.js";
+import { mountSupportChatRoute } from "./support-chat.js";
 
 const MAX_DATA_URL_LEN = 2_200_000;
 const ALLOWED_IMAGE_RE =
@@ -33,7 +34,7 @@ const PLATFORM_DEFAULTS = Object.freeze({
   libraryEnabled: true,
   brand: "Works Tour",
   tagline:
-    "Interactive 3D industrial clusters, digital twin floors and live object library.",
+    "Interactive 3D industrial clusters, digital twin floors and live library.",
   aiEndpoint: process.env.PARK_AI_BASE_URL || "",
   aiModel: process.env.PARK_AI_MODEL || "gpt-4o-mini",
   aiFallback: "floor-notes",
@@ -152,7 +153,7 @@ export function communityRoutes(
   let cache = null;
   async function getLibrary() {
     if (!platform.get().libraryEnabled)
-      throw fail(404, "The object library is switched off.");
+      throw fail(404, "The library is switched off.");
     const snapshot = await readStatus();
     if (
       !cache ||
@@ -251,6 +252,7 @@ export function communityRoutes(
     cleanText,
     cleanUpload,
   });
+  mountSupportChatRoute(router, { platform, checkRate, cleanText });
   mountAdminCommunityRoutes(router, {
     platform,
     feedback,

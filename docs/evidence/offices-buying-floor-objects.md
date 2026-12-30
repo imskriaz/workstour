@@ -59,6 +59,10 @@ The other record props use shared design sizes of 0.23 × 0.035 × 0.315 for bou
 
 The 18 uncoded surfaces use a 1.80 × 0.88 × 0.76 m design worktop for papers, active files and stock. Exceptions are the 0.74 × 0.85 × 0.90 m hanger bench, the 1.20 × 0.88 × 0.70 m welfare stand and the 0.66 × 0.90 × 0.68 m prayer-room stand. Nine board and equipment backings are 0.10 m deep and 2.30 m high, with widths from 1.0 to 6.5 m. The support and wall coordinates, worktop and shelf offsets, attachment sides, fixture positions, mat spacing and the division of stock across packs are design values. The [placement data](../../core/buying-office-objects.js) records every value. Workstations use the rendered desktop height, with documents beside the computer. Filing boxes, swatches, trim cards, sample packs and paperwork vary by the office task.
 
+## 30 December 2026 - C23F2 interaction gate
+
+The full Chrome 159 mouse walk reached and read all 174 placed C23F2 objects. Four first-pass aiming misses were isolated and then passed in focused retries by mouse and keyboard: E241 sample hanger, E320 commercial invoice copy, E323 shipping booking and E324 bill-of-lading copy. E324 now sits at the visitor-facing edge of its shipping workstation, within the same 2 m worktop envelope, so the monitor no longer hides the clipboard. The direct-touch run passed one representative of each of the 18 rendered forms, with no misses, and repeated the final object by keyboard. This covers software routing, rendering and input paths. It does not establish the physical Bangladesh installation, quantity, dimensions, filing practice or factory acceptance.
+
 ## Checks and open work
 
 The Node checks compare register quantities and status codes, support contact, overlaps and crew clearance. The scene test reads each placement's own card, checks that each practice page has ruled columns and a sample row, and covers the shared card behavior on C23F4, C23F5 and C23F6 as well. The floor-route check uses the built scene to find a selection point for each C23F2 placement and tests the path from the inside threshold and back.

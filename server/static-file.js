@@ -23,7 +23,7 @@ export async function serveStaticFile({
   if (!features.status && rel === "status.html")
     return json(404, { error: "Project status is switched off." });
   if (!features.library && rel === "library.html")
-    return json(404, { error: "Object library is switched off." });
+    return json(404, { error: "Library is switched off." });
   if (!file.startsWith(root + sep) || !mime[extname(file)])
     return json(404, {});
   let data;

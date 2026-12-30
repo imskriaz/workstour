@@ -306,7 +306,7 @@ export const BUYING_OBJECTS = [
   ]),
   ...on(SHIPPING, "Document workstation, shipping", 1, [
     [323, "shipping-booking", -0.69, 0.12],
-    [324, "bill-of-lading-copy", 0.67, 0.14],
+    [324, "bill-of-lading-copy", 0.67, -0.3],
   ]),
   ...on(SHIPPING, "Document workstation, shipping", 2, [
     [325, "shipping-set-checklist", 0.69, 0.11],

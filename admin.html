@@ -124,9 +124,7 @@
           </button>
         </nav>
         <div class="side-links">
-          <a href="/library" target="_blank" rel="noopener"
-            >Object Library ↗</a
-          >
+          <a href="/library" target="_blank" rel="noopener">Library ↗</a>
           <a href="/status" target="_blank" rel="noopener">Status Ops ↗</a>
           <button type="button" id="signout" class="quiet">Sign out</button>
         </div>
@@ -408,7 +406,7 @@
               <label class="switch-row">
                 <input type="checkbox" name="libraryEnabled" />
                 <span
-                  ><strong>Public Object Library (/library)</strong
+                  ><strong>Public Library (/library)</strong
                   ><small
                     >Wiki-style cluster, floor &amp; object directory with gated
                     3D viewer.</small
@@ -502,23 +500,52 @@
               <button type="submit" class="primary">Save settings</button>
             </div>
           </form>
-          <section class="panel settings-catalog" aria-labelledby="runtime-settings-title">
+          <section
+            class="panel settings-catalog"
+            aria-labelledby="runtime-settings-title"
+          >
             <div class="panel-head">
               <div>
                 <h2 id="runtime-settings-title">All server settings</h2>
                 <p class="hint">
-                  Complete startup catalog. Values marked restart-required come from the server environment and are shown here so the deployment setting is never hidden. Secrets stay masked.
+                  Complete startup catalog. Values marked restart-required come
+                  from the server environment and are shown here so the
+                  deployment setting is never hidden. Secrets stay masked.
                 </p>
               </div>
-              <button type="button" class="quiet" id="runtime-settings-refresh">Refresh</button>
+              <button type="button" class="quiet" id="runtime-settings-refresh">
+                Refresh
+              </button>
             </div>
-            <div class="scroll" tabindex="0" role="region" aria-label="All server settings">
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="All server settings"
+            >
               <table id="runtime-settings-table">
-                <thead><tr><th>Area</th><th>Setting</th><th>Current</th><th>Default</th><th>Applies</th></tr></thead>
-                <tbody><tr><td colspan="5" class="wait">Loading…</td></tr></tbody>
+                <thead>
+                  <tr>
+                    <th>Area</th>
+                    <th>Setting</th>
+                    <th>Current</th>
+                    <th>Default</th>
+                    <th>Applies</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" class="wait">Loading…</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
-            <p class="hint">The API key is never returned by the server. Set <code>PARK_AI_API_KEY</code> in the server environment. AI endpoint, model and fallback are editable above and apply without a restart.</p>
+            <p class="hint">
+              The API key is never returned by the server. Set
+              <code>PARK_AI_API_KEY</code> in the server environment. AI
+              endpoint, model and fallback are editable above and apply without
+              a restart.
+            </p>
           </section>
         </section>
 

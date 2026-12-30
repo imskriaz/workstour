@@ -72,8 +72,8 @@ export function drawProcessOverview(
   const flow = el("div", "lib-proc-flow");
   const arrow = el("div", "lib-proc-arrow");
   arrow.append(
+    el("strong", "", "↓"),
     el("span", "lib-status-tag", item.type),
-    el("strong", "", "→"),
     el("small", "", item.title),
   );
   flow.append(

@@ -209,6 +209,23 @@ test("community feedback, library wiki, and admin support routes work end to end
     });
     assert.equal(disabledFb.status, 404);
 
+    // AI support chat answers product questions without WhatsApp handoff and
+    // triggers handoff when a human is requested
+    const botRes = await fetch(`${base}/api/support/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "How much are passes?" }),
+    }).then((r) => r.json());
+    assert.equal(botRes.handoff, false);
+    assert.ok(botRes.reply.includes("20 taka"));
+    const humanRes = await fetch(`${base}/api/support/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "I want to talk to a human please" }),
+    }).then((r) => r.json());
+    assert.equal(humanRes.handoff, true);
+    assert.ok(humanRes.reply.toLowerCase().includes("whatsapp"));
+
     // Wiki post moderation works when admin posts & approves
     const postRes = await fetch(
       `${base}/api/library/item/object/${encodeURIComponent(firstObj.id)}/post`,
@@ -242,6 +259,7 @@ test("community feedback, library wiki, and admin support routes work end to end
     assert.ok(procItem.item.toFloor?.code);
     assert.ok(procItem.item.campuses.length > 0);
     assert.ok(procItem.item.fromObjects.length > 0);
+    assert.ok(procItem.item.relatedProcesses.length > 0);
     const linkedCampus = await fetch(
       `${base}/api/library/item/campus/${procItem.item.campuses[0].slug}`,
     ).then((r) => r.json());

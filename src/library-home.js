@@ -16,7 +16,7 @@ export function pctBar(done, total) {
 }
 
 export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
-  document.title = "Object Library — Works Tour";
+  document.title = "Library — Works Tour";
   renderCrumbs([{ label: "Library", href: "/library" }]);
   infobox.hidden = true;
   const { totals, clusters, commons, processes = [] } = indexData;
@@ -26,7 +26,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   top.append(el("span", "lib-kicker", "PUBLIC OBJECT & MATERIALS REGISTRY"));
   hero.append(
     top,
-    el("h1", "", "Industrial Cluster Object Library"),
+    el("h1", "", "Industrial Cluster Library"),
     el(
       "p",
       "",

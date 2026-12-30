@@ -226,7 +226,7 @@ export function mountLibraryRoutes(
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));
       if (kind !== "feedback" && !session && !isAdmin)
-        throw fail(401, "Sign in to contribute to the object library.");
+        throw fail(401, "Sign in to contribute to the library.");
       const text = cleanText(body.body, 3000);
       if (text.length < 3)
         throw fail(400, "Please enter at least 3 characters.");

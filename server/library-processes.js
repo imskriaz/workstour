@@ -99,10 +99,8 @@ export function buildProcessIndex(floorById) {
   };
   for (const p of processes) {
     const sum = processSummary(p);
-    const fromFloor = installedFloors[Number(p.from) - 1];
-    const toFloor = installedFloors[Number(p.to) - 1];
-    addFloorProc(fromFloor?.id ?? p.from, { ...sum, direction: "out" });
-    addFloorProc(toFloor?.id ?? p.to, { ...sum, direction: "in" });
+    addFloorProc(p.fromFloor?.id ?? p.from, { ...sum, direction: "out" });
+    addFloorProc(p.toFloor?.id ?? p.to, { ...sum, direction: "in" });
     for (const c of p.campuses) addCampusProc(c.slug, p);
   }
   return {
