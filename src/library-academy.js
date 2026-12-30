@@ -145,6 +145,25 @@ export function renderLessonPage(lesson, tab = "overview") {
       list.append(el("li", "", link));
     }
     card.append(list);
+  } else if (tab === "formula") {
+    card.append(
+      el(
+        "p",
+        "lib-summary-copy",
+        "Formula references available to this lesson. Apply the formula only with the stated units, measured inputs and process context.",
+      ),
+    );
+    const list = el("ul", "lib-mat-list");
+    for (const formula of lesson.formulas ?? []) {
+      const item = el("li");
+      item.append(
+        el("b", "", `${formula.name} · `),
+        el("code", "", formula.expression),
+        el("small", "lib-proc-role", ` ${formula.units}`),
+      );
+      list.append(item);
+    }
+    card.append(list);
   }
   box.append(card);
   if (tab === "overview" && lesson.linkedFloors?.length) {

@@ -188,7 +188,10 @@ function renderEntity(payload) {
   syncPageSeo(titleText, seoDesc, location.pathname, breadcrumbs);
 
   const reload = () => loadRoute(location.pathname, false);
-  let tab = "overview";
+  let tab =
+    type === "lesson" && location.hash.slice(1) === "formula"
+      ? "formula"
+      : "overview";
   let pageStops = [];
   const stopPage = () => {
     pageStops.forEach((s) => s());
@@ -235,6 +238,7 @@ function renderEntity(payload) {
     ...(type === "lesson"
       ? [
           ["steps", "Steps"],
+          ["formula", "Formula"],
           ["sources", "Sources"],
         ]
       : []),
@@ -315,7 +319,10 @@ function renderEntity(payload) {
       return bodyHost.append(renderProcessFormula(item));
     if (type === "process" && tab === "links")
       return bodyHost.append(renderProcessLinks(item));
-    if (type === "lesson" && ["overview", "steps", "sources"].includes(tab))
+    if (
+      type === "lesson" &&
+      ["overview", "steps", "formula", "sources"].includes(tab)
+    )
       return bodyHost.append(renderLessonPage(item, tab));
     if (tab !== "overview")
       return bodyHost.append(

@@ -91,6 +91,14 @@ export function curriculumTree({ indexData, currentRoute, query, category }) {
     );
     if (lessonActive) lessonLink.setAttribute("aria-current", "page");
     lessonNodeKids.append(lessonLink);
+    const formulaLink = el("a", "t-leaf t-process-link");
+    formulaLink.href = `/library/lesson/${encodeURIComponent(lesson.id)}#formula`;
+    formulaLink.title = `${lesson.id} · Formula references`;
+    formulaLink.append(
+      el("span", "t-code", "F"),
+      el("span", "t-label", "Formula"),
+    );
+    lessonNodeKids.append(formulaLink);
     if (linkedProcesses.length) {
       const processGroup = el("details", "t-node t-records");
       processGroup.open = Boolean(query || processActive);

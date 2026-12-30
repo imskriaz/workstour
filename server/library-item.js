@@ -1,6 +1,7 @@
 // Builds /api/library/item/:type/:id payloads for cluster, campus, building,
 // floor, process and object pages.
 import { fail } from "./router.js";
+import { formulas } from "../core/curriculum-directory.js";
 import {
   SECTOR_CLUSTER,
   changelogsFor,
@@ -275,6 +276,7 @@ export function buildLibraryItemPayload({
       item: {
         ...lesson,
         code: `L${lib.lessons.indexOf(lesson) + 1}`,
+        formulas,
         processes: lib.processSummaries.filter((p) =>
           p.academicIds.includes(id),
         ),

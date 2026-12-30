@@ -48,7 +48,7 @@ await audit("library-academy", async ({ page, mark }) => {
   await lessonLink.click();
   await page.locator(".lib-academy-process").waitFor();
   assert.match(page.url(), /\/library\/lesson\//);
-  for (const name of ["Overview", "Steps", "Sources", "Content"]) {
+  for (const name of ["Overview", "Steps", "Formula", "Sources", "Content"]) {
     assert.ok(
       (await page.getByRole("tab", { name, exact: false }).count()) > 0,
       `lesson tab ${name}`,
