@@ -19,7 +19,9 @@
 }
 @media (pointer: coarse), (max-width: 660px) {
   :is(#atlas, .campus-explorer) {
-    --map-control: 44px;
+    --map-control: 34px;
+    --map-head: 34px;
+    --map-gap: 6px;
   }
 }
 .campus-explorer {

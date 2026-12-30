@@ -82,7 +82,7 @@ textarea {
   border-bottom: 1px solid var(--line-strong);
   display: flex;
   gap: 8px;
-  height: 46px;
+  height: 44px;
   padding: 0 10px;
   position: sticky;
   top: 0;
@@ -363,17 +363,17 @@ textarea {
   border-inline-end: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 46px);
+  height: calc(100dvh - 44px);
   overflow-y: auto;
   position: sticky;
-  top: 46px;
+  top: 44px;
 }
 .lib-side-resizer {
   bottom: 0;
   cursor: col-resize;
   left: calc(var(--lib-side-w, 224px) - 3px);
   position: fixed;
-  top: 46px;
+  top: 44px;
   touch-action: none;
   width: 6px;
   z-index: 25;
