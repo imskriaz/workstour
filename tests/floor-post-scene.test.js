@@ -123,9 +123,19 @@ test("the status board publishes the expected target for every floor security en
       }
       assert.equal(
         entries.filter(({ review }) => review).length,
-        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 4 : 0,
+        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 12 : 0,
       );
       if (floor.code === "C23F3") {
+        const detector = siteOf("visitor-centre")
+          .floors.find(({ code }) => code === floor.code)
+          .doorPost.fixtures.find(({ form }) => form === "detector");
+        assert.equal(detector.code, "C23F3E216");
+        assert.match(
+          entries.find(
+            ({ title }) => title === "Hand-held metal detector, floor",
+          )?.review.software,
+          /C23F3E216/,
+        );
         const radio = siteOf("visitor-centre")
           .floors.find(({ code }) => code === floor.code)
           .doorPost.fixtures.find(({ form }) => form === "radio");

@@ -58,6 +58,109 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-floor-security-equipment-hand-held-metal-detector-floor",
+    {
+      title: "Hand-held metal detector, floor",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security hand-held metal detector software review",
+      software:
+        "The C23F3 floor-post scene builds the registered hand-held metal detector at installation C23F3E216, keeps the desk-mounted target selectable and resolves it to its own C23F3 subject in the scene and status inventory tests.",
+      comparison:
+        "Confirm the installed detector model, 420 × 83 × 41.3 mm envelope, desk placement, guard reach, screening procedure and staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-equipment-torch-and-whistle",
+    {
+      title: "Torch and whistle",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security torch and whistle software review",
+      software:
+        "The C23F3 floor-post scene builds the registered torch and whistle set at installations C23F3E217 and C23F3E218, keeps both desk-mounted targets selectable and resolves the set to its own C23F3 subject in the scene and status inventory tests.",
+      comparison:
+        "Confirm the installed torch and whistle models, dimensions, desk placement, battery or condition checks, audibility, guard reach and alarm procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-equipment-emergency-exit-key-box",
+    {
+      title: "Emergency exit key box",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security emergency exit key box software review",
+      software:
+        "The C23F3 floor-post scene builds the registered wall-mounted emergency exit key box at installation C23F3E219 and resolves its selectable subject to the C23F3 floor-security entry in the scene and status inventory tests.",
+      comparison:
+        "Confirm the installed key-box model, dimensions, mounting height, access control, key custody and clear escape route at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-role-floor-security-guard",
+    {
+      title: "Floor security guard",
+      source: "docs/evidence/object-completion.md",
+      heading: "30 December 2026 - C23F3 floor-security guard software review",
+      software:
+        "The C23F3 status inventory resolves the registered floor-security guard to the shared floor-post crew subject, keeps the one-person count and floor assignment, and preserves the guard role alongside the C23F3 post fixtures in the scene tests.",
+      comparison:
+        "Confirm the C23F3 guard roster, shift coverage, post assignment, pass-check procedure, screening duties, record duties and exit-clearance responsibility against a Bangladesh teaching-block schedule or observed shift.",
+    },
+  ],
+  [
+    "C23F3-floor-security-record-floor-entry-and-exit-log",
+    {
+      title: "Floor entry and exit log",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security floor entry and exit log software review",
+      software:
+        "The C23F3 floor-post scene builds the registered floor entry and exit log at installation C23F3E220, keeps its desk-mounted target selectable and resolves it to the C23F3 record subject in the scene and status inventory tests.",
+      comparison:
+        "Compare the installed entry and exit log fields, date and time handling, visitor or worker identification, guard review and retention procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-record-material-movement-gate-pass-floor-copy",
+    {
+      title: "Material movement gate pass, floor copy",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security material movement gate pass software review",
+      software:
+        "The C23F3 floor-post scene builds the registered floor copy of the material movement gate pass at installation C23F3E221, keeps its desk-mounted target selectable and resolves it to the C23F3 record subject in the scene and status inventory tests.",
+      comparison:
+        "Compare the installed floor-copy fields, approval, quantity, security check, dispatch and return follow-up procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-record-exit-and-aisle-check-sheet",
+    {
+      title: "Exit and aisle check sheet",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security exit and aisle check sheet software review",
+      software:
+        "The C23F3 floor-post scene builds the registered exit and aisle check sheet at installation C23F3E222, keeps its desk-mounted target selectable and resolves it to the C23F3 record subject in the scene and status inventory tests.",
+      comparison:
+        "Compare the installed exit and aisle check fields, inspection frequency, responsible guard, route-clearance checks and escalation procedure at C23F3 against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
+    "C23F3-floor-security-record-incident-note",
+    {
+      title: "Incident note",
+      source: "docs/evidence/object-completion.md",
+      heading:
+        "30 December 2026 - C23F3 floor-security incident note software review",
+      software:
+        "The C23F3 floor-post scene builds the registered incident note at installation C23F3E223, keeps its desk-mounted target selectable and resolves it to the C23F3 record subject in the scene and status inventory tests.",
+      comparison:
+        "Compare the installed incident-note fields, immediate alert route, responsible staff, escalation and retention procedure at C23F3 against a Bangladesh teaching-block schedule or site observation.",
+    },
+  ],
+  [
     "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
     {
       title: "Sliding room door with staff card reader",

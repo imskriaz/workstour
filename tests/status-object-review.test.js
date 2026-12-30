@@ -84,11 +84,30 @@ const reviewIds = [
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+  "C23F3-floor-security-equipment-emergency-exit-key-box",
   "C23F3-floor-security-equipment-floor-entry-register",
   "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+  "C23F3-floor-security-equipment-hand-held-metal-detector-floor",
+  "C23F3-floor-security-equipment-torch-and-whistle",
   "C23F3-floor-security-machine-door-access-card-reader",
   "C23F3-floor-security-machine-two-way-radio-handset",
+  "C23F3-floor-security-record-exit-and-aisle-check-sheet",
+  "C23F3-floor-security-record-floor-entry-and-exit-log",
+  "C23F3-floor-security-record-incident-note",
+  "C23F3-floor-security-record-material-movement-gate-pass-floor-copy",
+  "C23F3-floor-security-role-floor-security-guard",
 ];
+const fixtureReviewIds = new Set([
+  "C23F1-floor-security-equipment-floor-entry-register",
+  "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
+  "C23F1-floor-security-machine-door-access-card-reader",
+  "C23F1-floor-security-machine-two-way-radio-handset",
+  "C23F1-floor-security-record-floor-entry-and-exit-log",
+  "C23F1-floor-security-role-floor-security-guard",
+  "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+]);
 
 function reviewedObjects({ inventory }) {
   return [...inventory.commons, ...inventory.campuses.flatMap((c) => c.floors)]
@@ -151,6 +170,20 @@ test("audited object groups carry software evidence and outstanding comparisons"
   );
   assert.match(
     reviewed.find(
+      ({ id }) =>
+        id === "C23F3-floor-security-equipment-hand-held-metal-detector-floor",
+    )?.review.evidence,
+    /object-completion\.md#30-december-2026-c23f3-floor-security-hand-held-metal-detector-software-review/,
+  );
+  assert.match(
+    reviewed.find(
+      ({ id }) =>
+        id === "C23F3-floor-security-equipment-hand-held-metal-detector-floor",
+    )?.review.software,
+    /C23F3E216/,
+  );
+  assert.match(
+    reviewed.find(
       ({ id }) => id === "C23F3-floor-security-machine-door-access-card-reader",
     )?.review.evidence,
     /object-completion\.md#30-december-2026-c23f3-floor-security-card-reader-software-review/,
@@ -191,9 +224,12 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
     reviewedObjects(missingAnchor).map(({ id }) => id),
     reviewIds.filter(
       (id) =>
+        fixtureReviewIds.has(id) &&
         !id.endsWith("two-way-radio-handset") &&
         !id.endsWith("guard-desk-and-stool-at-the-floor-entrance") &&
         id !== "C23F3-floor-security-equipment-floor-entry-register" &&
+        id !==
+          "C23F3-floor-security-equipment-hand-held-metal-detector-floor" &&
         id !== "C23F3-floor-security-machine-door-access-card-reader",
     ),
   );

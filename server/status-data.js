@@ -63,15 +63,15 @@ export const STATUS_TASKS = Object.freeze([
     "instruction",
     "Record each new owner instruction on the Status task feed",
     "delivery",
-    "in-progress",
-    "Status is the single owner instruction and progress source.",
+    "built",
+    "30 December 2026: finish all non-3D pending work before 3D fidelity and factory acceptance.",
   ],
   [
     "object-review",
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "Next named object is the C23F3 hand-held metal detector, installation C23F3E216.",
+    "All 12 C23F3 floor-security entries now have software review records. Continue the remaining named object groups before the 3D gate.",
   ],
   [
     "fidelity",
@@ -107,7 +107,7 @@ export const STATUS_CHECKS = Object.freeze([
     check: "Object review",
     date: "30 December 2026",
     result:
-      "Software coverage continues. 3D and physical acceptance remain open.",
+      "All 12 C23F3 floor-security entries have software coverage. Remaining named object groups, 3D fidelity and physical acceptance remain open.",
     report: "server/status-object-reviews.js",
   },
 ]);
