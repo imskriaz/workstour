@@ -9,6 +9,30 @@ const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
   [
+    "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
+    {
+      title: "Sliding room door with staff card reader",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "Block-store door software check, 30 December 2026",
+      software:
+        "The C23F3 D03 route selected both block-store sliding leaves, refused them without the staff grant, checked the closed-panel collision and returned through the aisle without changing the chemistry-lab access state.",
+      comparison:
+        "Confirm the installed store-door pair, opening and header dimensions, reader height, travel and hold timing, escape route, shelf clearance and supervised stock-issue procedure against a measured local schedule.",
+    },
+  ],
+  [
+    "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
+    {
+      title: "Sliding room door with staff card reader",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "Software checks, 22 December 2026",
+      software:
+        "The C23F3 block-store route exercised both sliding leaves, staff-card grant and refusal, collision stopping, exit release and relock on desktop and adaptive touch.",
+      comparison:
+        "Confirm the installed store door pair, opening and header dimensions, reader height, travel and hold timing, escape route, shelf clearance and stock-issue supervision against a measured local schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
     {
       title: "Sliding room door with staff card reader",

@@ -15,6 +15,12 @@ Run `npm run audits -- teaching-doors teaching-doors-touch`. Chrome 159 on Windo
 
 The follow-up uses a selectable card cue on each moving panel at 1.65 m, with the same grant check as the wall reader. Equipment labels appear on selection and clear on dismissal. The test selected the west purifier (C23F3E175) and dismissed its label. A 0.94 x 0.24 m label with framing margin replaced a cropped desktop title. On both tiers the full name and code fit after the change. The wall reader can still sit behind an overlay from an angle. Both leaf targets provide the same action. The west store shelf left 0.2875 m to the former centreline, short of the simulated 0.29 m visitor radius. Both store openings moved 0.20 m toward the front. The geometry test reproduces the old collision and checks the centreline and 0.10 m lateral offsets through 1.20 m of travel in both directions. These are design values.
 
+## Block-store door software check, 30 December 2026
+
+The same `teaching-doors` desktop and adaptive-touch audit covers the C23F3 block-store pair separately from the chemistry-lab pair. Both store leaves refused access without the staff grant, remained closed at the collision boundary and returned to the locked state after the aisle route. The block-store installation is recorded as `C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader` in the status inventory.
+
+This is software evidence only. The store-door dimensions, reader position, hold timing, escape route, shelf clearance, stock issue and supervised access procedure still need a measured local schedule or site observation.
+
 ## Open comparison
 
 Two doors per room, 2.15 m opening, 2.35 m header, 1.32 m reader centre, sliding leaves, 0.8 s travel and 4 s hold are design values. Obtain a measured local schedule, observe access and stock issue, check staff supervision, entrance and escape routes, shelf clearance and both lab approaches on site. Training behavior establishes no physical safety or factory acceptance.

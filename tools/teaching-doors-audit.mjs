@@ -9,10 +9,10 @@ import { juteCamera } from "./jute-camera.mjs";
 import {
   audit,
   chooseFloor,
-  logOutFromLanding,
   origin,
   results,
   screenPoint,
+  signIn,
   telemetry,
   waitFor,
 } from "./kit.mjs";
@@ -104,17 +104,10 @@ await audit(
         await route.fulfill({ response, json: detail });
       };
       await page.route("**/api/floors/**", simulateCard);
-      await page.goto(`${origin}/?campus=${site.slug}`);
-      await logOutFromLanding(page, { touch });
-      await press(page.locator("#open-signin"));
-      await page.locator("#username").fill("demo");
-      await page.locator("#password").fill("demo");
-      await press(page.locator("#enter"));
-      await waitFor(
-        page,
-        (t, slug) => t.campus === slug && t.calls > 0,
-        site.slug,
-      );
+      await signIn(page, "demo", "demo", {
+        touch,
+        url: `${origin}/?campus=${site.slug}`,
+      });
       const device = await page.evaluate(() => ({
         threads: navigator.hardwareConcurrency,
         memory: navigator.deviceMemory,

@@ -2,6 +2,12 @@
 
 Request 312, measured from `/api/status` on 26 December 2026. This is a work order. Nothing here is a real-world pass.
 
+## 30 December 2026 - C23F3 block-store sliding room door review
+
+The C23F3 block-store pair of `Sliding room door with staff card reader` installations is now recorded separately from the chemistry-lab pair. The D03 teaching-door desktop and adaptive-touch audit checked both store leaves, staff-card refusal, closed-panel collision, aisle return and relocking. The exact register group is `C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader`.
+
+This is software evidence only. Door dimensions, reader height, travel, hold timing, escape route, shelf clearance, stock issue and supervised access remain open for a measured local comparison.
+
 ## 30 December 2026 - C23F3 purifier software review
 
 The C23F3 chemistry-lab `Ultra-pure water purification unit` is the next reviewed object group. Its installed target is **C23F3E175**. The D03 room-access route selected the west purifier on desktop and adaptive touch, displayed its label and dismissed it without changing the staff-card room state. The review is recorded in the Status inventory with the exact register group and installation code.
@@ -13,6 +19,12 @@ This is software evidence only. The model, water-treatment capacity, utilities, 
 The next C23F3 group is the pair of `Sliding room door with staff card reader` installations in the chemistry lab. The D03 route exercised both leaves, staff-card grant and refusal, partial travel, relock, exit and the selectable panel cue on desktop and adaptive touch. The group is recorded against its exact register identity and remains software checked.
 
 The two opening dimensions, header, reader height, travel and hold timing, escape route, shelf clearance and supervised access procedure are design values or open comparisons. No factory acceptance is claimed until a measured local schedule or site observation closes those gaps.
+
+## 30 December 2026 - C23F3 block-store sliding room door review
+
+The C23F3 block store has its own registered `Sliding room door with staff card reader` group. The D03 route exercised both store leaves, granted the store card independently, refused the chemistry room while the store was granted, stopped the visitor at the closed panel, released the door from inside and relocked it on desktop and adaptive touch. The review is recorded against the exact block-store installation ID.
+
+This is software evidence only. The door pair, opening, header, reader height, travel, hold timing, escape route, shelf clearance, stock issue and supervised access procedure still need a measured local schedule or site observation before factory acceptance.
 
 ## 29 December 2026 - Inventory viewer
 

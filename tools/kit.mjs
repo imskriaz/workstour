@@ -125,8 +125,24 @@ export async function signIn(
   await page.locator("#landing-account").waitFor({ state: "visible" });
   if (touch) await page.locator("#account-open").tap();
   else await page.locator("#account-open").click();
-  if (touch) await page.locator("#account-enter").tap();
-  else await page.locator("#account-enter").click();
+  const accountEnter = page.locator("#account-enter");
+  if (touch) await accountEnter.tap();
+  else await accountEnter.click();
+  const pickerVisit = page.locator(
+    "#cluster-picker-dialog[open] .wt-cp-btn.is-primary",
+  );
+  try {
+    await pickerVisit.waitFor({ state: "visible", timeout: 3000 });
+  } catch {
+    if (touch) {
+      await accountEnter.click();
+      await pickerVisit.waitFor({ state: "visible", timeout: 5000 });
+    }
+  }
+  if (await pickerVisit.isVisible()) {
+    if (touch) await pickerVisit.first().tap();
+    else await pickerVisit.first().click();
+  }
   try {
     await page.waitForFunction(
       () => document.querySelector("#world canvas")?.dataset.telemetry,
