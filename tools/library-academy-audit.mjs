@@ -12,11 +12,18 @@ await audit("library-academy", async ({ page, mark }) => {
   const processBranch = tree
     .locator("details.t-records")
     .filter({ hasText: "Process flows" });
-  const lessonBranch = tree
+  const curriculumBranch = tree
     .locator("details.t-records")
-    .filter({ hasText: "Lessons" });
+    .filter({ hasText: "Curriculum" });
   await assertDirectOverviewFirst(processBranch);
-  await assertDirectOverviewFirst(lessonBranch);
+  await assertDirectOverviewFirst(curriculumBranch);
+  assert.ok(
+    (await curriculumBranch.locator('a[href^="/library/lesson/"]').count()) > 0,
+  );
+  assert.ok(
+    (await curriculumBranch.locator('a[href^="/library/process/"]').count()) >
+      0,
+  );
   const search = page.locator("#lib-search");
   await search.fill("P1");
   await page.locator("#lib-search-results a").first().waitFor();

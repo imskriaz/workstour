@@ -1,6 +1,7 @@
 // Compact Library hierarchy tree and sidebar resize behavior.
 import { el } from "./library-home.js";
 import { loadFloorObjects } from "./library-tree-objects.js";
+import { curriculumTree } from "./library-tree-curriculum.js";
 
 function buildingMatchesRoute(building, campus, route) {
   if (!route?.id) return false;
@@ -210,16 +211,10 @@ export function renderTree({
             .toLowerCase()
             .includes(q)),
     );
-    const lessonMatches = (indexData.academy ?? []).filter(
-      (lesson) =>
-        (category === "all" || category === "lesson") &&
-        (!q ||
-          `${lesson.id} ${lesson.title} ${lesson.category}`
-            .toLowerCase()
-            .includes(q)),
-    );
     recordBranch(processMatches, "Process flows", "P", "processes", "process");
-    recordBranch(lessonMatches, "Lessons", "L", "academy", "lesson");
+    clusterKids.append(
+      curriculumTree({ indexData, currentRoute, query: q, category }),
+    );
 
     clusterDet.append(clusterKids);
     if (recordsOnly) {
