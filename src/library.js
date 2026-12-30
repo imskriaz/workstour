@@ -77,7 +77,7 @@ $("#lib-tree-toggle").onclick = () => {
 
 const jumpToDiscussion = () => {
   const target = $("#lib-discussion");
-  if (!target) return false;
+  if (!target || target.closest("[hidden]")) return false;
   target.scrollIntoView({ behavior: "smooth", block: "start" });
   target.querySelector("textarea, input")?.focus({ preventScroll: true });
   return true;
@@ -248,10 +248,14 @@ function renderEntity(payload) {
     container.append(disc);
   }
 
+  const discussionHost = el("div");
+  appendInlineDiscussion(discussionHost);
+
   function drawTab(next) {
     stopViewer();
     stopPage();
     tab = next;
+    discussionHost.hidden = tab === "history";
     tabHost.replaceChildren(makeWikiTabs(tabs, tab, drawTab));
     bodyHost.replaceChildren();
     const shared = pageByKey.get(tab);
@@ -317,8 +321,6 @@ function renderEntity(payload) {
     st.dataset.lane = item.status.lane;
     top.append(st);
   }
-  const discussionHost = el("div");
-  appendInlineDiscussion(discussionHost);
   hero.append(top, el("h1", "", titleText));
   $("#lib-main").replaceChildren(hero, tabHost, bodyHost, discussionHost);
   drawTab(tab);
