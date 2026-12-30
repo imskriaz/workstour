@@ -910,7 +910,8 @@
                 <legend>Passes</legend>
                 <div class="grid">
                   <label
-                    >One floor <input name="PARK_FLOOR_PRICE" inputmode="decimal"
+                    >One floor
+                    <input name="PARK_FLOOR_PRICE" inputmode="decimal"
                   /></label>
                   <label
                     >A whole campus
@@ -928,10 +929,6 @@
                     >Currency <input name="PARK_CURRENCY" maxlength="3"
                   /></label>
                   <label
-                    >Free floors
-                    <input name="PARK_FREE_FLOORS" placeholder="none"
-                  /></label>
-                  <label
                     >Free after sign-up
                     <input
                       name="PARK_SIGNUP_FREE"
@@ -941,6 +938,12 @@
                       >Like 12h or 3d; 0 for none.</span
                     ></label
                   >
+                </div>
+                <div class="fp-field" style="margin-top: 10px">
+                  <span class="fp-field-label"
+                    >Free floors (open without a pass)</span
+                  >
+                  <input name="PARK_FREE_FLOORS" placeholder="none" />
                 </div>
               </fieldset>
               <fieldset class="panel">

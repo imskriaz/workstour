@@ -3,6 +3,7 @@
 // What was typed stays until it is saved or undone, whatever else happens on
 // the page, and a save first shows every value that is about to change.
 import { el, facts, rows, toast } from "./admin-kit.js";
+import { createFloorPicker } from "./admin-floor-picker.js";
 
 const $ = (selector) => document.querySelector(selector);
 // Each setting on the form: where the server keeps it, and its name in words.
@@ -40,6 +41,13 @@ export function createSettings({ api, openModal, money }) {
     boxes = (plan) => [
       ...form.querySelectorAll(`#addons input[data-plan="${plan}"]`),
     ];
+  const freeFloorPicker = input("PARK_FREE_FLOORS")
+    ? createFloorPicker({
+        input: input("PARK_FREE_FLOORS"),
+        allowAll: false,
+        emptyText: "No free floors",
+      })
+    : null;
   let addons = [],
     // What the server holds, by the setting's name, as the form writes it.
     kept = {},
@@ -73,7 +81,11 @@ export function createSettings({ api, openModal, money }) {
     ]);
   function write(name, value) {
     const plan = Object.keys(INCLUDES).find((id) => INCLUDES[id][0] === name);
-    if (!plan) return (input(name).value = value ?? "");
+    if (!plan) {
+      input(name).value = value ?? "";
+      if (name === "PARK_FREE_FLOORS") freeFloorPicker?.sync(value);
+      return;
+    }
     for (const box of boxes(plan))
       box.checked = listed(value).includes(box.value);
   }

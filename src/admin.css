@@ -868,6 +868,238 @@ dialog#modal::backdrop {
   }
 }
 
+/* ---- Reusable Visual Floor Picker ---- */
+.fp-field {
+  display: grid;
+  gap: 5px;
+}
+.fp-field-label,
+label.fp-heading-only {
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+.fp {
+  background: #061318;
+  border: 1px solid var(--line-hi);
+  border-radius: 6px;
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.fp-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: space-between;
+}
+.fp-summary {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.fp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fp-actions button {
+  font-size: 0.76rem;
+  min-height: 30px;
+  padding: 0 10px;
+}
+.fp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fp-chips:empty {
+  display: none;
+}
+.fp-chip {
+  align-items: center;
+  background: rgba(242, 178, 74, 0.12);
+  border: 1px solid rgba(242, 178, 74, 0.42);
+  border-radius: 999px;
+  color: var(--amber);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  gap: 3px;
+  padding: 2px 9px;
+}
+.fp-chip.is-all {
+  background: rgba(68, 208, 140, 0.14);
+  border-color: rgba(68, 208, 140, 0.45);
+  color: #6ee7a8;
+  cursor: default;
+}
+.fp-chip.is-more {
+  background: var(--panel-2);
+  border-color: var(--line-hi);
+  color: var(--soft);
+  cursor: default;
+}
+.fp-drawer {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+.fp-filters {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.fp-filters input,
+.fp-filters select {
+  background: #0a1b22;
+  border: 1px solid var(--line-hi);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  height: 34px;
+  min-width: 0;
+  padding: 0 9px;
+  width: 100%;
+}
+.fp-list {
+  display: grid;
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+.fp-group {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.fp-group > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 0.82rem;
+  gap: 8px;
+  list-style: none;
+  padding: 6px 9px;
+}
+.fp-group > summary::-webkit-details-marker {
+  display: none;
+}
+.fp-group > summary::before {
+  color: var(--amber);
+  content: "▸";
+  font-size: 0.78rem;
+}
+.fp-group[open] > summary::before {
+  content: "▾";
+}
+.fp-group-title {
+  flex: 1 1 auto;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-group-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+.fp-group-btn {
+  background: var(--panel-2);
+  border: 1px solid var(--line-hi);
+  border-radius: 4px;
+  color: var(--cyan);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 2px 7px;
+}
+.fp-rows {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+}
+.fp-row {
+  align-items: center;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  font-size: 0.82rem;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 7px;
+}
+.fp-row:hover {
+  background: var(--panel-2);
+}
+.fp-row input[type="checkbox"] {
+  accent-color: var(--amber);
+  flex: none;
+  height: 16px;
+  width: 16px;
+}
+.fp-code {
+  color: var(--amber);
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 48px;
+}
+.fp-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .fp-filters {
+    grid-template-columns: 1fr;
+  }
+}
+@media (pointer: coarse) {
+  .fp-actions button,
+  .fp-filters input,
+  .fp-filters select,
+  .fp-row {
+    min-height: 44px;
+  }
+}
+/* Polish Settings ON/OFF switches as crisp 2x2 bordered cards */
+#stab-modules .panel {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  #stab-modules .panel {
+    grid-template-columns: 1fr;
+  }
+}
+#stab-modules .switch-row {
+  background: #08151b;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0;
+  padding: 10px 12px;
+}
+#stab-modules .switch-row:has(input:checked) {
+  background: rgba(242, 178, 74, 0.06);
+  border-color: rgba(242, 178, 74, 0.42);
+}
+
 .park-version {
   align-items: center;
   border-top: 1px solid var(--line);
@@ -881,7 +1113,15 @@ dialog#modal::backdrop {
 
 @media (max-width: 820px) {
   #app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side,
+  main,
+  main > section,
+  #view-settings [data-spanel],
+  fieldset.panel {
+    max-width: 100%;
+    min-width: 0;
   }
   .side {
     border-inline-end: 0;
@@ -891,6 +1131,7 @@ dialog#modal::backdrop {
   }
   .side nav {
     display: flex;
+    max-width: 100%;
     overflow-x: auto;
     padding-bottom: 4px;
   }

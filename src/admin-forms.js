@@ -12,6 +12,7 @@ import {
   floorsText,
   pair,
 } from "./admin-kit.js";
+import { createFloorPicker } from "./admin-floor-picker.js";
 
 const PACKAGES = [
   ["visitor", "Visitor"],
@@ -100,28 +101,27 @@ export function createForms({
             ? "At least 4 characters."
             : "Leave empty to keep the password they have.",
         }),
-        field("Name", "name", { value: user?.name, maxLength: 80 }),
         pair(
           field("Email", "email", {
             type: "email",
             value: user?.email,
             maxLength: 254,
           }),
+          field("Name", "name", { value: user?.name, maxLength: 80 }),
+        ),
+        field("Floors", "floors", {
+          value: user ? floorsText(user.grants) : "",
+          placeholder: "none",
+        }),
+        pair(
+          field("Package", "package", {
+            choices: PACKAGES,
+            value: user?.package ?? "visitor",
+          }),
           field("Phone", "phone", {
             type: "tel",
             value: user?.phone,
             maxLength: 24,
-          }),
-        ),
-        pair(
-          field("Floors", "floors", {
-            value: user ? floorsText(user.grants) : "",
-            placeholder: "none",
-            hint: "Use 1-6,12, jute-mill/D12/1, all or none. Paid floors are added automatically.",
-          }),
-          field("Package", "package", {
-            choices: PACKAGES,
-            value: user?.package ?? "visitor",
           }),
         ),
         // Add-ons the park gives this account without payment. Add-ons that
@@ -161,6 +161,13 @@ export function createForms({
               ...contact,
             }),
     });
+    const floorsInput = document.querySelector('#modal-form [name="floors"]');
+    if (floorsInput)
+      createFloorPicker({
+        input: floorsInput,
+        allowAll: true,
+        emptyText: "No floors granted",
+      });
   }
 
   function editCoupon(coupon) {

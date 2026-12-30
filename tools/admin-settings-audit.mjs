@@ -19,7 +19,10 @@ await audit("admin-settings", async ({ page, mark }) => {
   await page.locator("#app").waitFor({ state: "visible" });
   await page.locator('.side nav [data-view="settings"]').click();
   await page.locator("#view-settings:not([hidden])").waitFor();
-  assert.equal(await page.locator('#support-form [name="public3dEnabled"]').count(), 1);
+  assert.equal(
+    await page.locator('#support-form [name="public3dEnabled"]').count(),
+    1,
+  );
   await page.locator('[data-stab="ai"]').click();
   for (const name of ["aiEndpoint", "aiModel", "aiFallback"])
     assert.equal(
