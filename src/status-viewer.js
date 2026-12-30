@@ -147,12 +147,14 @@ export function mountObjectViewer(
   }
 
   if (!models.length) {
+    container.classList.add("is-viewer-pending");
     message(
       status,
       "3D view pending · this registered subject has no installed model yet",
     );
     return { dispose };
   }
+  container.classList.remove("is-viewer-pending");
 
   function startViewer() {
     message(status, "Loading 3D model…", true);

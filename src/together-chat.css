@@ -24,6 +24,7 @@
 }
 .talk-window .talk-tabs {
   flex: 1;
+  min-width: 0;
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
@@ -32,9 +33,11 @@
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 4px;
   flex: none;
-  max-width: 9.5em;
+  min-width: 0;
+  max-width: min(14em, 100%);
   min-height: 38px;
   padding: 0 8px;
   border: 0;
@@ -44,6 +47,16 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.talk-window .talk-tabs .talk-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talk-window .talk-tabs button:only-child {
+  flex: 1 1 auto;
+  max-width: 100%;
 }
 .talk-window .talk-tabs button[aria-selected="true"] {
   color: var(--text);

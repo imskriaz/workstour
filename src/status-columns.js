@@ -73,16 +73,46 @@ function selectionRow({
   return row;
 }
 
+const collapsedBoards = new Set();
+
+function makeCollapsibleHeading(column, key, label, count, id) {
+  const header = element("div", "column-heading");
+  const toggle = element("button", "column-toggle");
+  toggle.type = "button";
+  const name = element("h3", "", label);
+  name.id = id;
+  const chev = element("span", "column-chev", "▾");
+  chev.setAttribute("aria-hidden", "true");
+  toggle.append(chev, name);
+  const apply = () => {
+    const closed = collapsedBoards.has(key);
+    column.classList.toggle("is-collapsed", closed);
+    toggle.setAttribute("aria-expanded", String(!closed));
+  };
+  toggle.addEventListener("click", () => {
+    if (!window.matchMedia("(max-width: 760px)").matches) return;
+    if (collapsedBoards.has(key)) collapsedBoards.delete(key);
+    else collapsedBoards.add(key);
+    apply();
+  });
+  apply();
+  header.append(toggle, element("span", "column-count", count));
+  column.setAttribute("aria-labelledby", id);
+  return header;
+}
+
 function boardColumn(key, label, cards, count, empty) {
   const column = element("section", "kanban-column campus-column");
   column.dataset.campusColumn = key;
   column.dataset.campusFocus = `column-${key}`;
   column.tabIndex = 0;
-  const heading = element("h3", "", label);
-  heading.id = `campus-column-${key}`;
-  const header = element("div", "column-heading");
-  header.append(heading, element("span", "column-count", count));
-  column.setAttribute("aria-labelledby", heading.id);
+  const header = makeCollapsibleHeading(
+    column,
+    `campus:${key}`,
+    label,
+    count,
+    `campus-column-${key}`,
+  );
   const stack = element("div", "task-stack");
   if (cards.length) stack.append(...cards);
   else stack.append(element("p", "column-empty", empty));
@@ -105,6 +135,7 @@ export {
   findFocus,
   returnTo,
   selectionRow,
+  makeCollapsibleHeading,
   boardColumn,
   columnScroll,
 };

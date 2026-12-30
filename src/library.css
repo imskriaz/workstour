@@ -276,8 +276,54 @@ textarea {
   grid-template-columns: 224px minmax(0, 1fr) 232px;
   min-height: calc(100dvh - 82px);
 }
-.lib-shell:has(.lib-infobox[hidden]) {
+.lib-shell:has(.lib-infobox[hidden]),
+.lib-shell.is-infobox-hidden {
   grid-template-columns: 224px minmax(0, 1fr);
+}
+.lib-shell.is-infobox-hidden .lib-infobox {
+  display: none;
+}
+.lib-top-strip {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 10px 18px 0;
+}
+.lib-top-strip .lib-crumbs {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0;
+}
+.lib-info-toggle,
+.lib-info-hide {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-height: 28px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+.lib-info-toggle:hover,
+.lib-info-hide:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.lib-info-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.lib-info-head h3 {
+  margin: 0;
 }
 .lib-sidebar {
   background: rgba(8, 19, 25, 0.85);
@@ -670,6 +716,9 @@ textarea {
 .lib-ov-view .lib-viewer-box {
   min-height: 360px;
 }
+.lib-viewer-box.is-viewer-pending {
+  min-height: 0;
+}
 .lib-gate-card.is-compact.is-side {
   align-content: start;
   flex-direction: column;
@@ -906,14 +955,10 @@ a.lib-rel-tag:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .lib-public-id-row input {
-  height: 32px;
+  height: 34px;
   font-size: 0.875rem;
-  padding: 0 8px;
-}
-@media (max-width: 480px) {
-  .lib-public-id-row {
-    grid-template-columns: 1fr;
-  }
+  min-width: 0;
+  padding: 0 9px;
 }
 /* ---- Materials Wiki Article & Editor ---- */
 .lib-mat-wrap {
@@ -1254,21 +1299,84 @@ a.lib-rel-tag:hover {
   margin-inline-start: auto;
 }
 .lib-compose-row {
-  align-items: stretch;
+  align-items: flex-end;
+  background: #08151b;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.lib-compose-row:focus-within {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px rgba(242, 178, 74, 0.16);
 }
 .lib-compose-row textarea {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--ink);
   flex: 1 1 auto;
-  font-size: 0.875rem;
-  min-height: 44px;
-  padding: 6px 9px;
-  resize: vertical;
+  font-size: 0.9rem;
+  line-height: 1.38;
+  max-height: 120px;
+  min-height: 36px;
+  outline: none;
+  padding: 7px 6px;
+  resize: none;
+}
+.lib-icon-btn {
+  align-items: center;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: 36px;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+  width: 36px;
+}
+.lib-icon-btn svg {
+  height: 18px;
+  width: 18px;
+}
+.lib-attach-icon {
+  background: transparent;
+  color: var(--ink-soft);
+}
+.lib-attach-icon:hover,
+.lib-attach-icon.has-file {
+  background: var(--cyan-soft);
+  color: var(--cyan);
 }
 .lib-compose-send {
-  flex: none;
-  min-width: 78px;
-  justify-content: center;
+  background: var(--amber);
+  color: #071115;
+}
+.lib-compose-send:hover {
+  background: #ffca6e;
+}
+.lib-compose-send:disabled {
+  opacity: 0.6;
+}
+.lib-post-form.is-compact {
+  background: transparent;
+  border: 0;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+}
+.lib-compose-tools[hidden] {
+  display: none !important;
 }
 .sr-only {
   clip: rect(0, 0, 0, 0);
@@ -1279,21 +1387,22 @@ a.lib-rel-tag:hover {
   white-space: nowrap;
   width: 1px;
 }
-@media (max-width: 480px) {
-  .lib-compose-row {
-    flex-direction: column;
-  }
-  .lib-compose-send {
-    width: 100%;
-  }
-}
 @media (pointer: coarse) {
   .lib-mode-pills button,
   .lib-filter-pills button,
   .lib-tool-pill,
   .lib-post-form.is-compact .lib-inline-input,
-  .lib-compose-send {
+  .lib-icon-btn {
+    height: 44px;
     min-height: 44px;
+    min-width: 44px;
+  }
+  .lib-icon-btn {
+    width: 44px;
+  }
+  .lib-compose-row textarea {
+    min-height: 44px;
+    padding-top: 11px;
   }
 }
 
@@ -1560,8 +1669,11 @@ a.lib-rel-tag:hover {
   .lib-tree-toggle {
     display: grid;
   }
-  .lib-crumbs {
+  .lib-top-strip {
     padding: 10px 12px 0;
+  }
+  .lib-crumbs {
+    padding: 0;
   }
   .lib-shell,
   .lib-shell:has(.lib-infobox[hidden]) {
@@ -1587,6 +1699,9 @@ a.lib-rel-tag:hover {
   }
   .lib-viewer-box {
     min-height: 360px;
+  }
+  .lib-viewer-box.is-viewer-pending {
+    min-height: 0;
   }
 }
 

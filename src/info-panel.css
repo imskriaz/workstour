@@ -11,8 +11,13 @@
   flex: none;
   background: #08171c;
 }
+#info-panel .talk-tabs {
+  min-width: 0;
+}
 #info-panel .talk-tabs button {
   flex: 1 0 auto;
+  min-width: 0;
+  max-width: min(14em, 100%);
   justify-content: center;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
@@ -20,10 +25,16 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  padding: 0 7px;
+  padding: 0 8px;
   transition:
     color 0.14s ease,
     background-color 0.14s ease;
+}
+#info-panel .talk-tabs button:only-child {
+  flex: 1 1 auto;
+  max-width: 100%;
+  justify-content: flex-start;
+  padding: 0 10px;
 }
 #info-panel .talk-tabs button[aria-selected="true"] {
   color: var(--accent);

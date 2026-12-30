@@ -657,7 +657,7 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
 #hud-hint {
   position: fixed;
   left: 50%;
-  top: 52px;
+  top: calc(var(--bar-top, 8px) + var(--bar-height, 34px) + 8px);
   z-index: 4;
   margin: 0;
   transform: translateX(-50%);
@@ -774,8 +774,8 @@ body[data-touch-walking] :is(#account-menu, #object-menu) button {
 }
 @media (max-width: 600px) and (orientation: portrait) {
   #hud-hint {
-    top: auto;
-    bottom: 162px;
+    top: calc(var(--bar-top, 8px) + var(--bar-height, 34px) + 8px);
+    bottom: auto;
   }
   body:has(.talk-window:not([hidden])) #hud-hint {
     display: none;

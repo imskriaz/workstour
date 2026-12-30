@@ -72,9 +72,49 @@ export function makeWikiTabs(tabDefs, activeKey, onSelect) {
   return bar;
 }
 
+const INFOBOX_KEY = "wt_lib_infobox_hidden";
+
+function readInfoboxHidden() {
+  try {
+    return localStorage.getItem(INFOBOX_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function applyInfoboxState(hasInfobox) {
+  const shell = document.querySelector(".lib-shell");
+  const toggle = document.querySelector("#lib-info-toggle");
+  const hiddenPref = readInfoboxHidden();
+  shell?.classList.toggle("is-infobox-hidden", hasInfobox && hiddenPref);
+  if (toggle) {
+    toggle.hidden = !hasInfobox;
+    toggle.setAttribute("aria-expanded", String(!hiddenPref));
+    toggle.textContent = hiddenPref ? "Show Infobox" : "Hide Infobox";
+  }
+}
+
 export function renderInfobox(box, rows, relations = []) {
   box.hidden = false;
-  box.replaceChildren(el("h3", "", "Infobox"));
+  const setHidden = (next) => {
+    try {
+      localStorage.setItem(INFOBOX_KEY, next ? "1" : "0");
+    } catch {
+      // ignore private-mode storage errors
+    }
+    applyInfoboxState(true);
+  };
+  const toggle = document.querySelector("#lib-info-toggle");
+  if (toggle) toggle.onclick = () => setHidden(!readInfoboxHidden());
+
+  const head = el("div", "lib-info-head");
+  const hideBtn = el("button", "lib-info-hide", "Hide");
+  hideBtn.type = "button";
+  hideBtn.setAttribute("aria-label", "Hide Infobox");
+  hideBtn.onclick = () => setHidden(true);
+  head.append(el("h3", "", "Infobox"), hideBtn);
+  box.replaceChildren(head);
+  applyInfoboxState(true);
   const dl = el("dl");
   for (const [k, v] of rows)
     if (v != null && v !== "")

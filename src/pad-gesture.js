@@ -10,9 +10,10 @@ export const PAD = Object.freeze({
   hold: 200, // ms after which a still press on an arrow starts moving
   menu: 450, // ms after which a still press on the middle opens the choices
   side: 0.2, // how far off an axis a push may lean and still be straight
-  creep: 0.7, // within this the car keeps to its slowest range
-  run: 2.15, // past this a visitor runs and the car takes its top range
-  walk: 1.85, // and back inside this they walk again
+  creep: 0.25, // within this the car keeps to its slowest range
+  work: 0.55, // the middle range starts before the thumb reaches the edge
+  run: 0.9, // past this a visitor runs and the car takes its top range
+  walk: 0.7, // and back inside this they walk again
 });
 
 // The neutral zone is round; travel outside the ring saturates at full speed.
@@ -35,6 +36,9 @@ export const STILL = Object.freeze({
   turn: 0,
   tilt: 0,
   running: false,
+  // Null means the keyboard or a planned walk controls pace. A pad reading
+  // supplies the actual drag power so a small push stays gentle.
+  power: null,
   pedal: 0,
   steer: 0,
   range: 0,
@@ -49,24 +53,31 @@ const straight = (v) =>
 // The same push walks, looks about from a seat or drives. `out` is how far
 // the finger is from where it began, in travels; `fast` is whether the last
 // reading was a run, so that the edge does not flicker between the two.
-export function padReading(v, out, { mode = "walk", looking = false, fast }) {
-  const far = out > (fast ? PAD.walk : PAD.run),
+export function padReading(
+  v,
+  out,
+  { mode = "walk", looking = false, fast, boost = false } = {},
+) {
+  const far = boost || out > (fast ? PAD.walk : PAD.run),
     side = straight(v.x),
-    ahead = straight(v.z);
+    ahead = straight(v.z),
+    power = clamp(Math.hypot(v.x, v.z), 0, 1);
   if (mode === "drive")
     return {
       ...STILL,
+      power,
       running: far,
       pedal: Math.abs(v.z) < PAD.side ? 0 : v.z < 0 ? 1 : -1,
       steer: side ? -side : 0,
-      range: far ? 3 : out < PAD.creep ? 1 : 2,
+      range: far || boost ? 3 : out < PAD.creep ? 1 : out < PAD.work ? 2 : 3,
     };
-  if (mode === "ride") return { ...STILL, turn: side, tilt: -ahead || 0 };
+  if (mode === "ride")
+    return { ...STILL, power, turn: side, tilt: -ahead || 0 };
   // One thumb has to turn as well as walk. When a second finger is already
   // turning the view, a sideways push steps aside instead.
   return looking
-    ? { ...STILL, x: v.x, z: v.z, running: far }
-    : { ...STILL, z: ahead, turn: side, running: far };
+    ? { ...STILL, power, x: v.x, z: v.z, running: far }
+    : { ...STILL, power, z: ahead, turn: side, running: far };
 }
 
 // Tells a tap from a drag and from a hold.

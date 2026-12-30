@@ -41,7 +41,9 @@ export function createTouchPad(
     timer,
     mode = null,
     does = "menu",
-    spent = false;
+    spent = false,
+    stroke = 0,
+    boosted = false;
 
   const kind = () => (mode === "road" ? "ride" : (mode ?? "walk"));
   function apply(next) {
@@ -65,6 +67,7 @@ export function createTouchPad(
         mode: kind(),
         looking: looking(),
         fast: axes.running,
+        boost: boosted,
       }),
     );
     stick.style.setProperty("--stick-x", v.px + "px");
@@ -83,6 +86,8 @@ export function createTouchPad(
       held = id;
     id = last = null;
     apply(STILL);
+    stroke = 0;
+    boosted = false;
     stick.removeAttribute("data-held");
     stick.style.removeProperty("--stick-x");
     stick.style.removeProperty("--stick-y");
@@ -111,6 +116,8 @@ export function createTouchPad(
     originX = centerX + meet(e.clientX - centerX);
     originY = centerY + meet(e.clientY - centerY);
     id = e.pointerId;
+    stroke = 0;
+    boosted = false;
     stick.setPointerCapture(id);
     stick.setAttribute("data-held", "");
     spent = grab();
@@ -134,6 +141,11 @@ export function createTouchPad(
     e.preventDefault();
     if (!press.moved(e)) return;
     clearTimeout(timer);
+    const distance =
+      Math.hypot(e.clientX - originX, e.clientY - originY) / travel;
+    if (stroke === 0 && distance >= 0.72) stroke = 1;
+    else if (stroke === 1 && distance <= 0.28) stroke = 2;
+    else if (stroke === 2 && distance >= 0.72) boosted = true;
     // A thumb that rested and then pushed wants to go, not to choose.
     if (Math.hypot(e.clientX - originX, e.clientY - originY) > travel * 0.3)
       open(false);

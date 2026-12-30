@@ -1,6 +1,7 @@
 import { lanes, laneByStatus } from "./status-lanes.js";
 import { projectRecords } from "./status-records.js";
 import { setFilterBadge } from "./status-filters.js";
+import { makeCollapsibleHeading } from "./status-columns.js";
 import {
   element,
   openStatusDetail,
@@ -217,11 +218,13 @@ export function renderTasks() {
     column.dataset.state = key;
     column.tabIndex = 0;
     if (focusedLane === key) replacement = column;
-    const heading = element("div", "column-heading");
-    const name = element("h3", "", label);
-    name.id = "status-lane-" + key;
-    column.setAttribute("aria-labelledby", name.id);
-    heading.append(name, element("span", "column-count", tasks.length));
+    const heading = makeCollapsibleHeading(
+      column,
+      `task:${key}`,
+      label,
+      tasks.length,
+      "status-lane-" + key,
+    );
     const stack = element("div", "task-stack");
     if (!tasks.length) stack.append(element("p", "column-empty", "No tasks"));
     for (const task of tasks) stack.append(taskCard(task));

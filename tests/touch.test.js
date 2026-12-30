@@ -102,7 +102,7 @@ test("past the edge runs, and the edge does not flicker", () => {
 test("in the car the pad drives, steers, reverses and picks the range", () => {
   const drive = (x, z, out) => push(x, z, out, { mode: "drive" });
   assert.deepEqual(
-    [0.5, 1, PAD.run + 0.1].map((out) => drive(0, -1, out).range),
+    [0.2, 0.5, PAD.run + 0.1].map((out) => drive(0, -1, out).range),
     [1, 2, 3],
   );
   assert.equal(drive(0, -1, 1).pedal, 1);
@@ -115,6 +115,35 @@ test("in the car the pad drives, steers, reverses and picks the range", () => {
     assert.deepEqual([v.x, v.z], [0, 0]);
   const seat = push(0.7, -0.7, 1, { mode: "ride" });
   assert.ok(seat.turn > 0.4 && seat.tilt > 0.4);
+});
+
+test("a larger drag gives more pace without making a small drag abrupt", () => {
+  const reading = (distance, out) =>
+    padReading(stickVector(0, -distance, 30), out, {});
+  const small = reading(8, 0.27),
+    medium = reading(18, 0.6),
+    large = reading(30, 1);
+  assert.ok(small.power > 0 && small.power < medium.power);
+  assert.ok(medium.power < large.power);
+  assert.equal(small.running, false);
+  assert.equal(large.running, true);
+  const walk = (axes) => {
+    const p = { x: -90, y: 0, z: 96, vx: 0, vz: 0, pitch: 0, yaw: 0 };
+    for (let i = 0; i < 60; i++)
+      move(p, new Set(), 1 / 60, { site: park, lifts: new Map() }, [], axes);
+    return 96 - p.z;
+  };
+  assert.ok(walk(small) < walk(medium));
+  assert.ok(walk(medium) < walk(large));
+});
+
+test("an out-in-out pad gesture activates run or the top drive range", () => {
+  const vector = stickVector(0, -30, 30);
+  assert.equal(padReading(vector, 0.5, { boost: true }).running, true);
+  assert.equal(
+    padReading(vector, 0.5, { mode: "drive", boost: true }).range,
+    3,
+  );
 });
 
 test("a sideways push turns the visitor to that side", () => {

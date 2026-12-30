@@ -74,7 +74,11 @@ export function infoPanel(host, hooks = {}) {
         tab.tabIndex = on ? 0 : -1;
         tab.dataset.view = view.id;
         tab.dataset.tab = key;
-        tab.textContent = title;
+        tab.title = title;
+        const label = document.createElement("span");
+        label.className = "talk-tab-label";
+        label.textContent = title;
+        tab.append(label);
         if (badge) {
           const count = document.createElement("span");
           count.className = "badge";

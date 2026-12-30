@@ -51,7 +51,8 @@ export function move(p, keys, dt, world, boxes, stick) {
   // Run is a toggle (R), not a held Shift: Shift pressed again and again
   // turns on the computer's Sticky Keys.
   const sprint = keys.has(RUN) || stick?.running === true;
-  const speed = (sprint ? PACE.run : PACE.walk) / len;
+  const power = Number.isFinite(stick?.power) ? stick.power : 1;
+  const speed = ((sprint ? PACE.run : PACE.walk) * power) / len;
   const decay = 1 - Math.exp(-(x || z ? 10 : 17) * dt);
   const sin = Math.sin(p.yaw),
     cos = Math.cos(p.yaw);

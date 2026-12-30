@@ -283,6 +283,7 @@ test("the API of the park is one table of routes", () => {
       "GET /api/library/search",
       "GET /api/library/item/:type/:id",
       "POST /api/library/item/:type/:id/post",
+      "POST /api/support/chat",
       "GET /api/admin/config",
       "GET /api/admin/support",
       "POST /api/admin/support",

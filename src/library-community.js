@@ -7,6 +7,31 @@ import {
   visibleDiffEntries,
 } from "./library-history.js";
 
+const COMMENTER_KEY = "wt_lib_commenter";
+function readSavedCommenter() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COMMENTER_KEY) || "null");
+    return raw && typeof raw === "object"
+      ? {
+          name: typeof raw.name === "string" ? raw.name.slice(0, 60) : "",
+          email: typeof raw.email === "string" ? raw.email.slice(0, 160) : "",
+        }
+      : { name: "", email: "" };
+  } catch {
+    return { name: "", email: "" };
+  }
+}
+function saveCommenter(name, email) {
+  try {
+    localStorage.setItem(
+      COMMENTER_KEY,
+      JSON.stringify({ name: name.slice(0, 60), email: email.slice(0, 160) }),
+    );
+  } catch {
+    // ignore private-mode storage errors
+  }
+}
+
 function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
@@ -138,6 +163,7 @@ export function renderCommunityTab({
   };
   replyBanner.append(replyLabel, replyCancel);
 
+  const saved = signedIn ? { name: "", email: "" } : readSavedCommenter();
   const publicIdRow = el("div", "lib-public-id-row");
   const nameIn = el("input", "lib-inline-input");
   Object.assign(nameIn, {
@@ -146,6 +172,7 @@ export function renderCommunityTab({
     required: !signedIn,
     autocomplete: "name",
     placeholder: "Your name *",
+    value: saved.name,
   });
   nameIn.setAttribute("aria-label", "Your name (required)");
   const emailIn = el("input", "lib-inline-input");
@@ -156,23 +183,90 @@ export function renderCommunityTab({
     required: !signedIn,
     autocomplete: "email",
     placeholder: "Your email * (private)",
+    value: saved.email,
   });
   emailIn.setAttribute("aria-label", "Your email (required, kept private)");
   publicIdRow.append(nameIn, emailIn);
+
+  const fileIn = el("input", "sr-only");
+  fileIn.type = "file";
+  fileIn.accept =
+    "image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip";
+
+  const attachSvg = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "svg",
+  );
+  attachSvg.setAttribute("viewBox", "0 0 24 24");
+  attachSvg.setAttribute("aria-hidden", "true");
+  attachSvg.innerHTML =
+    '<path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  const attachBtn = el("button", "lib-icon-btn lib-attach-icon");
+  attachBtn.type = "button";
+  attachBtn.title = "Add attachment";
+  attachBtn.setAttribute("aria-label", "Add attachment");
+  attachBtn.append(attachSvg);
+  attachBtn.onclick = () => fileIn.click();
+
+  const fileChip = el("button", "lib-tool-pill is-active");
+  fileChip.type = "button";
+  fileChip.hidden = true;
+  fileChip.onclick = () => {
+    fileIn.value = "";
+    fileChip.hidden = true;
+    attachBtn.classList.remove("has-file");
+    metaRow.hidden = !msg.textContent;
+  };
 
   const composeRow = el("div", "lib-compose-row");
   const bodyIn = el("textarea");
   Object.assign(bodyIn, {
     name: "body",
-    rows: 2,
+    rows: 1,
     required: true,
     maxLength: 3000,
-    placeholder: "Write a comment, suggestion, edit note or feedback…",
+    placeholder: "Write a message…",
   });
   bodyIn.setAttribute("aria-label", "Message");
-  const submit = el("button", "lib-btn lib-compose-send", "Send");
+  const fitHeight = () => {
+    bodyIn.style.height = "auto";
+    bodyIn.style.height = Math.min(bodyIn.scrollHeight, 120) + "px";
+  };
+  bodyIn.addEventListener("input", fitHeight);
+  bodyIn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit?.();
+    }
+  });
+
+  const sendSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  sendSvg.setAttribute("viewBox", "0 0 24 24");
+  sendSvg.setAttribute("aria-hidden", "true");
+  sendSvg.innerHTML =
+    '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  const submit = el("button", "lib-icon-btn lib-compose-send");
   submit.type = "submit";
-  composeRow.append(bodyIn, submit);
+  submit.title = "Send message";
+  submit.setAttribute("aria-label", "Send");
+  submit.append(sendSvg);
+
+  composeRow.append(attachBtn, fileIn, bodyIn, submit);
+
+  const metaRow = el("div", "lib-compose-tools");
+  const msg = el("p", "lib-msg");
+  msg.setAttribute("role", "status");
+  metaRow.append(fileChip, msg);
+  metaRow.hidden = true;
+
+  fileIn.onchange = () => {
+    const f = fileIn.files?.[0];
+    if (!f) return;
+    fileChip.textContent = `${f.name.slice(0, 26)} ×`;
+    fileChip.hidden = false;
+    attachBtn.classList.add("has-file");
+    metaRow.hidden = false;
+  };
 
   const startReply = (post) => {
     replyToId = post.id;
@@ -203,43 +297,15 @@ export function renderCommunityTab({
     }
   }
 
-  const fileIn = el("input", "sr-only");
-  fileIn.type = "file";
-  fileIn.accept =
-    "image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip";
-  const tools = el("div", "lib-compose-tools");
-  const attachBtn = el("button", "lib-tool-pill", "+ Attachment");
-  attachBtn.type = "button";
-  attachBtn.onclick = () => fileIn.click();
-  const fileChip = el("button", "lib-tool-pill is-active");
-  fileChip.type = "button";
-  fileChip.hidden = true;
-  fileChip.onclick = () => {
-    fileIn.value = "";
-    fileChip.hidden = true;
-    attachBtn.hidden = false;
-  };
-  fileIn.onchange = () => {
-    const f = fileIn.files?.[0];
-    if (!f) return;
-    fileChip.textContent = `${f.name.slice(0, 22)} ×`;
-    fileChip.hidden = false;
-    attachBtn.hidden = true;
-  };
-  tools.append(attachBtn, fileIn, fileChip);
-
-  const msg = el("p", "lib-msg");
-  msg.setAttribute("role", "status");
-  tools.append(msg);
-
-  if (!signedIn) form.append(replyBanner, publicIdRow, composeRow, tools);
-  else form.append(replyBanner, composeRow, tools);
+  if (!signedIn) form.append(replyBanner, publicIdRow, composeRow, metaRow);
+  else form.append(replyBanner, composeRow, metaRow);
 
   form.onsubmit = async (event) => {
     event.preventDefault();
     submit.disabled = true;
     msg.classList.remove("err");
     msg.textContent = "Sending…";
+    metaRow.hidden = false;
     try {
       const fd = new FormData(form);
       const body = String(fd.get("body") || "");
@@ -270,17 +336,27 @@ export function renderCommunityTab({
       );
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Submission failed.");
+      const postedName = String(fd.get("authorName") || "").trim();
+      const postedEmail = String(fd.get("authorEmail") || "").trim();
+      if (!signedIn && postedName && postedEmail)
+        saveCommenter(postedName, postedEmail);
       form.reset();
+      if (!signedIn) {
+        nameIn.value = postedName;
+        emailIn.value = postedEmail;
+      }
+      bodyIn.style.height = "";
       replyToId = null;
       replyBanner.hidden = true;
       fileIn.value = "";
       fileChip.hidden = true;
-      attachBtn.hidden = false;
+      attachBtn.classList.remove("has-file");
       msg.textContent = json.message || "Submitted.";
       await onPosted();
     } catch (err) {
       msg.classList.add("err");
       msg.textContent = err.message;
+      metaRow.hidden = false;
     } finally {
       submit.disabled = false;
     }
