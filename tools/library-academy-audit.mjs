@@ -45,7 +45,7 @@ await audit("library-academy", async ({ page, mark }) => {
   );
   await search.fill("");
 
-  await page.locator('#lib-cat-filters button[data-cat="teaching"]').click();
+  await page.locator("#lib-cat-filters").selectOption("teaching");
   await page.locator("#academy").waitFor();
   await page.locator("#academy > summary").click();
   assert.ok((await page.locator("#academy .lib-academy-card").count()) > 0);
@@ -79,7 +79,7 @@ await audit("library-academy", async ({ page, mark }) => {
   mark("Lesson filter, compact cards, tree links and per-lesson page passed");
 
   await page.goto(origin + "/library", { waitUntil: "networkidle" });
-  await page.locator('#lib-cat-filters button[data-cat="process"]').click();
+  await page.locator("#lib-cat-filters").selectOption("process");
   await page.locator("#processes").waitFor();
   assert.ok((await page.locator("#processes .lib-process-card").count()) > 0);
   assert.ok((await tree.locator('a[href^="/library/process/"]').count()) > 0);

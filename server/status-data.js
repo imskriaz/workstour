@@ -57,7 +57,7 @@ export const STATUS_TASKS = Object.freeze([
     "Keep objects in view and show only controls that work",
     "interaction",
     "in-progress",
-    "Check zoom, panning, reset and installation changes in Status and Library. Show camera rotation separately from machine playback only where a mechanism moves.",
+    "Check zoom, panning, reset and installation changes in Status and Library. Show camera rotation separately from machine playback only where a mechanism moves. X-ray is available only when a marked shell and separate inner parts exist. Unmeasured geometry is labelled SCHEMATIC · DESIGN GEOMETRY.",
   ],
   [
     "instruction",
@@ -71,14 +71,14 @@ export const STATUS_TASKS = Object.freeze([
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "C1F1 floor-security and main-gate groups now have software review records. Continue the remaining named object groups before the 3D gate.",
+    "Software review records cover 90 named groups. Software checks do not certify physical fidelity or measured placement. Continue the remaining named object groups before the 3D gate.",
   ],
   [
     "fidelity",
     "Complete measured 3D and factory acceptance checks",
     "3d",
     "in-progress",
-    "Compare each installation with measured drawings and observed factory work before acceptance.",
+    "Open gate. Compare each installation with measured drawings and observed factory work before acceptance. Design geometry remains visibly marked and cannot pass this gate.",
   ],
   [
     "all-systems",
@@ -137,6 +137,13 @@ export const STATUS_TASKS = Object.freeze([
 ]);
 
 export const STATUS_CHECKS = Object.freeze([
+  {
+    check: "X-ray and schematic disclosure",
+    date: "31 December 2026",
+    result:
+      "The shared viewer exposes X-ray only for a marked shell with separate inner geometry, disables shell depth occlusion while translucent, and labels unmeasured registry geometry as SCHEMATIC · DESIGN GEOMETRY.",
+    report: "src/generic-inspector.js and src/status-viewer.js",
+  },
   {
     check: "Shared object viewer",
     date: "31 December 2026",

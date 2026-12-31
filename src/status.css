@@ -387,7 +387,7 @@ h2 {
   gap: 7px;
   height: 30px;
   justify-content: center;
-  min-height: 30px;
+  min-height: 44px;
   min-width: 44px;
   padding: 0 11px;
   text-align: start;
@@ -1467,7 +1467,7 @@ dialog.status-detail:modal {
 }
 @media (pointer: coarse) {
   .status-pages button {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 10px;
   }
 }

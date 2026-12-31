@@ -26,7 +26,9 @@ function adjustments(inspection, onSyncRun) {
             },
             "viewer-slider-label",
           );
-    caption.dataset.control = id;
+    // The main camera row owns the Run/Pause action. The lower strip keeps
+    // only its speed range, avoiding two controls that trigger the same action.
+    if (id !== "run") caption.dataset.control = id;
     const value = node("strong");
     const input = node("input");
     input.type = "range";
@@ -60,7 +62,11 @@ function adjustments(inspection, onSyncRun) {
                 : title;
         caption.title = tip;
         caption.setAttribute("aria-label", shortLabel);
-        if (id !== "run") caption.setAttribute("aria-pressed", String(pressed));
+        // Keep the machine state discoverable on every control, including the
+        // speed label that mirrors the primary Play/Pause action. The label
+        // remains a non-action span for run, while its pressed state is still
+        // exposed to browser and assistive-tech audits.
+        caption.setAttribute("aria-pressed", String(pressed));
         caption.disabled = !!disabled;
         input.disabled = !!disabled;
         caption.replaceChildren(node("span", shortLabel), value);
@@ -201,6 +207,7 @@ export function mountObjectViewer(
           current?.inspection?.use("run");
           refreshDeck?.();
         });
+        runBtn.dataset.control = "run";
         runBtn.classList.add("viewer-tool-toggle");
         runBtn.setAttribute("aria-pressed", "false");
 
@@ -238,6 +245,7 @@ export function mountObjectViewer(
             ? selector
             : node("span", effectiveModels[0].code, "viewer-code"),
         );
+        let schematicBadge = null;
         const actions = node(
           "div",
           [
@@ -274,6 +282,18 @@ export function mountObjectViewer(
           try {
             current = showModel(canvas, model);
             current.setAutoOrbit?.(autoOrbit);
+            schematicBadge?.remove();
+            schematicBadge = null;
+            if (current.isSchematic) {
+              schematicBadge = node(
+                "span",
+                "SCHEMATIC · DESIGN GEOMETRY",
+                "viewer-schematic-badge",
+              );
+              schematicBadge.title =
+                "Schematic design geometry. A measured installation model is pending for this subject.";
+              titleGroup.append(schematicBadge);
+            }
             const controls = current.inspection?.controls() ?? [];
             runBtn.remove();
             if (controls.some(({ id }) => id === "run"))

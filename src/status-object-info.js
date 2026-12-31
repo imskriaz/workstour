@@ -222,16 +222,16 @@ export function objectPages(object, location, locations, models = []) {
           ? [
               heading("Other locations"),
               (() => {
-                const wrap = document.createElement("div");
+                const wrap = document.createElement("ul");
                 wrap.className = "info-loc-chips";
                 for (const loc of locations) {
-                  const chip = document.createElement("span");
+                  const chip = document.createElement("li");
                   chip.className = "info-loc-chip";
                   const parts = String(loc).split(" · ");
                   const tail = parts.at(-1)?.trim() || loc;
                   chip.textContent =
                     loc === globalRegister
-                      ? "COMMONS"
+                      ? "Commons / global register"
                       : /^C\d+F\d+$/i.test(tail)
                         ? tail.toUpperCase()
                         : tail;

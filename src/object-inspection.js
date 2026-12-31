@@ -170,10 +170,14 @@ export function inspectMachine(subject, frames) {
           moving = motion && transparency && assembled();
         // Three compiles opaque materials with a fixed output alpha. Rebuild
         // only on a mode change, not at each stop along the transparency slider.
-        if (material.transparent !== clear) {
-          material.transparent = clear;
-          material.needsUpdate = true;
-        }
+        // A clear cover must also skip the depth test so solid internals remain
+        // visible through it. Restore normal occlusion when X-ray is off.
+        const depthTest = !clear,
+          modeChanged =
+            material.transparent !== clear || material.depthTest !== depthTest;
+        material.transparent = clear;
+        material.depthTest = depthTest;
+        if (modeChanged) material.needsUpdate = true;
         material.depthWrite = !clear;
         material.opacity = clear ? 1 - transparency / 100 : 1;
         material.emissive.set(

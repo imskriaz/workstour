@@ -82,7 +82,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
+  list-style: none;
   margin: 2px 0 4px;
+  padding: 0;
 }
 .info-body .info-loc-chip {
   background: rgba(16, 38, 46, 0.72);

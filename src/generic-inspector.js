@@ -67,6 +67,10 @@ export function createGenericInspector(root, radius, renderNow) {
   });
 
   const hasMotion = movers.length > 0 || spinners.length > 0;
+  // X-ray needs a marked shell and a separate inner part. Exposing it for a
+  // single solid object only fades the object and leaves no useful interior.
+  const hasInternals = meshes.some(({ isCover }) => !isCover);
+  const canXray = hasCovers && hasInternals;
   if (!meshes.length) return null;
   let running = false;
   let speed = 1;
@@ -97,6 +101,12 @@ export function createGenericInspector(root, radius, renderNow) {
       for (const m of entry.mats) {
         if (m.transparent !== fade) {
           m.transparent = fade;
+          m.needsUpdate = true;
+        }
+        // Keep the shell from winning the depth test against the solid parts
+        // behind it while it is translucent. Restore normal occlusion after.
+        if (m.depthTest === fade) {
+          m.depthTest = !fade;
           m.needsUpdate = true;
         }
         m.depthWrite = !fade;
@@ -190,11 +200,7 @@ export function createGenericInspector(root, radius, renderNow) {
               : "Separate parts for inspection",
       },
     ].filter(({ id }) =>
-      id === "run"
-        ? hasMotion
-        : id === "xray"
-          ? meshes.length > 0
-          : parts.length > 1,
+      id === "run" ? hasMotion : id === "xray" ? canXray : parts.length > 1,
     );
   return {
     simplified: true,
@@ -204,7 +210,7 @@ export function createGenericInspector(root, radius, renderNow) {
     controls,
     use(id) {
       if (id === "run" && hasMotion) running = !running;
-      else if (id === "xray") {
+      else if (id === "xray" && canXray) {
         transparency = transparency > 0 ? 0 : 78;
         applyXray();
       } else if (id === "apart" && parts.length > 1) {
@@ -218,7 +224,7 @@ export function createGenericInspector(root, radius, renderNow) {
       if (!Number.isFinite(value)) return;
       if (id === "run") {
         speed = Math.min(2.5, Math.max(0.25, Math.round(value / 0.25) * 0.25));
-      } else if (id === "xray") {
+      } else if (id === "xray" && canXray) {
         transparency = Math.min(100, Math.max(0, Math.round(value)));
         applyXray();
       } else if (id === "apart" && parts.length > 1) {

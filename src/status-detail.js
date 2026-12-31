@@ -127,71 +127,7 @@ function detailDialog() {
   return { dialog, title, codeTag, badge, extLink, body, close };
 }
 
-// Unified 3-tab pattern matching Library and the 3D app:
-// Overview (summary + primary action), Content (all collapsible folds),
-// History (review / check / acceptance record).
-function buildMergedContent(pages, stopList) {
-  const folds = element("div", "wt-folds");
-  pages.forEach((p, idx) => {
-    const det = element("details", "wt-fold");
-    det.append(element("summary", "wt-fold-head", p.title));
-    const body = element("div", "wt-fold-body info-body");
-    let loaded = false;
-    const mount = () => {
-      if (loaded) return;
-      loaded = true;
-      const nodes = p.draw();
-      for (const n of nodes) if (n?.stop) stopList.push(n.stop);
-      body.append(...nodes);
-    };
-    det.addEventListener("toggle", () => {
-      if (det.open) mount();
-    });
-    if (idx === 0 && pages.length === 1) {
-      det.open = true;
-      mount();
-    }
-    det.append(body);
-    folds.append(det);
-  });
-  return [folds];
-}
-
-function buildStatusHistory(rows = [], badge = null) {
-  const dl = element("dl", "status-detail-fields");
-  const keep = new Set([
-    "status",
-    "review",
-    "evidence",
-    "sign-off",
-    "signoff",
-    "verified",
-    "updated",
-  ]);
-  let count = 0;
-  if (badge?.label) {
-    dl.append(element("dt", "", "State"), element("dd", "", badge.label));
-    count++;
-  }
-  for (const [label, value] of rows) {
-    if (value == null || value === "") continue;
-    if (!keep.has(String(label).toLowerCase())) continue;
-    const dd = element("dd");
-    dd.append(value);
-    dl.append(element("dt", "", label), dd);
-    count++;
-  }
-  const note = element(
-    "p",
-    "status-detail-description",
-    count
-      ? "Baseline review status shown above. Full discussion and changelog revisions live on the Library page (Details ↗)."
-      : "No review history recorded yet. Use Details ↗ to add notes or edits in the Library.",
-  );
-  return count ? [dl, note] : [note];
-}
-
-function addPages(container, pages, rows = [], badge = null) {
+function addPages(container, pages, _rows = [], _badge = null) {
   const strip = element("div", "status-pages"),
     overviewNodes = [...container.children],
     page = element("div", "info-body status-info");
@@ -206,10 +142,12 @@ function addPages(container, pages, rows = [], badge = null) {
     stops = [];
   };
   container.stopPage = stopPage;
+  // Page definitions come from the selected subject. This keeps Actions,
+  // Notes, Locations and teaching pages truthful instead of putting every
+  // subject into a generic Content/History pair.
   const defs = [
-    ["Overview", () => overviewNodes],
-    ["Content", () => buildMergedContent(pages, stops)],
-    ["History", () => buildStatusHistory(rows, badge)],
+    ["Status", () => overviewNodes],
+    ...(pages ?? []).map((entry) => [entry.title, () => entry.draw()]),
   ];
   function open(index) {
     stopPage();
@@ -345,7 +283,10 @@ export function openStatusDetail({
   if (pages?.length) addPages(infoHost, pages, rows, badge);
 
   if (view) {
-    const hasModel = true;
+    // The dialog can open for a registered object before an installation
+    // model exists. Keep the shell state honest so pending subjects do not
+    // receive the layout and affordances reserved for a real viewer.
+    const hasModel = Array.isArray(view.models) && view.models.length > 0;
     dialog.dataset.hasModel = String(hasModel);
     const layout = element("div", "object-modal-layout");
     const stage = element("div", "object-stage");
