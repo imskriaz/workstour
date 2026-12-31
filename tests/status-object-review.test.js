@@ -325,10 +325,19 @@ const fixtureReviewIds = new Set([
 ]);
 
 function reviewedObjects({ inventory }) {
-  return [...inventory.commons, ...inventory.campuses.flatMap((c) => c.floors)]
-    .flatMap(({ objects }) => objects)
-    .filter(({ review }) => review)
-    .sort((a, b) => reviewIds.indexOf(a.id) - reviewIds.indexOf(b.id));
+  return (
+    [...inventory.commons, ...inventory.campuses.flatMap((c) => c.floors)]
+      .flatMap(({ objects }) => objects)
+      // Keep these legacy evidence-fixture assertions focused on hand-written
+      // reviews. Inventory-wide contextual reviews are checked separately.
+      .filter(
+        ({ id, review }) =>
+          review &&
+          reviewIds.includes(id) &&
+          !review.evidence.includes("campus-guide-and-process-library"),
+      )
+      .sort((a, b) => reviewIds.indexOf(a.id) - reviewIds.indexOf(b.id))
+  );
 }
 
 async function fixture(t) {

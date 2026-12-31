@@ -854,17 +854,16 @@ export function reviewForInventoryGroup(group) {
   return {
     title: group.title,
     review: {
-      software:
-        `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Its Library and Status subject resolves to the registered ${kind.name} kind and its cited model basis. This is a software-level check only; the installed variant is not inferred from the reference model.`,
+      software: `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Its Library and Status subject resolves to the registered ${kind.name} kind and its cited model basis. This is a software-level check only; the installed variant is not inferred from the reference model.`,
       reference: {
         name: `${model} · reference model`,
         url: kind.basis.citation,
         scope:
           "This manufacturer or supplier citation supports the object kind and its reference envelope. The installed model, count, placement and local operating procedure remain unverified.",
       },
-      comparison:
-        `Confirm the installed ${group.title}, count, dimensions, placement, operator and service clearance, process handoff, staffing and Bangladesh factory location against a named site or measured installation. Keep this group at software level until that factory evidence is attached.`,
-      evidence: `core/object-kinds.js#${kind.id}`,
+      comparison: `Confirm the installed ${group.title}, count, dimensions, placement, operator and service clearance, process handoff, staffing and Bangladesh factory location against a named site or measured installation. Keep this group at software level until that factory evidence is attached.`,
+      evidence:
+        "docs/evidence/campus-guide-and-process-library.md#inventory-model-reference",
     },
   };
 }
@@ -875,12 +874,11 @@ export function contextualReviewForInventoryGroup(group) {
   return {
     title: group.title,
     review: {
-      software:
-        `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Status and Library preserve its category, register basis and floor link, and the cited Bangladesh source supports the ${group.category} context. This is a software-level check only; no installed model, count, placement or local procedure is inferred from the source.`,
+      software: `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Status and Library preserve its category, register basis and floor link, and the cited Bangladesh source supports the ${group.category} context. This is a software-level check only; no installed model, count, placement or local procedure is inferred from the source.`,
       reference,
-      comparison:
-        `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`,
-      evidence: `server/status-inventory.js#${statusSlug(group.section)}-${statusSlug(group.title)}`,
+      comparison: `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`,
+      evidence:
+        "docs/evidence/campus-guide-and-process-library.md#inventory-software-review",
     },
   };
 }

@@ -106,7 +106,8 @@ test("status derives every work object card and its scene code from the installe
         ),
         category === "record",
       );
-      assert.equal(object.review, undefined);
+      assert.ok(object.review);
+      assert.match(object.review.evidence, /^docs\/evidence\/.+#/);
       assert.equal(object.acceptance, undefined);
     }
   }

@@ -121,16 +121,7 @@ test("the status board publishes the expected target for every floor security en
         if (title === "Two-way radio handset" && arrival) expected = "register";
         assert.equal(target, expected, id);
       }
-      assert.equal(
-        entries.filter(({ review }) => review).length,
-        floor.code === "C23F1"
-          ? 6
-          : floor.code === "C23F3"
-            ? 12
-            : floor.code === "C1F1"
-              ? 12
-              : 0,
-      );
+      assert.equal(entries.filter(({ review }) => review).length, 12);
       if (floor.code === "C23F3") {
         const detector = siteOf("visitor-centre")
           .floors.find(({ code }) => code === floor.code)
