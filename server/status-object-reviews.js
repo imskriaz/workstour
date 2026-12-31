@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-role-chemistry-instructor",
+    {
+      title: "Chemistry instructor",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "12 January 2027 - C23F3 chemistry instructor software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 chemistry-instructor inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the instructor role, practical supervision duties, staff-card scope, safe operating brief, student handoff and assigned chemistry-lab position against a measured staffing and process schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-spill-containment-tray",
     {
       title: "Spill containment tray",
