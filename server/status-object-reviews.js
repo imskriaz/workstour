@@ -31,6 +31,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "commons-main-gate-equipment-under-vehicle-inspection-mirror",
+    {
+      title: "Under-vehicle inspection mirror",
+      source: VISITOR_ROUTE,
+      heading:
+        "21 January 2027 - main gate under-vehicle inspection mirror software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Under-vehicle inspection mirror inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the two registered mirrors, wheel and handle dimensions, inspection reach, lighting, vehicle-lane clearance, guard sightline, safe handling and Bangladesh gate placement against a measured vehicle-search schedule.",
+    },
+  ],
+  [
     "commons-main-gate-machine-visitor-pass-printer",
     {
       title: "Visitor pass printer",
