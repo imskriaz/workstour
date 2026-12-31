@@ -197,6 +197,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-record-chemical-incident-record",
+    {
+      title: "Chemical incident record",
+      source: "docs/evidence/d03-room-access.md",
+      heading:
+        "17 January 2027 - C23F3 chemical incident record software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 chemical-incident-record inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm incident fields, immediate isolation and escalation, eyewash or shower response, witness and supervisor signatures, corrective-action handoff, privacy, retention and laboratory placement against a measured incident procedure.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-record-reagent-register",
     {
       title: "Reagent register",
