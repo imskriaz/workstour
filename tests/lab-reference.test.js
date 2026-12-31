@@ -47,3 +47,18 @@ test("lab references select distinct equipment without creating floor targets", 
   assert.equal(drawLab(root, "unknown"), false);
   assert.equal(root.children.length, 0);
 });
+
+test("dye-liquor pump reference draws a bounded pump envelope", () => {
+  const [model] = designReference({
+    title: "Dye liquor pump",
+    category: "machine",
+    review: { reference: { name: "Sellco Bangladesh" } },
+  });
+  assert.equal(model.reference, "online");
+  assert.equal(model.kind, "dye-liquor-pump");
+  const root = new Group();
+  assert.equal(drawLab(root, model.kind), true);
+  const size = new Box3().setFromObject(root).getSize(new Vector3());
+  assert.ok(size.x > 1 && size.y > 0.7 && size.z > 0.4);
+  disposeGroup(root);
+});
