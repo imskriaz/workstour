@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-machine-fume-hood",
+    {
+      title: "Fume hood",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "3 January 2027 - C23F3 fume hood software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 fume-hood inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed fume hood model, face velocity, sash travel, exhaust route, service clearance and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-machine-ph-meter-teaching",
     {
       title: "pH meter, teaching",

@@ -42,3 +42,9 @@ This is software evidence only. The model, temperature and speed range, electric
 The C23F3 chemistry-lab group pH meter, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The model, measurement range, calibration buffers, probe storage, bench clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 3 January 2027 - C23F3 fume hood software review
+
+The C23F3 chemistry-lab group Fume hood was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The model, face velocity, sash travel, exhaust route, service clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
