@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-eye-wash-station",
+    {
+      title: "Eye-wash station",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "8 January 2027 - C23F3 eye-wash station software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 eye-wash-station inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the station flow rate, activation, basin, drainage, signage, unobstructed approach and laboratory placement against a measured chemistry-lab safety schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
     {
       title: "Reagent store cabinet",

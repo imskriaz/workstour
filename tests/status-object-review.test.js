@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -83,6 +83,7 @@ const reviewIds = [
   "C23F1-floor-security-role-floor-security-guard",
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-burette-and-stand",
+  "C23F3-chemistry-lab-equipment-eye-wash-station",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
   "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
@@ -115,6 +116,7 @@ const fixtureReviewIds = new Set([
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-burette-and-stand",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
+  "C23F3-chemistry-lab-equipment-eye-wash-station",
   "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-analytical-balance-teaching",
@@ -123,7 +125,6 @@ const fixtureReviewIds = new Set([
   "C23F3-chemistry-lab-machine-hot-plate-stirrer",
   "C23F3-chemistry-lab-machine-ph-meter-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
-  "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -298,6 +299,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[14],
       reviewIds[15],
       reviewIds[16],
+      reviewIds[17],
     ],
   );
   register.sections.push(post);
@@ -320,6 +322,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[14],
       reviewIds[15],
       reviewIds[16],
+      reviewIds[17],
     ],
   );
   await rm(path);
@@ -337,6 +340,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[14],
       reviewIds[15],
       reviewIds[16],
+      reviewIds[17],
     ],
   );
 });
