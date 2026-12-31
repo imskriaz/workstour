@@ -210,6 +210,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-block-gate-and-security-machine-turnstile-with-pass-reader",
+    {
+      title: "Turnstile with pass reader",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "21 January 2027 - C23F3 gate turnstile software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 block-gate turnstile-with-pass-reader inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm one-person passage, anti-tailgating behavior, accessible bypass, emergency release, swing clearance, queue capacity, pass validation, guard sightline and gate placement against a measured Bangladesh security-gate schedule.",
+    },
+  ],
+  [
     "C23F3-block-gate-and-security-machine-access-card-reader",
     {
       title: "Access card reader",

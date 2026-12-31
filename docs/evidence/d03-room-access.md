@@ -150,3 +150,9 @@ This is software evidence only. Field of view, mounting height, coverage overlap
 The C23F3 block-gate group Access-card reader was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Reader height, approach, card technology, permission scope, denial feedback, emergency release, weather protection, wiring, placement and Bangladesh access-control comparison remain open until measured evidence is recorded.
+
+## 21 January 2027 - C23F3 gate turnstile software review
+
+The C23F3 block-gate group Turnstile with pass reader was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. One-person passage, anti-tailgating behavior, accessible bypass, emergency release, swing clearance, queue capacity, pass validation, guard sightline, placement and Bangladesh security-gate comparison remain open until measured evidence is recorded.
