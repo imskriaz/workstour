@@ -270,6 +270,7 @@ export function communityRoutes(
     getLibrary,
     wiki,
     settings,
+    settingsTable,
     platform,
     admin,
     cleanText,

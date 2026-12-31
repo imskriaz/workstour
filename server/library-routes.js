@@ -80,7 +80,16 @@ function postsFor(wiki, entityType, entityId, session, canMod) {
 
 export function mountLibraryRoutes(
   router,
-  { getLibrary, wiki, settings, platform, admin, cleanText, cleanUpload },
+  {
+    getLibrary,
+    wiki,
+    settings,
+    settingsTable,
+    platform,
+    admin,
+    cleanText,
+    cleanUpload,
+  },
 ) {
   router.get("/api/library/index", async () => {
     const lib = await getLibrary();
@@ -141,7 +150,18 @@ export function mountLibraryRoutes(
         id,
         session,
         canMod,
-      );
+      ).map((p) => {
+        const row = settingsTable?.get?.(`SOC_ENG:WIKI-${p.id}`);
+        let reactions = {};
+        if (row?.value) {
+          try {
+            reactions = JSON.parse(row.value)?.reactions ?? {};
+          } catch {
+            reactions = {};
+          }
+        }
+        return { ...p, reactions };
+      });
       return {
         json: buildLibraryItemPayload({
           type,

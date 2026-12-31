@@ -245,96 +245,91 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       tally(
         "wiki",
         data.pendingCount + pendingArts,
-        "pending library and journal submissions",
+        "pending library and article submissions",
       );
       const artBody = $("#adm-articles-table tbody");
       if (artBody) {
         $("#adm-articles-count").textContent =
           `${artRes.articles?.length ?? 0} total · ${pendingArts} pending`;
-        rows(
-          artBody,
-          artRes.articles ?? [],
-          "No journal articles yet.",
-          (a) => {
-            const tr = el("tr");
-            const link = document.createElement("a");
-            link.href = `/journal/${encodeURIComponent(a.slug)}`;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = a.title;
-            const tTd = el("td");
-            tTd.append(link);
-            const stTone =
-              a.status === "published"
-                ? "verified"
-                : a.status === "rejected"
-                  ? "rejected"
-                  : "pending";
-            tr.append(
-              tTd,
-              cell(a.author),
-              badge(a.status, stTone),
-              moment(a.updatedAt || a.at),
-              actions(
-                ...[
-                  a.status !== "published"
-                    ? action(
-                        "Publish",
-                        async () => {
-                          await fetch(
-                            `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
-                            {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ action: "approve" }),
-                            },
-                          );
-                          toast(`${a.title} published.`);
-                          loadWiki();
-                        },
-                        "primary",
-                      )
-                    : null,
-                  a.status !== "rejected"
-                    ? action("Reject", async () => {
+        rows(artBody, artRes.articles ?? [], "No articles yet.", (a) => {
+          const tr = el("tr");
+          const link = document.createElement("a");
+          link.href = `/articles/${encodeURIComponent(a.slug)}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = a.title;
+          const tTd = el("td");
+          tTd.append(link);
+          const stTone =
+            a.status === "published"
+              ? "verified"
+              : a.status === "rejected"
+                ? "rejected"
+                : "pending";
+          tr.append(
+            tTd,
+            cell(a.author),
+            badge(a.status, stTone),
+            moment(a.updatedAt || a.at),
+            actions(
+              ...[
+                a.status !== "published"
+                  ? action(
+                      "Publish",
+                      async () => {
                         await fetch(
                           `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
                           {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ action: "reject" }),
+                            body: JSON.stringify({ action: "approve" }),
                           },
                         );
+                        toast(`${a.title} published.`);
                         loadWiki();
-                      })
-                    : null,
-                  action("Delete", () =>
-                    confirmBox({
-                      title: `Delete "${a.title}"?`,
-                      text: "Removes this journal article permanently.",
-                      label: "Delete",
-                      danger: true,
-                      submit: async () => {
-                        await fetch(
-                          `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
-                          {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ action: "delete" }),
-                          },
-                        );
-                        await loadWiki();
-                        return null;
                       },
-                      said: "Article deleted.",
-                    }),
-                  ),
-                ].filter(Boolean),
-              ),
-            );
-            return tr;
-          },
-        );
+                      "primary",
+                    )
+                  : null,
+                a.status !== "rejected"
+                  ? action("Reject", async () => {
+                      await fetch(
+                        `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ action: "reject" }),
+                        },
+                      );
+                      loadWiki();
+                    })
+                  : null,
+                action("Delete", () =>
+                  confirmBox({
+                    title: `Delete "${a.title}"?`,
+                    text: "Removes this article permanently.",
+                    label: "Delete",
+                    danger: true,
+                    submit: async () => {
+                      await fetch(
+                        `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ action: "delete" }),
+                        },
+                      );
+                      await loadWiki();
+                      return null;
+                    },
+                    said: "Article deleted.",
+                  }),
+                ),
+              ].filter(Boolean),
+            ),
+          );
+          return tr;
+        });
       }
       const socBody = $("#adm-social-table tbody");
       if (socBody) {

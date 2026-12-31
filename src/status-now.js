@@ -48,11 +48,9 @@ export function buildNow(snapshot, root) {
   );
   if (live.published)
     strip.append(
-      fact(
-        "Last published",
-        `${relativeTime(live.published.at)}: ${live.published.subject}`,
-        { at: live.published.at },
-      ),
+      fact("Last published", relativeTime(live.published.at), {
+        at: live.published.at,
+      }),
     );
   if (live.buildAt)
     strip.append(

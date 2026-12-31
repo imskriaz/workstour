@@ -297,6 +297,7 @@ test("the API of the park is one table of routes", () => {
       "POST /api/library/moderate/:id",
       "POST /api/library/post/:id",
       "GET /api/social/feed",
+      "POST /api/social/feed/:id/engage",
       "POST /api/social/posts",
       "POST /api/social/posts/:id",
       "GET /api/social/groups",

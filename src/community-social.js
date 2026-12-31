@@ -66,7 +66,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
     el(
       "p",
       "",
-      "System checks, Library edits, journal articles, groups and member posts.",
+      "System checks, Library edits, articles, groups and member posts.",
     ),
   );
   const newPostBtn = el(
@@ -90,7 +90,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
   for (const [v, l] of [
     ["", "All"],
     ["post", "Posts"],
-    ["article", "Journal"],
+    ["article", "Articles"],
     ["wiki", "Library"],
     ["status", "Status"],
     ["group", "Groups"],
@@ -122,32 +122,103 @@ export async function renderFeedView(main, access, groupFilter = "") {
     openCommunityModal({
       title: groupFilter ? `Post to ${groupFilter}` : "Post update",
       build: (body, close) => {
-        const composer = el("form", "ppl-form");
-        const textIn = el("textarea");
+        const composer = el("form", "ppl-composer");
+        const who = el("div", "ppl-composer-who");
+        who.append(
+          el(
+            "span",
+            "ppl-avatar-sm is-post",
+            String(access.username || "?")
+              .charAt(0)
+              .toUpperCase(),
+          ),
+          el("strong", "", access.username || "Member"),
+          el(
+            "span",
+            "lib-code-tag",
+            groupFilter ? `GROUP · ${groupFilter}` : "PUBLIC FEED",
+          ),
+        );
+        const charCount = el("small", "ppl-feed-time", "0 / 2400");
+        who.append(charCount);
+
+        const textIn = el("textarea", "ppl-composer-area");
+        textIn.maxLength = 2400;
         textIn.placeholder =
-          "Share a factory note, question, milestone or photo…";
+          "Share a factory note, inspection finding, question or photo…";
         textIn.required = true;
-        const tagsIn = el("input");
+        textIn.oninput = () => {
+          charCount.textContent = `${textIn.value.length} / 2400`;
+        };
+
+        const previewWrap = el("div", "ppl-composer-preview");
+        previewWrap.hidden = true;
+        const previewImg = el("img");
+        previewImg.alt = "Attached preview";
+        const previewName = el("small", "lib-muted");
+        const clearImg = el("button", "ppl-modal-close", "×");
+        clearImg.type = "button";
+        clearImg.title = "Remove image";
+        previewWrap.append(previewImg, previewName, clearImg);
+
+        const tagsIn = el("input", "ppl-composer-tags");
         tagsIn.placeholder = "Tags (comma-separated, e.g. spinning, quality)";
+        const suggest = el("div", "ppl-tags");
+        for (const t of ["spinning", "dyeing", "quality", "safety", "qa"]) {
+          const chip = el("button", "ppl-tag-btn", `#${t}`);
+          chip.type = "button";
+          chip.onclick = () => {
+            const cur = tagsIn.value
+              .split(",")
+              .map((x) => x.trim().toLowerCase())
+              .filter(Boolean);
+            if (!cur.includes(t)) {
+              cur.push(t);
+              tagsIn.value = cur.join(", ");
+            }
+          };
+          suggest.append(chip);
+        }
+
         const fileLabel = el("label", "lib-btn quiet ppl-file-btn");
         fileLabel.textContent = "Attach image";
         const imgIn = el("input", "wt-sup-sr");
         imgIn.type = "file";
         imgIn.accept = "image/png,image/jpeg,image/webp,image/gif";
-        const fileName = el("small", "lib-muted", "");
-        imgIn.onchange = () => {
-          fileName.textContent = imgIn.files?.[0]?.name || "";
+        imgIn.onchange = async () => {
+          const f = imgIn.files?.[0];
+          if (!f) return;
+          try {
+            const src = await readImg(f);
+            previewImg.src = src;
+            previewName.textContent = f.name;
+            previewWrap.hidden = false;
+          } catch (err) {
+            msg.textContent = err.message;
+            imgIn.value = "";
+          }
+        };
+        clearImg.onclick = () => {
+          imgIn.value = "";
+          previewImg.removeAttribute("src");
+          previewWrap.hidden = true;
         };
         fileLabel.append(imgIn);
-        const postBtn = el("button", "lib-btn", "Post update");
-        postBtn.type = "submit";
+
+        const msg = el("small", "lib-muted");
+        const foot = el("div", "ppl-composer-foot");
+        const leftActs = el("div", "ppl-row-actions");
+        leftActs.append(fileLabel, msg);
+        const rightActs = el("div", "ppl-row-actions");
         const cancelBtn = el("button", "lib-btn quiet", "Cancel");
         cancelBtn.type = "button";
         cancelBtn.onclick = close;
-        const msg = el("small", "lib-muted");
-        const actRow = el("div", "ppl-row-actions");
-        actRow.append(fileLabel, fileName, postBtn, cancelBtn, msg);
-        composer.append(textIn, tagsIn, actRow);
+        const postBtn = el("button", "lib-btn", "Post update");
+        postBtn.type = "submit";
+        rightActs.append(cancelBtn, postBtn);
+        foot.append(leftActs, rightActs);
+
+        composer.append(who, textIn, previewWrap, tagsIn, suggest, foot);
         composer.onsubmit = async (ev) => {
           ev.preventDefault();
           try {
@@ -187,7 +258,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
     for (const [k, lbl] of [
       ["status", "Status"],
       ["wiki", "Library"],
-      ["article", "Journal"],
+      ["article", "Articles"],
       ["post", "Posts"],
     ]) {
       const cell = el("div", "ppl-pulse-cell");
@@ -201,7 +272,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
     const links = el("div", "ppl-rail-card");
     links.append(el("span", "lib-kicker", "EXPLORE"));
     for (const [href, lbl] of [
-      ["/journal", "Engineering Journal →"],
+      ["/articles", "Articles →"],
       ["/people#groups", "Groups & Teams →"],
       ["/people", "Leaderboard & People →"],
       ["/library", "Library Wiki →"],
@@ -271,43 +342,41 @@ export async function renderFeedView(main, access, groupFilter = "") {
       }
       const foot = el("div", "ppl-feed-foot");
       const actions = el("div", "lib-inline-mod");
+      const engageUrl = `/api/social/feed/${encodeURIComponent(e.id)}/engage`;
+      const needLogin = () =>
+        openAuthModal({
+          mode: "login",
+          onSignedIn: () => location.reload(),
+        });
+      // Universal item reaction bar on EVERY feed activity type
+      actions.append(
+        buildReactionBar({
+          comment: { reactions: e.reactions || {} },
+          index: 0,
+          access,
+          onRequireLogin: needLogin,
+          onReact: async ({ emoji }) => {
+            await apiJson(engageUrl, { action: "react", emoji });
+            load();
+          },
+        }),
+      );
+      const cmtBtn = el("button", "", `Comment (${e.comments?.length ?? 0})`);
+      cmtBtn.type = "button";
+      cmtBtn.onclick = () => {
+        if (!access.signedIn) return needLogin();
+        openTextPromptModal({
+          title: e.title ? `Comment on ${e.title}` : "Add a comment",
+          label: "Write your comment…",
+          submitLabel: "Post comment",
+          onSubmit: async (txt) => {
+            await apiJson(engageUrl, { action: "comment", text: txt });
+            load();
+          },
+        });
+      };
+      actions.append(cmtBtn);
       if (e.eventType === "post") {
-        const likeBtn = el("button", "", `♥ ${e.likes?.length ?? 0}`);
-        likeBtn.type = "button";
-        likeBtn.onclick = async () => {
-          if (!access.signedIn)
-            return openAuthModal({
-              mode: "login",
-              onSignedIn: () => location.reload(),
-            });
-          await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-            action: "like",
-          });
-          load();
-        };
-        actions.append(likeBtn);
-        const repBtn = el("button", "", `Reply (${e.comments?.length ?? 0})`);
-        repBtn.type = "button";
-        repBtn.onclick = () => {
-          if (!access.signedIn)
-            return openAuthModal({
-              mode: "login",
-              onSignedIn: () => location.reload(),
-            });
-          openTextPromptModal({
-            title: "Reply to post",
-            label: "Write your reply…",
-            submitLabel: "Post reply",
-            onSubmit: async (txt) => {
-              await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                action: "comment",
-                text: txt,
-              });
-              load();
-            },
-          });
-        };
-        actions.append(repBtn);
         if (
           access.isAdmin ||
           access.canModerate ||
@@ -389,25 +458,38 @@ export async function renderFeedView(main, access, groupFilter = "") {
       card.append(foot);
       if (e.comments?.length) {
         const cm = el("div", "ppl-comments");
-        const startIdx = Math.max(0, e.comments.length - 5);
-        e.comments.slice(startIdx).forEach((c, offset) => {
-          const idx = startIdx + offset;
-          const line = el("div", "ppl-comment");
-          line.append(
+        const all = e.comments;
+        const roots = all.filter((c) => !c.parentId);
+        const byParent = new Map();
+        for (const c of all) {
+          if (!c.parentId) continue;
+          const bucket = byParent.get(c.parentId) ?? [];
+          bucket.push(c);
+          byParent.set(c.parentId, bucket);
+        }
+        const renderCommentNode = (c, isReply = false) => {
+          const line = el("div", `ppl-comment${isReply ? " is-reply" : ""}`);
+          const bodyLine = el("div", "ppl-comment-text");
+          bodyLine.append(
             el("strong", "", `${c.author}: `),
             document.createTextNode(c.text),
+          );
+          const cFoot = el("div", "ppl-comment-foot");
+          cFoot.append(
             buildReactionBar({
               comment: c,
-              index: idx,
+              index: all.indexOf(c),
               access,
-              onRequireLogin: () =>
-                openAuthModal({
-                  mode: "login",
-                  onSignedIn: () => location.reload(),
-                }),
+              onRequireLogin: needLogin,
               onReact: async ({ commentId, index, emoji }) => {
-                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                  action: "react",
+                const targetUrl =
+                  e.eventType === "post" && !String(commentId).startsWith("CM-")
+                    ? `/api/social/posts/${encodeURIComponent(e.id)}`
+                    : engageUrl;
+                const action =
+                  targetUrl === engageUrl ? "react-comment" : "react";
+                await apiJson(targetUrl, {
+                  action,
                   commentId,
                   index,
                   emoji,
@@ -416,8 +498,37 @@ export async function renderFeedView(main, access, groupFilter = "") {
               },
             }),
           );
-          cm.append(line);
-        });
+          if (!isReply && c.id) {
+            const replyBtn = el("button", "ppl-reply-link", "Reply");
+            replyBtn.type = "button";
+            replyBtn.onclick = () => {
+              if (!access.signedIn) return needLogin();
+              openTextPromptModal({
+                title: `Reply to ${c.author}`,
+                label: "Write a reply…",
+                submitLabel: "Post reply",
+                onSubmit: async (txt) => {
+                  await apiJson(engageUrl, {
+                    action: "reply",
+                    parentId: c.id,
+                    text: txt,
+                  });
+                  load();
+                },
+              });
+            };
+            cFoot.append(replyBtn);
+          }
+          line.append(bodyLine, cFoot);
+          const kids = c.id ? byParent.get(c.id) || [] : [];
+          if (kids.length) {
+            const nest = el("div", "ppl-comment-replies");
+            kids.forEach((k) => nest.append(renderCommentNode(k, true)));
+            line.append(nest);
+          }
+          return line;
+        };
+        roots.slice(-10).forEach((c) => cm.append(renderCommentNode(c, false)));
         card.append(cm);
       }
       list.append(card);
@@ -1067,71 +1178,156 @@ export async function renderMessagesView(main, access) {
     ]);
     if (!force && sig === lastSig) return;
     lastSig = sig;
-    roomTitle.textContent = activeGroup
-      ? `#${activeGroup}`
-      : activePeer
-        ? `@${activePeer}`
-        : "Messages";
+    const allMembers = (peopleData?.people || []).filter(
+      (p) => p.username && p.username !== access.username,
+    );
+    const memberByUser = new Map(allMembers.map((p) => [p.username, p]));
+    const activeMember = activePeer ? memberByUser.get(activePeer) : null;
+    const activeGrpObj = activeGroup
+      ? groups.find((g) => g.slug === activeGroup)
+      : null;
+    roomTitle.textContent = activeGrpObj
+      ? `# ${activeGrpObj.name}`
+      : activeMember
+        ? activeMember.name || activeMember.username
+        : activePeer
+          ? `@${activePeer}`
+          : "Messages";
 
-    side.replaceChildren(el("strong", "lib-kicker", "DIRECT & GROUPS"));
-    const newPeerBtn = el("button", "ppl-chat-peer", "+ New direct message");
-    newPeerBtn.type = "button";
-    newPeerBtn.onclick = () => {
-      const u = window.prompt("Username to message:");
-      if (!u) return;
-      activePeer = u.trim().toLowerCase();
-      activeGroup = "";
-      load(true);
+    const hasTarget = Boolean(activeGroup || activePeer);
+    msgIn.disabled = !hasTarget;
+    sendBtn.disabled = !hasTarget;
+    clipBtn.disabled = !hasTarget;
+    msgIn.placeholder = hasTarget
+      ? `Message ${activeGrpObj ? `#${activeGrpObj.name}` : activeMember?.name || `@${activePeer}`}…`
+      : "Select a member or group to message…";
+
+    const openMemberPicker = () => {
+      openCommunityModal({
+        title: "Start a direct message",
+        build: (body, close) => {
+          const box = el("div", "ppl-picker");
+          const q = el("input");
+          q.type = "search";
+          q.placeholder = "Search registered members…";
+          const listEl = el("div", "ppl-picker-list");
+          const draw = () => {
+            const needle = q.value.trim().toLowerCase();
+            listEl.replaceChildren();
+            const hits = allMembers.filter(
+              (p) =>
+                !needle ||
+                `${p.username} ${p.name || ""} ${p.role || ""}`
+                  .toLowerCase()
+                  .includes(needle),
+            );
+            if (!hits.length) {
+              listEl.append(
+                el("p", "lib-muted", "No matching registered members."),
+              );
+              return;
+            }
+            for (const p of hits) {
+              const row = el("button", "ppl-picker-row");
+              row.type = "button";
+              const ini = el(
+                "span",
+                "ppl-side-ini",
+                String(p.name || p.username)
+                  .charAt(0)
+                  .toUpperCase(),
+              );
+              const meta = el("span", "ppl-picker-meta");
+              meta.append(
+                el("strong", "", p.name || p.username),
+                el("small", "lib-muted", `@${p.username}`),
+              );
+              row.append(ini, meta);
+              row.onclick = () => {
+                activePeer = p.username;
+                activeGroup = "";
+                close();
+                load(true);
+              };
+              listEl.append(row);
+            }
+          };
+          q.oninput = draw;
+          draw();
+          box.append(q, listEl);
+          body.append(box);
+          q.focus();
+        },
+      });
     };
-    side.append(newPeerBtn);
-    for (const u of conversations) {
-      const b = el(
-        "button",
-        `ppl-chat-peer${activePeer === u && !activeGroup ? " is-active" : ""}`,
-        `@${u}`,
-      );
+
+    side.replaceChildren();
+    const sHead = el("div", "ppl-chat-shead");
+    sHead.append(el("strong", "lib-kicker", "MESSAGES"));
+    const newPeerBtn = el("button", "lib-btn", "+ New");
+    newPeerBtn.type = "button";
+    newPeerBtn.onclick = openMemberPicker;
+    sHead.append(newPeerBtn);
+    side.append(sHead);
+
+    const drawMemberRow = (u, isActive) => {
+      const p = memberByUser.get(u);
+      const b = el("button", `ppl-chat-peer${isActive ? " is-active" : ""}`);
       b.type = "button";
+      const ini = el(
+        "span",
+        "ppl-side-ini",
+        String(p?.name || u)
+          .charAt(0)
+          .toUpperCase(),
+      );
+      const txt = el("span", "ppl-peer-meta");
+      txt.append(el("strong", "", p?.name || u), el("small", "", `@${u}`));
+      b.append(ini, txt);
       b.onclick = () => {
         activePeer = u;
         activeGroup = "";
         load(true);
       };
-      side.append(b);
+      return b;
+    };
+
+    const recentPeers = conversations.filter(
+      (u) => u && u !== access.username && memberByUser.has(u),
+    );
+    if (recentPeers.length) {
+      side.append(el("span", "ppl-chat-lbl", "RECENT"));
+      for (const u of recentPeers)
+        side.append(drawMemberRow(u, activePeer === u && !activeGroup));
     }
-    for (const g of groups) {
-      const b = el(
-        "button",
-        `ppl-chat-peer${activeGroup === g.slug ? " is-active" : ""}`,
-        `#${g.name}`,
-      );
-      b.type = "button";
-      b.onclick = () => {
-        activeGroup = g.slug;
-        activePeer = "";
-        load(true);
-      };
-      side.append(b);
-    }
-    const others = (peopleData?.people || [])
-      .map((p) => p.username)
-      .filter((u) => u !== access.username && !conversations.includes(u))
-      .slice(0, 8);
-    if (others.length) {
-      side.append(el("strong", "lib-kicker", "MEMBERS"));
-      for (const u of others) {
+    if (groups.length) {
+      side.append(el("span", "ppl-chat-lbl", "GROUPS"));
+      for (const g of groups) {
         const b = el(
           "button",
-          `ppl-chat-peer${activePeer === u && !activeGroup ? " is-active" : ""}`,
-          `@${u}`,
+          `ppl-chat-peer${activeGroup === g.slug ? " is-active" : ""}`,
         );
         b.type = "button";
+        b.append(
+          el("span", "ppl-side-ini", "#"),
+          el("span", "ppl-peer-name", g.name),
+        );
         b.onclick = () => {
-          activePeer = u;
-          activeGroup = "";
+          activeGroup = g.slug;
+          activePeer = "";
           load(true);
         };
         side.append(b);
       }
+    }
+    const others = allMembers
+      .map((p) => p.username)
+      .filter((u) => !conversations.includes(u))
+      .slice(0, 10);
+    if (others.length) {
+      side.append(el("span", "ppl-chat-lbl", "MEMBERS"));
+      for (const u of others)
+        side.append(drawMemberRow(u, activePeer === u && !activeGroup));
     }
 
     const q = filterText.trim().toLowerCase();
@@ -1142,9 +1338,36 @@ export async function renderMessagesView(main, access) {
       : messages;
     log.replaceChildren();
     if (!activeGroup && !activePeer) {
-      log.append(
-        el("p", "lib-muted", "Pick a conversation or start a direct message."),
+      const emp = el("div", "ppl-chat-empty");
+      emp.append(
+        el("span", "ppl-chat-empty-ico", "✉"),
+        el("h3", "", "Start a conversation"),
+        el(
+          "p",
+          "lib-muted",
+          "Choose a registered member or group room to exchange notes and images.",
+        ),
       );
+      const qRow = el("div", "ppl-row-actions");
+      for (const p of allMembers.slice(0, 3)) {
+        const btn = el(
+          "button",
+          "lib-btn quiet",
+          `Message ${p.name || p.username}`,
+        );
+        btn.type = "button";
+        btn.onclick = () => {
+          activePeer = p.username;
+          activeGroup = "";
+          load(true);
+        };
+        qRow.append(btn);
+      }
+      const grpLink = el("a", "lib-btn quiet", "Browse groups");
+      grpLink.href = "/people#groups";
+      qRow.append(grpLink);
+      emp.append(qRow);
+      log.append(emp);
     } else if (!shown.length) {
       log.append(
         el(

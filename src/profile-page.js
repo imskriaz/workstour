@@ -385,7 +385,7 @@ export async function renderPublicProfileView(main, username) {
       const ag = el("div", "ppl-grid");
       for (const a of p.articles) {
         const card = el("a", "lib-card");
-        card.href = `/journal/${encodeURIComponent(a.slug)}`;
+        card.href = `/articles/${encodeURIComponent(a.slug)}`;
         card.append(
           el("span", "lib-code-tag", "ARTICLE"),
           el("h3", "", a.title),
@@ -568,7 +568,7 @@ export async function renderSelfProfileView(main, access) {
         ["/#enter", "Enter 3D park"],
         ["/library", "Browse Library"],
         ["/feed", "Open Feed"],
-        ["/journal", "Write Article"],
+        ["/articles/new", "Write Article"],
         ["/groups", "Groups"],
         ["/messages", "Messages"],
       ]) {
@@ -627,7 +627,7 @@ export async function renderSelfProfileView(main, access) {
       for (const a of myArticles) {
         const c = el("article", "ppl-card");
         const link = el("a", "lib-cl-title", a.title);
-        link.href = `/journal/${encodeURIComponent(a.slug)}`;
+        link.href = `/articles/${encodeURIComponent(a.slug)}`;
         c.append(
           el("span", "lib-status-tag", a.status),
           link,
@@ -636,7 +636,7 @@ export async function renderSelfProfileView(main, access) {
         artGrid.append(c);
       }
       if (!myArticles.length)
-        artGrid.append(el("p", "lib-muted", "No journal articles yet."));
+        artGrid.append(el("p", "lib-muted", "No articles yet."));
 
       const grpGrid = el("div", "ppl-grid");
       for (const g of bundle.groups || []) {
@@ -655,11 +655,7 @@ export async function renderSelfProfileView(main, access) {
       panel.replaceChildren(
         el("h2", "lib-section-title", `My Feed Posts (${myPosts.length})`),
         postGrid,
-        el(
-          "h2",
-          "lib-section-title",
-          `My Journal Articles (${myArticles.length})`,
-        ),
+        el("h2", "lib-section-title", `My Articles (${myArticles.length})`),
         artGrid,
         el(
           "h2",
@@ -669,70 +665,127 @@ export async function renderSelfProfileView(main, access) {
         grpGrid,
       );
     } else if (tab === "activity") {
-      const wrap = el("div", "ppl-grid");
+      // Unified Feed-style merged timeline combining floor visits, Library
+      // contributions (approved & pending) and chronological activity log entries.
+      const merged = [];
       for (const s of priv.seen || []) {
-        const c = el("div", "ppl-card");
-        c.append(
-          el("span", "lib-code-tag", s.place || "Campus"),
-          el("h3", "", s.name || `Floor ${s.floor}`),
-        );
-        wrap.append(c);
+        merged.push({
+          kind: "visit",
+          badge: "VISIT",
+          title: s.name || `Floor ${s.floor}`,
+          body: s.place ? `Campus: ${s.place}` : "Completed floor visit",
+          at: s.at || "",
+          href: s.floor ? `/library/floor/${encodeURIComponent(s.floor)}` : "",
+        });
       }
-      if (!wrap.childElementCount)
-        wrap.append(el("p", "lib-muted", "No floor visits logged yet."));
-
-      const pList = el("div", "ppl-grid");
       for (const p of [
         ...(bundle.pendingContributions || []),
         ...(bundle.contributions || []),
       ]) {
-        const c = el("article", "ppl-card");
-        const link = el("a", "lib-cl-title", p.title);
-        link.href = p.href;
-        c.append(el("span", "lib-status-tag", p.status || "approved"), link);
-        if (p.status === "pending") {
-          const modBar = el("div", "lib-inline-mod");
-          const del = el("button", "is-delete", "Delete");
-          del.type = "button";
-          del.onclick = () =>
-            runModerationAction(
-              p.id,
-              { scope: "author", action: "delete" },
-              async () => {
-                await reloadBundle();
-                draw();
-              },
-            );
-          modBar.append(del);
-          c.append(modBar);
-        }
-        pList.append(c);
+        merged.push({
+          kind: "wiki",
+          badge: "LIBRARY",
+          status: p.status || "approved",
+          title: p.title,
+          body: `Library ${p.kind || "contribution"} · ${p.entityId || ""}`,
+          at: p.at || "",
+          href: p.href || "",
+          id: p.id,
+        });
       }
-      if (!pList.childElementCount)
-        pList.append(el("p", "lib-muted", "No Library contributions yet."));
-
-      const logList = el("div", "ppl-feed-list");
-      for (const row of (logData.entries || []).slice(0, 20)) {
-        const item = el("div", "ppl-comment");
-        item.append(
-          el("strong", "", `${fmtDate(row.at)} · `),
-          document.createTextNode(
-            row.text || row.detail || row.kind || "Visit",
-          ),
-        );
-        logList.append(item);
+      for (const row of (logData.entries || []).slice(0, 40)) {
+        merged.push({
+          kind: "log",
+          badge: String(row.kind || "LOG").toUpperCase(),
+          title: row.text || row.detail || row.kind || "Activity",
+          body: "",
+          at: row.at || "",
+          href: "",
+        });
       }
-      if (!logList.childElementCount)
-        logList.append(el("p", "lib-muted", "No activity log entries yet."));
-
-      panel.replaceChildren(
-        el("h2", "lib-section-title", "Visited floors"),
-        wrap,
-        el("h2", "lib-section-title", "Library contributions"),
-        pList,
-        el("h2", "lib-section-title", "Recent activity log"),
-        logList,
+      merged.sort((a, b) =>
+        String(b.at || "").localeCompare(String(a.at || "")),
       );
+
+      let actFilter = "";
+      const bar = el("div", "ppl-feed-bar");
+      const pills = el("div", "ppl-filter-pills");
+      const countEl = el("span", "lib-code-tag", String(merged.length));
+      const feedList = el("div", "ppl-feed-list");
+
+      const paint = () => {
+        const shown = merged.filter(
+          (item) => !actFilter || item.kind === actFilter,
+        );
+        countEl.textContent = String(shown.length);
+        feedList.replaceChildren();
+        if (!shown.length) {
+          feedList.append(
+            el("p", "lib-muted ppl-empty-card", "No activity entries yet."),
+          );
+          return;
+        }
+        for (const item of shown) {
+          const card = el("article", `ppl-card ppl-feed-card is-${item.kind}`);
+          const meta = el("div", "ppl-post-meta");
+          meta.append(
+            el("span", `ppl-avatar-sm is-${item.kind}`, item.badge.charAt(0)),
+            el("span", "lib-code-tag", item.badge),
+          );
+          if (item.status && item.status !== "approved")
+            meta.append(el("span", "lib-status-tag", item.status));
+          if (item.at)
+            meta.append(el("span", "ppl-feed-time", fmtDate(item.at)));
+          card.append(meta);
+          const heading = item.href
+            ? Object.assign(el("a", "ppl-feed-title", item.title), {
+                href: item.href,
+              })
+            : el("h3", "ppl-feed-title", item.title);
+          card.append(heading);
+          if (item.body) card.append(el("p", "ppl-feed-body", item.body));
+          if (item.kind === "wiki" && item.status === "pending" && item.id) {
+            const foot = el("div", "ppl-feed-foot");
+            const modBar = el("div", "lib-inline-mod");
+            const del = el("button", "is-delete", "Delete");
+            del.type = "button";
+            del.onclick = () =>
+              runModerationAction(
+                item.id,
+                { scope: "author", action: "delete" },
+                async () => {
+                  await reloadBundle();
+                  draw();
+                },
+              );
+            modBar.append(del);
+            foot.append(modBar);
+            card.append(foot);
+          }
+          feedList.append(card);
+        }
+      };
+
+      for (const [k, lbl] of [
+        ["", `All (${merged.length})`],
+        ["visit", "Visits"],
+        ["wiki", "Library"],
+        ["log", "Log"],
+      ]) {
+        const b = el("button", "ppl-pill", lbl);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(k === actFilter));
+        b.onclick = () => {
+          actFilter = k;
+          for (const p of pills.children)
+            p.setAttribute("aria-pressed", String(p === b));
+          paint();
+        };
+        pills.append(b);
+      }
+      bar.append(pills, countEl);
+      paint();
+      panel.replaceChildren(bar, feedList);
     } else if (tab === "certificates") {
       const g = el("div", "ppl-grid-2");
       if (bundle.certificates?.length)
@@ -1016,71 +1069,305 @@ export async function renderSelfProfileView(main, access) {
         reqWrap,
       );
     } else if (tab === "settings") {
-      const infoCard = el("div", "ppl-card");
-      infoCard.style.marginBottom = "10px";
-      const dl = el("dl", "status-detail-fields");
-      for (const [k, v] of [
-        ["Username", bundle.username],
-        ["Role", bundle.role],
-        ["Email (private)", priv.email || "Not set / shared demo"],
-        ["Phone (private)", priv.phone || "Not set / shared demo"],
-        ["Member since", fmtDate(bundle.made)],
-      ]) {
-        dl.append(el("dt", "", k), el("dd", "", String(v)));
-      }
-      infoCard.append(el("h3", "", "Account details"), dl);
+      // Pro tabbed Settings console: Profile | Privacy | Notifications | Account
+      const PRIVACY_ITEMS = [
+        [
+          "activity",
+          "Activity & floor visits",
+          "Controls who can view your visited floors and activity log.",
+        ],
+        [
+          "contributions",
+          "Library contributions",
+          "Controls visibility of your approved edits, media and notes.",
+        ],
+        [
+          "articles",
+          "Published articles",
+          "Controls who sees your Articles list on your public profile.",
+        ],
+        [
+          "groups",
+          "Groups & memberships",
+          "Controls whether others can see which groups you joined.",
+        ],
+        [
+          "certificates",
+          "Earned certificates",
+          "Controls public showcase of your verified certificates.",
+        ],
+        [
+          "leaderboard",
+          "Leaderboard & directory",
+          "Hide yourself from public rankings by setting this to Private.",
+        ],
+        [
+          "messages",
+          "Direct messages",
+          "Choose who can start a direct message conversation with you.",
+        ],
+        [
+          "onlineStatus",
+          "Online status",
+          "Controls who sees when you were recently active.",
+        ],
+      ];
+      const NOTIF_ITEMS = [
+        ["messages", "Direct messages", "Unread badge alerts for new DMs."],
+        ["comments", "Comment replies", "Alerts when someone replies to you."],
+        ["reactions", "Comment reactions", "Alerts for 👍 ❤️ 🔥 💡 reactions."],
+        [
+          "moderation",
+          "Moderation updates",
+          "Alerts when edits or articles are approved or rejected.",
+        ],
+        [
+          "certificates",
+          "Certificates & targets",
+          "Alerts when you unlock a new badge or certificate.",
+        ],
+      ];
 
-      const form = el("form", "ppl-form");
-      const hIn = el("input");
-      hIn.value = bundle.headline || "";
-      hIn.placeholder = "Headline (e.g. Textile Process Engineer)";
-      const lIn = el("input");
-      lIn.value = bundle.location || "";
-      lIn.placeholder = "Location (e.g. Dhaka, Bangladesh)";
-      const bIn = el("textarea");
-      bIn.value = bundle.bio || "";
-      bIn.placeholder = "Short bio…";
-      const vis = el("input");
-      vis.type = "checkbox";
-      vis.checked = bundle.publicProfile !== false;
-      const visLbl = el("label");
-      visLbl.style.cssText = "display:flex;align-items:center;gap:8px;";
-      visLbl.append(
-        vis,
-        document.createTextNode(
-          "Show my public profile in directory & leaderboard",
-        ),
-      );
-      const msg = el("small", "lib-muted");
-      const save = el("button", "lib-btn", "Save profile settings");
-      save.type = "submit";
-      form.append(
-        el("label", "", "Headline"),
-        hIn,
-        el("label", "", "Location"),
-        lIn,
-        el("label", "", "Bio"),
-        bIn,
-        visLbl,
-        save,
-        msg,
-      );
-      form.onsubmit = async (ev) => {
-        ev.preventDefault();
+      let setTab = "profile";
+      const privDraft = {
+        activity: "public",
+        contributions: "public",
+        articles: "public",
+        groups: "public",
+        certificates: "public",
+        leaderboard: "public",
+        messages: "members",
+        onlineStatus: "members",
+        ...(bundle.privacy || {}),
+      };
+      const notifDraft = {
+        messages: true,
+        comments: true,
+        reactions: true,
+        moderation: true,
+        certificates: true,
+        ...(bundle.notifications || {}),
+      };
+
+      const shell = el("div", "ppl-settings-shell");
+      const sTabs = el("div", "ppl-settings-tabs");
+      sTabs.setAttribute("role", "tablist");
+      const sBody = el("div", "ppl-card ppl-settings-body");
+
+      const saveSettings = async (payload, msgEl) => {
+        msgEl.textContent = "Saving…";
         try {
-          await apiJson("/api/profile/settings", {
-            headline: hIn.value,
-            location: lIn.value,
-            bio: bIn.value,
-            publicProfile: vis.checked,
-          });
-          msg.textContent = "Saved.";
+          await apiJson("/api/profile/settings", payload);
+          msgEl.textContent = "Saved.";
           await reloadBundle();
         } catch (err) {
-          msg.textContent = err.message;
+          msgEl.textContent = err.message;
         }
       };
-      panel.replaceChildren(infoCard, form);
+
+      const renderSettingsTab = () => {
+        sTabs.replaceChildren();
+        for (const [k, lbl] of [
+          ["profile", "Profile"],
+          ["privacy", "Privacy"],
+          ["notifications", "Notifications"],
+          ["account", "Account"],
+        ]) {
+          const b = el("button", "ppl-pill", lbl);
+          b.type = "button";
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-pressed", String(setTab === k));
+          b.onclick = () => {
+            setTab = k;
+            renderSettingsTab();
+          };
+          sTabs.append(b);
+        }
+
+        if (setTab === "profile") {
+          const form = el("form", "ppl-form ppl-set-flat");
+          const hIn = el("input");
+          hIn.value = bundle.headline || "";
+          hIn.placeholder = "Headline (e.g. Textile Process Engineer)";
+          const lIn = el("input");
+          lIn.value = bundle.location || "";
+          lIn.placeholder = "Location (e.g. Dhaka, Bangladesh)";
+          const bIn = el("textarea");
+          bIn.value = bundle.bio || "";
+          bIn.placeholder = "Short bio shown on your public profile…";
+          const vis = el("input");
+          vis.type = "checkbox";
+          vis.checked = bundle.publicProfile !== false;
+          const sw = el("label", "ppl-switch-row");
+          sw.append(
+            vis,
+            el(
+              "span",
+              "",
+              "List my public profile in the directory & leaderboard",
+            ),
+          );
+          const msg = el("small", "lib-muted");
+          const foot = el("div", "ppl-set-foot");
+          const save = el("button", "lib-btn", "Save profile");
+          save.type = "submit";
+          foot.append(msg, save);
+          form.append(
+            el("label", "lib-kicker", "HEADLINE"),
+            hIn,
+            el("label", "lib-kicker", "LOCATION"),
+            lIn,
+            el("label", "lib-kicker", "BIO"),
+            bIn,
+            sw,
+            foot,
+          );
+          form.onsubmit = (ev) => {
+            ev.preventDefault();
+            saveSettings(
+              {
+                headline: hIn.value,
+                location: lIn.value,
+                bio: bIn.value,
+                publicProfile: vis.checked,
+              },
+              msg,
+            );
+          };
+          sBody.replaceChildren(form);
+        } else if (setTab === "privacy") {
+          const head = el("div", "ppl-hero-row");
+          const left = el("div");
+          left.append(
+            el("h3", "", "Module privacy controls"),
+            el(
+              "small",
+              "lib-muted",
+              "Control who can view each part of your activity and profile.",
+            ),
+          );
+          const presets = el("div", "ppl-row-actions");
+          for (const [val, lbl] of [
+            ["public", "All public"],
+            ["members", "Members only"],
+            ["private", "All private"],
+          ]) {
+            const pBtn = el("button", "lib-btn quiet", lbl);
+            pBtn.type = "button";
+            pBtn.onclick = () => {
+              for (const [k] of PRIVACY_ITEMS) privDraft[k] = val;
+              renderSettingsTab();
+            };
+            presets.append(pBtn);
+          }
+          head.append(left, presets);
+
+          const rows = el("div", "ppl-set-list");
+          for (const [k, title, desc] of PRIVACY_ITEMS) {
+            const r = el("div", "ppl-set-row");
+            const meta = el("div", "ppl-set-meta");
+            meta.append(
+              el("strong", "", title),
+              el("small", "lib-muted", desc),
+            );
+            const seg = el("div", "ppl-seg");
+            seg.setAttribute("role", "group");
+            seg.setAttribute("aria-label", title);
+            for (const [v, lbl] of [
+              ["public", "Public"],
+              ["members", "Members"],
+              ["private", "Private"],
+            ]) {
+              const sb = el("button", "", lbl);
+              sb.type = "button";
+              sb.setAttribute("aria-pressed", String(privDraft[k] === v));
+              sb.onclick = () => {
+                privDraft[k] = v;
+                for (const c of seg.children)
+                  c.setAttribute("aria-pressed", String(c === sb));
+              };
+              seg.append(sb);
+            }
+            r.append(meta, seg);
+            rows.append(r);
+          }
+          const msg = el("small", "lib-muted");
+          const foot = el("div", "ppl-set-foot");
+          const save = el("button", "lib-btn", "Save privacy settings");
+          save.type = "button";
+          save.onclick = () =>
+            saveSettings(
+              {
+                privacy: { ...privDraft },
+                publicProfile: privDraft.leaderboard !== "private",
+              },
+              msg,
+            );
+          foot.append(msg, save);
+          sBody.replaceChildren(head, rows, foot);
+        } else if (setTab === "notifications") {
+          const rows = el("div", "ppl-set-list");
+          for (const [k, title, desc] of NOTIF_ITEMS) {
+            const r = el("label", "ppl-set-row ppl-set-click");
+            const meta = el("div", "ppl-set-meta");
+            meta.append(
+              el("strong", "", title),
+              el("small", "lib-muted", desc),
+            );
+            const chk = el("input", "ppl-toggle-input");
+            chk.type = "checkbox";
+            chk.checked = Boolean(notifDraft[k]);
+            chk.onchange = () => {
+              notifDraft[k] = chk.checked;
+            };
+            r.append(meta, chk);
+            rows.append(r);
+          }
+          const msg = el("small", "lib-muted");
+          const foot = el("div", "ppl-set-foot");
+          const save = el("button", "lib-btn", "Save notifications");
+          save.type = "button";
+          save.onclick = () =>
+            saveSettings({ notifications: { ...notifDraft } }, msg);
+          foot.append(msg, save);
+          sBody.replaceChildren(
+            el("h3", "", "Notification preferences"),
+            rows,
+            foot,
+          );
+        } else {
+          const dl = el("dl", "status-detail-fields");
+          for (const [k, v] of [
+            ["Username", bundle.username],
+            ["Role", bundle.role],
+            ["Email (private)", priv.email || "Not set / shared demo"],
+            ["Phone (private)", priv.phone || "Not set / shared demo"],
+            ["Member since", fmtDate(bundle.made)],
+          ]) {
+            dl.append(el("dt", "", k), el("dd", "", String(v)));
+          }
+          const foot = el("div", "ppl-set-foot");
+          const out = el("button", "lib-btn quiet", "Log out");
+          out.type = "button";
+          out.onclick = async () => {
+            await fetch("/api/logout", { method: "POST" }).catch(() => {});
+            location.href = "/";
+          };
+          foot.append(
+            el(
+              "small",
+              "lib-muted",
+              "Email and phone are never exposed on public profiles.",
+            ),
+            out,
+          );
+          sBody.replaceChildren(el("h3", "", "Account & session"), dl, foot);
+        }
+      };
+
+      renderSettingsTab();
+      shell.append(sTabs, sBody);
+      panel.replaceChildren(shell);
     } else if (tab === "moderation" && isMod) {
       const { entries = [], articles = [] } = await apiJson(
         "/api/library/pending",
@@ -1126,7 +1413,7 @@ export async function renderSelfProfileView(main, access) {
       for (const a of articles) {
         const card = el("div", "ppl-card");
         const link = el("a", "lib-cl-title", a.title);
-        link.href = `/journal/${encodeURIComponent(a.slug)}`;
+        link.href = `/articles/${encodeURIComponent(a.slug)}`;
         card.append(
           el("span", "lib-code-tag", "JOURNAL · PENDING"),
           link,

@@ -392,8 +392,11 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted && park) window.location.reload();
 });
 
-if (location.hash === "#enter") {
-  history.replaceState(null, "", location.pathname + location.search);
+const isAppRoute =
+  location.pathname === "/app" || location.pathname === "/app/";
+if (location.hash === "#enter" || isAppRoute) {
+  if (location.hash === "#enter")
+    history.replaceState(null, "", "/app" + location.search);
   api("session").then(actions.enterWorld, (error) =>
     error.status === 401 ? ui.askSignIn() : ui.error(error.message),
   );

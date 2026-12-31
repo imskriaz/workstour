@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Works Tour Community Hub: user profiles, directory, leaderboard, certificates, activity feed, groups, engineering journal and messaging."
+      content="Works Tour Community Hub: user profiles, directory, leaderboard, certificates, activity feed, groups, engineering articles and messaging."
     />
     <title>Works Tour — Community</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -45,17 +45,15 @@
           width="28"
           height="28"
         />
-        <span class="lib-brand-text" id="ppl-brand-text">Community</span>
+        <span class="lib-brand-text" id="ppl-brand-text">Works Tour</span>
       </a>
       <nav
         class="lib-nav-links lib-nav-primary ppl-nav"
         aria-label="Community navigation"
       >
-        <a href="/feed" data-nav="feed">Feed</a>
-        <a href="/journal" data-nav="journal">Journal</a>
-        <a href="/people" data-nav="people">People</a>
-        <a href="/library">Library</a>
-        <a href="/status">Status</a>
+        <a href="/feed" data-nav="community">Community</a>
+        <a href="/library" data-nav="library">Library</a>
+        <a href="/status" data-nav="status">Status</a>
       </nav>
       <div class="lib-search-wrap" role="search">
         <input
@@ -106,63 +104,51 @@
 
     <div class="ppl-shell">
       <aside
-        class="ppl-sidebar"
+        class="lib-sidebar ppl-sidebar"
         id="ppl-sidebar"
-        aria-label="Community navigation and details"
+        aria-label="Community hierarchy"
       >
         <div class="lib-side-head">
-          <span>Navigation</span>
+          <span>Hierarchy</span>
           <span class="lib-side-count" id="ppl-side-count">—</span>
           <button
             type="button"
             class="lib-side-close"
             id="ppl-side-close"
-            aria-label="Close sidebar"
+            aria-label="Close hierarchy"
           >
             ×
           </button>
         </div>
-        <div class="ppl-side-body" id="ppl-side-body">
-          <div class="ppl-side-group">
-            <span class="ppl-side-label">Community</span>
-            <a href="/feed" data-side="feed">Activity Feed</a>
-            <a href="/journal" data-side="journal">Engineering Journal</a>
-            <a href="/people" data-side="people">People &amp; Leaderboard</a>
-            <a href="/people#groups" data-side="groups">Groups &amp; Teams</a>
-            <a href="/messages" data-side="messages" id="ppl-side-msg"
-              >Messages</a
+        <div class="lib-side-search">
+          <div class="lib-side-search-box">
+            <input
+              id="ppl-tree-filter"
+              type="search"
+              placeholder="Filter tree…"
+              autocomplete="off"
+              aria-label="Filter community tree"
+            />
+            <select
+              id="ppl-tree-cat"
+              class="lib-cat-select"
+              aria-label="Filter category"
             >
-          </div>
-          <div class="ppl-side-group" id="ppl-side-account" hidden>
-            <span class="ppl-side-label">My Profile</span>
-            <a href="/profile#overview" data-side-tab="overview">Overview</a>
-            <a href="/profile#content" data-side-tab="content">My Content</a>
-            <a href="/profile#activity" data-side-tab="activity">Activity</a>
-            <a href="/profile#certs" data-side-tab="certs">Certificates</a>
-            <a href="/profile#passes" data-side-tab="passes"
-              >Plans &amp; Passes</a
-            >
-            <a href="/profile#settings" data-side-tab="settings">Settings</a>
-            <a
-              href="/profile#moderation"
-              data-side-tab="moderation"
-              id="ppl-side-mod"
-              hidden
-              >Moderation Queue</a
-            >
-          </div>
-          <div class="ppl-side-group">
-            <span class="ppl-side-label">Summary</span>
-            <div class="ppl-side-stats" id="ppl-side-stats"></div>
-          </div>
-          <div class="ppl-side-group">
-            <span class="ppl-side-label">Workspace</span>
-            <a href="/library">Library Wiki</a>
-            <a href="/status">Live Status Ops</a>
-            <a href="/">Factory Tour Home</a>
-            <a href="/admin" id="ppl-side-admin" hidden>Admin Console</a>
+              <option value="all" selected>All</option>
+              <option value="people">People</option>
+              <option value="articles">Articles</option>
+              <option value="groups">Groups</option>
+              <option value="feed">Feed</option>
+            </select>
           </div>
         </div>
+        <nav
+          id="ppl-tree"
+          class="lib-tree"
+          aria-label="People, articles, groups and updates"
+        >
+          <p class="lib-muted">Loading hierarchy…</p>
+        </nav>
       </aside>
       <main class="ppl-main" id="ppl-main" tabindex="-1">
         <p class="lib-loading">Loading…</p>

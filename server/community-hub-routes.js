@@ -145,6 +145,12 @@ export function mountCommunityHubRoutes(
       bio: profile.bio || "",
       location: profile.location || "",
       publicProfile: profile.publicProfile !== false,
+      ...(includePrivate
+        ? {
+            privacy: profile.privacy,
+            notifications: profile.notifications,
+          }
+        : {}),
       points: stats.points,
       breakdown: stats.breakdown,
       rank: stats.rank,
@@ -198,6 +204,12 @@ export function mountCommunityHubRoutes(
     const accounts = auth?.publicAccounts ? auth.publicAccounts() : [];
     const bundles = [];
     for (const acc of accounts) {
+      const prof = social.getProfile(acc.username);
+      if (
+        prof.publicProfile === false ||
+        prof.privacy?.leaderboard === "private"
+      )
+        continue;
       const b = await buildUserBundle(acc, false);
       if (!b.publicProfile) continue;
       bundles.push({
@@ -239,8 +251,9 @@ export function mountCommunityHubRoutes(
     const acc = accounts.find((a) => a.username.toLowerCase() === wanted);
     if (!acc) throw fail(404, "User profile not found.");
     const isSelf = session?.username?.toLowerCase() === wanted;
-    const bundle = await buildUserBundle(acc, isSelf || isModReq(req, session));
-    if (!bundle.publicProfile && !isSelf && !isModReq(req, session)) {
+    const isMod = isModReq(req, session);
+    const bundle = await buildUserBundle(acc, isSelf || isMod);
+    if (!bundle.publicProfile && !isSelf && !isMod) {
       return {
         json: {
           username: bundle.username,
@@ -248,6 +261,20 @@ export function mountCommunityHubRoutes(
           private: true,
         },
       };
+    }
+    if (!isSelf && !isMod) {
+      const priv = social.getProfile(acc.username).privacy || {};
+      const viewerSignedIn = Boolean(session?.username);
+      const canSee = (scope) =>
+        scope === "public" || (scope === "members" && viewerSignedIn);
+      if (!canSee(priv.contributions)) bundle.contributions = [];
+      if (!canSee(priv.articles)) bundle.articles = [];
+      if (!canSee(priv.groups)) bundle.groups = [];
+      if (!canSee(priv.certificates)) bundle.certificates = [];
+      if (!canSee(priv.activity)) {
+        bundle.campusesCompleted = [];
+        if (bundle.metrics) bundle.metrics.floorsSeen = 0;
+      }
     }
     return { json: bundle };
   });
@@ -469,7 +496,7 @@ export function mountCommunityHubRoutes(
           likes: a.likes ?? [],
           comments: a.comments ?? [],
           status: a.status,
-          href: `/journal/${a.slug}`,
+          href: `/articles/${a.slug}`,
           at: a.updatedAt ?? a.at,
         });
       }
@@ -539,12 +566,111 @@ export function mountCommunityHubRoutes(
       });
     }
 
+    const readEng = (eventId) => {
+      const row = settingsTable.get(`SOC_ENG:${eventId}`);
+      if (!row?.value) return { reactions: {}, comments: [] };
+      try {
+        const parsed = JSON.parse(row.value);
+        return {
+          reactions: parsed?.reactions ?? {},
+          comments: Array.isArray(parsed?.comments) ? parsed.comments : [],
+        };
+      } catch {
+        return { reactions: {}, comments: [] };
+      }
+    };
     const filtered = events
       .filter((e) => !kindFilter || e.eventType === kindFilter)
       .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))
-      .slice(0, 120);
+      .slice(0, 120)
+      .map((e) => {
+        const eng = readEng(e.id);
+        const mergedComments =
+          e.eventType === "post" && (e.comments?.length ?? 0) > 0
+            ? [...e.comments, ...eng.comments]
+            : eng.comments.length
+              ? eng.comments
+              : (e.comments ?? []);
+        return {
+          ...e,
+          reactions: eng.reactions,
+          comments: mergedComments,
+        };
+      });
     return { json: { entries: filtered, total: filtered.length } };
   });
+
+  // Universal engagement endpoint: react, comment, reply, and comment-react
+  // on ANY feed activity item (post, article, wiki, group, status).
+  router.post(
+    "/api/social/feed/:id/engage",
+    async ({ req, session, params, body }) => {
+      requireSignedIn(req, session);
+      const eventId = String(params.id ?? "").slice(0, 120);
+      if (!eventId) throw fail(400, "Missing feed item ID.");
+      const me = actorName(req, session);
+      const key = `SOC_ENG:${eventId}`;
+      let cur = { reactions: {}, comments: [] };
+      try {
+        const row = settingsTable.get(key);
+        if (row?.value) {
+          const p = JSON.parse(row.value);
+          cur = {
+            reactions: p?.reactions ?? {},
+            comments: Array.isArray(p?.comments) ? p.comments : [],
+          };
+        }
+      } catch {
+        // Reset malformed JSON entry safely.
+      }
+      const action = body?.action;
+      if (action === "react") {
+        const emoji = String(body?.emoji ?? "");
+        if (!ALLOWED_REACTIONS.has(emoji))
+          throw fail(400, "Unsupported reaction emoji.");
+        const next = { ...(cur.reactions ?? {}) };
+        const set = new Set(next[emoji] ?? []);
+        if (set.has(me)) set.delete(me);
+        else set.add(me);
+        if (set.size > 0) next[emoji] = [...set];
+        else delete next[emoji];
+        cur = { ...cur, reactions: next };
+      } else if (action === "comment" || action === "reply") {
+        const text = cleanText(body?.text, 800);
+        if (!text) throw fail(400, "Write a comment first.");
+        const parentId =
+          typeof body?.parentId === "string" ? body.parentId.slice(0, 64) : "";
+        cur = {
+          ...cur,
+          comments: [
+            ...cur.comments,
+            {
+              id: makeCommentId(),
+              author: me,
+              text,
+              parentId,
+              reactions: {},
+              at: new Date().toISOString(),
+            },
+          ].slice(-120),
+        };
+      } else if (action === "react-comment") {
+        cur = {
+          ...cur,
+          comments: toggleCommentReaction(cur.comments, {
+            commentId: body?.commentId,
+            index: Number.isInteger(body?.index) ? body.index : -1,
+            emoji: String(body?.emoji ?? ""),
+            actor: me,
+          }),
+        };
+      } else {
+        throw fail(400, "Unknown engagement action.");
+      }
+      await settingsTable.put({ name: key, value: JSON.stringify(cur) });
+      return { json: { ok: true, id: eventId, ...cur } };
+    },
+  );
 
   router.post(
     "/api/social/posts",
@@ -959,6 +1085,14 @@ export function mountCommunityHubRoutes(
         .toLowerCase();
       if (!groupSlug && !to)
         throw fail(400, "Specify a recipient username or group channel.");
+      if (!groupSlug) {
+        const accounts = auth?.publicAccounts ? auth.publicAccounts() : [];
+        const recipient = accounts.find((a) => a.username.toLowerCase() === to);
+        if (!recipient) throw fail(404, "Select a registered user to message.");
+        const recPriv = social.getProfile(recipient.username).privacy || {};
+        if (recPriv.messages === "private" && !isModReq(req, session))
+          throw fail(403, "This member has disabled direct messages.");
+      }
       if (text.length < 1 && !body?.imageData)
         throw fail(400, "Write a message or attach an image.");
       const imageData = body?.imageData

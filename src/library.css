@@ -408,7 +408,8 @@ textarea {
   color-scheme: dark;
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 44px);
+  height: calc(100dvh - 80px);
+  max-height: calc(100dvh - 44px);
   overflow-y: auto;
   position: sticky;
   scrollbar-color: rgba(75, 184, 204, 0.36) transparent;
@@ -2376,6 +2377,35 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
   color: var(--cyan);
 }
 
+.ppl-react-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ppl-react-btn {
+  background: rgba(15, 34, 43, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.15;
+  padding: 2px 8px;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+.ppl-react-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.ppl-react-btn.is-mine {
+  background: var(--amber-soft);
+  border-color: rgba(242, 178, 74, 0.55);
+  color: var(--amber);
+}
 .lib-post-list {
   display: grid;
   gap: 7px;

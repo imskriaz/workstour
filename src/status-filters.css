@@ -199,8 +199,8 @@
     max(8px, env(safe-area-inset-right, 0px), calc((100vw - 104rem) / 2 + 12px))
     auto auto;
   margin: 0;
-  padding: 10px 12px 12px;
-  width: min(24rem, calc(100vw - 16px));
+  padding: 9px 12px 10px;
+  width: min(30rem, calc(100vw - 16px));
 }
 
 .filter-head {
@@ -269,8 +269,9 @@
   font-family: var(--sans, "Segoe UI", system-ui, sans-serif);
   font-size: 0.78rem;
   font-weight: 600;
-  min-height: 34px;
+  min-height: 28px;
   padding: 0 9px;
+  white-space: nowrap;
   transition:
     background-color 0.12s var(--ease-out),
     border-color 0.12s var(--ease-out),

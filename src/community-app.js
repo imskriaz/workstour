@@ -1,5 +1,6 @@
 // Client entrypoint for /profile, /people, /people/:username, /feed,
-// /groups, /groups/:slug, /journal, /journal/:slug, /messages, /certificate/:id.
+// /groups, /groups/:slug, /articles, /articles/new, /articles/:slug,
+// /articles/:slug/edit, /journal (alias), /messages, /certificate/:id.
 import {
   renderCertificateView,
   renderDirectoryView,
@@ -12,6 +13,8 @@ import {
   renderMessagesView,
 } from "./community-social.js";
 import { renderJournalView } from "./community-journal.js";
+import { makeTreeBranch, makeTreeLeaf } from "./library-tree.js";
+import { SITE_BRAND, mountSharedHeaderNav } from "./site-nav.js";
 
 const main = document.querySelector("#ppl-main");
 const loginEl = document.querySelector("#ppl-login");
@@ -21,16 +24,7 @@ const avatarMenu = document.querySelector("#ppl-avatar-menu");
 const searchInput = document.querySelector("#ppl-search");
 const searchResults = document.querySelector("#ppl-search-results");
 const brandText = document.querySelector("#ppl-brand-text");
-
-const BRAND_BY_ROOT = {
-  feed: "Feed",
-  journal: "Journal",
-  people: "People",
-  profile: "Profile",
-  groups: "Groups",
-  messages: "Messages",
-  certificate: "Certificate",
-};
+const navEl = document.querySelector(".ppl-nav");
 
 function setupAvatarMenu(access) {
   if (!avatarBtn || !avatarMenu) return;
@@ -101,10 +95,10 @@ function setupSearch() {
     }
     for (const a of articles.articles || []) {
       items.push({
-        kind: "JOURNAL",
+        kind: "ARTICLE",
         title: a.title,
         sub: a.summary || a.author || "",
-        href: `/journal/${encodeURIComponent(a.slug)}`,
+        href: `/articles/${encodeURIComponent(a.slug)}`,
       });
     }
     for (const g of groups.groups || []) {
@@ -181,6 +175,239 @@ function setupSearch() {
   });
 }
 
+function buildCommunityTree({
+  treeEl,
+  filterInput,
+  catSelect,
+  countEl,
+  root,
+  sub,
+  signedIn,
+  access,
+  members,
+  articles,
+  groups,
+  entries,
+  unreadMessages = 0,
+}) {
+  if (!treeEl) return;
+  if (countEl)
+    countEl.textContent = `${members.length}P · ${articles.length}A · ${groups.length}G`;
+
+  const paint = () => {
+    const q = (filterInput?.value || "").trim().toLowerCase();
+    const cat = catSelect?.value || "all";
+    const hit = (txt) => !q || String(txt).toLowerCase().includes(q);
+    const activeHref = (href) =>
+      location.pathname === href ||
+      (root === "people" && sub && href === `/people/${sub.toLowerCase()}`);
+
+    treeEl.replaceChildren();
+    const rootBranch = makeTreeBranch({
+      code: "COMM",
+      label: "Community",
+      countText: String(members.length + articles.length + groups.length),
+      open: true,
+      href: "/feed",
+      active: root === "feed",
+    });
+
+    if (cat === "all" || cat === "people") {
+      const shown = members.filter((p) =>
+        hit(`${p.username} ${p.name || ""} ${p.role || ""}`),
+      );
+      if (!q || shown.length || cat === "people") {
+        const b = makeTreeBranch({
+          code: "PPL",
+          codeKind: "role",
+          label: "People",
+          href: "/people",
+          countText: `${shown.length}`,
+          open: Boolean(q) || root === "people" || cat === "people",
+          active: root === "people" && !sub,
+        });
+        shown.slice(0, 20).forEach((p, idx) => {
+          const href = `/people/${encodeURIComponent(String(p.username).toLowerCase())}`;
+          const code = p.id || `U${String(idx + 1).padStart(2, "0")}`;
+          const leaf = makeTreeLeaf({
+            code,
+            codeKind: "role",
+            label: p.name || p.username,
+            href,
+            title: `${code} · @${p.username} · ${p.points ?? 0} pts`,
+            active: activeHref(href),
+          });
+          if ((p.points ?? 0) > 0) {
+            const ct = document.createElement("span");
+            ct.className = "t-count";
+            ct.textContent = `${p.points}pt`;
+            leaf.append(ct);
+          }
+          b.kids.append(leaf);
+        });
+        rootBranch.kids.append(b);
+      }
+    }
+
+    if (cat === "all" || cat === "articles") {
+      const shown = articles.filter((a) =>
+        hit(`${a.title} ${a.author} ${(a.tags || []).join(" ")}`),
+      );
+      if (!q || shown.length || cat === "articles") {
+        const b = makeTreeBranch({
+          code: "ART",
+          codeKind: "teach",
+          label: "Articles",
+          href: "/articles",
+          countText: `${shown.length}`,
+          open:
+            Boolean(q) ||
+            root === "articles" ||
+            root === "journal" ||
+            cat === "articles",
+          active: (root === "articles" || root === "journal") && !sub,
+        });
+        if (signedIn) {
+          b.kids.append(
+            makeTreeLeaf({
+              code: "NEW",
+              codeKind: "teach",
+              label: "Write article",
+              href: "/articles/new",
+              active: location.pathname === "/articles/new",
+            }),
+          );
+        }
+        for (const a of shown.slice(0, 18)) {
+          const href = `/articles/${encodeURIComponent(a.slug)}`;
+          b.kids.append(
+            makeTreeLeaf({
+              code: a.status === "published" ? "PUB" : "REV",
+              codeKind: "teach",
+              label: a.title,
+              href,
+              active: activeHref(href),
+            }),
+          );
+        }
+        rootBranch.kids.append(b);
+      }
+    }
+
+    if (cat === "all" || cat === "groups") {
+      const shown = groups.filter((g) =>
+        hit(`${g.name} ${g.category || ""} ${g.description || ""}`),
+      );
+      if (!q || shown.length || cat === "groups") {
+        const b = makeTreeBranch({
+          code: "GRP",
+          codeKind: "camp",
+          label: "Groups",
+          href: "/people#groups",
+          countText: `${shown.length}`,
+          open: Boolean(q) || root === "groups" || cat === "groups",
+          active: root === "groups" && !sub,
+        });
+        for (const g of shown.slice(0, 18)) {
+          const href = `/groups/${encodeURIComponent(g.slug)}`;
+          b.kids.append(
+            makeTreeLeaf({
+              code: String(g.members?.length ?? 0),
+              codeKind: "camp",
+              label: g.name,
+              href,
+              active: activeHref(href),
+            }),
+          );
+        }
+        if (!shown.length) {
+          b.kids.append(
+            makeTreeLeaf({
+              code: "ADD",
+              codeKind: "camp",
+              label: "Start a group",
+              href: "/people#groups",
+            }),
+          );
+        }
+        rootBranch.kids.append(b);
+      }
+    }
+
+    if (cat === "all" || cat === "feed") {
+      const shown = entries.filter((e) =>
+        hit(`${e.eventType} ${e.title || ""} ${e.body || ""} ${e.author}`),
+      );
+      if (!q || shown.length || cat === "feed") {
+        const b = makeTreeBranch({
+          code: "FEED",
+          codeKind: "proc",
+          label: "Updates",
+          href: "/feed",
+          countText: `${shown.length}`,
+          open: Boolean(q) || cat === "feed" || root === "feed",
+          active: root === "feed",
+        });
+        for (const e of shown.slice(0, 14)) {
+          b.kids.append(
+            makeTreeLeaf({
+              code: String(e.eventType || "SYS")
+                .slice(0, 4)
+                .toUpperCase(),
+              codeKind: "proc",
+              label: e.title || String(e.body || "").slice(0, 44),
+              href: e.href || "/feed",
+            }),
+          );
+        }
+        rootBranch.kids.append(b);
+      }
+    }
+
+    if (cat === "all" && signedIn && !q) {
+      const ws = makeTreeBranch({
+        code: "INT",
+        label: "Internal",
+        countText: unreadMessages ? `${unreadMessages}` : "",
+        open: root === "messages" || root === "profile",
+      });
+      ws.kids.append(
+        makeTreeLeaf({
+          code: unreadMessages ? String(unreadMessages) : "DM",
+          label: "Messages",
+          href: "/messages",
+          active: root === "messages",
+        }),
+      );
+      if (access.isAdmin || access.canModerate) {
+        ws.kids.append(
+          makeTreeLeaf({
+            code: "MOD",
+            label: "Moderation queue",
+            href: "/profile#moderation",
+          }),
+        );
+      }
+      if (access.isAdmin) {
+        ws.kids.append(
+          makeTreeLeaf({
+            code: "ADM",
+            label: "Admin console",
+            href: "/admin",
+          }),
+        );
+      }
+      rootBranch.kids.append(ws);
+    }
+
+    treeEl.append(rootBranch);
+  };
+
+  if (filterInput) filterInput.oninput = paint;
+  if (catSelect) catSelect.onchange = paint;
+  paint();
+}
+
 async function boot() {
   const access = await fetch("/api/me/access", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : {}))
@@ -188,33 +415,27 @@ async function boot() {
   const signedIn = Boolean(access.signedIn && access.username);
   if (loginEl) loginEl.hidden = signedIn;
   if (accountWrap) accountWrap.hidden = !signedIn;
+  let unreadMessages = 0;
   if (signedIn) {
     const init = document.querySelector("#ppl-avatar-initial");
     const name = document.querySelector("#ppl-avatar-name");
     if (init) init.textContent = access.username.charAt(0).toUpperCase();
     if (name) name.textContent = access.username;
     setupAvatarMenu(access);
-    fetch("/api/social/unread", { cache: "no-store" })
+    const u = await fetch("/api/social/unread", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((u) => {
-        if (!u || !avatarBtn) return;
-        const total = (u.unreadMessages || 0) + (u.unreadPending || 0);
-        if (total > 0) {
-          const mb = document.createElement("span");
-          mb.className = "ppl-nav-badge";
-          mb.title = `${u.unreadMessages || 0} unread messages · ${u.unreadPending || 0} pending reviews`;
-          mb.textContent = String(total);
-          avatarBtn.append(mb);
-          const msgSide = document.querySelector("#ppl-side-msg");
-          if (msgSide && (u.unreadMessages || 0) > 0) {
-            const sb = document.createElement("span");
-            sb.className = "ppl-nav-badge";
-            sb.textContent = String(u.unreadMessages);
-            msgSide.append(sb);
-          }
-        }
-      })
-      .catch(() => {});
+      .catch(() => null);
+    if (u && avatarBtn) {
+      unreadMessages = u.unreadMessages || 0;
+      const total = unreadMessages + (u.unreadPending || 0);
+      if (total > 0) {
+        const mb = document.createElement("span");
+        mb.className = "ppl-nav-badge";
+        mb.title = `${unreadMessages} unread messages · ${u.unreadPending || 0} pending reviews`;
+        mb.textContent = String(total);
+        avatarBtn.append(mb);
+      }
+    }
   }
 
   setupSearch();
@@ -242,37 +463,11 @@ async function boot() {
     .filter(Boolean);
   const root = parts[0] || "people";
   const sub = decodeURIComponent(parts.slice(1).join("/"));
-  if (brandText) brandText.textContent = BRAND_BY_ROOT[root] || "Community";
-  for (const a of document.querySelectorAll(".ppl-nav a[data-nav]")) {
-    if (a.dataset.nav === root) a.setAttribute("aria-current", "page");
-  }
-  const syncSideActive = () => {
-    const h = location.hash.replace(/^#/, "");
-    const activeSide = root === "people" && h === "groups" ? "groups" : root;
-    for (const a of document.querySelectorAll("#ppl-sidebar a[data-side]")) {
-      if (a.dataset.side === activeSide) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    }
-    for (const a of document.querySelectorAll(
-      "#ppl-sidebar a[data-side-tab]",
-    )) {
-      if (root === "profile" && a.dataset.sideTab === (h || "overview"))
-        a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    }
-  };
-  syncSideActive();
-  window.addEventListener("hashchange", syncSideActive);
+  mountSharedHeaderNav(navEl, "community", { brandEl: brandText });
+  document.body.dataset.route = root;
+  if (brandText) brandText.textContent = SITE_BRAND;
 
-  // Account & role sidebar entries
-  const sideAcc = document.querySelector("#ppl-side-account");
-  if (sideAcc) sideAcc.hidden = !signedIn;
-  const sideMod = document.querySelector("#ppl-side-mod");
-  if (sideMod) sideMod.hidden = !(access.isAdmin || access.canModerate);
-  const sideAdmin = document.querySelector("#ppl-side-admin");
-  if (sideAdmin) sideAdmin.hidden = !access.isAdmin;
-
-  // Populate live sidebar summary stats without blocking view render
+  // Populate reused Library tree widget without blocking main page render
   Promise.all([
     fetch("/api/people")
       .then((r) => (r.ok ? r.json() : {}))
@@ -287,39 +482,31 @@ async function boot() {
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => ({})),
   ])
-    .then(([ppl, art, grp, fd]) => {
-      const mCount = (ppl.people || ppl.leaderboard || []).length;
-      const aCount = (art.articles || []).length;
-      const gCount = (grp.groups || []).length;
-      const fCount = (fd.entries || []).length;
-      const sideCount = document.querySelector("#ppl-side-count");
-      if (sideCount) sideCount.textContent = `${mCount}M · ${aCount}A`;
-      const statsBox = document.querySelector("#ppl-side-stats");
-      if (!statsBox) return;
-      statsBox.replaceChildren();
-      for (const [val, lbl] of [
-        [String(mCount), "Members"],
-        [String(aCount), "Articles"],
-        [String(gCount), "Groups"],
-        [String(fCount), "Updates"],
-      ]) {
-        const cell = document.createElement("div");
-        cell.className = "ppl-side-stat";
-        const s = document.createElement("strong");
-        s.textContent = val;
-        const sm = document.createElement("small");
-        sm.textContent = lbl;
-        cell.append(s, sm);
-        statsBox.append(cell);
-      }
-    })
+    .then(([ppl, art, grp, fd]) =>
+      buildCommunityTree({
+        treeEl: document.querySelector("#ppl-tree"),
+        filterInput: document.querySelector("#ppl-tree-filter"),
+        catSelect: document.querySelector("#ppl-tree-cat"),
+        countEl: document.querySelector("#ppl-side-count"),
+        root,
+        sub,
+        signedIn,
+        access,
+        members: ppl.people || ppl.leaderboard || [],
+        articles: art.articles || [],
+        groups: grp.groups || [],
+        entries: fd.entries || [],
+        unreadMessages,
+      }),
+    )
     .catch(() => {});
 
   if (root === "profile") return renderSelfProfileView(main, access);
   if (root === "certificate" && sub) return renderCertificateView(main, sub);
   if (root === "feed") return renderFeedView(main, access);
   if (root === "groups") return renderGroupsView(main, access, sub);
-  if (root === "journal") return renderJournalView(main, access, sub);
+  if (root === "articles" || root === "journal")
+    return renderJournalView(main, access, sub);
   if (root === "messages") return renderMessagesView(main, access);
   if (root === "people" && sub) return renderPublicProfileView(main, sub);
   return renderDirectoryView(main, access);

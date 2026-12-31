@@ -23,6 +23,11 @@ import { renderMaterialsTab } from "./library-materials.js";
 import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindAuthLinks } from "./auth-modal.js";
+import { mountSharedHeaderNav } from "./site-nav.js";
+
+mountSharedHeaderNav(document.querySelector(".lib-nav-primary"), "library", {
+  brandEl: document.querySelector(".lib-brand-text"),
+});
 
 const $ = (s) => document.querySelector(s);
 let indexData = null,

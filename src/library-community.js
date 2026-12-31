@@ -10,6 +10,8 @@ import {
 } from "./library-history.js";
 import { makeFramedImage } from "./share-bar.js";
 import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
+import { buildReactionBar } from "./community-modal.js";
+import { openAuthModal } from "./auth-modal.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -94,6 +96,25 @@ function postCard(post, { onReply, isReply = false, access, onDone } = {}) {
   }
   if (post.moderatorNote)
     col.append(el("small", "lib-muted", `Moderator: ${post.moderatorNote}`));
+  const reactBar = buildReactionBar({
+    comment: { reactions: post.reactions || {} },
+    index: 0,
+    access,
+    onRequireLogin: () =>
+      openAuthModal({ mode: "login", onSignedIn: () => location.reload() }),
+    onReact: async ({ emoji }) => {
+      const res = await fetch(
+        `/api/social/feed/${encodeURIComponent(`WIKI-${post.id}`)}/engage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "react", emoji }),
+        },
+      );
+      if (res.ok && onDone) onDone();
+    },
+  });
+  col.append(reactBar);
   const modBar = buildModBar(post, access, onDone);
   if (modBar) col.append(modBar);
   row.append(col);

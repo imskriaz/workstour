@@ -27,6 +27,47 @@ export const slugify = (text, fallback = "item") =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 64) || fallback;
 
+const PRIVACY_SCOPES = new Set(["public", "members", "private"]);
+
+export const DEFAULT_PRIVACY = Object.freeze({
+  activity: "public",
+  contributions: "public",
+  articles: "public",
+  groups: "public",
+  certificates: "public",
+  leaderboard: "public",
+  messages: "members",
+  onlineStatus: "members",
+});
+
+export const DEFAULT_NOTIFICATIONS = Object.freeze({
+  messages: true,
+  comments: true,
+  reactions: true,
+  moderation: true,
+  certificates: true,
+});
+
+function mergePrivacy(prev = {}, patch = {}) {
+  const out = { ...DEFAULT_PRIVACY, ...(prev || {}) };
+  if (patch && typeof patch === "object") {
+    for (const key of Object.keys(DEFAULT_PRIVACY)) {
+      if (PRIVACY_SCOPES.has(patch[key])) out[key] = patch[key];
+    }
+  }
+  return out;
+}
+
+function mergeNotifications(prev = {}, patch = {}) {
+  const out = { ...DEFAULT_NOTIFICATIONS, ...(prev || {}) };
+  if (patch && typeof patch === "object") {
+    for (const key of Object.keys(DEFAULT_NOTIFICATIONS)) {
+      if (typeof patch[key] === "boolean") out[key] = patch[key];
+    }
+  }
+  return out;
+}
+
 export function createSocialStore(settingsTable) {
   const listPrefix = (prefix) =>
     settingsTable
@@ -49,13 +90,21 @@ export function createSocialStore(settingsTable) {
     `${tag}-${Date.now().toString(36)}-${randomUUID().slice(0, 6).toUpperCase()}`;
 
   return {
-    getProfile: (username) =>
-      getKey(PREFIX.profile + String(username ?? "").toLowerCase(), {
-        headline: "",
-        bio: "",
-        location: "",
-        publicProfile: true,
-      }),
+    getProfile: (username) => {
+      const raw = getKey(
+        PREFIX.profile + String(username ?? "").toLowerCase(),
+        null,
+      );
+      return {
+        headline: raw?.headline || "",
+        bio: raw?.bio || "",
+        location: raw?.location || "",
+        publicProfile: raw?.publicProfile !== false,
+        privacy: mergePrivacy(raw?.privacy),
+        notifications: mergeNotifications(raw?.notifications),
+        updatedAt: raw?.updatedAt || null,
+      };
+    },
     async setProfile(username, patch = {}) {
       const key = PREFIX.profile + String(username ?? "").toLowerCase();
       const prev = this.getProfile(username);
@@ -76,6 +125,11 @@ export function createSocialStore(settingsTable) {
           typeof patch.publicProfile === "boolean"
             ? patch.publicProfile
             : prev.publicProfile !== false,
+        privacy: mergePrivacy(prev.privacy, patch.privacy),
+        notifications: mergeNotifications(
+          prev.notifications,
+          patch.notifications,
+        ),
         updatedAt: new Date().toISOString(),
       };
       await putKey(key, next);

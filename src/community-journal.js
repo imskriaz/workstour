@@ -6,7 +6,7 @@ import { el } from "./library-home.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
-import { buildReactionBar, openCommunityModal } from "./community-modal.js";
+import { buildReactionBar } from "./community-modal.js";
 
 const fmtDate = (iso) => {
   if (!iso) return "";
@@ -130,7 +130,7 @@ function openJournalEditor(
   const wrap = el("section", "jrn-editor-card");
   const head = el("div", "jrn-editor-head");
   head.append(
-    el("strong", "", initial?.slug ? "Edit article" : "Write journal article"),
+    el("strong", "", initial?.slug ? "Edit article" : "Write new article"),
   );
   const closeBtn = el("button", "lib-btn quiet", "Close");
   closeBtn.type = "button";
@@ -154,7 +154,7 @@ function openJournalEditor(
   tagsIn.placeholder = "Tags (comma-separated, e.g. spinning, quality)";
   tagsIn.value = (initial?.tags || []).join(", ");
   const grpSel = el("select");
-  grpSel.add(new Option("General journal (no group)", ""));
+  grpSel.add(new Option("General articles (no group)", ""));
   for (const g of groups) grpSel.add(new Option(`Group: ${g.name}`, g.slug));
   if (initial?.groupSlug) grpSel.value = initial.groupSlug;
   metaRow.append(tagsIn, grpSel);
@@ -318,7 +318,7 @@ function articleCard(a, { featured = false, access, onRefresh }) {
   const card = el("article", `jrn-card${featured ? " is-featured" : ""}`);
   if (a.coverData) {
     const coverLink = el("a", "jrn-card-cover");
-    coverLink.href = `/journal/${encodeURIComponent(a.slug)}`;
+    coverLink.href = `/articles/${encodeURIComponent(a.slug)}`;
     const img = document.createElement("img");
     img.src = a.coverData;
     img.alt = a.title;
@@ -333,7 +333,7 @@ function articleCard(a, { featured = false, access, onRefresh }) {
   top.append(el("span", "lib-code-tag", `${readMins(a.body)} MIN READ`));
   if (a.groupSlug) top.append(el("span", "ppl-tag", `#${a.groupSlug}`));
   const link = el("a", "jrn-card-title", a.title);
-  link.href = `/journal/${encodeURIComponent(a.slug)}`;
+  link.href = `/articles/${encodeURIComponent(a.slug)}`;
   body.append(top, link, el("p", "jrn-card-sum", a.summary || ""));
   if (a.tags?.length) {
     const tags = el("div", "ppl-tags");
@@ -379,11 +379,92 @@ export async function renderJournalView(main, access, slug = "") {
     groups: [],
   }));
 
+  // Dedicated full-page focused editor: /articles/new and /articles/:slug/edit
+  const isNew = slug === "new";
+  const isEdit = slug.endsWith("/edit");
+  if (isNew || isEdit) {
+    if (!access.signedIn) {
+      document.title = "Sign in to write — Works Tour Articles";
+      const gate = el("div", "ppl-card jrn-page-editor");
+      gate.append(
+        el("h1", "", "Sign in to write an article"),
+        el(
+          "p",
+          "lib-muted",
+          "Create a free account to publish case studies, formula guides and field notes.",
+        ),
+      );
+      const btn = el("button", "lib-btn", "Log in");
+      btn.type = "button";
+      btn.onclick = () =>
+        openAuthModal({ mode: "login", onSignedIn: () => location.reload() });
+      const back = el("a", "lib-btn quiet", "← Back to Articles");
+      back.href = "/articles";
+      const row = el("div", "ppl-row-actions");
+      row.append(btn, back);
+      gate.append(row);
+      main.replaceChildren(gate);
+      return;
+    }
+    let initial = null;
+    if (isEdit) {
+      const targetSlug = slug.slice(0, -"/edit".length);
+      const { article } = await apiJson(
+        `/api/social/articles/${encodeURIComponent(targetSlug)}`,
+      ).catch(() => ({ article: null }));
+      if (!article) {
+        const back = el("a", "lib-btn quiet", "← Back to Articles");
+        back.href = "/articles";
+        main.replaceChildren(el("p", "lib-muted", "Article not found."), back);
+        return;
+      }
+      initial = article;
+      document.title = `Edit: ${article.title} — Works Tour Articles`;
+    } else {
+      const tplId = new URLSearchParams(location.search).get("template") || "";
+      const found = TEMPLATES.find((t) => t.id === tplId);
+      if (found)
+        initial = {
+          title: found.title,
+          summary: found.summary,
+          tags: found.tags.split(","),
+          body: found.body,
+        };
+      document.title = "New article — Works Tour Articles";
+    }
+    const pageWrap = el("div", "jrn-page-editor");
+    const back = el("a", "lib-btn quiet", "← Back to Articles");
+    back.href =
+      isEdit && initial?.slug
+        ? `/articles/${encodeURIComponent(initial.slug)}`
+        : "/articles";
+    const editorHost = el("div");
+    pageWrap.append(back, editorHost);
+    main.replaceChildren(pageWrap);
+    openJournalEditor(editorHost, {
+      initial,
+      groups,
+      access,
+      onSaved: (saved) => {
+        if (saved?.slug)
+          location.href = `/articles/${encodeURIComponent(saved.slug)}`;
+        else location.href = "/articles";
+      },
+      onCancel: () => {
+        location.href =
+          isEdit && initial?.slug
+            ? `/articles/${encodeURIComponent(initial.slug)}`
+            : "/articles";
+      },
+    });
+    return;
+  }
+
   if (slug) {
     const { article } = await apiJson(
       `/api/social/articles/${encodeURIComponent(slug)}`,
     );
-    document.title = `${article.title} — Works Tour Journal`;
+    document.title = `${article.title} — Works Tour Articles`;
     const isMod = Boolean(access.isAdmin || access.canModerate);
     const isAuthor = Boolean(
       access.username && article.author === access.username,
@@ -457,26 +538,8 @@ export async function renderJournalView(main, access, slug = "") {
       acts.append(rej);
     }
     if (isMod || (isAuthor && article.status !== "published")) {
-      const ed = el("button", "", "Edit");
-      ed.type = "button";
-      ed.onclick = () => {
-        openCommunityModal({
-          title: "Edit journal article",
-          wide: true,
-          build: (body, close) => {
-            openJournalEditor(body, {
-              initial: article,
-              groups,
-              access,
-              onSaved: (next) => {
-                close();
-                location.href = `/journal/${encodeURIComponent(next.slug)}`;
-              },
-              onCancel: close,
-            });
-          },
-        });
-      };
+      const ed = el("a", "lib-btn quiet", "Edit");
+      ed.href = `/articles/${encodeURIComponent(article.slug)}/edit`;
       const del = el("button", "is-delete", "Delete");
       del.type = "button";
       del.onclick = async () => {
@@ -485,7 +548,7 @@ export async function renderJournalView(main, access, slug = "") {
           `/api/social/articles/${encodeURIComponent(article.slug)}/action`,
           { action: "delete" },
         );
-        location.href = "/journal";
+        location.href = "/articles";
       };
       acts.append(ed, del);
     }
@@ -549,7 +612,7 @@ export async function renderJournalView(main, access, slug = "") {
     commentsSec.append(cForm);
 
     const back = el("a", "lib-btn quiet", "← All articles");
-    back.href = "/journal";
+    back.href = "/articles";
     mainCol.append(back, hero, bodyCard, acts, commentsSec);
 
     const toc = el("aside", "jrn-toc");
@@ -568,14 +631,14 @@ export async function renderJournalView(main, access, slug = "") {
     return;
   }
 
-  // ---- /journal Front Page ----
-  document.title = "Engineering Journal — Works Tour";
+  // ---- /articles Front Page ----
+  document.title = "Articles — Works Tour";
   const hero = el("section", "jrn-hero");
   const heroRow = el("div", "ppl-hero-row");
   const left = el("div");
   left.append(
     el("span", "lib-kicker", "WORKS TOUR PUBLICATIONS"),
-    el("h1", "", "Engineering Journal"),
+    el("h1", "", "Articles"),
     el(
       "p",
       "",
@@ -583,44 +646,25 @@ export async function renderJournalView(main, access, slug = "") {
     ),
   );
   const writeBtn = el(
-    "button",
+    "a",
     "lib-btn",
     access.signedIn ? "+ Write article" : "Log in to write",
   );
-  writeBtn.type = "button";
+  writeBtn.href = "/articles/new";
+  if (!access.signedIn) {
+    writeBtn.onclick = (e) => {
+      e.preventDefault();
+      openAuthModal({
+        mode: "login",
+        onSignedIn: () => (location.href = "/articles/new"),
+      });
+    };
+  }
   heroRow.append(left, writeBtn);
   hero.append(heroRow);
 
   const contentHost = el("div");
   let allArticles = [];
-  const openEditorWith = (tpl = null) => {
-    if (!access.signedIn)
-      return openAuthModal({
-        mode: "login",
-        onSignedIn: () => location.reload(),
-      });
-    openCommunityModal({
-      title: tpl
-        ? `New article · ${tpl.title || "Template"}`
-        : "Write journal article",
-      wide: true,
-      build: (body, close) => {
-        openJournalEditor(body, {
-          initial: tpl,
-          groups,
-          access,
-          onSaved: (saved) => {
-            close();
-            if (saved?.slug)
-              location.href = `/journal/${encodeURIComponent(saved.slug)}`;
-            else location.reload();
-          },
-          onCancel: close,
-        });
-      },
-    });
-  };
-  writeBtn.onclick = () => openEditorWith(null);
 
   const drawList = () => {
     const q = searchIn.value.trim().toLowerCase();
@@ -642,7 +686,7 @@ export async function renderJournalView(main, access, slug = "") {
           "",
           allArticles.length
             ? "No matching articles"
-            : "Start the Engineering Journal",
+            : "Start publishing Articles",
         ),
         el(
           "p",
@@ -661,13 +705,9 @@ export async function renderJournalView(main, access, slug = "") {
           el("strong", "", t.label),
           el("small", "lib-muted", t.desc),
         );
-        card.onclick = () =>
-          openEditorWith({
-            title: t.title,
-            summary: t.summary,
-            tags: t.tags.split(","),
-            body: t.body,
-          });
+        card.onclick = () => {
+          location.href = `/articles/new?template=${encodeURIComponent(t.id)}`;
+        };
         tplGrid.append(card);
       }
       empty.append(tplGrid);
