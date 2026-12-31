@@ -138,3 +138,9 @@ This is software evidence only. Incident fields, immediate isolation and escalat
 The C23F3 chemistry-lab group Fume hood check record was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Face-velocity and sash readings, alarm status, inspection frequency, service sign-off, defect isolation, chemical-work traceability, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 19 January 2027 - C23F3 gate CCTV software review
+
+The C23F3 block-gate group CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Field of view, mounting height, coverage overlap, lighting, retention policy, privacy signage, access control, blind spots, placement and Bangladesh security-installation comparison remain open until measured evidence is recorded.

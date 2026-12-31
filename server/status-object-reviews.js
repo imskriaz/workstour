@@ -210,6 +210,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-block-gate-and-security-machine-cctv-camera",
+    {
+      title: "CCTV camera",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "19 January 2027 - C23F3 gate CCTV software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 block-gate CCTV-camera inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm camera field of view, mounting height, coverage overlap, lighting, retention policy, privacy signage, access control, blind spots and gate placement against a measured Bangladesh security-installation schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-record-fume-hood-check-record",
     {
       title: "Fume hood check record",
