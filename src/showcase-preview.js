@@ -13,12 +13,34 @@ import {
   makeFloorTexture,
   populateScene,
 } from "./showcase-scenes.js";
+import { createLiveMapPreview } from "./live-map-preview.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
   if (text !== undefined) n.textContent = text;
   return n;
+}
+
+function createMapOnlyPreview() {
+  const map = createLiveMapPreview();
+  return {
+    mountInto(host, mode) {
+      if (!host) return;
+      const image = host.querySelector("img");
+      if (mode === "park") {
+        image && (image.hidden = true);
+        host.classList.add("has-3d");
+        if (map.element.parentNode !== host) host.append(map.element);
+      } else {
+        map.element.remove();
+        image && (image.hidden = false);
+      }
+    },
+    dispose() {
+      map.dispose();
+    },
+  };
 }
 
 export function createShowcasePreview() {
@@ -59,11 +81,15 @@ export function createShowcasePreview() {
   controls.append(runBtn, xray.w, split.w);
   stage.append(canvas, badge, topRight, reply, hint, controls);
 
+  let liveMap = null;
+  let fallbackImage = null;
+  let readyTimer = 0;
+
   let renderer;
   try {
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
   } catch {
-    return null;
+    return createMapOnlyPreview();
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -161,6 +187,28 @@ export function createShowcasePreview() {
     replyTimer = 0,
     downAt = null;
 
+  const showScene = () => {
+    canvas.hidden = false;
+    if (fallbackImage) fallbackImage.hidden = true;
+    stage.dataset.loading = "false";
+  };
+  const waitForCrew = () => {
+    clearTimeout(readyTimer);
+    const started = performance.now();
+    const check = () => {
+      if (activeMode !== "crew") return;
+      const ready =
+        state.people.length > 0 &&
+        state.people.every((person) => person.group.userData.modelReady);
+      if (ready || performance.now() - started > 8000) {
+        showScene();
+        return;
+      }
+      readyTimer = setTimeout(check, 80);
+    };
+    check();
+  };
+
   const syncButtons = () => {
     autoBtn.textContent = autoPlay ? "Pause" : "Auto-play";
     autoBtn.setAttribute("aria-pressed", String(autoPlay));
@@ -219,12 +267,30 @@ export function createShowcasePreview() {
     split.inp.value = "0";
     badge.textContent = BADGES[next];
     controls.hidden = next !== "operate";
+    if (next === "park") {
+      controls.hidden = true;
+      canvas.hidden = true;
+      stage.dataset.loading = "false";
+      liveMap ??= createLiveMapPreview({
+        onSelect: (campus) =>
+          showReply(
+            `${campus.name} — ${campus.floors.length} floors in the live map.`,
+          ),
+      });
+      if (liveMap.element.parentNode !== stage) stage.append(liveMap.element);
+      return;
+    }
+    liveMap?.element.remove();
+    canvas.hidden = true;
+    stage.dataset.loading = next === "crew" ? "true" : "false";
     floorMat.map = next === "park" ? clusterTex : floorTex;
     floorMat.needsUpdate = true;
     curbN.visible = curbL.visible = curbR.visible = next !== "park";
     state = populateScene(next, content);
     setCameraPose(next);
     syncButtons();
+    if (next === "crew") waitForCrew();
+    else showScene();
   };
 
   autoBtn.onclick = () => {
@@ -247,6 +313,11 @@ export function createShowcasePreview() {
     if (state.heroBuilt) state.heroBuilt.spread(Number(split.inp.value) / 100);
   };
   resetBtn.onclick = () => {
+    if (activeMode === "park") {
+      liveMap?.reset();
+      showReply("Live map reset to all 21 campuses.");
+      return;
+    }
     setCameraPose(activeMode);
     if (activeMode === "operate" && state.heroBuilt) {
       xray.inp.value = "0";
@@ -394,7 +465,8 @@ export function createShowcasePreview() {
   return {
     mountInto(host, mode) {
       if (!host) return;
-      host.querySelectorAll("img").forEach((img) => (img.hidden = true));
+      fallbackImage = host.querySelector("img");
+      if (fallbackImage) fallbackImage.hidden = false;
       host.classList.add("has-3d");
       if (stage.parentNode !== host) host.append(stage);
       buildMode(mode);
@@ -403,12 +475,14 @@ export function createShowcasePreview() {
     },
     dispose() {
       disposed = true;
+      clearTimeout(readyTimer);
       clearTimeout(replyTimer);
       cancelAnimationFrame(raf);
       io?.disconnect();
       ro.disconnect();
       clearContent();
       orbit.dispose();
+      liveMap?.dispose();
       [floorTex, clusterTex, floorGeo, floorMat, curbMat].forEach((x) =>
         x.dispose(),
       );

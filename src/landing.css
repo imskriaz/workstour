@@ -866,6 +866,24 @@
   position: absolute;
   width: 100%;
 }
+.cap-3d-stage[data-loading="true"] {
+  background: transparent;
+}
+.cap-live-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #071419;
+}
+.cap-live-map-svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+  touch-action: manipulation;
+}
+.cap-live-map-svg .map-campus-target {
+  cursor: pointer;
+}
 .cap-3d-canvas {
   cursor: grab;
   display: block;
