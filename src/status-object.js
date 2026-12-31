@@ -316,6 +316,8 @@ export function objectInteractions(object) {
 
 export function objectProgress(object) {
   if (object.acceptance) return { lane: "completed", status: accepted };
+  if (object.review?.level === "reference")
+    return { lane: "unverified", status: "Reference checked" };
   if (object.review) return { lane: "software", status: checked };
   return { lane: "unverified", status: "Unverified" };
 }
@@ -325,7 +327,10 @@ export function reviewRows(objects) {
   const count = (key) =>
     `${objects.filter((item) => item[key]).length} of ${objects.length} object groups`;
   return [
-    [checked, count("review")],
+    [
+      checked,
+      `${objects.filter((item) => item.review && item.review.level !== "reference").length} of ${objects.length} object groups`,
+    ],
     [accepted, count("acceptance")],
   ];
 }

@@ -855,6 +855,7 @@ export function reviewForInventoryGroup(group) {
     title: group.title,
     review: {
       software: `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Its Library and Status subject resolves to the registered ${kind.name} kind and its cited model basis. This is a software-level check only; the installed variant is not inferred from the reference model.`,
+      level: "reference",
       reference: {
         name: `${model} · reference model`,
         url: kind.basis.citation,
@@ -875,6 +876,7 @@ export function contextualReviewForInventoryGroup(group) {
     title: group.title,
     review: {
       software: `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Status and Library preserve its category, register basis and floor link, and the cited Bangladesh source supports the ${group.category} context. This is a software-level check only; no installed model, count, placement or local procedure is inferred from the source.`,
+      level: "reference",
       reference,
       comparison: `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`,
       evidence:

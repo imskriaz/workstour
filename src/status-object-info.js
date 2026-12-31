@@ -205,9 +205,16 @@ export function objectPages(object, location, locations, models = []) {
           ]
         : []),
       ...(review
-        ? [heading("Software check"), node("p", review.software)]
+        ? [
+            heading(
+              review.level === "reference"
+                ? "Reference check"
+                : "Software check",
+            ),
+            node("p", review.software),
+          ]
         : []),
-      ...referenceNotes(review?.reference),
+      ...referenceNotes(review?.reference ?? models[0]?.source),
       heading(acceptance ? "Factory finding" : "Next check"),
       node(
         "p",

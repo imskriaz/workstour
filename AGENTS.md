@@ -97,3 +97,11 @@ Enforce strict layer boundaries:
 ## 8. Corrective collaboration
 
 - When an owner request contains an incorrect assumption, identify the specific mismatch and explain the evidence before implementing it. Ask for confirmation when the correction changes the requested outcome. If the owner confirms the original direction, proceed with that direction while recording the remaining limitation and verification gap.
+
+## 9. Installed 3D skill workflow
+
+- Use the installed Three.js and open-3D skills when a task concerns a 3D model, scene, interaction, rendering, camera framing, animation, performance, or visual comparison.
+- Use `threejs-model-inspect` before changing code that loads a GLB or glTF. Use `threejs-model-fix` or `threejs-model-customize` when inspection identifies a model defect, and `threejs-model-optimize` only after the visual result is correct.
+- Use `threejs-interaction` for picking, touch, drag, orbit, zoom and camera limits. Use `threejs-scene-doctor` for runtime renderer, scene, animation and GPU diagnostics.
+- Use `site-check` and `frame-capture` for responsive browser evidence at desktop, portrait and landscape sizes. Inspect the resulting screenshots or contact sheets before reporting visual quality.
+- Use `exploded-view`, `motion-assets`, `render-reel`, `web3d-model-viewer`, and related installed skills when their specific workflow matches the requested object or evidence. Skills supplement the repository audits and never replace Bangladesh-first real-world verification.

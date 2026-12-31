@@ -60,6 +60,27 @@ test("a sign-off covers a single installed group only after every comparison pas
   assert.equal(sign(rows), undefined);
 });
 
+test("reference-context reviews stay visibly unverified", () => {
+  const group = {
+    review: {
+      level: "reference",
+      software: "Context only",
+      comparison: "Measure the installation",
+      evidence:
+        "docs/evidence/campus-guide-and-process-library.md#inventory-software-review",
+      reference: {
+        name: "Bangladesh source",
+        url: "https://example.org/source",
+        scope: "Context",
+      },
+    },
+  };
+  assert.deepEqual(objectProgress(group), {
+    lane: "unverified",
+    status: "Reference checked",
+  });
+});
+
 test("the board rejects broken review details and accepts groups without evidence", async () => {
   const snapshot = await statusSnapshot();
   const group = reviewedObjects(snapshot)[0];
