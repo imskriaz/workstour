@@ -57,6 +57,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "commons-main-gate-equipment-security-post-cabin",
+    {
+      title: "Security post cabin",
+      source: VISITOR_ROUTE,
+      heading:
+        "21 January 2027 - main gate security post cabin software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Security post cabin inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection and Bangladesh gate placement against a measured security-post schedule.",
+    },
+  ],
+  [
     "commons-main-gate-machine-visitor-pass-printer",
     {
       title: "Visitor pass printer",
