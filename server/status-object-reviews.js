@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-burette-and-stand",
+    {
+      title: "Burette and stand",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "6 January 2027 - C23F3 burette software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 burette-and-stand inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed burette capacity, graduation, stopcock, stand stability, clamp height, spill control and bench placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-glassware-set-titration",
     {
       title: "Glassware set, titration",

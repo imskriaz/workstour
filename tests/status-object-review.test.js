@@ -82,6 +82,7 @@ const reviewIds = [
   "C23F1-floor-security-record-floor-entry-and-exit-log",
   "C23F1-floor-security-role-floor-security-guard",
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-equipment-burette-and-stand",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-analytical-balance-teaching",
@@ -111,6 +112,7 @@ const fixtureReviewIds = new Set([
   "C23F1-floor-security-record-floor-entry-and-exit-log",
   "C23F1-floor-security-role-floor-security-guard",
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-equipment-burette-and-stand",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-analytical-balance-teaching",
@@ -291,6 +293,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[12],
       reviewIds[13],
       reviewIds[14],
+      reviewIds[15],
     ],
   );
   register.sections.push(post);
@@ -311,6 +314,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[12],
       reviewIds[13],
       reviewIds[14],
+      reviewIds[15],
     ],
   );
   await rm(path);
