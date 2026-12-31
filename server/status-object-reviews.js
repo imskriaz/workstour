@@ -209,6 +209,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-safety-shower",
+    {
+      title: "Safety shower",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "11 January 2027 - C23F3 safety shower software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 safety-shower inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the shower flow, pull activation, spray coverage, drainage, signage, unobstructed approach, emergency access and laboratory placement against a measured chemistry-lab safety schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-chemical-resistant-apron",
     {
       title: "Chemical-resistant apron",
