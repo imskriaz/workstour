@@ -209,6 +209,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-chemical-resistant-apron",
+    {
+      title: "Chemical-resistant apron",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "10 January 2027 - C23F3 chemical apron software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 chemical-resistant-apron inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the apron material, chemical resistance, coverage, fastening, size range, cleaning or disposal route and storage placement against a measured chemistry-lab PPE schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-eye-wash-station",
     {
       title: "Eye-wash station",
