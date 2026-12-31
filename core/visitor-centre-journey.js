@@ -29,7 +29,7 @@ const STEP_DEFINITIONS = [
     id: "call",
     fixtures: ["Intercom and telephone set"],
     title: "Security called admin",
-    message: "Wait on the visitor sofa for authorisation.",
+    message: "Sit on the visitor sofa while approval is pending.",
     data: () => ({
       contact: "Administration",
       status: "notification recorded",
@@ -264,7 +264,11 @@ export function createVisitorCentreJourney({
     const control = required();
     if (journey.hostDecision === "refused")
       return control ? "Sign out at Security desk" : refusedDeparture.title;
-    return control ? "Use " + control : null;
+    return control
+      ? control === "Visitor waiting sofa"
+        ? "Sit on the visitor waiting sofa"
+        : "Use " + control
+      : null;
   };
 
   function use(name) {
@@ -314,7 +318,7 @@ export function createVisitorCentreJourney({
         changed: true,
         blocked: false,
         title: "Waiting recorded",
-        message: "Check for Administration's reply at reception.",
+        message: "Seated. Check the reception counter for a host reply.",
       };
     } else if (
       !step?.fixtures.includes(name) ||

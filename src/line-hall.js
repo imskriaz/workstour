@@ -256,7 +256,10 @@ export function lineHall(
       }
       const code = objectCode(floorCode, item.n);
       pick.userData.use = () => read(item);
-      pick.userData.prompt = code + " · Read about the " + g.name.toLowerCase();
+      const furniture = office && /sofa|bench|chair/i.test(g.name);
+      pick.userData.prompt = furniture
+        ? code + " · Sit on or inspect the " + g.name.toLowerCase()
+        : code + " · Read about the " + g.name.toLowerCase();
       if (visitorControl) {
         pick.userData.prompt = () => {
           const practice = visitorJourney.prompt(g.name);

@@ -91,3 +91,7 @@ Enforce strict layer boundaries:
 - **Adapt, never cut:** Never cut or hold back a feature for memory, CPU, or bandwidth—make heavy features switchable and adaptive instead.
 - **Server-configured modules:** Every feature must be toggleable from server configuration without code changes. Disabled routes return a clean switched-off response via the shared router, and the browser hides their controls without errors.
 - **Hardware adaptation:** All resource limits and visual quality settings must expose a default, a valid range, and an automatic mode that adapts to actual server and device capabilities.
+
+## 8. Corrective collaboration
+
+- When an owner request contains an incorrect assumption, identify the specific mismatch and explain the evidence before implementing it. Ask for confirmation when the correction changes the requested outcome. If the owner confirms the original direction, proceed with that direction while recording the remaining limitation and verification gap.
