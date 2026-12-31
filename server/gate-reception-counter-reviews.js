@@ -54,4 +54,17 @@ export const gateReceptionCounterReviews = [
         "Confirm the rack dimensions, vest, cap, ear-plug and mask stock, size range, clean and used separation, accessible reach, queue and exit clearance, briefing sightline, replenishment and disposal handoff, receptionist staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
     },
   ],
+  [
+    "commons-gate-reception-equipment-locker-for-phones-and-bags",
+    {
+      title: "Locker for phones and bags",
+      source,
+      heading:
+        "Gate reception phone and bag locker software check, 31 December 2026",
+      software:
+        "The exact Gate reception Locker for phones and bags group is present in the shared Commons inventory with count twelve, register basis and its own visitor-intake detail. Its Object Library route remains separate from the safety kit rack and reception counter. The visitor-intake sequence keeps personal items in the locker handoff before floor access, and a refusal or missing host response does not release a visitor into the factory.",
+      comparison:
+        "Reconcile the installed locker count with the visitor-centre register, then confirm locker bank dimensions, compartment size and numbering, lock or key control, accessible height, queue and exit clearance, privacy, lost-property handoff, receptionist staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
+    },
+  ],
 ];
