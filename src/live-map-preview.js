@@ -15,7 +15,7 @@ export function createLiveMapPreview({ onSelect = () => {} } = {}) {
   root.className = "cap-live-map";
   const svg = document.createElementNS(SVG, "svg");
   svg.classList.add("cap-live-map-svg");
-  svg.setAttribute("role", "img");
+  svg.setAttribute("role", "group");
   svg.setAttribute(
     "aria-label",
     "Live Works Tour map showing the connected industrial campuses",

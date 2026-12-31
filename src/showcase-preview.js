@@ -270,6 +270,7 @@ export function createShowcasePreview() {
     if (next === "park") {
       controls.hidden = true;
       canvas.hidden = true;
+      if (fallbackImage) fallbackImage.hidden = true;
       stage.dataset.loading = "false";
       liveMap ??= createLiveMapPreview({
         onSelect: (campus) =>
