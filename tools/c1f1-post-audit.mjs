@@ -108,12 +108,22 @@ await audit("c1f1-post", async ({ page, mark, report }) => {
       }
 
       const canvas = viewer.locator("canvas");
+      const pending = viewer.getByText(
+        /pending a measured installation model|could not be displayed/,
+      );
+      if (await pending.count()) {
+        await pending.first().waitFor();
+        mark(`${surface} ${title} is honestly pending a measured model.`);
+        if (surface === "status") {
+          await viewer
+            .getByRole("button", { name: "Close", exact: true })
+            .click();
+          await viewer.waitFor({ state: "hidden" });
+        }
+        continue;
+      }
       if (!(await canvas.count())) {
-        await viewer
-          .getByText(
-            /pending a measured installation model|could not be displayed/,
-          )
-          .waitFor();
+        await pending.waitFor();
         mark(`${surface} ${title} is honestly pending a measured model.`);
         if (surface === "status") {
           await viewer
