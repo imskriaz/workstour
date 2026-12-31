@@ -13,8 +13,40 @@ import { makeBody } from "./people.js";
 import { cardFor } from "../core/identity.js";
 import { buildRegistrySpecimen } from "./registry-specimen.js";
 import { createGenericInspector } from "./generic-inspector.js";
+import { lineHall } from "./line-hall.js";
+import { createLineFloor } from "./line-floor.js";
+import { WORLD } from "../core/world.js";
+
+// Hierarchy floor records used to fall through to the small schematic block
+// in registry-entity-specimen.js. The real campus renderer already has the
+// authoritative hall layout, machine footprints, walls, floor finish and
+// signage, so reuse it for a floor inspection instead of inventing a second
+// approximation for Status and Library.
+function drawFloorScene(root, specimen) {
+  const code = specimen?.code;
+  const floor = WORLD.floors.find((entry) => entry.code === code);
+  if (!floor) return false;
+  const source = WORLD.buildings[floor.division - 1];
+  if (!source) return false;
+  // The campus scene places a building in world coordinates. A viewer needs
+  // the same geometry centred in its own stage, so retain all layout data and
+  // neutralise only the building origin.
+  const building = { ...source, x: 0, z: 0 };
+  const targets = [];
+  const hall = lineHall(root, building, { floor, targets, addbox() {} });
+  if (!hall) return false;
+  root.add(createLineFloor(floor).group);
+  return true;
+}
 
 function draw(root, model, frames, people, disposePeople) {
+  if (model.floorScene) {
+    if (drawFloorScene(root, model.floorScene)) return null;
+    return null;
+  }
+  if (model.specimen?.entityType === "floor") {
+    if (drawFloorScene(root, model.specimen)) return null;
+  }
   if (model.specimen) {
     buildRegistrySpecimen(root, model.specimen, people, disposePeople);
     return null;

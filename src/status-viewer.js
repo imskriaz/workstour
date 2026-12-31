@@ -1,5 +1,6 @@
 import { node } from "./info-blocks.js";
 import { openAuthModal } from "./auth-modal.js";
+import { WORLD } from "../core/world.js";
 
 function button(label, text, run, className = "detail-button") {
   const b = node("button", text, className);
@@ -81,17 +82,6 @@ function adjustments(inspection, onSyncRun) {
   return { strip, update };
 }
 
-function defaultSpecimenFor(object) {
-  return {
-    entityType: "object",
-    category: object?.category || "machine",
-    title: object?.title || "Registry item",
-    section: object?.section || "General",
-    code: object?.objectCode || object?.category?.toUpperCase() || "ITEM",
-    count: object?.count ?? 1,
-  };
-}
-
 export function mountObjectViewer(
   container,
   {
@@ -112,15 +102,19 @@ export function mountObjectViewer(
   );
   let autoOrbit = !reducedMotion;
 
-  const effectiveModels = models.length
-    ? models
-    : [
-        {
-          code: specimen?.code || object?.objectCode || "SCHEMATIC",
-          specimen: specimen || defaultSpecimenFor(object),
-        },
-      ];
-  const isSchematic = models.length === 0;
+  const floor =
+    specimen?.entityType === "floor"
+      ? WORLD.floors.find((entry) => entry.code === specimen.code)
+      : null;
+  const building = floor && WORLD.buildings[floor.division - 1];
+  const floorModels =
+    models.length === 0 &&
+    floor &&
+    building?.shell &&
+    (building.line || building.stackedLine)
+      ? [{ code: floor.code, floorScene: { code: floor.code } }]
+      : [];
+  const effectiveModels = models.length ? models : floorModels;
 
   const lockCard = (heading, detail, href, actionText) => {
     const wrap = node("div", undefined, "viewer-empty viewer-locked");
@@ -165,6 +159,18 @@ export function mountObjectViewer(
     wrap.append(badge, node("span", detail, "viewer-empty-text"));
     container.replaceChildren(wrap);
   };
+
+  if (!effectiveModels.length) {
+    message(
+      status || "3D pending",
+      "3D view pending a measured installation model for this subject",
+    );
+    return {
+      dispose() {
+        disposed = true;
+      },
+    };
+  }
 
   function dispose() {
     disposed = true;
@@ -226,13 +232,6 @@ export function mountObjectViewer(
             ? selector
             : node("span", effectiveModels[0].code, "viewer-code"),
         );
-        if (isSchematic) {
-          const pill = node("span", "Schematic", "viewer-schematic-badge");
-          pill.title =
-            "Interactive schematic preview (no measured floor model installed yet)";
-          titleGroup.append(pill);
-        }
-
         const actions = node(
           "div",
           [

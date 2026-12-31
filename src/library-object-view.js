@@ -45,16 +45,7 @@ export function drawObjectOverview({
     const models = item.floorDescriptor
       ? installations(item.object, item.floorDescriptor)
       : [];
-    const specimen = models.length
-      ? null
-      : {
-          entityType: "object",
-          category: item.object.category,
-          title: item.object.title,
-          section: item.object.section,
-          code: item.object.objectCode || item.floorCode || "ITEM",
-          count: item.object.count,
-        };
+    const specimen = null;
     onSetViewer(
       mountObjectViewer(
         stage,

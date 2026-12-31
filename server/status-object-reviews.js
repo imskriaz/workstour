@@ -6,6 +6,18 @@ const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
   [
+    "commons-main-gate-equipment-gate-pass-book",
+    {
+      title: "Gate pass book",
+      source: VISITOR_ROUTE,
+      heading: "21 January 2027 - main gate gate pass book software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Gate pass book inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the six registered books, page and cover dimensions, issue desk placement, pass-number fields, writing access, retention and handoff procedure, privacy controls and Bangladesh gate placement against a measured security-gate schedule.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-hand-held-metal-detector",
     {
       title: "Hand-held metal detector",
