@@ -30,3 +30,9 @@ Two doors per room, 2.15 m opening, 2.35 m header, 1.32 m reader centre, sliding
 The C23F3 chemistry-lab group Analytical balance, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The balance model, weighing capacity, calibration, bench clearance, utilities and Bangladesh laboratory comparison remain open until a measured laboratory schedule or site observation is recorded.
+
+## 1 January 2027 - C23F3 hot plate stirrer software review
+
+The C23F3 chemistry-lab group Hot plate stirrer was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The model, temperature and speed range, electrical supply, bench clearance, heat shielding and Bangladesh laboratory comparison remain open until measured evidence is recorded.

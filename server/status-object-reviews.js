@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-machine-hot-plate-stirrer",
+    {
+      title: "Hot plate stirrer",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "1 January 2027 - C23F3 hot plate stirrer software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 hot-plate-stirrer inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed hot plate stirrer model, temperature and speed range, electrical supply, bench clearance, heat shielding and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-machine-analytical-balance-teaching",
     {
       title: "Analytical balance, teaching",
