@@ -13,6 +13,7 @@ Follow this order for every change:
 5. **Verify live & production:** Confirm the live `/status` view reflects the update, then verify production at `https://workstour.com/status` (including the built footer version). If production is stale or unavailable, investigate, report the exact blocker, and keep the task open until verified.
 
 **Delegation (when used):**
+
 - The lead agent owns planning, running tests, inspecting evidence, and final sign-off.
 - Delegate only to **Astra 6.3** or **GPT-6.2 Sol** with high reasoning.
 - On interruption or usage limits, check running commands and prior output before retrying, preserve progress in the session report, continue independent work, and resume the same worker when capacity returns.
@@ -40,16 +41,17 @@ All visitor information—objects, machines, records, floors, people, crew, chat
 - **Selection & chat:** Selecting a subject opens the panel on that subject. Chat appears as a tab only while a conversation is active, and incoming messages never replace the tab currently being read.
 - **Subject-driven tabs:**
   - The first tab is always **About**: one sentence explaining what it is, key figures in small tiles, and all available actions.
-  - Follow **About** only with workplace-relevant tabs for that subject type (e.g., sewing machine: *Stitch, Parts, Set up, Faults, Learn*; instrument: *Test, Reading*; extinguisher: *Use it, Check it*; simple rack: single page, no tab bar).
+  - Follow **About** only with workplace-relevant tabs for that subject type (e.g., sewing machine: _Stitch, Parts, Set up, Faults, Learn_; instrument: _Test, Reading_; extinguisher: _Use it, Check it_; simple rack: single page, no tab bar).
   - Fold source citations at the foot of each tab.
 - **Data-driven UI:** Register each subject kind's tabs, content, and controls as data. Never build a separate window, and never force a new subject kind into an ill-fitting tab set—define a new set for it.
-- **Live scene controls:** Place each control in the tab it belongs to (e.g., *Run* beside steps, *Take apart* beside parts). *Run*, *X-ray*, and *Take apart* are for objects with internals; other kinds use domain actions (test sample, open rack, practice extinguisher). Controls act directly on the real object in the scene—never a duplicate preview—and the panel must remain non-blocking so the visitor can watch the scene.
+- **Live scene controls:** Place each control in the tab it belongs to (e.g., _Run_ beside steps, _Take apart_ beside parts). _Run_, _X-ray_, and _Take apart_ are for objects with internals; other kinds use domain actions (test sample, open rack, practice extinguisher). Controls act directly on the real object in the scene—never a duplicate preview—and the panel must remain non-blocking so the visitor can watch the scene.
 - **Scene signage & chrome:** Keep only realistic factory signage in the 3D scene (door/floor numbers, safety signs, line boards, record boards)—no floating explanatory boards or name plates. Bars, atlas, and vehicle screens only locate and steer. Dialogs are strictly for sign-in, payment, and confirmation.
 
 ## 4. Factory Fidelity & Real-World Verification
 
 No campus, building, floor, machine, person, vehicle, layout, process, or visitor experience is done until it passes a real-world check. Software tests alone never close a review.
 
+- **Online evidence for every software review:** Recheck earlier reviews as well as new ones. Link the named source and state what it supports. Inspect the matching model in Status and Library. Clearly label reference models and missing views. Keep partial or unconfirmed results at software level until the installation passes every acceptance check.
 - **Real-world benchmark:** Verify presence, count, metric size, form, arrangement, spacing, movement, behavior, staffing, and process order against a named real reference: **Bangladesh first**, then named international best practice.
 - **Dimensions & completeness:** Source equipment dimensions from installation drawings and model manuals, and row layouts/flows from real factory plans, footage, and photos. Label unmeasured values as **design dimensions**—a design dimension can never pass as verified. Nothing a real factory requires may be omitted (sections, machines, handling carts, enclosed workrooms, records, and roles with working headcounts in process order).
 - **Mandatory security & reception:** Every campus gate must have a **reception** (visitor intake, pass issuance, safety briefing) and a **security gate** (people and vehicle check-in/out). Every floor must have a **security guard** (pass checks at the door, clear exits).
@@ -73,18 +75,18 @@ No campus, building, floor, machine, person, vehicle, layout, process, or visito
 
 Enforce strict layer boundaries:
 
-| Layer | Responsibility | Allowed Imports |
-| --- | --- | --- |
-| `core` | Framework, kernel, world model, machine definitions, math, geometry | `core` only |
-| `shared` | Park logic shared across browser, server, and tests | `core` |
-| `src` | Browser scene, machines, people, audio, UI | `core`, `shared` |
-| `server` | Config, routes, accounts, floor catalog, crew conversation | `core`, `shared` |
-| `tests`, `tools` | Unit tests, browser audits, generators, shared harnesses | Anything |
+| Layer            | Responsibility                                                      | Allowed Imports  |
+| ---------------- | ------------------------------------------------------------------- | ---------------- |
+| `core`           | Framework, kernel, world model, machine definitions, math, geometry | `core` only      |
+| `shared`         | Park logic shared across browser, server, and tests                 | `core`           |
+| `src`            | Browser scene, machines, people, audio, UI                          | `core`, `shared` |
+| `server`         | Config, routes, accounts, floor catalog, crew conversation          | `core`, `shared` |
+| `tests`, `tools` | Unit tests, browser audits, generators, shared harnesses            | Anything         |
 
 - **Single source of truth:** Put shared helpers in `core`. Define each machine kind (type, sound, sourced model facts), each server route (one route-table entry using shared session, size-limit, and error handling), and every campus, building, storey, and road grid as data—never edit engine code to add content. Look up floor contents and behavior by `template` or `group`; use floor `id` only for access, loading, and saving.
 - **Decoupled & per-site:** Announce engine events on the hub and subscribe from features instead of hard-wiring them. Build all campus-dependent systems via factory functions taking the campus (never compute site state at module import) in campus-local coordinates. Run subsystems as kernel-managed services declaring dependencies—no globals.
 - **Constants & fail-fast validation:** Give every number one home (server config with default, range, and env var; world model for site dimensions; one named constant object beside its owner)—no duplicated literals. Validate definitions on registration and settings at startup, throwing errors that name the exact campus, service, or variable.
-- **Tests & readability:** Pair shared logic changes with unit tests and visible changes with browser audits built from the shared audit harness. Format with Prettier, use descriptive names, comment *why* (not *what*).
+- **Tests & readability:** Pair shared logic changes with unit tests and visible changes with browser audits built from the shared audit harness. Format with Prettier, use descriptive names, comment _why_ (not _what_).
 
 ## 7. Resources & Feature Flags
 

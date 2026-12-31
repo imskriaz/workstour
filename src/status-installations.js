@@ -1,8 +1,41 @@
 import { objectCode } from "../core/codes.js";
 import { floorObjectsOf } from "../core/floor-objects.js";
 import { lineHallOf } from "../core/line-layout.js";
-import { objectKinds } from "../core/object-kinds.js";
+import { objectKinds, placeKind } from "../core/object-kinds.js";
 import { WORLD } from "../core/world.js";
+
+import { designReference } from "./design-reference.js";
+// A catalog example never supplies a floor target, installed count or sign-off.
+const examples = new Map([
+  [
+    "commons-main-gate-equipment-hand-held-metal-detector",
+    ["metal-detector", "Garrett Super Scanner V"],
+  ],
+  ["commons-main-gate-equipment-torch", ["patrol-torch", "Maglite ML300LX"]],
+  ["commons-main-gate-machine-cctv-camera", ["cctv-camera", "AXIS M3067-P"]],
+]);
+export function viewerModels(object, entry) {
+  const installed = installations(object, entry);
+  if (installed.length || object.acceptance) return installed;
+  const example = examples.get(object.id);
+  if (!example || entry || !object.review?.reference)
+    return designReference(object);
+  const [id, code] = example;
+  const kind = objectKinds.get(id);
+  if (
+    kind.name !== object.title ||
+    kind.category !== object.category ||
+    !kind.basis.citation
+  )
+    return [];
+  return [
+    {
+      reference: "online",
+      code,
+      pieces: [placeKind(id, { x: 0, y: 0, z: 0 })],
+    },
+  ];
+}
 // Match the selected installation, never a similar name in another room.
 export function installations(object, entry) {
   if (!entry || !object.target) return [];

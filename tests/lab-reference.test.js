@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Box3, Group, Vector3 } from "three";
+import { WALL } from "../core/line-rooms.js";
+import { ROOM_DOOR_NAME } from "../core/room-access.js";
+import { designReference } from "../src/design-reference.js";
+import { drawLab } from "../src/lab-reference.js";
+import { disposeGroup } from "../src/render-kit.js";
+import { DOOR } from "../src/room-doors.js";
+
+test("lab references select distinct equipment without creating floor targets", () => {
+  for (const [title, kind] of [
+    ["Glassware set, titration", "glassware"],
+    ["Burette and stand", "burette"],
+    ["Eye-wash station", "eyewash"],
+    ["Spill containment tray", "tray"],
+    ["Chemical-resistant apron", "apron"],
+    ["Safety shower", "shower"],
+    [ROOM_DOOR_NAME, "sliding-door"],
+  ]) {
+    const [model] = designReference({ title, category: "equipment" });
+    assert.equal(model.reference, true, title);
+    assert.equal(model.kind, kind, title);
+    const scene = new Group(),
+      root = new Group();
+    scene.add(root);
+    assert.equal(drawLab(root, kind), true);
+    assert.ok(root.children.length > 1, kind);
+    const size = new Box3().setFromObject(root).getSize(new Vector3());
+    assert.ok(
+      size.toArray().every((n) => Number.isFinite(n) && n > 0),
+      kind,
+    );
+    root.traverse((part) => {
+      assert.equal(part.userData.use, undefined);
+      assert.equal(part.userData.supportFloor, undefined);
+    });
+    if (kind === "sliding-door") {
+      const reader = root.getObjectByName("Card reader");
+      assert.equal(reader.position.y, DOOR.readerHeight);
+      assert.equal(reader.position.x, WALL.entry / 2 + DOOR.readerOffset);
+      assert.ok(new Box3().setFromObject(reader).min.x > WALL.entry / 2);
+    }
+    disposeGroup(scene);
+  }
+  const root = new Group();
+  assert.equal(drawLab(root, "unknown"), false);
+  assert.equal(root.children.length, 0);
+});

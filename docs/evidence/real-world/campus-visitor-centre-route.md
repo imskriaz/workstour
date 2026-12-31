@@ -203,55 +203,55 @@ The visitor practice route now exposes the installed walk-through detector after
 
 ## 21 January 2027 - main gate under-vehicle inspection mirror software review
 
-The main-gate Under-vehicle inspection mirror was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Under-vehicle inspection mirror was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Mirror dimensions, two-unit count, handle reach, vehicle-lane clearance, inspection lighting, guard sightline, safe handling and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate security post cabin software review
 
-The main-gate Security post cabin was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Security post cabin was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate visitor register book software review
 
-The main-gate Visitor register book was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Visitor register book was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Book count, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, handoff procedure and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate gate pass book software review
 
-The main-gate Gate pass book was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Gate pass book was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Book count, page and cover dimensions, issue desk placement, pass-number fields, writing access, retention and handoff procedure, privacy controls and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate hand-held metal detector software review
 
-The main-gate Hand-held metal detector was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Hand-held metal detector was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Detector count, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate boom barrier software review
 
-The main-gate Boom barrier was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Boom barrier was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Barrier dimensions, two-lane placement, vehicle clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate walk-through metal detector software review
 
-The main-gate Walk-through metal detector was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Walk-through metal detector was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Detector lane count, aperture dimensions, bag-screening route, alarm response, accessible bypass, guard sightline and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate visitor pass printer software review
 
-The main-gate Visitor pass printer was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate Visitor pass printer was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate CCTV camera software review
 
-The main-gate CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The main-gate CCTV camera was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The twelve-camera count, model and lens, mounting height, field of view, overlap, lighting, retention, privacy signage, access control, blind spots and Bangladesh gate comparison remain open until measured evidence is recorded.
 
@@ -269,56 +269,56 @@ The exact Gate reception Intercom and telephone set group is present in the shar
 
 ## Gate reception reception counter software check, 31 December 2026
 
-The exact Gate reception Reception counter group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains distinct from the intercom and visitor pass printer. The software route keeps the counter pending while a host response is unavailable and sends a refusal back to Security without issuing a pass. This is software evidence only. Counter dimensions, queue clearance, receptionist reach, privacy, sightline, host-call handoff, staffing and Bangladesh reception placement remain open until measured evidence is recorded.
+The Commons register lists one reception counter for visitor intake. The host-response practice at the visitor centre does not establish a working counter here. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor waiting bench software check, 31 December 2026
 
-The exact Gate reception Visitor waiting bench group is present in the shared Commons inventory with count two, its own section and register detail. Its Object Library route remains separate from the reception counter and visitor sofa. The visitor-intake flow keeps the waiting state active until the host response is returned, and a refusal sends the visitor back to Security without issuing a pass. This is software evidence only. Bench dimensions, seat spacing, accessible approach, queue capacity, aisle and exit clearance, sightline, staffing and Bangladesh reception placement remain open until measured evidence is recorded.
+The register lists two waiting benches. The visitor centre has a separate sofa interaction. Seating on these benches remains unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor register book software check, 31 December 2026
 
-The exact Gate reception Visitor register book group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the main-gate visitor register and the reception counter. The visitor-intake sequence records the visitor identity before the host response and keeps pass issue behind the receptionist decision. This is software evidence only. Book count, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, receptionist handoff, security escalation, staffing and Bangladesh reception placement remain open until measured evidence is recorded.
+One reception book is listed separately from the main gate books and the visitor register record. No writing or identity check was demonstrated on this book. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor safety kit rack software check, 31 December 2026
 
-The exact Gate reception Visitor safety kit rack group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the pass printer, register book and reception counter. The visitor-intake sequence issues the kit only after the host response and safety briefing gate, records the kit handoff, and keeps a refusal or missing host response from granting floor access. This is software evidence only. Rack dimensions, vest, cap, ear-plug and mask stock, size range, clean and used separation, accessible reach, queue and exit clearance, briefing sightline, replenishment and disposal handoff, receptionist staffing and Bangladesh reception placement remain open until measured evidence is recorded.
+The register lists one rack for vests, caps, ear plugs and masks. Kit issue and return at this rack remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception phone and bag locker software check, 31 December 2026
 
-The exact Gate reception Locker for phones and bags group is present in the shared Commons inventory with count twelve, register basis and its own visitor-intake detail. Its Object Library route remains separate from the safety kit rack and reception counter. The visitor-intake sequence keeps personal items in the locker handoff before floor access, and a refusal or missing host response does not release a visitor into the factory. This is software evidence only. The installed count must be reconciled with the visitor-centre register. Locker bank dimensions, compartment size and numbering, lock or key control, accessible height, queue and exit clearance, privacy, lost-property handoff, receptionist staffing and Bangladesh reception placement remain open until measured evidence is recorded.
+The site standard lists 12 lockers. The visitor centre separately lists 40. No locker assignment, locking or return action was demonstrated here. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception safety induction board software check, 31 December 2026
 
-The exact Gate reception Safety induction board group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the visitor safety kit rack and reception counter. The visitor-intake sequence keeps the safety briefing before kit issue and floor access, and the board remains available as the shared briefing reference for the receptionist and visitor escort. This is software evidence only. Board dimensions, language and legibility, emergency and PPE content, mounting height, viewing distance, lighting, queue and exit clearance, briefing sightline, update ownership, receptionist handoff and Bangladesh reception placement remain open until measured evidence is recorded.
+The register lists one briefing board. The induction sign-off is a separate record. Reading and acknowledgement at this board remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception drinking water dispenser software check, 31 December 2026
 
-The exact Gate reception Drinking water dispenser group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the reception counter, safety board and visitor waiting furniture. The reception route makes drinking water available during waiting and briefing without changing host approval, pass issue or floor access state. This is software evidence only. The installed count must be reconciled with the visitor-centre register. Dispenser height, cup or bottle access, potable-water source, drainage, hygiene and cleaning record, queue and exit clearance, accessible approach, receptionist supervision and Bangladesh reception placement remain open until measured evidence is recorded.
+The register lists one water dispenser at reception. No dispensing or maintenance action was demonstrated here. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception receptionist role software check, 31 December 2026
 
-The exact Gate reception Gate receptionist role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to appointment checking, visitor registration, host contact, pass and safety-kit issue, safety briefing and refusal escalation. Status and Library keep the role separate from the security guard, visitor escort and reception equipment groups. This is software evidence only. The assigned receptionist, shift headcount, appointment and identity checks, host-call and waiting handoff, pass and safety-kit issue, briefing delivery, refusal escalation, desk reach, privacy, sightline, relief coverage and Bangladesh gate staffing remain open until an observed visitor-intake schedule is recorded.
+One receptionist post covers appointment checks, passes, safety kits and briefings in the register. Shift coverage and these actions remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor escort role software check, 31 December 2026
 
-The exact Gate reception Visitor escort role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to the host handoff, safety briefing, approved route, transport-pool or campus transfer and return-to-gate sequence. Status and Library keep the role separate from the receptionist, visitor liaison officer and security guard. This is software evidence only. Assigned escort, shift headcount, host handoff, group control, approved route, contact method, accessibility support, emergency response, relief coverage and Bangladesh visitor-centre staffing remain open until measured evidence is recorded.
+One escort post covers the walk to the host and back to the gate. The escort route and host handoff remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor register record software check, 31 December 2026
 
-The exact Gate reception Visitor register record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the physical visitor register book and the main-gate register. The reception sequence records visitor identity and visit status before host approval, pass issue and escorted movement. This is software evidence only. Register fields, ownership, timestamps, identity and host details, privacy access, correction and retention, receptionist-to-security handoff, count reconciliation and Bangladesh record practice remain open until measured evidence is recorded.
+The reception visitor register has a separate Library entry from its physical book and the main gate record. No live entries were verified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception visitor pass record software check, 31 December 2026
 
-The exact Gate reception Visitor pass record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the pass printer and visitor register. The pass sequence names the visitor, approved floor or route and guide, and keeps release, escort and return checks behind reception and Security decisions. This is software evidence only. Pass fields, expiry, approved route, guide name, numbering, duplicate control, issue handoff, visible security check, return or cancellation, privacy and Bangladesh gate practice remain open until measured evidence is recorded.
+The reception pass record is distinct from the printer. The register calls for the visitor, host, date and allowed areas. Issue and return remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception safety kit issue and return log software check, 31 December 2026
 
-The exact Gate reception Safety kit issue and return log is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the safety kit rack and visitor pass record. The reception sequence records kit issue after briefing and ties return or exception handling to the visitor, escort and departure handoff. This is software evidence only. Log fields, visitor and kit identifiers, timestamps, clean and used status, missing or damaged-item escalation, replenishment, privacy, retention, receptionist and escort responsibilities and Bangladesh practice remain open until measured evidence is recorded.
+The issue and return log is listed separately from the rack. No reconciliation of kit issues with returns was demonstrated here. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception courier and parcel register software check, 31 December 2026
 
-The exact Gate reception Courier and parcel register is present in the shared Commons inventory with one registered record and its own visitor-centre detail. Its Object Library route remains separate from visitor intake and security registers. The reception workflow records incoming parcels, recipient handoff and collection status without granting a visitor or courier production-floor access. This is software evidence only. Register fields, parcel identity and seal condition, courier and recipient details, arrival and collection timestamps, storage location, chain-of-custody handoff, uncollected or damaged parcel escalation, privacy and retention, receptionist and security responsibilities and Bangladesh visitor-centre practice remain open until measured evidence is recorded.
+The register provides a separate record for parcels signed for at reception. Custody and release to the recipient remain unverified. Compare the installation and operating procedure on site before acceptance.
 
 ## Gate reception induction sign-off software check, 31 December 2026
 
-The exact Gate reception Induction sign-off record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the safety induction board and safety kit issue log. The reception sequence keeps the sign-off after the briefing and before pass release, and links the visitor and escort to the approved route. This is software evidence only. Sign-off fields, visitor and escort identity, briefing version, PPE and emergency acknowledgements, date and time, language or accessibility support, correction and retention controls, receptionist handoff, refusal or incomplete-briefing escalation and Bangladesh visitor-centre practice remain open until measured evidence is recorded.
+The register lists an induction sign-off separately from the briefing board. It does not establish when staff obtain a signature or release a pass. Compare the installation and operating procedure on site before acceptance.

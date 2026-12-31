@@ -1,10 +1,14 @@
+import { drawPracticeForm } from "./practice-form-model.js";
+import { drawLab } from "./lab-reference.js";
+import { drawGate } from "./gate-reference.js";
+import { drawReceiving } from "./receiving-reference.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { objectForms } from "./object-forms.js";
 import { steel } from "./door-post-desk.js";
 import { postFinish } from "./post-finish.js";
 import { pieceMesh } from "./object-model.js";
-import { officeFurnishings } from "./office-furnishings.js";
+import { drawFitting, officeFurnishings } from "./office-furnishings.js";
 import { equipmentPiece } from "./line-equipment.js";
 import { machine } from "./line-machines.js";
 import { inspectMachine } from "./object-inspection.js";
@@ -40,7 +44,140 @@ function drawFloorScene(root, specimen) {
   return true;
 }
 
+function drawGeneric(root, spec) {
+  const category = spec.category;
+  const tint =
+    category === "machine"
+      ? "#546d75"
+      : category === "record"
+        ? "#e3d7b4"
+        : "#73878a";
+  const width = category === "machine" ? 1.15 : category === "record" ? 0.8 : 1;
+  const height =
+    category === "machine" ? 0.92 : category === "record" ? 0.12 : 0.72;
+  const depth =
+    category === "machine" ? 0.82 : category === "record" ? 0.62 : 0.62;
+  solid(root, "box", 0, height / 2, 0, width, height, depth, tint);
+  if (category === "role") {
+    solid(
+      root,
+      "cyl",
+      0,
+      height * 0.62,
+      0,
+      width * 0.28,
+      height * 0.5,
+      width * 0.28,
+      "#cf9f82",
+    );
+    solid(
+      root,
+      "cyl",
+      0,
+      height * 0.22,
+      0,
+      width * 0.38,
+      height * 0.46,
+      depth * 0.38,
+      "#345b71",
+    );
+    solid(
+      root,
+      "cyl",
+      -width * 0.22,
+      height * 0.16,
+      0,
+      width * 0.1,
+      height * 0.38,
+      depth * 0.1,
+      "#22333b",
+    );
+    solid(
+      root,
+      "cyl",
+      width * 0.22,
+      height * 0.16,
+      0,
+      width * 0.1,
+      height * 0.38,
+      depth * 0.1,
+      "#22333b",
+    );
+  } else if (category === "machine") {
+    solid(
+      root,
+      "box",
+      0,
+      height * 0.64,
+      depth / 2 + 0.012,
+      width * 0.54,
+      height * 0.22,
+      0.025,
+      "#1e3e49",
+    );
+    solid(
+      root,
+      "cyl",
+      0,
+      height * 0.34,
+      depth / 2 + 0.03,
+      0.16,
+      0.08,
+      0.16,
+      "#f2b24a",
+    );
+  } else if (category === "equipment") {
+    solid(
+      root,
+      "box",
+      0,
+      height + 0.06,
+      0,
+      width * 0.8,
+      0.07,
+      depth * 0.82,
+      "#b5c1c1",
+    );
+  } else if (category === "record") {
+    solid(
+      root,
+      "box",
+      0,
+      height + 0.04,
+      0,
+      width * 0.86,
+      0.025,
+      depth * 0.86,
+      "#f8f3e4",
+    );
+  }
+}
+
 function draw(root, model, frames, people, disposePeople) {
+  if (model.paper) {
+    drawPracticeForm(root, model.paper);
+    return null;
+  }
+  if (model.kind) {
+    if (["platform", "ticket-book", "clamp-truck"].includes(model.kind))
+      drawReceiving(root, model.kind);
+    else if (
+      ["barrier", "mirror", "cabin", "keys", "kit-rack"].includes(model.kind)
+    )
+      drawGate(root, model.kind);
+    else drawLab(root, model.kind);
+    return null;
+  }
+  if (model.fitting) {
+    const batch = new Batch(root);
+    drawFitting(batch, model.fitting, { x: 0, z: 0, along: "x" });
+    batch.flush();
+    return null;
+  }
+  if (model.generic) {
+    drawGeneric(root, model.generic);
+    return null;
+  }
   if (model.doorReader) {
     const reader = cardReader(root, 0, 0, 0);
     disposePeople.push(reader.userData.dispose);
@@ -65,9 +202,9 @@ function draw(root, model, frames, people, disposePeople) {
           variant: piece.variant ?? 0,
           helmet: false,
           cover: "none",
-          uniform: 1,
-          postUniforms: true,
-          card: cardFor({ job: "guard" }).colour,
+          uniform: piece.job && piece.job !== "guard" ? 0 : 1,
+          postUniforms: !piece.job || piece.job === "guard",
+          card: cardFor({ job: piece.job ?? "guard" }).colour,
           task: null,
         });
         body.group.position.set(piece.x ?? 0, piece.y ?? 0, piece.z ?? 0);
@@ -108,7 +245,7 @@ function draw(root, model, frames, people, disposePeople) {
   const office =
     item.openShelf === undefined &&
     (g.furnishing || g.overhead || hall.visitor || hall.rooms?.length) &&
-    officeFurnishings(g);
+    officeFurnishings(g, true);
   const batch = new Batch(root);
   if (office) office.draw(batch, item);
   else if (g.equipment) equipmentPiece(batch, g, item);
@@ -179,7 +316,7 @@ export function showModel(canvas, model) {
     const radius = Math.max(
       bounds.getBoundingSphere(new T.Sphere()).radius,
       modelRadius,
-      model.doorReader ? 0 : 0.4,
+      model.doorReader || model.reference ? 0 : 0.4,
     );
     if (!Number.isFinite(radius) || radius <= 0)
       throw Error("No model geometry");
@@ -248,23 +385,16 @@ export function showModel(canvas, model) {
     if (model.pieces?.every((p) => p.size[1] < p.size[0] * 0.4))
       direction.y = 1.65;
     const book = model.pieces?.find((piece) => piece.recordVariant);
+    if (model.paper || model.kind === "ticket-book")
+      direction.set(0.14, 2.9, 1);
+    if (model.kind === "platform") direction.set(0.5, 0.7, 1);
+    if (model.kind === "clamp-truck") direction.set(1, 0.43, 0.78);
     if (book)
       direction
         .set(0.14, 2.9, 1)
         .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
-    let distance,
-      zoomGoal,
-      targetRadius = 0;
+    let distance, zoomGoal;
     const render = () => renderer.render(scene, camera);
-    function clampTarget() {
-      if (!targetRadius) return;
-      const length = orbit.target.length();
-      if (length <= targetRadius) return;
-      const next = orbit.target.clone().setLength(targetRadius);
-      const correction = next.sub(orbit.target);
-      orbit.target.copy(next);
-      camera.position.add(correction);
-    }
     function reset() {
       zoomGoal = undefined;
       // Flush drag inertia before restoring the fitted camera.
@@ -335,10 +465,7 @@ export function showModel(canvas, model) {
       // Bound the target even while damping or pinching. A sphere inside
       // the narrower field of view keeps the centred subject in frame through
       // any subsequent orbit, including a zoom straight to the near limit.
-      targetRadius = Math.max(
-        0,
-        distance * Math.sin(half) * 0.84 - extent * 1.12,
-      );
+      orbit.maxTargetRadius = orbit.minDistance * Math.sin(half) * 0.8;
       orbit.maxDistance = Math.max(distance * 2.5, radius * 2.2);
       reset();
     }
@@ -349,7 +476,8 @@ export function showModel(canvas, model) {
     orbit.addEventListener("change", () => {
       cameraChanged = true;
     });
-    if (!inspection) generic = createGenericInspector(root, radius, render);
+    if (!inspection && !model.reference)
+      generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 
     let previous;
@@ -369,7 +497,6 @@ export function showModel(canvas, model) {
         if (settled) zoomGoal = undefined;
       }
       orbit.update(dt);
-      clampTarget();
       const state = activeInspector?.state();
       if (
         people.length ||

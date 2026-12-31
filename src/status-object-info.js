@@ -41,6 +41,19 @@ export function sectionPages(objects) {
   ];
 }
 
+function referenceNotes(reference) {
+  if (!reference) return [];
+  const link = node("a", reference.name);
+  link.href = reference.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.style.display = "inline-flex";
+  link.style.alignItems = "center";
+  link.style.minHeight = "44px";
+  link.style.overflowWrap = "anywhere";
+  return [heading("Online reference"), link, node("p", reference.scope)];
+}
+
 function review(objects) {
   const pending = objects.filter((o) => !o.acceptance),
     checked = objects.filter((o) => o.review);
@@ -64,6 +77,7 @@ function review(objects) {
       node("details", [
         node("summary", o.floorCode ? o.floorCode + " · " + o.title : o.title),
         node("p", o.review.software),
+        ...referenceNotes(o.review.reference),
         node("p", o.acceptance?.finding ?? o.review.comparison),
       ]),
     ),
@@ -108,11 +122,13 @@ export function placePages(floors, tasks) {
 }
 
 function modelNotes(object, models = []) {
+  const example = models.find((model) => model.reference)?.pieces?.[0]?.kind;
   const candidates = objectKinds
     .all()
     .filter(
       (k) =>
-        k.category === object.category && k.registeredAs.includes(object.title),
+        k.category === object.category &&
+        (example ? k.id === example : k.registeredAs.includes(object.title)),
     );
   if (!candidates.length) return [];
   return [
@@ -180,9 +196,18 @@ export function objectPages(object, location, locations, models = []) {
     }),
     page("Notes", () => [
       node("p", object.detail),
+      ...(models[0]?.reference
+        ? [
+            node(
+              "p",
+              "Reference model only. Design dimensions and appearance require comparison with the installation.",
+            ),
+          ]
+        : []),
       ...(review
         ? [heading("Software check"), node("p", review.software)]
         : []),
+      ...referenceNotes(review?.reference),
       heading(acceptance ? "Factory finding" : "Next check"),
       node(
         "p",

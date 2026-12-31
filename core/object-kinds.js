@@ -184,7 +184,7 @@ define("metal-detector", {
   registeredAs: ["Hand-held metal detector, floor"],
   basis: cited(
     "Garrett Super Scanner V 1165190 specification, United States",
-    "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F.pdf#page=2",
+    "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F_0.pdf#page=2",
   ),
   use: "Security sweeps this hand-held detector within about one inch of a person while moving it, then checks any alarm.",
 });

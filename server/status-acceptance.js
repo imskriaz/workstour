@@ -11,7 +11,7 @@ import { plain, readTable } from "./status-records.js";
 // Individual comparison rows cannot sign off a group. The lead's separate
 // whole-group decision names the installed ID, including its floor.
 export function groupSignoff(rows, group, subject, kind, path) {
-  if (!group.review || group.basis === "design") return;
+  if (!group.review?.reference || group.basis !== "measured") return;
   const related = rows.filter(
     ({ fields }) => plain(fields.Subject) === subject,
   );

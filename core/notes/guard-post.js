@@ -244,7 +244,7 @@ objectNotes.define("hand-held-metal-detector", {
     {
       title:
         "Garrett Super Scanner V 1165190 specification sheet, revision F, United States",
-      url: "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F.pdf#page=2",
+      url: "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F_0.pdf#page=2",
       gives:
         "The model number, 420 × 83 × 41 mm envelope, 8-inch scan surface, three LEDs, rubber grip, automatic tuning and alarm controls.",
     },

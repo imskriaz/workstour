@@ -2,7 +2,7 @@
 // library-chrome.js, Home view in library-home.js, Overview layouts in
 // library-views.js, Content/References in library-materials.js, Discussion &
 // History in library-community.js.
-import { installations, shortCode } from "./status-installations.js";
+import { viewerModels, shortCode } from "./status-installations.js";
 import { globalRegister } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
@@ -227,9 +227,7 @@ function renderEntity(payload) {
     bodyHost = el("div");
 
   const sharedModels =
-    type === "object" && item.floorDescriptor
-      ? installations(item.object, item.floorDescriptor)
-      : [];
+    type === "object" ? viewerModels(item.object, item.floorDescriptor) : [];
   const sharedLocations =
     type === "object"
       ? (item.otherLocations ?? []).map((loc) =>

@@ -56,7 +56,10 @@ for (const [id, title, category, count, evidence] of cases) {
       isAdmin: false,
     });
     assert.equal(item.item.object.id, id);
-    assert.deepEqual(item.item.status, { lane: "software", status: "Checked" });
+    assert.deepEqual(item.item.status, {
+      lane: "software",
+      status: "Software checked",
+    });
     assert.equal(item.breadcrumbs.at(-2).href, "/library");
   });
 }

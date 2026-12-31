@@ -1,4 +1,4 @@
-import { installations } from "./status-installations.js";
+import { viewerModels } from "./status-installations.js";
 import { mountObjectViewer } from "./status-viewer.js";
 import { el } from "./library-home.js";
 
@@ -42,9 +42,7 @@ export function drawObjectOverview({
   if (access.canView3d !== false) {
     const stage = el("div", "lib-viewer-box");
     viewCol.append(stage);
-    const models = item.floorDescriptor
-      ? installations(item.object, item.floorDescriptor)
-      : [];
+    const models = viewerModels(item.object, item.floorDescriptor);
     const specimen = null;
     onSetViewer(
       mountObjectViewer(

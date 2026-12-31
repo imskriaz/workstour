@@ -34,6 +34,9 @@ test("Gate reception counter is reviewed as its own Commons group", async () => 
     isAdmin: false,
   });
   assert.equal(item.item.object.id, object.id);
-  assert.deepEqual(item.item.status, { lane: "software", status: "Checked" });
+  assert.deepEqual(item.item.status, {
+    lane: "software",
+    status: "Software checked",
+  });
   assert.equal(item.breadcrumbs.at(-2).href, "/library");
 });

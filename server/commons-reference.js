@@ -1,0 +1,380 @@
+const jm = {
+  name: "J.M. Fabrics, Gazipur, 2024 SCAN audit",
+  url: "https://newasiabd.com/wp-content/uploads/2025/01/6.-SCAN-Audit-Report-2024.pdf",
+};
+const sci = {
+  name: "Save the Children Bangladesh, security service tender",
+  url: "https://www.tenderbazar.com/TenderData/236483/d34ca7a9-21d7-494c-83d7-1a1e837307e5.pdf",
+};
+const river = {
+  name: "Riverside Garments, Bangladesh, visitor policy",
+  url: "https://riversidegarments.com/visitor-policy/",
+};
+const bpdb = {
+  name: "Bangladesh Power Development Board, visitor control procedure",
+  url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bpdb/2024/12/9536759307e34cf981f5da8f3f271765.pdf",
+};
+const gph = {
+  name: "GPH Group, Bangladesh, security supervisor duties",
+  url: "https://dohaj.com/job-details/security-supervisor-gph-group-347411",
+};
+const sbs = {
+  name: "SBS Zipper Bangladesh, factory receptionist duties",
+  url: "https://www.dohaj.com/job-details/receptionist-sbs-zipper-bangladesh-co-ltd-864975",
+};
+const acs = {
+  name: "ACS Textiles Bangladesh, front desk duties",
+  url: "https://www.dohaj.com/job-details/front-desk-executive-acs-textiles-bangladesh-ltd-913165",
+};
+const detectors = {
+  name: "Trimatrik Multimedia, Bangladesh, Garrett detectors",
+  url: "https://www.trimatrikbd.com/product-brands/Garrett",
+};
+const printer = {
+  name: "Brother USA, Envoy visitor badge case study",
+  url: "https://developerprogram.brother-usa.com/-/media/developer-program/case-study-pdf/envoy-case-study.pdf",
+};
+
+export const commonsReferences = [
+  [
+    "commons-main-gate-machine-boom-barrier",
+    {
+      name: "Nabiha Infotech, Bangladesh, ZKTeco PB4130",
+      url: "https://nabihainfotech.com/product/pb4130-zkteco-parking-barrier-automatic-folding-arm-90-degree-left-right",
+      scope:
+        "The supplier lists a folding arm for a 3 m parking lane. The gate arm type, lane widths and safety devices remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-machine-walk-through-metal-detector",
+    {
+      ...detectors,
+      scope:
+        "The catalogue lists a 33-zone PD6500i archway for pedestrian screening. The lane count, model and separate bag checks remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-machine-visitor-pass-printer",
+    {
+      ...printer,
+      url: `${printer.url}#page=2`,
+      scope:
+        "Envoy used the QL-720NW to print individual badges at sign-in. The gate printer, photo and time fields remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-machine-cctv-camera",
+    {
+      ...jm,
+      url: `${jm.url}#page=36`,
+      scope:
+        "Question 101 reports 277 cameras across the facility. The number at this gate and their coverage remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-under-vehicle-inspection-mirror",
+    {
+      ...jm,
+      url: `${jm.url}#page=20`,
+      scope:
+        "The factory reported obtaining a dedicated undercarriage mirror for trailer inspections. Mirror count, reach and gate placement remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-hand-held-metal-detector",
+    {
+      name: "Garrett Super Scanner V, specification sheet, page 2",
+      url: "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F_0.pdf#page=2",
+      scope:
+        "The manufacturer specifies a 42 cm length and 8.3 cm width for this example. The four registered detectors still need identification and site checks.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-security-post-cabin",
+    {
+      name: "Jinlite Bangladesh, Accord electrical inspection",
+      url: "https://accord2.fairfactories.org/accord_v2_files/1/Audit_Files/321356.pdf#page=4",
+      scope:
+        "The inspection lists a cabin inside a security building shared with a waiting room and other rooms. Cabin dimensions and gate sightlines remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-visitor-register-book",
+    {
+      ...bpdb,
+      url: `${bpdb.url}#page=2`,
+      scope:
+        "The power plant procedure calls for a gate logbook for arrivals and departures. The factory book count and format remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-gate-pass-book",
+    {
+      name: "TM Textiles & Garments, Bangladesh, security duties",
+      url: "https://dohaj.com/job-details/sr-officer-asst-manager-security-tm-textiles-garments-limited-944921",
+      scope:
+        "Security duties include keeping gate passes and register books for material movements. The book format, quantity and issue desk remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-torch",
+    {
+      ...sci,
+      url: `${sci.url}#page=18`,
+      scope:
+        "The tender lists torches among the equipment a guard service may need to supply. Quantity, storage and battery checks remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-fire-extinguisher-dry-powder",
+    {
+      name: "Bangladesh Power Development Board, plant tender, section 1.15.3.2",
+      url: "https://misc.bpdb.gov.bd/storage/tender/tender_25600_2.pdf#page=146",
+      scope:
+        "The power plant specification calls for an upright 8 kg dry powder unit. Gate suitability, rating and placement require a site fire plan.",
+    },
+  ],
+  [
+    "commons-main-gate-equipment-key-cabinet",
+    {
+      ...jm,
+      url: `${jm.url}#page=32`,
+      scope:
+        "Question 84 covers procedures for issuing and withdrawing keys. Cabinet type, location and custody at this gate remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-role-security-supervisor",
+    {
+      ...sci,
+      url: `${sci.url}#page=8`,
+      scope:
+        "The supervisor prepares the duty roster and monitors the guards at the post. Factory shift coverage and reporting lines remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-role-security-guard-gate",
+    {
+      ...gph,
+      scope:
+        "The job description assigns guards to check people and vehicles at entry and exit. The gate roster and barrier duties remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-role-security-guard-perimeter",
+    {
+      ...jm,
+      url: `${jm.url}#page=33`,
+      scope:
+        "Question 87 records required patrols outside business hours. Fence coverage, routes and guard numbers remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-role-visitor-reception-clerk",
+    {
+      ...sbs,
+      scope:
+        "The receptionist registers visitors, issues passes and routes calls. A separate gate clerk and the host approval procedure remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-role-vehicle-search-officer",
+    {
+      ...jm,
+      url: `${jm.url}#page=21`,
+      scope:
+        "The security team reports recording cargo measurements during vehicle checks. Dedicated search posts and baggage duties remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-visitor-register",
+    {
+      ...jm,
+      url: `${jm.url}#page=38`,
+      scope:
+        "After incomplete entries, the factory reported logging each visit with a badge number and arrival and departure times. Local records and retention remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-gate-pass",
+    {
+      name: "YKK Bangladesh, factory security duties",
+      url: "https://dohaj.com/job-details/sr-officer-security-factory-ykk-bangladesh-pte-ltd-926911",
+      scope:
+        "The security officer checks incoming and outgoing goods against gate passes. The factory pass fields and approval process remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-vehicle-entry-and-exit-log",
+    {
+      name: "Poly Plan, Bangladesh, security supervisor duties",
+      url: "https://dohaj.com/job-details/supervisor-security-poly-plan-limited-351575",
+      scope:
+        "The supervisor records vehicle movements in an entry and exit register. The fields, custody and retention period remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-cctv-retention-log",
+    {
+      ...jm,
+      url: `${jm.url}#page=37`,
+      scope:
+        "Questions 105 and 106 cover documented footage reviews and recording retention. A separate retention log and local review schedule remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-security-patrol-register",
+    {
+      ...jm,
+      url: `${jm.url}#page=33`,
+      scope:
+        "The factory reported paper records for its patrols. Checkpoint fields and supervisor review at this gate remain unverified.",
+    },
+  ],
+  [
+    "commons-main-gate-record-incident-report",
+    {
+      ...gph,
+      scope:
+        "The supervisor logs incidents with location, date, time and people involved. The gate report form and escalation procedure remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-machine-visitor-pass-printer",
+    {
+      ...printer,
+      url: `${printer.url}#page=2`,
+      scope:
+        "The case study shows individual visitor labels printed at a reception desk. The local printer, stock and permitted-area fields remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-machine-intercom-and-telephone-set",
+    {
+      ...river,
+      scope:
+        "Security calls Administration or the responsible officer by intercom. A separate telephone, handset model and call routing remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-reception-counter",
+    {
+      name: "HATIL Bangladesh, reception tables",
+      url: "https://hatil.com/office-furniture/reception-table",
+      scope:
+        "HATIL offers the Tom-105 reception table and advises measuring the available space. Counter dimensions and queue clearance remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-visitor-waiting-bench",
+    {
+      name: "OTOBI Bangladesh, Patrick waiting chair",
+      url: "https://otobi.com/shop/office-furniture/office-chair/waiting-chair/otobi-3-seated-waiting-chair-patrick-cfwp005ms/",
+      scope:
+        "OTOBI identifies the Patrick as seating for visitor waiting areas and calls for aisle clearance. Bench count and spacing remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-visitor-register-book",
+    {
+      ...river,
+      scope:
+        "Visitors enter their details in a register on arrival. A separate paper book at reception and its dimensions remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-visitor-safety-kit-rack-vest-cap-ear-plugs-mask",
+    {
+      ...river,
+      scope:
+        "Visitors use protective equipment when required. A fixed four-item kit and the reception rack remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-locker-for-phones-and-bags",
+    {
+      name: "OTOBI Bangladesh, Gaston personal locker",
+      url: "https://otobi.com/shop/office-furniture/office-storage/personal-locker/otobi-personal-locker-gaston/",
+      scope:
+        "OTOBI lists the Gaston steel personal locker. The number of compartments, phone and bag storage rules and key custody remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-safety-induction-board",
+    {
+      ...bpdb,
+      url: `${bpdb.url}#page=2`,
+      scope:
+        "The power plant briefing covers emergency signals and the assembly area. Use of a physical board, its content and its placement remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-drinking-water-dispenser",
+    {
+      name: "VISION Bangladesh, water dispenser 892671",
+      url: "https://vision.com.bd/products/water-purifiers-vision-water-dispenser-hot-and-cold-64879fbb",
+      scope:
+        "VISION lists a hot and cold water dispenser. The installed unit, water source and cleaning record remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-role-gate-receptionist",
+    {
+      ...sbs,
+      scope:
+        "The factory receptionist greets visitors, keeps the register and issues passes. Staffing and responsibility for safety briefings remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-role-visitor-escort",
+    {
+      ...bpdb,
+      url: `${bpdb.url}#page=3`,
+      scope:
+        "The power plant assigns an employee to accompany approved visitors in operational areas. A dedicated factory escort and route remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-visitor-register",
+    {
+      ...acs,
+      scope:
+        "Front desk duties include logging visits and managing sign-in and sign-out sheets. Separate reception and gate records remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-visitor-pass",
+    {
+      ...jm,
+      url: `${jm.url}#page=39`,
+      scope:
+        "After finding shared badges, the audit records corrective action to issue one per visitor. Pass fields, expiry and local return checks remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-safety-kit-issue-and-return-log",
+    {
+      name: "ACO Solutions, Finland, PPE and tool issue form",
+      url: "https://acosolutions.fi/en/forms/tool-and-ppe-issue-record/",
+      scope:
+        "The worker form records return dates, recipients and damaged or missing items. A Bangladesh visitor kit log and its handoff remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-courier-and-parcel-register",
+    {
+      ...acs,
+      scope:
+        "Front desk staff receive and distribute packages and arrange outgoing couriers. The register and signed collection process remain unverified.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-induction-sign-off",
+    {
+      ...bpdb,
+      url: `${bpdb.url}#page=2`,
+      scope:
+        "First-time plant visitors sign the check-in sheet and safety rules. The factory form, signatories and timing relative to pass issue remain unverified.",
+    },
+  ],
+];

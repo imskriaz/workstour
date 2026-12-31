@@ -1,6 +1,6 @@
 import { LINE_HALL } from "./line-layout.js";
 
-const WALL = { depth: 0.15, height: 3.1, entry: 2.15 };
+export const WALL = { depth: 0.15, height: 3.1, entry: 2.15 };
 export const LINE_ROOM_BAND_GAP = 1.15;
 
 // Give each section two work areas reached directly from the central aisle.

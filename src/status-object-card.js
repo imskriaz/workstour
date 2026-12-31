@@ -1,4 +1,4 @@
-import { installations, shortCode } from "./status-installations.js";
+import { viewerModels, shortCode } from "./status-installations.js";
 import { returnTo } from "./status-columns.js";
 import { element, openStatusDetail } from "./status-detail.js";
 import { completionIcon } from "./status-lanes.js";
@@ -29,7 +29,7 @@ export function objectCard(object, { floor, location, inventory }) {
   card.setAttribute("aria-haspopup", "dialog");
   card.dataset.campusFocus = key;
   card.dataset.objectId = object.id;
-  const models = installations(object, floor);
+  const models = viewerModels(object, floor);
   const code = shortCode(object, floor, inventory);
   const hasModel = models.length > 0;
   card.dataset.hasModel = String(hasModel);

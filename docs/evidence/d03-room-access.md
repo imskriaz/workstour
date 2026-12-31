@@ -27,132 +27,132 @@ Two doors per room, 2.15 m opening, 2.35 m header, 1.32 m reader centre, sliding
 
 ## 31 December 2026 - C23F3 analytical balance software review
 
-The C23F3 chemistry-lab group Analytical balance, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Analytical balance, teaching was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The balance model, weighing capacity, calibration, bench clearance, utilities and Bangladesh laboratory comparison remain open until a measured laboratory schedule or site observation is recorded.
 
 ## 1 January 2027 - C23F3 hot plate stirrer software review
 
-The C23F3 chemistry-lab group Hot plate stirrer was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Hot plate stirrer was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The model, temperature and speed range, electrical supply, bench clearance, heat shielding and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 2 January 2027 - C23F3 pH meter software review
 
-The C23F3 chemistry-lab group pH meter, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group pH meter, teaching was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The model, measurement range, calibration buffers, probe storage, bench clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 3 January 2027 - C23F3 fume hood software review
 
-The C23F3 chemistry-lab group Fume hood was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Fume hood was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The model, face velocity, sash travel, exhaust route, service clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 4 January 2027 - C23F3 drying oven software review
 
-The C23F3 chemistry-lab group Drying oven, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Drying oven, teaching was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The model, temperature range, ventilation, electrical supply, service clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 5 January 2027 - C23F3 titration glassware software review
 
-The C23F3 chemistry-lab group Glassware set, titration was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Glassware set, titration was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The glassware capacities, graduated accuracy, storage, breakage controls and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 6 January 2027 - C23F3 burette software review
 
-The C23F3 chemistry-lab group Burette and stand was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Burette and stand was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The capacity, graduation, stopcock, stand stability, clamp height, spill control and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 7 January 2027 - C23F3 reagent cabinet software review
 
-The C23F3 chemistry-lab group Reagent store cabinet was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Reagent store cabinet was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The cabinet construction, lock, shelf loading, segregation, ventilation, spill containment and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 8 January 2027 - C23F3 eye-wash station software review
 
-The C23F3 chemistry-lab group Eye-wash station was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Eye-wash station was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The flow rate, activation, basin, drainage, signage, unobstructed approach and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 9 January 2027 - C23F3 spill tray software review
 
-The C23F3 chemistry-lab group Spill containment tray was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Spill containment tray was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The tray material, capacity, lip height, chemical compatibility, drain or disposal handling, load, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 10 January 2027 - C23F3 chemical apron software review
 
-The C23F3 chemistry-lab group Chemical-resistant apron was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Chemical-resistant apron was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The apron material, chemical resistance, coverage, fastening, size range, cleaning or disposal route, storage placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 11 January 2027 - C23F3 safety shower software review
 
-The C23F3 chemistry-lab group Safety shower was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Safety shower was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The flow, pull activation, spray coverage, drainage, signage, unobstructed approach, emergency access and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 12 January 2027 - C23F3 chemistry instructor software review
 
-The C23F3 chemistry-lab group Chemistry instructor was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Chemistry instructor was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The instructor role, practical supervision duties, staff-card scope, safe operating brief, student handoff, assigned position and Bangladesh staffing comparison remain open until measured evidence is recorded.
 
 ## 13 January 2027 - C23F3 chemistry technician software review
 
-The C23F3 chemistry-lab group Chemistry lab technician was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Chemistry lab technician was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The technician role, preparation and clean-down duties, staff-card scope, equipment handoff, incident response, assigned position and Bangladesh staffing comparison remain open until measured evidence is recorded.
 
 ## 14 January 2027 - C23F3 student practical log software review
 
-The C23F3 chemistry-lab group Student practical log, titration was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Student practical log, titration was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. The log fields, student and instructor signatures, result traceability, retention, secure storage, privacy controls, titration handoff and Bangladesh laboratory records comparison remain open until measured evidence is recorded.
 
 ## 15 January 2027 - C23F3 safety data sheet software review
 
-The C23F3 chemistry-lab group Safety data sheet file was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Safety data sheet file was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Document identity, revision control, hazard communication, authorised access, secure storage, issue handoff, retention and Bangladesh laboratory records comparison remain open until measured evidence is recorded.
 
 ## 16 January 2027 - C23F3 reagent register software review
 
-The C23F3 chemistry-lab group Reagent register was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Reagent register was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Receipt and issue fields, quantity reconciliation, authorised signatures, chemical segregation, secure storage, return or disposal handoff, retention, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 17 January 2027 - C23F3 chemical incident record software review
 
-The C23F3 chemistry-lab group Chemical incident record was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Chemical incident record was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Incident fields, immediate isolation and escalation, eyewash or shower response, witness and supervisor signatures, corrective-action handoff, privacy, retention, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 18 January 2027 - C23F3 fume hood check software review
 
-The C23F3 chemistry-lab group Fume hood check record was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 chemistry-lab group Fume hood check record was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Face-velocity and sash readings, alarm status, inspection frequency, service sign-off, defect isolation, chemical-work traceability, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
 
 ## 19 January 2027 - C23F3 gate CCTV software review
 
-The C23F3 block-gate group CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 block-gate group CCTV camera was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Field of view, mounting height, coverage overlap, lighting, retention policy, privacy signage, access control, blind spots, placement and Bangladesh security-installation comparison remain open until measured evidence is recorded.
 
 ## 20 January 2027 - C23F3 gate card reader software review
 
-The C23F3 block-gate group Access-card reader was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 block-gate group Access-card reader was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. Reader height, approach, card technology, permission scope, denial feedback, emergency release, weather protection, wiring, placement and Bangladesh access-control comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - C23F3 gate turnstile software review
 
-The C23F3 block-gate group Turnstile with pass reader was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+The C23F3 block-gate group Turnstile with pass reader was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
 
 This is software evidence only. One-person passage, anti-tailgating behavior, accessible bypass, emergency release, swing clearance, queue capacity, pass validation, guard sightline, placement and Bangladesh security-gate comparison remain open until measured evidence is recorded.

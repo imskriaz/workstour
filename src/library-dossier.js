@@ -551,6 +551,10 @@ export function buildDossier(type, item) {
     if (typeof src === "string") pushRef("", src);
     else pushRef(src.url || src.href, src.title || src.name, src.note);
   }
+  if (obj.review?.reference) {
+    const { name, url, scope } = obj.review.reference;
+    pushRef(url, name, scope);
+  }
   if (obj.review?.evidence)
     pushRef(
       obj.review.evidence.startsWith("http") ? obj.review.evidence : "",

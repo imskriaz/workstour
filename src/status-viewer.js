@@ -174,8 +174,8 @@ export function mountObjectViewer(
 
   if (!effectiveModels.length) {
     message(
-      status || "3D pending",
-      "3D view pending a measured installation model for this subject",
+      "3D view pending",
+      "No model is linked to this entry. Installation evidence is pending.",
     );
     return {
       dispose() {
@@ -284,15 +284,19 @@ export function mountObjectViewer(
             current.setAutoOrbit?.(autoOrbit);
             schematicBadge?.remove();
             schematicBadge = null;
-            if (current.isSchematic) {
+            if (model.reference || current.isSchematic) {
               schematicBadge = node(
                 "span",
-                "SCHEMATIC · DESIGN GEOMETRY",
+                model.reference
+                  ? "REFERENCE ONLY"
+                  : "SCHEMATIC \u00b7 DESIGN GEOMETRY",
                 "viewer-schematic-badge",
               );
-              schematicBadge.title =
-                "Schematic design geometry. A measured installation model is pending for this subject.";
-              titleGroup.append(schematicBadge);
+              schematicBadge.title = model.reference
+                ? "Reference model. Installation evidence pending."
+                : "Schematic design geometry. A measured installation model is pending for this subject.";
+              if (model.reference) titleGroup.prepend(schematicBadge);
+              else titleGroup.append(schematicBadge);
             }
             const controls = current.inspection?.controls() ?? [];
             runBtn.remove();

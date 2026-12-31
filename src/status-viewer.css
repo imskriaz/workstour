@@ -699,3 +699,11 @@ span.viewer-slider-label {
     min-height: 44px;
   }
 }
+
+.viewer-title-group:has(.viewer-schematic-badge:first-child) {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.viewer-title-group .viewer-schematic-badge:first-child {
+  font-size: 12px;
+}

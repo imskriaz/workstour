@@ -268,21 +268,23 @@ function partsFor(form, { length, width, height }) {
   return parts;
 }
 
-export function officeFurnishings(g) {
+export function officeFurnishings(g, drawOnly = false) {
   const form =
     g.furnishing ??
     FORM.get(g.name) ??
     (FITTING_FORMS.has(g.kind) ? g.kind : null);
   if (!form) return null;
   const parts = partsFor(form, g);
-  const subs = parts.map(({ x, y, z, w, h, d, shape }) => {
-    const unit = unitGeometry(shape);
-    return (unit.index ? unit.toNonIndexed() : unit.clone())
-      .scale(w, h, d)
-      .translate(x, y, z);
-  });
-  const geometry = mergeGeometries(subs),
-    material = new T.MeshBasicMaterial({ visible: false });
+  const subs = drawOnly
+    ? []
+    : parts.map(({ x, y, z, w, h, d, shape }) => {
+        const unit = unitGeometry(shape);
+        return (unit.index ? unit.toNonIndexed() : unit.clone())
+          .scale(w, h, d)
+          .translate(x, y, z);
+      });
+  const geometry = drawOnly ? null : mergeGeometries(subs),
+    material = drawOnly ? null : new T.MeshBasicMaterial({ visible: false });
   for (const sub of subs) sub.dispose();
   const yaw = (item) => item.yaw ?? (item.along === "x" ? 0 : -Math.PI / 2),
     floor = (item) => (item.y ?? g.height / 2) - g.height / 2;
@@ -318,4 +320,8 @@ export function officeFurnishings(g) {
       return pick;
     },
   };
+}
+
+export function drawFitting(batch, group, item) {
+  officeFurnishings(group, true).draw(batch, item);
 }

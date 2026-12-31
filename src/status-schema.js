@@ -5,6 +5,14 @@ const isCard = (card) =>
   card && isText(card.id) && isText(card.title) && isText(card.status);
 const isReview = (review) =>
   review !== null &&
+  (review.reference === undefined ||
+    (review.reference != null &&
+      [
+        review.reference.name,
+        review.reference.scope,
+        review.reference.url,
+      ].every((v) => isText(v) && v.trim()) &&
+      /^https:\/\/[^/\s]+\//.test(review.reference.url))) &&
   [review.software, review.comparison, review.evidence].every(
     (field) => isText(field) && field.trim().length > 0,
   ) &&
@@ -22,7 +30,8 @@ const isInventoryGroup = (value) =>
   (value.review === undefined || isReview(value.review)) &&
   (value.acceptance === undefined ||
     (value.review &&
-      value.basis !== "design" &&
+      value.basis === "measured" &&
+      value.review.reference &&
       isText(value.acceptance?.finding) &&
       value.acceptance.finding.trim().length > 0 &&
       isText(value.acceptance.source) &&

@@ -1,9 +1,17 @@
+import { commonsReferences } from "./commons-reference.js";
+import { spinningReferences } from "./spinning-reference.js";
+import { visitorReferences } from "./visitor-reference.js";
 import { c1f1PostReviews } from "./c1f1-post-reviews.js";
 import { gateReceptionIntercomReviews } from "./gate-reception-intercom-reviews.js";
 import { gateReceptionPrinterReviews } from "./gate-reception-printer-reviews.js";
 import { gateReceptionCounterReviews } from "./gate-reception-counter-reviews.js";
 import { gateReviews } from "./gate-software-reviews.js";
 
+const references = new Map([
+  ...commonsReferences,
+  ...spinningReferences,
+  ...visitorReferences,
+]);
 const VISITOR_ROUTE = "docs/evidence/real-world/campus-visitor-centre-route.md";
 const SPINNING_ROUTE = "docs/evidence/real-world/campus-spinning-route.md";
 const OFFICE_POST = "docs/evidence/office-guard-post.md";
@@ -148,7 +156,7 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate gate pass book software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Gate pass book inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Gate pass book inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the six registered books, page and cover dimensions, issue desk placement, pass-number fields, writing access, retention and handoff procedure, privacy controls and Bangladesh gate placement against a measured security-gate schedule.",
     },
@@ -161,9 +169,9 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate hand-held metal detector software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Hand-held metal detector inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Hand-held metal detector inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
-        "Confirm the two registered detectors, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate placement against a measured security-gate schedule.",
+        "Confirm the four registered hand-held detectors, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate placement against a measured security-gate schedule.",
     },
   ],
   [
@@ -173,7 +181,7 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate boom barrier software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Boom barrier inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Boom barrier inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the two installed barriers, pivot and arm dimensions, vehicle-lane clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate placement against a measured security-gate schedule.",
     },
@@ -186,7 +194,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate walk-through metal detector software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Walk-through metal detector inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Walk-through metal detector inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the two installed detector lanes, aperture and conveyor or arch dimensions, bag-screening route, alarm response, guard sightline, accessible bypass and Bangladesh gate placement against a measured security-gate schedule.",
     },
@@ -199,7 +207,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate under-vehicle inspection mirror software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Under-vehicle inspection mirror inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Under-vehicle inspection mirror inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the two registered mirrors, wheel and handle dimensions, inspection reach, lighting, vehicle-lane clearance, guard sightline, safe handling and Bangladesh gate placement against a measured vehicle-search schedule.",
     },
@@ -212,7 +220,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate security post cabin software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Security post cabin inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Security post cabin inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection and Bangladesh gate placement against a measured security-post schedule.",
     },
@@ -225,7 +233,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate visitor register book software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Visitor register book inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Visitor register book inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the four registered books, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, handoff procedure and Bangladesh gate placement against a measured reception schedule.",
     },
@@ -238,7 +246,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate visitor pass printer software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate Visitor pass printer inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate Visitor pass printer inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage and Bangladesh gate placement against a measured visitor-reception schedule.",
     },
@@ -250,7 +258,7 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate CCTV camera software review",
       software:
-        "The all-object visitor-page audit selected the exact main-gate CCTV camera inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The main-gate CCTV camera inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the twelve installed cameras, model and lens envelope, mounting height, field of view, coverage overlap, lighting, recording retention, privacy signage, access control, blind spots and Bangladesh gate placement against a measured security-installation schedule.",
     },
@@ -454,7 +462,7 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "17 January 2027 - C23F3 chemical incident record software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 chemical-incident-record inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 chemical-incident-record inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm incident fields, immediate isolation and escalation, eyewash or shower response, witness and supervisor signatures, corrective-action handoff, privacy, retention and laboratory placement against a measured incident procedure.",
     },
@@ -466,7 +474,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "21 January 2027 - C23F3 gate turnstile software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 block-gate turnstile-with-pass-reader inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 block-gate turnstile-with-pass-reader inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm one-person passage, anti-tailgating behavior, accessible bypass, emergency release, swing clearance, queue capacity, pass validation, guard sightline and gate placement against a measured Bangladesh security-gate schedule.",
     },
@@ -478,7 +486,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "20 January 2027 - C23F3 gate card reader software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 block-gate access-card-reader inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 block-gate access-card-reader inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm reader height, approach, card technology, permission scope, denial feedback, emergency release, weather protection, wiring and gate placement against a measured Bangladesh access-control schedule.",
     },
@@ -490,7 +498,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "19 January 2027 - C23F3 gate CCTV software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 block-gate CCTV-camera inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 block-gate CCTV-camera inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm camera field of view, mounting height, coverage overlap, lighting, retention policy, privacy signage, access control, blind spots and gate placement against a measured Bangladesh security-installation schedule.",
     },
@@ -502,7 +510,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "18 January 2027 - C23F3 fume hood check software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 fume-hood-check-record inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 fume-hood-check-record inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm face-velocity and sash readings, alarm status, inspection frequency, service sign-off, defect isolation, chemical-work traceability and record placement against a measured fume-hood inspection procedure.",
     },
@@ -514,7 +522,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "16 January 2027 - C23F3 reagent register software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 reagent-register inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 reagent-register inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm receipt and issue fields, quantity reconciliation, authorised signatures, chemical segregation, secure storage, return or disposal handoff, retention and laboratory placement against a measured reagent-control procedure.",
     },
@@ -526,7 +534,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "15 January 2027 - C23F3 safety data sheet software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 safety-data-sheet-file inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 safety-data-sheet-file inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm document identity, revision control, hazard communication, authorised access, secure storage, issue handoff, retention and laboratory chemical-register linkage against a measured safety-records procedure.",
     },
@@ -538,7 +546,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "14 January 2027 - C23F3 student practical log software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 student-practical-log-titration inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 student-practical-log-titration inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the log fields, student and instructor signatures, result traceability, retention, secure storage, privacy controls and handoff through the titration practical against a measured laboratory records procedure.",
     },
@@ -550,7 +558,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "13 January 2027 - C23F3 chemistry technician software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 chemistry-lab-technician inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 chemistry-lab-technician inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the technician role, preparation and clean-down duties, staff-card scope, equipment handoff, incident response and assigned chemistry-lab position against a measured staffing and process schedule.",
     },
@@ -562,7 +570,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "12 January 2027 - C23F3 chemistry instructor software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 chemistry-instructor inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 chemistry-instructor inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the instructor role, practical supervision duties, staff-card scope, safe operating brief, student handoff and assigned chemistry-lab position against a measured staffing and process schedule.",
     },
@@ -574,7 +582,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "9 January 2027 - C23F3 spill tray software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 spill-containment-tray inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 spill-containment-tray inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the tray material, capacity, lip height, chemical compatibility, drain or disposal handling, load and placement under the reagent storage against a measured chemistry-lab safety schedule.",
     },
@@ -586,7 +594,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "11 January 2027 - C23F3 safety shower software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 safety-shower inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 safety-shower inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the shower flow, pull activation, spray coverage, drainage, signage, unobstructed approach, emergency access and laboratory placement against a measured chemistry-lab safety schedule.",
     },
@@ -598,7 +606,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "10 January 2027 - C23F3 chemical apron software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 chemical-resistant-apron inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 chemical-resistant-apron inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the apron material, chemical resistance, coverage, fastening, size range, cleaning or disposal route and storage placement against a measured chemistry-lab PPE schedule.",
     },
@@ -610,7 +618,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "8 January 2027 - C23F3 eye-wash station software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 eye-wash-station inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 eye-wash-station inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the station flow rate, activation, basin, drainage, signage, unobstructed approach and laboratory placement against a measured chemistry-lab safety schedule.",
     },
@@ -622,7 +630,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "7 January 2027 - C23F3 reagent cabinet software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 reagent-store-cabinet inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 reagent-store-cabinet inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the cabinet construction, lock, shelf loading, segregation, ventilation, spill containment and laboratory placement against a measured chemistry-lab schedule.",
     },
@@ -634,7 +642,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "6 January 2027 - C23F3 burette software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 burette-and-stand inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 burette-and-stand inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed burette capacity, graduation, stopcock, stand stability, clamp height, spill control and bench placement against a measured chemistry-lab schedule.",
     },
@@ -646,7 +654,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "5 January 2027 - C23F3 titration glassware software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 titration-glassware inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 titration-glassware inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed glassware set, capacities, graduated accuracy, storage, breakage controls and bench placement against a measured chemistry-lab schedule.",
     },
@@ -658,7 +666,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "4 January 2027 - C23F3 drying oven software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 teaching drying-oven inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 teaching drying-oven inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed drying oven model, temperature range, ventilation, electrical supply, service clearance and placement against a measured chemistry-lab schedule.",
     },
@@ -670,7 +678,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "3 January 2027 - C23F3 fume hood software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 fume-hood inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 fume-hood inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed fume hood model, face velocity, sash travel, exhaust route, service clearance and placement against a measured chemistry-lab schedule.",
     },
@@ -682,7 +690,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "2 January 2027 - C23F3 pH meter software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 teaching pH-meter inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 teaching pH-meter inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed pH meter model, measurement range, calibration buffers, probe storage, bench clearance and placement against a measured chemistry-lab schedule.",
     },
@@ -694,7 +702,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "1 January 2027 - C23F3 hot plate stirrer software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 hot-plate-stirrer inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 hot-plate-stirrer inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed hot plate stirrer model, temperature and speed range, electrical supply, bench clearance, heat shielding and placement against a measured chemistry-lab schedule.",
     },
@@ -706,7 +714,7 @@ const OBJECT_REVIEWS = new Map([
       source: "docs/evidence/d03-room-access.md",
       heading: "31 December 2026 - C23F3 analytical balance software review",
       software:
-        "The all-object visitor-page audit selected the exact C23F3 analytical-balance inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+        "The C23F3 analytical-balance inventory page resolves to its own Library entry. The software review covers the register and page link only.",
       comparison:
         "Confirm the installed balance model, weighing capacity, calibration routine, bench clearance, utilities and placement against a measured chemistry-lab schedule.",
     },
@@ -822,6 +830,7 @@ export async function readObjectReviews(root) {
         title: review.title,
         review: {
           software: review.software,
+          reference: references.get(id),
           comparison: review.comparison,
           evidence: `${review.source}#${statusSlug(review.heading)}`,
         },

@@ -13,7 +13,17 @@ import { groupSignoff } from "../server/status-acceptance.js";
 import { objectProgress, reviewRows } from "../src/status-object.js";
 
 test("a sign-off covers a single installed group only after every comparison passes", () => {
-  const group = { id: "C23F1-fixture", basis: "measured", review: {} };
+  const group = {
+    id: "C23F1-fixture",
+    basis: "measured",
+    review: {
+      reference: {
+        name: "Fixture",
+        url: "https://example.org/report",
+        scope: "Installation drawings",
+      },
+    },
+  };
   const subject = "post/equipment/Test fixture x 1";
   const row = (Subject, Check) => ({
     fields: {
@@ -35,6 +45,8 @@ test("a sign-off covers a single installed group only after every comparison pas
   assert.equal(sign(rows.slice(1)), undefined);
   assert.equal(sign(rows, { ...group, basis: "design" }), undefined);
   assert.equal(sign(rows, { ...group, id: "C23F2-fixture" }), undefined);
+  assert.equal(sign(rows, { ...group, review: {} }), undefined);
+  assert.equal(sign(rows, { ...group, basis: "register" }), undefined);
   const acceptance = sign(rows);
   assert.equal(acceptance.source, "test.md#L10");
   assert.equal(objectProgress(group).lane, "software");
@@ -349,8 +361,11 @@ test("audited object groups carry software evidence and outstanding comparisons"
     assert.deepEqual(Object.keys(review).sort(), [
       "comparison",
       "evidence",
+      "reference",
       "software",
     ]);
+    assert.equal(new URL(review.reference.url).protocol, "https:");
+    assert.ok(review.reference.name.trim() && review.reference.scope.trim());
     assert.match(review.software, /\S/);
     assert.match(review.comparison, /\S/);
     assert.match(review.evidence, /^docs\/evidence\/.+\.md#[a-z0-9-]+$/);
@@ -449,7 +464,10 @@ test("C1F1 cleaner and receiving records carry their own review and Library rout
 
     const { item, breadcrumbs } = libraryItem("object", id);
     assert.deepEqual(item.object, object);
-    assert.deepEqual(item.status, { lane: "software", status: "Checked" });
+    assert.deepEqual(item.status, {
+      lane: "software",
+      status: "Software checked",
+    });
     assert.ok(
       libraryFloor.objects.some((entry) => entry.id === id),
       id,

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import {
   audit,
@@ -41,7 +41,7 @@ await audit(
       );
     }
     mark(
-      `Five tabs and release footer matched the feed at ${snapshot.revision} · ${snapshot.checks[0].check}`,
+      `Five tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
     );
     await page.locator("#tab-campuses").tap();
     const dialog = page.locator("#status-detail[open]");
@@ -121,7 +121,10 @@ await audit(
       };
       const canvas = dialog.locator("canvas");
       const role = await open("Security supervisor");
-      assert.match(await dialog.innerText(), /3D view pending|SCHEMATIC/);
+      assert.match(
+        await dialog.innerText(),
+        /3D view pending|REFERENCE ONLY|DESIGN PREVIEW|SCHEMATIC/i,
+      );
       assert.equal(await dialog.locator(".object-stage").count(), 1);
       await role();
       const camera = await open("CCTV camera");
@@ -304,7 +307,7 @@ await audit(
       await close(reader);
       mark(
         width +
-          " Ã— " +
+          " Ãƒâ€” " +
           height +
           " selected C1, D03, C1F3 and checked pallet tabs and shared reader locations. All four tabs stayed aligned and restored focus.",
       );

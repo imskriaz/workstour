@@ -287,6 +287,16 @@ const rooms = {
 
 // The shared fit receives the register sections, including non-standing
 // fittings which the standard floor-area packer deliberately omits.
+export function visitorFixture(name) {
+  for (const room of Object.values(rooms)) {
+    const fixture = room.fixtures[name];
+    if (fixture) {
+      const [kind, [length, width, height]] = fixture;
+      return { name, kind, length, width, height };
+    }
+  }
+}
+
 export function fitVisitorCentre(_packed, bay, sections) {
   const groups = [],
     overhead = [],

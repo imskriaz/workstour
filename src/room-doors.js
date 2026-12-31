@@ -4,7 +4,7 @@ import { divisionOf, H } from "../shared/campus.js";
 import { label, sign, solid } from "./render-kit.js";
 
 // Training model only. Dimensions in metres and timing in seconds are design values.
-const DOOR = {
+export const DOOR = {
   head: 2.35,
   slide: 0.8,
   hold: 4,
