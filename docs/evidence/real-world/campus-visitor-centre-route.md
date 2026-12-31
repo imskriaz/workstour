@@ -266,3 +266,7 @@ The exact Gate reception Visitor pass printer group is present in the shared Com
 ## Gate reception intercom and telephone software check, 31 December 2026
 
 The exact Gate reception Intercom and telephone set group is present in the shared Commons inventory with count one, design basis and its own visitor-intake detail. Its Object Library route remains distinct from other reception equipment. This is software evidence only. Models, call routing, reach, privacy, power resilience and Bangladesh reception placement remain open until measured evidence is recorded.
+
+## Gate reception reception counter software check, 31 December 2026
+
+The exact Gate reception Reception counter group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains distinct from the intercom and visitor pass printer. The software route keeps the counter pending while a host response is unavailable and sends a refusal back to Security without issuing a pass. This is software evidence only. Counter dimensions, queue clearance, receptionist reach, privacy, sightline, host-call handoff, staffing and Bangladesh reception placement remain open until measured evidence is recorded.

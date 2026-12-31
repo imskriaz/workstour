@@ -151,15 +151,23 @@ export function buildLibraryItemPayload({
       id,
       breadcrumbs: [
         libCrumb,
-        sectorCrumb,
-        {
-          label: `${f.clusterCode} · ${f.clusterTitle}`,
-          href: `/library/campus/${f.clusterSlug}`,
-        },
-        {
-          label: `${f.buildingCode} · ${f.buildingName}`,
-          href: `/library/building/${encodeURIComponent(`${f.clusterSlug}--${f.buildingCode}`)}`,
-        },
+        ...(f.clusterSlug === "commons"
+          ? [{ label: "Global Commons", href: "/library" }]
+          : [
+              sectorCrumb,
+              {
+                label: `${f.clusterCode} · ${f.clusterTitle}`,
+                href: `/library/campus/${f.clusterSlug}`,
+              },
+            ]),
+        ...(f.buildingCode
+          ? [
+              {
+                label: `${f.buildingCode} · ${f.buildingName}`,
+                href: `/library/building/${encodeURIComponent(`${f.clusterSlug}--${f.buildingCode}`)}`,
+              },
+            ]
+          : []),
         { label: `${f.code} · ${f.title}`, href: `/library/floor/${f.code}` },
       ],
       item: {

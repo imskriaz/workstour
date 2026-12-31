@@ -9,8 +9,9 @@ function viewBadge() {
   const badge = document.createElement("span");
   badge.className = "card-view-icon";
   badge.setAttribute("role", "img");
-  badge.setAttribute("aria-label", "3D view available");
-  badge.title = "3D view available";
+  badge.setAttribute("aria-label", "3D preview available");
+  badge.title =
+    "3D preview available. Check the viewer label for design geometry or measured status.";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
@@ -45,7 +46,7 @@ export function objectCard(object, { floor, location, inventory }) {
     object.category,
     object.title,
     status,
-    hasModel ? "3D view available" : "No 3D model yet",
+    hasModel ? "3D preview available" : "No 3D model yet",
   ].join(" · ");
   card.addEventListener("click", () => {
     const locations = otherLocations(inventory, object, location);

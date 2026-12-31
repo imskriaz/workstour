@@ -3,6 +3,8 @@
 import { buildProcessIndex } from "./library-processes.js";
 import { CURRICULUM } from "../core/curriculum-directory.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
+import { TEMPLATE_NAMES } from "../core/floor-templates.js";
+import { FLOORS } from "../shared/campus.js";
 import {
   buildFormulaRegistry,
   curriculumIdForLesson,
@@ -238,6 +240,30 @@ export function buildLibraryCache(snapshot) {
     };
   });
 
+  // Process links still use the compact park floor codes (C0F01–C0F64).
+  // Keep those historical training destinations reachable in Library without
+  // mixing their fixture floors into the public campus totals or inventing a
+  // campus register for them.
+  for (const floor of FLOORS.filter((entry) => entry.campus === 0)) {
+    if (floorByCode.has(floor.code)) continue;
+    floorByCode.set(floor.code, {
+      id: floor.id,
+      code: floor.code,
+      title: floor.name,
+      buildingCode: null,
+      buildingName: "Training park",
+      buildingLabel: "Works Tour park",
+      clusterSlug: "commons",
+      clusterCode: "GLOBAL",
+      clusterTitle: "Global Commons",
+      setup: `Park fixture · ${TEMPLATE_NAMES[floor.template - 1] ?? "Teaching floor"}`,
+      sections: [],
+      stats: summarizeObjects([]),
+      objects: [],
+      compact: true,
+    });
+  }
+
   const procIdx = buildProcessIndex(floorById);
   const formulaRegistry = buildFormulaRegistry(procIdx.lessons);
   const formulaById = new Map(formulaRegistry.map((f) => [f.id, f]));
@@ -262,7 +288,7 @@ export function buildLibraryCache(snapshot) {
     campuses: clusters.length,
     clusters: clusters.length,
     buildings: buildingByCode.size,
-    floors: floorByCode.size,
+    floors: clusters.reduce((total, cluster) => total + cluster.floorCount, 0),
     objects: objectById.size,
     checked: 0,
     accepted: 0,

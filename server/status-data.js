@@ -71,7 +71,7 @@ export const STATUS_TASKS = Object.freeze([
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "Software review records cover 90 named groups. Software checks do not certify physical fidelity or measured placement. Continue the remaining named object groups before the 3D gate.",
+    "Software review records cover 91 named groups. Software checks do not certify physical fidelity or measured placement. Continue the remaining named object groups before the 3D gate.",
   ],
   [
     "fidelity",
