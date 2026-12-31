@@ -18,7 +18,7 @@ const OEKO = source(
   "https://www.oeko-tex.com/en/our-standards/standard-100-by-oeko-tex",
 );
 
-const standalone = (data) => ({ ...data, match: /^$/ });
+const standalone = (data) => ({ ...data, match: data.match ?? /^$/ });
 
 export const EXTENSION = Object.freeze([
   standalone({
@@ -235,6 +235,8 @@ export const EXTENSION = Object.freeze([
   }),
   standalone({
     id: "textile-chemical-management",
+    match:
+      /chemistry|chemical|reagent|titration|fume hood|pH meter|safety shower|spill containment|chemical-resistant apron|glassware|burette/i,
     title: "Textile chemical management and safer recipes",
     category: "chemical management",
     inputs:

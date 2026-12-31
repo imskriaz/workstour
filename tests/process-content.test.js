@@ -110,9 +110,36 @@ test("the uploaded LMS master directory keeps every source chapter and task", ()
 
 test("canonical formula registry links formulas into lessons and modules", () => {
   const registry = buildFormulaRegistry(ACADEMY);
-  assert.ok(registry.length >= 9);
+  assert.ok(registry.length >= 14);
   assert.ok(registry.every((formula) => formula.curriculumIds.length > 0));
   assert.ok(registry.some((formula) => formula.lessonIds.includes("weaving")));
+  assert.ok(
+    registry
+      .find((formula) => formula.id === "titration-concentration")
+      ?.lessonIds.includes("textile-chemical-management"),
+  );
+});
+
+test("chemistry teaching links its lesson and equipment to C23F3", async () => {
+  const { buildAcademyIndex } = await import("../core/academy.js");
+  const floor = {
+    id: 3,
+    code: "C23F3",
+    title: "Chemistry laboratory",
+    sections: ["Chemistry lab"],
+    objects: [
+      { id: "burette", category: "equipment", title: "Burette and stand" },
+    ],
+  };
+  const { lessons, lessonIdsByFloor } = buildAcademyIndex(
+    new Map([[floor.id, floor]]),
+  );
+  const lesson = lessons.find(
+    (item) => item.id === "textile-chemical-management",
+  );
+  assert.ok(lesson?.linkedFloors.some((item) => item.code === "C23F3"));
+  assert.ok(lesson?.linkedObjects.some((item) => item.id === "burette"));
+  assert.ok(lessonIdsByFloor.get(3)?.includes("textile-chemical-management"));
 });
 
 test("public lesson and process summaries have compact stable codes", async () => {

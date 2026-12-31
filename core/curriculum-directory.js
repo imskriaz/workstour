@@ -132,6 +132,36 @@ const formulas = Object.freeze([
     expression: "defects / garments inspected × 100",
     units: "DHU",
   },
+  {
+    id: "molarity",
+    name: "Molarity",
+    expression: "M = moles of solute / litres of solution",
+    units: "mol/L",
+  },
+  {
+    id: "dilution",
+    name: "Solution dilution",
+    expression: "C1V1 = C2V2",
+    units: "concentration-volume",
+  },
+  {
+    id: "titration-concentration",
+    name: "Titration concentration",
+    expression: "CaVa / a = CbVb / b",
+    units: "mol/L",
+  },
+  {
+    id: "neutralisation",
+    name: "Neutralisation equivalent",
+    expression: "acid equivalents = base equivalents",
+    units: "equivalents",
+  },
+  {
+    id: "pH",
+    name: "pH from hydrogen-ion activity",
+    expression: "pH = -log10(aH+)",
+    units: "pH",
+  },
 ]);
 
 const module = (id, title, roleTrack, topics, assignment) => ({

@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-record-reagent-register",
+    {
+      title: "Reagent register",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "16 January 2027 - C23F3 reagent register software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 reagent-register inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm receipt and issue fields, quantity reconciliation, authorised signatures, chemical segregation, secure storage, return or disposal handoff, retention and laboratory placement against a measured reagent-control procedure.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-record-safety-data-sheet-file",
     {
       title: "Safety data sheet file",

@@ -55,6 +55,14 @@ const LESSON_MODULE = Object.freeze({
 });
 
 const FORMULA_LINKS = Object.freeze({
+  molarity: { modules: ["03"], lessons: ["textile-chemical-management"] },
+  dilution: { modules: ["03"], lessons: ["textile-chemical-management"] },
+  "titration-concentration": {
+    modules: ["03"],
+    lessons: ["textile-chemical-management"],
+  },
+  neutralisation: { modules: ["03"], lessons: ["textile-chemical-management"] },
+  pH: { modules: ["03"], lessons: ["textile-chemical-management"] },
   "cotton-count-to-tex": {
     modules: ["00", "01", "08"],
     lessons: ["cotton-spinning", "yarn-and-fabric-testing"],
