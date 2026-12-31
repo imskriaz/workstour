@@ -6,6 +6,7 @@ import {
   WHITE,
   INK,
   BLUE,
+  NAME_INK,
   ROOFS,
   block,
   font,
@@ -31,27 +32,27 @@ function ground(c, w, h, plan, project, metre, live) {
       c,
       { x, y, width: (x1 - x0) * metre, height: (z1 - z0) * metre },
       8,
-      "#eff1de",
+      "#122a33",
     );
   } else {
     line(
       c,
       parkRiver.centre.map(([x, z]) => project({ x, z })),
       parkRiver.width * metre,
-      "#9cc3cf",
+      "#1d4b59",
     );
   }
   const roads = plan.roads.map((path) => path.map(project)),
     width = Math.max(w * 0.006, metre * (plan.plot ? 8 : 26));
   const cap = plan.plot ? "butt" : "round";
-  for (const path of roads) line(c, path, width + w * 0.003, "#b6b9a3", cap);
-  for (const path of roads) line(c, path, width, WHITE, cap);
+  for (const path of roads) line(c, path, width + w * 0.003, "#1d3c47", cap);
+  for (const path of roads) line(c, path, width, "#2c505e", cap);
 
   const past = live.behind?.map(project) ?? [],
     next = [live.pose, ...live.route].map(project),
-    stroke = w * 0.011;
-  for (const path of [past, next]) line(c, path, stroke + w * 0.005, WHITE);
-  line(c, past, stroke, "#8ea6b4");
+    stroke = w * 0.01;
+  for (const path of [past, next]) line(c, path, stroke + w * 0.005, INK);
+  line(c, past, stroke, "#5e7f8c");
   line(c, next, stroke, BLUE);
 }
 
@@ -127,9 +128,9 @@ function roof(c, w, place, box, live, car) {
 function nameBeside(c, w, h, places, boxes, taken) {
   const px = font(c, w, undefined, 600),
     gap = px * 0.25;
-  c.fillStyle = INK;
-  c.strokeStyle = WHITE;
-  c.lineWidth = px * 0.23;
+  c.fillStyle = NAME_INK;
+  c.strokeStyle = INK;
+  c.lineWidth = px * 0.25;
   c.lineJoin = "round";
   for (const [i, { name }] of places.entries()) {
     const { x, y, width, height } = boxes[i];

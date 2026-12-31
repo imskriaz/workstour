@@ -92,7 +92,7 @@
           />
         </svg>
       </button>
-      <a class="lib-brand" href="/library" aria-label="Library home">
+      <a class="lib-brand" href="/" aria-label="Works Tour home">
         <img
           class="lib-mark-img"
           src="/favicon.svg"
@@ -114,8 +114,30 @@
       </div>
       <div class="lib-nav-links">
         <a href="/">Home</a>
-        <a href="/status" id="lib-status-link" hidden>Status</a>
+        <a href="/status" id="lib-status-link">Status</a>
         <a href="/#signin" id="lib-account-link" class="lib-auth-btn">Log in</a>
+        <div class="lib-account-wrap" id="lib-account-wrap" hidden>
+          <button
+            type="button"
+            class="lib-avatar-btn"
+            id="lib-avatar-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="lib-avatar-menu"
+          >
+            <span class="lib-avatar-initial" id="lib-avatar-initial"></span>
+            <span id="lib-avatar-name"></span>
+          </button>
+          <div class="lib-avatar-menu" id="lib-avatar-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="lib-menu-visit">
+              Visit campuses
+            </button>
+            <a role="menuitem" href="/#profile">Your profile and passes</a>
+            <button type="button" role="menuitem" id="lib-menu-logout">
+              Log out
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -137,40 +159,29 @@
             ×
           </button>
         </div>
-        <div
-          class="lib-side-filters"
-          id="lib-cat-filters"
-          role="group"
-          aria-label="Filter category"
-        >
-          <button type="button" data-cat="all" aria-pressed="true">All</button>
-          <button type="button" data-cat="machine" aria-pressed="false">
-            Mach
-          </button>
-          <button type="button" data-cat="equipment" aria-pressed="false">
-            Equip
-          </button>
-          <button type="button" data-cat="role" aria-pressed="false">
-            Role
-          </button>
-          <button type="button" data-cat="record" aria-pressed="false">
-            Rec
-          </button>
-          <button type="button" data-cat="process" aria-pressed="false">
-            Proc
-          </button>
-          <button type="button" data-cat="teaching" aria-pressed="false">
-            Teach
-          </button>
-        </div>
         <div class="lib-side-search">
-          <input
-            id="lib-tree-search"
-            type="search"
-            placeholder="Filter tree…"
-            autocomplete="off"
-            aria-label="Filter hierarchy list"
-          />
+          <div class="lib-side-search-box">
+            <input
+              id="lib-tree-search"
+              type="search"
+              placeholder="Filter tree…"
+              autocomplete="off"
+              aria-label="Filter hierarchy list"
+            />
+            <select
+              id="lib-cat-filters"
+              class="lib-cat-select"
+              aria-label="Filter category"
+            >
+              <option value="all" selected>All</option>
+              <option value="machine">Mach</option>
+              <option value="equipment">Equip</option>
+              <option value="role">Role</option>
+              <option value="record">Rec</option>
+              <option value="process">Proc</option>
+              <option value="teaching">Teach</option>
+            </select>
+          </div>
         </div>
         <nav
           id="lib-tree"
@@ -189,11 +200,42 @@
             type="button"
             class="lib-info-toggle"
             id="lib-info-toggle"
+            aria-label="Hide info"
+            title="Hide info"
             aria-expanded="true"
             aria-controls="lib-infobox"
             hidden
           >
-            Hide Infobox
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect
+                x="2.5"
+                y="3.5"
+                width="15"
+                height="13"
+                rx="2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <line
+                x1="12.5"
+                y1="3.5"
+                x2="12.5"
+                y2="16.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <rect
+                class="lib-info-pane-fill"
+                x="12.5"
+                y="3.5"
+                width="5"
+                height="13"
+                rx="1"
+                fill="currentColor"
+                opacity="0.35"
+              />
+            </svg>
           </button>
         </div>
         <main class="lib-main" id="lib-main" tabindex="-1">

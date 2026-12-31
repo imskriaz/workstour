@@ -188,39 +188,208 @@ export function defaultArticle(type, item, code = "") {
   ].join("\n");
 }
 
+const WIKI_TYPES = new Set([
+  "cluster",
+  "campus",
+  "building",
+  "floor",
+  "object",
+  "process",
+  "lesson",
+  "curriculum",
+  "formula",
+]);
+
+function safeWikiHref(raw) {
+  const s = String(raw ?? "").trim();
+  if (/^https?:\/\//i.test(s) || /^\/(?!\/)/.test(s)) return s;
+  return "";
+}
+
+function appendInline(parent, text) {
+  const re =
+    /(\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|==([^=]+)==|`([^`]+)`|\*([^*]+)\*)/g;
+  let last = 0;
+  for (const m of String(text ?? "").matchAll(re)) {
+    const idx = m.index ?? 0;
+    if (idx > last)
+      parent.append(document.createTextNode(text.slice(last, idx)));
+    if (m[2]) {
+      const target = m[2].trim();
+      const label = (m[3] || target).trim();
+      const colon = target.indexOf(":");
+      let href = `/library?q=${encodeURIComponent(target)}`;
+      if (colon > 0) {
+        const kind = target.slice(0, colon).trim().toLowerCase();
+        const id = target.slice(colon + 1).trim();
+        if (WIKI_TYPES.has(kind) && id)
+          href = `/library/${kind}/${encodeURIComponent(id)}`;
+      }
+      const a = el("a", "lib-wiki-link", label);
+      a.href = href;
+      parent.append(a);
+    } else if (m[4] && m[5]) {
+      const href = safeWikiHref(m[5]);
+      if (href) {
+        const a = /^https?:\/\//i.test(href)
+          ? extLink(href, m[4])
+          : Object.assign(el("a", "lib-wiki-link", m[4]), { href });
+        parent.append(a);
+      } else {
+        parent.append(document.createTextNode(m[0]));
+      }
+    } else if (m[6]) parent.append(el("strong", "", m[6]));
+    else if (m[7]) parent.append(el("del", "", m[7]));
+    else if (m[8]) parent.append(el("mark", "lib-mat-mark", m[8]));
+    else if (m[9]) parent.append(el("code", "lib-mat-code", m[9]));
+    else if (m[10]) parent.append(el("em", "", m[10]));
+    last = idx + m[0].length;
+  }
+  if (last < String(text ?? "").length)
+    parent.append(document.createTextNode(text.slice(last)));
+}
+
+function splitCells(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+}
+
 export function renderArticleBlocks(host, text) {
   host.replaceChildren();
   const lines = String(text ?? "")
     .replace(/\r\n/g, "\n")
     .split("\n");
   let listEl = null;
-  const flush = () => {
+  let listTag = "";
+  let quoteEl = null;
+  const flushList = () => {
     if (listEl) {
       host.append(listEl);
       listEl = null;
+      listTag = "";
     }
   };
-  for (const raw of lines) {
+  const flushQuote = () => {
+    if (quoteEl) {
+      host.append(quoteEl);
+      quoteEl = null;
+    }
+  };
+  const flushAll = () => {
+    flushList();
+    flushQuote();
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trim();
-    if (!line) {
-      flush();
+
+    if (line.startsWith("```")) {
+      flushAll();
+      const buf = [];
+      for (i += 1; i < lines.length && !lines[i].trim().startsWith("```"); i++)
+        buf.push(lines[i]);
+      const pre = el("pre", "lib-mat-pre");
+      pre.append(el("code", "", buf.join("\n")));
+      host.append(pre);
       continue;
     }
-    if (line.startsWith("## ")) {
-      flush();
-      host.append(el("h3", "lib-mat-h2", line.slice(3)));
+    if (!line) {
+      flushAll();
+      continue;
+    }
+    if (/^(-{3,}|\*{3,})$/.test(line)) {
+      flushAll();
+      host.append(el("hr", "lib-mat-hr"));
+      continue;
+    }
+    if (
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      /^\|?[\s:-]+\|[\s|:-]+\|?$/.test(lines[i + 1].trim())
+    ) {
+      flushAll();
+      const headers = splitCells(line);
+      const wrap = el("div", "lib-mat-table-wrap");
+      const table = el("table", "lib-mat-table");
+      const thead = el("thead");
+      const htr = el("tr");
+      for (const h of headers) {
+        const th = el("th");
+        appendInline(th, h);
+        htr.append(th);
+      }
+      thead.append(htr);
+      const tbody = el("tbody");
+      for (i += 2; i < lines.length && lines[i].trim().includes("|"); i++) {
+        const tr = el("tr");
+        const cells = splitCells(lines[i]);
+        for (let c = 0; c < headers.length; c++) {
+          const td = el("td");
+          appendInline(td, cells[c] ?? "");
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      i -= 1;
+      table.append(thead, tbody);
+      wrap.append(table);
+      host.append(wrap);
+      continue;
+    }
+    if (line.startsWith("### ")) {
+      flushAll();
+      const h = el("h4", "lib-mat-h3");
+      appendInline(h, line.slice(4));
+      host.append(h);
+    } else if (line.startsWith("## ")) {
+      flushAll();
+      const h = el("h3", "lib-mat-h2");
+      appendInline(h, line.slice(3));
+      host.append(h);
     } else if (line.startsWith("# ")) {
-      flush();
-      host.append(el("h2", "lib-mat-h1", line.slice(2)));
-    } else if (line.startsWith("- ") || line.startsWith("* ")) {
-      if (!listEl) listEl = el("ul", "lib-mat-list");
-      listEl.append(el("li", "", line.slice(2)));
+      flushAll();
+      const h = el("h2", "lib-mat-h1");
+      appendInline(h, line.slice(2));
+      host.append(h);
+    } else if (line.startsWith("> ")) {
+      flushList();
+      if (!quoteEl) quoteEl = el("blockquote", "lib-mat-quote");
+      const p = el("p");
+      appendInline(p, line.slice(2));
+      quoteEl.append(p);
+    } else if (/^[-*]\s+/.test(line)) {
+      flushQuote();
+      if (!listEl || listTag !== "ul") {
+        flushList();
+        listEl = el("ul", "lib-mat-list");
+        listTag = "ul";
+      }
+      const li = el("li");
+      appendInline(li, line.replace(/^[-*]\s+/, ""));
+      listEl.append(li);
+    } else if (/^\d+\.\s+/.test(line)) {
+      flushQuote();
+      if (!listEl || listTag !== "ol") {
+        flushList();
+        listEl = el("ol", "lib-mat-list");
+        listTag = "ol";
+      }
+      const li = el("li");
+      appendInline(li, line.replace(/^\d+\.\s+/, ""));
+      listEl.append(li);
     } else {
-      flush();
-      host.append(el("p", "lib-mat-p", line));
+      flushAll();
+      const p = el("p", "lib-mat-p");
+      appendInline(p, line);
+      host.append(p);
     }
   }
-  flush();
+  flushAll();
 }
 
 export function buildDossier(type, item) {

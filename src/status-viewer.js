@@ -254,7 +254,7 @@ export function mountObjectViewer(
         const tools = node("div", [titleGroup, actions], "viewer-camera");
         const shell = node("div", undefined, "viewer-body");
         const stage = node("div", undefined, "viewer-canvas-wrap");
-        const hint = node("span", "Drag orbit · Scroll zoom", "viewer-hint");
+        const hint = node("span", "Drag · Scroll", "viewer-hint");
         hint.setAttribute("aria-hidden", "true");
         let refreshDeck = null;
 
@@ -268,8 +268,8 @@ export function mountObjectViewer(
             "aria-label",
             (object?.title || "3D preview") + " · " + model.code,
           );
-          stage.replaceChildren(canvas, hint);
-          shell.replaceChildren(tools, stage);
+          stage.replaceChildren(canvas, tools, hint);
+          shell.replaceChildren(stage);
           container.replaceChildren(shell);
           try {
             current = showModel(canvas, model);
@@ -290,7 +290,7 @@ export function mountObjectViewer(
                 },
               );
               refreshDeck = deck.update;
-              shell.append(deck.strip);
+              stage.append(deck.strip);
               shell.classList.add("has-controls");
             } else {
               refreshDeck = null;

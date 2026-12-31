@@ -17,7 +17,18 @@ import {
   PUBLIC_CAMPUSES,
 } from "../shared/campus.js";
 import { createParkDrawing } from "./campus-drawing.js";
-import { mapName } from "./map-names.js";
+import { mapCode, mapName } from "./map-names.js";
+import {
+  campusCenter,
+  campusTourOrder,
+  easeInOutCubic,
+} from "./campus-tour.js";
+
+// Landing hero map zooms to campus level (~100 m scale bar) and smoothly
+// auto-plays across neighboring campuses until the visitor takes control.
+const HERO_TOUR_MPP = 1.56;
+const HERO_HOLD_MS = 2600;
+const HERO_GLIDE_MS = 2400;
 import { createMapSearch } from "./map-search-index.js";
 import installed from "virtual:map-stations";
 import { mapCamera } from "./map-camera.js";
@@ -120,6 +131,102 @@ export function createCampusExplorer({
     (record) =>
       drawing.select(campus, building, floor, record, equipment?.stationTitle),
   );
+  const tour = campusTourOrder(PUBLIC_CAMPUSES);
+  const tourBtn = document.createElement("button");
+  tourBtn.type = "button";
+  tourBtn.className = "map-tour-pill";
+  tourBtn.hidden = true;
+  root.append(tourBtn);
+  let tourActive = false;
+  let tourStop = 0;
+  let tourPhase = "hold";
+  let tourMs = 0;
+  let tourFrom = null;
+  let tourTo = null;
+  let tourRaf = 0;
+  let tourLast = 0;
+  const syncTourPill = () => {
+    const c = tour[tourStop];
+    if (!c) return;
+    tourBtn.textContent = `${tourActive ? "⏸" : "▶"} ${tourStop + 1}/${tour.length} · ${mapCode(c)} · ${mapName(c)}`;
+    tourBtn.setAttribute("aria-pressed", String(tourActive));
+    tourBtn.setAttribute(
+      "aria-label",
+      tourActive
+        ? `Pause campus tour (${mapName(c)})`
+        : `Resume campus tour (${mapName(c)})`,
+    );
+  };
+  const stopTour = () => {
+    tourActive = false;
+    if (tourRaf) cancelAnimationFrame(tourRaf);
+    tourRaf = 0;
+    syncTourPill();
+  };
+  const tickTour = (now) => {
+    if (!tourActive || inside || document.hidden) {
+      tourLast = now;
+      tourRaf = 0;
+      return;
+    }
+    const dt = tourLast ? Math.min(now - tourLast, 100) : 16;
+    tourLast = now;
+    tourMs += dt;
+    if (tourPhase === "hold") {
+      if (tourMs >= HERO_HOLD_MS) {
+        tourFrom = campusCenter(tour[tourStop]);
+        tourStop = (tourStop + 1) % tour.length;
+        tourTo = campusCenter(tour[tourStop]);
+        tourPhase = "glide";
+        tourMs = 0;
+        syncTourPill();
+      }
+    } else {
+      const t = Math.min(1, tourMs / HERO_GLIDE_MS);
+      const e = easeInOutCubic(t);
+      const x = tourFrom[0] + (tourTo[0] - tourFrom[0]) * e;
+      const z = tourFrom[1] + (tourTo[1] - tourFrom[1]) * e;
+      cam.setPose(x, z, HERO_TOUR_MPP);
+      if (t >= 1) {
+        tourPhase = "hold";
+        tourMs = 0;
+      }
+    }
+    tourRaf = requestAnimationFrame(tickTour);
+  };
+  const startTour = (resetToStop = false) => {
+    if (inside || !tour.length || !enabled) return;
+    tourActive = true;
+    const [cx, cz] = campusCenter(tour[tourStop]);
+    if (resetToStop) {
+      cam.setPose(cx, cz, HERO_TOUR_MPP);
+      tourPhase = "hold";
+      tourMs = 0;
+    } else {
+      tourFrom = [cx, cz];
+      tourTo = [cx, cz];
+      tourPhase = "hold";
+      tourMs = 0;
+    }
+    syncTourPill();
+    if (!tourRaf && !document.hidden) {
+      tourLast = 0;
+      tourRaf = requestAnimationFrame(tickTour);
+    }
+  };
+  tourBtn.onclick = () => {
+    if (tourActive) stopTour();
+    else startTour(true);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && tourRaf) {
+      cancelAnimationFrame(tourRaf);
+      tourRaf = 0;
+    } else if (!document.hidden && tourActive && !inside && !tourRaf) {
+      tourLast = 0;
+      tourRaf = requestAnimationFrame(tickTour);
+    }
+  });
   home.append(root);
   drawing.mount(svg);
   const cam = mapCamera(
@@ -147,12 +254,15 @@ export function createCampusExplorer({
         length >= 1000 ? length / 1000 + " km" : +length.toPrecision(3) + " m";
       if (ready && inside)
         onViewChange?.(aerial.mode, metres, info.projection, box);
-      if (ready && info.manual && search.popup.hidden)
+      if (ready && info.manual && !tourActive && search.popup.hidden)
         followZoom(metres, info.point);
     },
     aerial.live,
     elevation,
     details.insets,
+    () => {
+      if (tourActive) stopTour();
+    },
   );
   function display() {
     const permitted = interior(),
@@ -212,6 +322,7 @@ export function createCampusExplorer({
     if (fit)
       cam.frame(drawing.frame(c?.slug, b?.id, !!f), animate, details.insets);
     else if (aerial.mode === "3d") cam.paint();
+    if (c && tourActive) stopTour();
     if (focus && c) title.focus({ preventScroll: true });
   }
   // A chosen result is selected and brought to the middle of the map at
@@ -315,7 +426,10 @@ export function createCampusExplorer({
     }
   });
   get("[data-map-back]").onclick = back;
-  get("[data-map-overview]").onclick = () => choose();
+  get("[data-map-overview]").onclick = () => {
+    stopTour();
+    choose();
+  };
   get("[data-map-here]").onclick = () =>
     choose(
       CAMPUSES.find((c) => c.slug === site.slug),
@@ -327,7 +441,16 @@ export function createCampusExplorer({
   minus.onclick = () => cam.zoom(1 / 1.6);
   display();
   cam.resize();
-  cam.frame(homeFrame, false, details.insets);
+  const useHeroTour = !preview && tour.length > 0;
+  tourBtn.hidden = !useHeroTour;
+  if (useHeroTour) {
+    const [cx, cz] = campusCenter(tour[0]);
+    cam.setPose(cx, cz, HERO_TOUR_MPP);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) startTour();
+    else syncTourPill();
+  } else {
+    cam.frame(homeFrame, false, details.insets);
+  }
   ready = true;
   return {
     selectFloor,
@@ -342,8 +465,21 @@ export function createCampusExplorer({
       if (!inside) {
         search.select();
         choose(undefined, undefined, undefined, { fit: false });
-        cam.frame(homeFrame, false, details.insets);
-      } else display();
+        if (useHeroTour) {
+          tourBtn.hidden = false;
+          const [cx, cz] = campusCenter(tour[tourStop]);
+          cam.setPose(cx, cz, HERO_TOUR_MPP);
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            startTour();
+          else syncTourPill();
+        } else {
+          cam.frame(homeFrame, false, details.insets);
+        }
+      } else {
+        stopTour();
+        tourBtn.hidden = true;
+        display();
+      }
       cam.resize();
       aerial.awaken();
     },
@@ -360,6 +496,7 @@ export function createCampusExplorer({
       enabled = !!value;
       showDrawing();
       if (!enabled) {
+        stopTour();
         search.close();
         register.abort();
         cam.stop();
@@ -383,6 +520,7 @@ export function createCampusExplorer({
       if (local !== campus || building) choose(local);
     },
     suspend() {
+      stopTour();
       visit.reset();
       register.abort();
       cam.stop();

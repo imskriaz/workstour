@@ -180,27 +180,37 @@ function draw() {
     return card;
   });
 
+  const doneTypes = types.filter((t) =>
+    byType.get(t).every((p) => p.academicIds?.length),
+  ).length;
+  const doneCampuses = campuses.filter((c) =>
+    c.list.every((p) => p.academicIds?.length),
+  ).length;
+  const doneProcs = procs.filter((p) => p.academicIds?.length).length;
   const board = element("div", "kanban campus-board process-board");
   const tCol = boardColumn(
     "proc-types",
     "Flow Types",
     typeRows,
-    types.length,
+    `${doneTypes}/${types.length}`,
     "No matching flow types",
+    `${doneTypes} fully lesson-linked of ${types.length}`,
   );
   const cCol = boardColumn(
     "proc-campuses",
     "Campuses",
     campusRows,
-    campuses.length,
+    `${doneCampuses}/${campuses.length}`,
     "No matching campuses",
+    `${doneCampuses} fully lesson-linked of ${campuses.length}`,
   );
   const pCol = boardColumn(
     "proc-routes",
     "Process Routes",
     procCards,
-    procCards.length,
+    `${doneProcs}/${procs.length}`,
     "No matching process routes",
+    `${doneProcs} linked to a lesson of ${procs.length}`,
   );
   board.append(tCol, cCol, pCol);
   host.replaceChildren(board);

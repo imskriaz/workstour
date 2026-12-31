@@ -3,28 +3,27 @@
 import * as T from "three";
 
 export function createGenericInspector(root, radius, renderNow) {
-  let interactive = false;
-  root.traverse(({ userData }) => {
-    if (
-      userData.spin ||
-      userData.cover ||
-      userData.explodeDir ||
-      typeof userData.flowOffset === "number"
-    )
-      interactive = true;
-  });
-  if (!interactive) return null;
   const parts = [];
   const meshes = [];
   const spinners = [];
   const movers = [];
   let hasCovers = false;
 
+  // Descend through single wrapper groups (e.g. cardReader, CCTV) so individual
+  // sub-components separate cleanly when Tear is dragged.
+  let partRoot = root;
+  while (
+    partRoot.children.length === 1 &&
+    partRoot.children[0].children?.length > 1
+  ) {
+    partRoot = partRoot.children[0];
+  }
+
   const rootCenter = new T.Box3()
     .setFromObject(root)
     .getCenter(new T.Vector3());
 
-  root.children.forEach((child, idx) => {
+  partRoot.children.forEach((child, idx) => {
     const base = child.position.clone();
     let dir;
     if (Array.isArray(child.userData?.explodeDir)) {
@@ -68,6 +67,7 @@ export function createGenericInspector(root, radius, renderNow) {
   });
 
   const hasMotion = movers.length > 0 || spinners.length > 0;
+  if (!meshes.length) return null;
   let running = false;
   let speed = 1;
   let transparency = 0;
@@ -193,9 +193,8 @@ export function createGenericInspector(root, radius, renderNow) {
       id === "run"
         ? hasMotion
         : id === "xray"
-          ? hasCovers
-          : parts.length > 1 &&
-            parts.some(({ node }) => node.userData.explodeDir),
+          ? meshes.length > 0
+          : parts.length > 1,
     );
   return {
     simplified: true,

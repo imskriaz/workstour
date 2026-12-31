@@ -72,9 +72,11 @@ export function applyInfoboxState(hasInfobox) {
   const hiddenPref = readInfoboxHidden();
   shell?.classList.toggle("is-infobox-hidden", hasInfobox && hiddenPref);
   if (toggle) {
+    const label = hiddenPref ? "Show info" : "Hide info";
     toggle.hidden = !hasInfobox;
     toggle.setAttribute("aria-expanded", String(!hiddenPref));
-    toggle.textContent = hiddenPref ? "Show Info" : "Hide Info";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
   }
 }
 

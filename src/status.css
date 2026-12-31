@@ -296,7 +296,7 @@ h2 {
 .tabs {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -308,22 +308,27 @@ h2 {
 .tab {
   background: transparent;
   border: 0;
-  border-radius: 5px 5px 0 0;
+  border-radius: 0;
   color: var(--muted);
   cursor: pointer;
   flex: none;
   font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.005em;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 9px;
   position: relative;
   text-transform: none;
   white-space: nowrap;
   transition:
     color 0.14s var(--ease-out),
     background-color 0.14s var(--ease-out);
+}
+@media (pointer: coarse) {
+  .tab {
+    min-height: 40px;
+  }
 }
 
 .tab:hover {
@@ -664,6 +669,50 @@ h2 {
   height: fit-content;
 }
 
+@media (min-width: 761px) {
+  main.shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  main.shell
+    > .view:not([hidden]):is(
+      #view-tasks,
+      #view-campuses,
+      #view-processes,
+      #view-teaching
+    ) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #campus-board-root,
+  #process-board-root,
+  #teaching-board-root {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .kanban,
+  .kanban.campus-board,
+  .lesson-board {
+    align-items: stretch;
+    display: grid;
+    flex: 1 1 auto;
+    height: calc(100dvh - 5.3rem);
+    min-height: 22rem;
+  }
+  .kanban-column,
+  .campus-column,
+  .lesson-column {
+    align-self: stretch;
+    height: 100%;
+    max-height: none;
+  }
+}
+
 [data-state="running"] {
   --lane: var(--info);
 }
@@ -686,7 +735,8 @@ h2 {
   justify-content: space-between;
   margin-block-end: 2px;
   margin-inline: -3px;
-  padding: 4px 8px;
+  min-height: 26px;
+  padding: 2px 6px;
   position: sticky;
   top: 0;
   z-index: 2;
@@ -696,9 +746,13 @@ h2 {
   font-family: var(--display);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .column-toggle {
@@ -708,8 +762,9 @@ h2 {
   color: inherit;
   display: inline-flex;
   flex: 1 1 auto;
-  gap: 6px;
+  gap: 5px;
   justify-content: flex-start;
+  min-height: 22px;
   min-width: 0;
   padding: 0;
   pointer-events: none;
@@ -729,11 +784,13 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 3px;
   color: var(--muted-strong);
+  flex: none;
   font-family: var(--mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  padding: 1px 6px;
+  line-height: 1.15;
+  padding: 1px 5px;
+  white-space: nowrap;
 }
 
 .column-empty {
@@ -845,8 +902,13 @@ h2 {
 }
 
 .campus-row {
+  align-items: stretch;
   display: grid;
-  grid-template-columns: 1.85rem minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+.campus-row:has(.campus-select[aria-pressed="true"]) {
+  background: var(--surface-active);
+  box-shadow: inset 2px 0 var(--accent);
 }
 
 .nested-floor-card {
@@ -875,7 +937,11 @@ h2 {
 }
 
 .campus-progress {
-  border-inline-end: 1px solid rgba(154, 210, 222, 0.1);
+  align-items: center;
+  border-inline-end: 1px solid rgba(154, 210, 222, 0.12);
+  display: grid;
+  justify-items: center;
+  padding: 0;
 }
 
 .campus-select {
@@ -912,8 +978,8 @@ h2 {
 }
 
 .campus-select[aria-pressed="true"] {
-  background: var(--surface-active);
-  box-shadow: inset 2px 0 var(--accent);
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
   font-weight: 600;
 }
@@ -935,14 +1001,62 @@ h2 {
   outline-offset: -2px;
 }
 
+#task-board .task-stack {
+  gap: 2px;
+}
+
 #task-board .compact-card {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 6px auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 29px;
+  padding: 2px 7px;
+  border-color: rgba(154, 210, 222, 0.1);
+  border-radius: 3px;
+}
+
+#task-board .compact-card:not(:has(.card-date)) {
+  grid-template-columns: 6px auto minmax(0, 1fr);
+}
+
+#task-board .compact-card:hover {
+  box-shadow: inset 2px 0 var(--lane, var(--accent));
+}
+
+#task-board .task-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lane, var(--accent));
+  opacity: 0.9;
+}
+
+#task-board .card-id {
+  background: rgba(244, 185, 86, 0.12);
+  border: 1px solid rgba(244, 185, 86, 0.28);
+  border-radius: 3px;
+  padding: 1px 4px;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 #task-board .card-title {
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#task-board .card-date {
+  font-family: var(--mono);
+  white-space: nowrap;
+  opacity: 0.78;
+}
+
+@media (pointer: coarse) {
+  #task-board .compact-card {
+    min-height: 44px;
+    padding: 4px 8px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1121,32 +1235,67 @@ dialog.status-detail:modal {
   color: var(--muted-strong);
 }
 
+.detail-ext-link {
+  align-items: center;
+  background: rgba(16, 38, 46, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--info);
+  display: inline-flex;
+  flex: none;
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  height: 26px;
+  letter-spacing: 0.03em;
+  min-height: 26px;
+  padding: 0 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.detail-ext-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .status-detail-body {
-  padding: 10px 12px 12px;
+  padding: 10px 12px;
 }
 
 .status-detail-fields {
+  background: rgba(7, 19, 25, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 4px;
   display: grid;
-  font-size: 0.84rem;
-  gap: 4px 12px;
-  grid-template-columns: max-content minmax(0, 1fr);
+  font-size: 0.82rem;
+  gap: 0;
+  grid-template-columns: minmax(108px, max-content) minmax(0, 1fr);
+  line-height: 1.35;
   margin: 0;
-  line-height: 1.38;
+  overflow: hidden;
 }
 
 .status-detail-fields dt {
-  color: var(--muted);
+  background: rgba(16, 38, 46, 0.36);
+  border-top: 1px solid rgba(154, 210, 222, 0.12);
+  color: var(--muted-strong);
   font-family: var(--display);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.045em;
+  padding: 5px 10px;
   text-transform: uppercase;
-  padding-top: 2px;
 }
 
 .status-detail-fields dd {
+  border-top: 1px solid rgba(154, 210, 222, 0.12);
+  color: var(--ink);
   margin: 0;
   overflow-wrap: anywhere;
+  padding: 5px 10px;
+}
+
+.status-detail-fields :is(dt, dd):first-of-type {
+  border-top: 0;
 }
 
 .status-interactions {
@@ -1213,9 +1362,9 @@ dialog.status-detail:modal {
   font-weight: 700;
   gap: 6px;
   letter-spacing: 0.02em;
-  margin-top: 10px;
-  min-height: 32px;
-  padding: 0 12px;
+  margin-top: 8px;
+  min-height: 30px;
+  padding: 0 11px;
   text-transform: none;
 }
 
@@ -1259,14 +1408,15 @@ dialog.status-detail:modal {
 .status-pages {
   display: flex;
   flex: none;
-  gap: 0;
+  gap: 2px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--line-strong);
-  margin: -10px -12px 8px;
-  padding-inline: 6px;
-  scroll-padding-inline: 1.5rem;
+  border: 0;
+  border-bottom: 1px solid rgba(75, 184, 204, 0.22);
+  margin: 0 0 6px;
+  padding-inline: 8px;
+  scroll-padding-inline: 1rem;
   scrollbar-width: none;
-  background: #08171c;
+  background: transparent;
   --tab-fade-size: 2rem;
   mask:
     linear-gradient(black, black) no-clip subtract,
@@ -1302,19 +1452,25 @@ dialog.status-detail:modal {
 .status-pages button {
   background: transparent;
   border: 0;
-  color: var(--muted);
+  color: var(--muted-strong);
   cursor: pointer;
   flex: none;
   font-family: var(--display);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-  min-height: 44px;
-  min-width: 44px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  min-height: 30px;
+  min-width: 0;
   padding: 0 8px;
   position: relative;
   text-transform: uppercase;
   white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .status-pages button {
+    min-height: 40px;
+    padding: 0 10px;
+  }
 }
 
 .status-pages button:hover {
@@ -1371,18 +1527,26 @@ dialog.status-detail:modal {
 }
 
 .status-info details {
-  background: rgba(16, 38, 46, 0.32);
+  background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  margin-bottom: 4px;
+  border-radius: 4px;
+  margin-bottom: 3px;
   overflow: hidden;
   transition:
     background-color 0.14s var(--ease-out),
     border-color 0.14s var(--ease-out);
 }
+.status-info details.wt-fold {
+  border: 0;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+.status-info details.wt-fold + details.wt-fold {
+  border-top: 1px solid rgba(75, 184, 204, 0.18);
+}
 
 .status-info details[open] {
-  background: rgba(16, 38, 46, 0.56);
+  background: rgba(16, 38, 46, 0.42);
   border-color: var(--line-strong);
 }
 
@@ -1395,36 +1559,51 @@ dialog.status-detail:modal {
   color: var(--ink);
   cursor: pointer;
   display: flex;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 6px;
   justify-content: space-between;
-  line-height: 1.25;
+  line-height: 1.2;
   list-style: none;
-  min-height: 44px;
-  padding: 6px 10px;
+  min-height: 28px;
+  padding: 2px 8px;
   transition:
     background-color 0.12s var(--ease-out),
     color 0.12s var(--ease-out);
+}
+.status-info summary.wt-fold-head {
+  color: var(--accent, #f2b24a);
+  min-height: 26px;
+  padding: 0 24px 0 8px;
+}
+@media (pointer: coarse) {
+  .status-info summary,
+  .status-info summary.wt-fold-head {
+    min-height: 40px;
+  }
 }
 
 .status-info summary::-webkit-details-marker {
   display: none;
 }
 
-.status-info summary::after {
-  border-inline-end: 1.8px solid var(--muted);
-  border-block-end: 1.8px solid var(--muted);
+.status-info summary:not(.wt-fold-head)::after {
+  border-inline-end: 1.6px solid var(--muted);
+  border-block-end: 1.6px solid var(--muted);
   content: "";
   flex: none;
-  height: 7px;
+  height: 6px;
   margin-inline-start: auto;
   rotate: -45deg;
   transform-origin: center;
   transition:
     rotate 0.16s var(--ease-out),
     border-color 0.14s var(--ease-out);
-  width: 7px;
+  width: 6px;
+}
+.status-info summary.wt-fold-head::after {
+  rotate: 45deg;
+  translate: 0 -65%;
 }
 
 .status-info details[open] > summary {
@@ -1433,9 +1612,14 @@ dialog.status-detail:modal {
   color: var(--accent);
 }
 
-.status-info details[open] > summary::after {
+.status-info details[open] > summary:not(.wt-fold-head)::after {
   border-color: var(--accent);
   rotate: 45deg;
+}
+.status-info details[open] > summary.wt-fold-head::after {
+  border-color: var(--accent);
+  rotate: 225deg;
+  translate: 0 -25%;
 }
 
 .status-info summary:hover {
@@ -1825,11 +2009,11 @@ dialog.status-detail:modal {
 @media (max-width: 760px) {
   .kanban,
   .kanban.campus-board {
-    gap: 4px;
+    gap: 5px;
     grid-template-columns: 1fr;
   }
   .kanban-column {
-    max-height: min(46dvh, 22rem);
+    max-height: min(44dvh, 21rem);
     padding: 0 2px 2px;
     scrollbar-gutter: auto;
   }
@@ -1840,7 +2024,7 @@ dialog.status-detail:modal {
   }
   .column-toggle {
     cursor: pointer;
-    min-height: 32px;
+    min-height: 28px;
     pointer-events: auto;
   }
   .compact-card,

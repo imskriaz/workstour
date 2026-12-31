@@ -83,12 +83,23 @@ function taskCard(task) {
   card.setAttribute("aria-haspopup", "dialog");
   card.dataset.taskId = task.id;
   card.dataset.taskKind = task.kind ?? "request";
+  const lane = laneByStatus.get(task.status);
+  if (lane) card.dataset.lane = lane;
   const title = plain(task.title);
   card.title = title;
+  const dot = element("span", "task-dot");
+  dot.setAttribute("aria-hidden", "true");
+  const mText = String(task.milestoneId ?? "").trim();
+  const isoDate = /^\d{4}-\d{2}-\d{2}/.test(String(task.date ?? ""))
+    ? String(task.date).slice(5, 10)
+    : "";
+  const shortMeta = /^M\d+/i.test(mText) ? mText.toUpperCase() : isoDate;
   card.append(
+    dot,
     element("span", "card-id", taskLabel(task)),
     element("span", "card-title", title),
   );
+  if (shortMeta) card.append(element("span", "card-date", shortMeta));
   if (task.reference) card.dataset.taskReference = task.reference;
   card.addEventListener("click", () => {
     const description = plain(
@@ -99,7 +110,7 @@ function taskCard(task) {
       title,
       rows: [
         ["Reference", taskLabel(task)],
-        ["Status", lanes.get(laneByStatus.get(task.status))],
+        ["Status", lanes.get(lane)],
         [
           "Milestone",
           plain(milestoneTitles.get(task.milestoneId) ?? task.milestone),
@@ -208,12 +219,14 @@ export function renderTasks() {
     column.dataset.state = key;
     column.tabIndex = 0;
     if (focusedLane === key) replacement = column;
+    const doneCount = key === "completed" ? tasks.length : 0;
     const heading = makeCollapsibleHeading(
       column,
       `task:${key}`,
       label,
-      tasks.length,
+      `${doneCount}/${tasks.length}`,
       "status-lane-" + key,
+      `${doneCount} completed of ${tasks.length}`,
     );
     const stack = element("div", "task-stack");
     if (!tasks.length) stack.append(element("p", "column-empty", "No tasks"));

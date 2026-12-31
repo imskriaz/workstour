@@ -49,6 +49,8 @@ export function createShuttle(
     focused = false,
     // The building whose floors are open on the map.
     building = null,
+    // Pending destination confirmation shown on the physical screen.
+    pending = null,
     notice = "",
     noticeFor = 0,
     // The question about another campus still waiting for the visitor desk.
@@ -109,6 +111,7 @@ export function createShuttle(
     pickup = null;
     focused = true;
     building = null;
+    pending = null;
     wide = false;
     notice = "";
     updateRider();
@@ -167,6 +170,7 @@ export function createShuttle(
     });
     focused = false;
     building = null;
+    pending = null;
     wide = false;
     notice = "";
     ring("door", curb);
@@ -244,6 +248,7 @@ export function createShuttle(
     const { goal } = dispatch,
       going = goal?.floor && FLOORS[goal.floor - 1],
       stop = goal && DIVISIONS[goal.stop - 1];
+    if (pending) return `Go to ${pending.caption}?`;
     if (notice) return notice;
     if (asking) return "Checking your pass…";
     if (dispatch.control === "manual") return dispatch.status;
@@ -266,13 +271,16 @@ export function createShuttle(
       return {
         plan: park,
         shown: trip && !wide ? tripBounds(trip.points) : undefined,
+        confirm: pending,
         title:
           notice ||
-          (asking
-            ? "Checking your pass…"
-            : trip
-              ? "To " + trip.to
-              : "Which campus?"),
+          (pending
+            ? `Go to ${pending.caption}?`
+            : asking
+              ? "Checking your pass…"
+              : trip
+                ? "To " + trip.to
+                : "Which campus?"),
         left: trip?.left,
         zoom: trip
           ? wide
@@ -283,11 +291,13 @@ export function createShuttle(
           pose: trip && roadPose ? trip.at : inPark(dispatch.pose),
           route: trip ? trip.points.slice(trip.done) : [],
           behind: trip && [...trip.points.slice(0, trip.done), trip.at],
-          goal: asking
-            ? "campus/" + asking.slug
-            : trip
-              ? "campus/" + trip.slug
-              : null,
+          goal: pending
+            ? pending.key
+            : asking
+              ? "campus/" + asking.slug
+              : trip
+                ? "campus/" + trip.slug
+                : null,
           here: "campus/" + world.site.slug,
           open: () => true,
         },
@@ -298,6 +308,7 @@ export function createShuttle(
       (building && dispatch.stop === building ? building : null);
     return {
       plan,
+      confirm: pending,
       title: heading(),
       zoom:
         dispatch.occupied && travelCampus ? ["zoom/park", "Whole park"] : null,
@@ -317,7 +328,13 @@ export function createShuttle(
       live: {
         pose: dispatch.pose,
         route: dispatch.route,
-        goal: goal === null ? null : goal ? "dept/" + goal : "floor/0",
+        goal: pending?.key
+          ? pending.key
+          : goal === null
+            ? null
+            : goal
+              ? "dept/" + goal
+              : "floor/0",
         open: opens,
       },
     };
@@ -326,6 +343,7 @@ export function createShuttle(
   // the atlas and the steering wheel.
   function command(key) {
     if (!dispatch.occupied) return;
+    pending = null;
     const [kind, value] = key.split("/"),
       floor = kind === "floor" ? Number(value) : 0;
     // A floor off the pass changes nothing: the car keeps to its trip.
@@ -393,7 +411,14 @@ export function createShuttle(
     if (!dispatch.occupied) return "Board the cart";
     const found = pressed(hit);
     if (!found)
-      return building && !wide ? "Close floors" : "Choose a destination";
+      return pending
+        ? "Cancel"
+        : building && !wide
+          ? "Close floors"
+          : "Choose a destination";
+    if (found.key === "confirm/yes" && pending)
+      return "Confirm · Go to " + pending.caption;
+    if (found.key === "confirm/no") return "Cancel";
     if (found.tone === "locked") return found.caption + " · Not on your pass";
     if (
       found.key.startsWith("dept/") &&
@@ -403,7 +428,7 @@ export function createShuttle(
     if (found.key.startsWith("zoom/")) return found.caption;
     if (found.key === "campus/" + world.site.slug && !roadPose)
       return regional ? "Stay on this campus" : "Show this campus";
-    return "Go to " + found.caption;
+    return "Select " + found.caption;
   };
   dash.userData.dismiss = () => {
     focused = false;
@@ -412,10 +437,43 @@ export function createShuttle(
     dispatch.occupied ? (pressed(hit)?.key ?? null) : "board";
   dash.userData.use = (hit) => {
     if (!dispatch.occupied) return board();
-    const key = dash.userData.keyAt(hit);
+    const found = pressed(hit);
+    const key = found?.key ?? null;
+    if (key === "confirm/yes" && pending) {
+      const target = pending.key;
+      pending = null;
+      const result = command(target);
+      if (result?.overview) return result;
+      dash.userData.redraw();
+      return;
+    }
+    if (key === "confirm/no") {
+      pending = null;
+      ring("click", dispatch.pose);
+      dash.userData.redraw();
+      return;
+    }
     if (key) {
+      const [kind, value] = key.split("/");
+      const needsConfirm =
+        (kind === "campus" && (value !== world.site.slug || roadPose)) ||
+        (kind === "floor" && found.tone !== "locked") ||
+        (kind === "dept" && floorsOf(Number(value)).length === 1 && opens(key));
+      if (needsConfirm) {
+        pending = { key, caption: found.caption };
+        ring("click", dispatch.pose);
+        dash.userData.redraw();
+        if (!focused) {
+          focused = true;
+          return { framing: dash };
+        }
+        return;
+      }
       const result = command(key);
       if (result?.overview) return result;
+    } else if (pending) {
+      pending = null;
+      dash.userData.redraw();
     } else if (building) {
       // Open ground puts the floors away.
       building = null;
@@ -580,6 +638,7 @@ export function createShuttle(
       if (!control && regional) staying = dispatch.occupied;
       regional = control;
       building = null;
+      pending = null;
       dash.userData.redraw();
     },
     goToGate() {

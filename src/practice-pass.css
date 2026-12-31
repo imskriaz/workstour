@@ -1,19 +1,19 @@
 /* Practice pass card (#practice-pass-dialog) — compact dark-steel HUD modal. */
 #practice-pass-dialog {
   box-sizing: border-box;
-  width: min(23rem, calc(100% - 16px));
+  width: min(21rem, calc(100% - 16px));
   max-height: calc(100dvh - 16px);
-  padding: 10px 14px 12px;
+  padding: 8px 12px 10px;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid rgba(118, 222, 240, 0.34);
   border-top: 2px solid #f4b956;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(7, 19, 23, 0.94);
   backdrop-filter: blur(12px);
   color: #eef6f7;
   font:
-    0.875rem/1.38 "Segoe UI",
+    12.5px/1.35 "Segoe UI",
     system-ui,
     sans-serif;
   box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.85);
@@ -54,15 +54,15 @@
 }
 
 #practice-pass-close {
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 30px;
+  padding: 0 10px;
   border: 1px solid rgba(154, 210, 222, 0.24);
-  border-radius: 5px;
+  border-radius: 4px;
   background: #10262e;
   color: #eef6f7;
   cursor: pointer;
   font:
-    700 12.5px/1 "Bahnschrift",
+    700 12px/1 "Bahnschrift",
     "DIN Alternate",
     "Segoe UI",
     sans-serif;
@@ -71,6 +71,11 @@
   transition:
     border-color 0.14s ease,
     background-color 0.14s ease;
+}
+@media (pointer: coarse) {
+  #practice-pass-close {
+    min-height: 44px;
+  }
 }
 
 #practice-pass-close:hover {

@@ -27,6 +27,44 @@ const fmtDate = (iso) => {
     : "";
 };
 
+function wrapSelection(area, before, after = before, placeholder = "text") {
+  const start = area.selectionStart ?? area.value.length;
+  const end = area.selectionEnd ?? start;
+  const picked = area.value.slice(start, end) || placeholder;
+  const next = before + picked + after;
+  area.setRangeText(next, start, end, "select");
+  area.focus();
+  const innerStart = start + before.length;
+  area.setSelectionRange(innerStart, innerStart + picked.length);
+  area.dispatchEvent(new Event("input"));
+}
+
+function prefixLines(area, prefix, numbered = false) {
+  const start = area.selectionStart ?? 0;
+  const end = area.selectionEnd ?? start;
+  const lineStart = area.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+  const nlAfter = area.value.indexOf("\n", end);
+  const lineEnd = nlAfter === -1 ? area.value.length : nlAfter;
+  const chunk = area.value.slice(lineStart, lineEnd);
+  const replaced = chunk
+    .split("\n")
+    .map((line, i) => `${numbered ? `${i + 1}. ` : prefix}${line}`)
+    .join("\n");
+  area.setRangeText(replaced, lineStart, lineEnd, "end");
+  area.focus();
+  area.dispatchEvent(new Event("input"));
+}
+
+function insertBlock(area, snippet) {
+  const start = area.selectionStart ?? area.value.length;
+  const end = area.selectionEnd ?? start;
+  const lead = start > 0 && area.value[start - 1] !== "\n" ? "\n\n" : "";
+  const tail = end < area.value.length && area.value[end] !== "\n" ? "\n" : "";
+  area.setRangeText(`${lead}${snippet}${tail}`, start, end, "end");
+  area.focus();
+  area.dispatchEvent(new Event("input"));
+}
+
 export function renderMaterialsTab({
   type,
   id,
@@ -36,6 +74,7 @@ export function renderMaterialsTab({
   access,
   extraPages = [],
   onPosted,
+  onEditingChange,
 }) {
   const wrap = el("section", "lib-mat-wrap");
   const signedIn = access.signedIn || access.isAdmin;
@@ -85,19 +124,115 @@ export function renderMaterialsTab({
 
   const form = el("form", "lib-mat-editor");
   form.hidden = true;
+
+  const toolRow = el("div", "lib-ed-toolbar");
+  toolRow.setAttribute("role", "toolbar");
+  toolRow.setAttribute("aria-label", "Wiki formatting tools");
+  const toolsGroup = el("div", "lib-ed-tools");
+
   const area = document.createElement("textarea");
   area.name = "article";
-  area.rows = 12;
-  area.maxLength = 8000;
+  area.rows = 18;
+  area.maxLength = 16000;
   area.required = true;
   area.value = activeText;
   area.setAttribute("aria-label", "Content article text");
+
+  const previewCard = el("article", "lib-mat-article lib-ed-preview");
+  previewCard.hidden = true;
+
+  const addTool = (label, title, onClick, cls = "") => {
+    const b = el("button", `lib-ed-btn${cls ? ` ${cls}` : ""}`, label);
+    b.type = "button";
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.onclick = () => {
+      if (!previewCard.hidden) setMode("write");
+      onClick();
+    };
+    toolsGroup.append(b);
+  };
+
+  addTool("H1", "Heading 1 (# )", () => prefixLines(area, "# "));
+  addTool("H2", "Heading 2 (## )", () => prefixLines(area, "## "));
+  addTool("H3", "Heading 3 (### )", () => prefixLines(area, "### "));
+  toolsGroup.append(el("span", "lib-ed-sep"));
+  addTool(
+    "B",
+    "Bold (**text**)",
+    () => wrapSelection(area, "**", "**", "bold"),
+    "is-bold",
+  );
+  addTool(
+    "I",
+    "Italic (*text*)",
+    () => wrapSelection(area, "*", "*", "italic"),
+    "is-italic",
+  );
+  addTool(
+    "S",
+    "Strikethrough (~~text~~)",
+    () => wrapSelection(area, "~~", "~~", "struck"),
+    "is-strike",
+  );
+  addTool(
+    "Hi",
+    "Highlight (==text==)",
+    () => wrapSelection(area, "==", "==", "highlight"),
+    "is-mark",
+  );
+  addTool("`", "Inline code (`code`)", () =>
+    wrapSelection(area, "`", "`", "code"),
+  );
+  toolsGroup.append(el("span", "lib-ed-sep"));
+  addTool("•", "Bullet list (- )", () => prefixLines(area, "- "));
+  addTool("1.", "Numbered list (1. )", () => prefixLines(area, "", true));
+  addTool("❝", "Blockquote (> )", () => prefixLines(area, "> "));
+  addTool("<>", "Code block (```)", () => insertBlock(area, "```\ncode\n```"));
+  addTool("⊞", "Insert table", () =>
+    insertBlock(
+      area,
+      "| Parameter | Value | Notes |\n| --- | --- | --- |\n| Spec | — | — |",
+    ),
+  );
+  addTool("―", "Horizontal divider (---)", () => insertBlock(area, "---"));
+  toolsGroup.append(el("span", "lib-ed-sep"));
+  addTool("Link", "External or internal link", () =>
+    wrapSelection(area, "[", "](https://)", "label"),
+  );
+  addTool("[[]]", "Related wiki link ([[campus:denim|Denim mill]])", () =>
+    wrapSelection(area, "[[", "|Label]]", "campus:denim"),
+  );
+
+  const modeTabs = el("div", "lib-ed-modes");
+  modeTabs.setAttribute("role", "tablist");
+  const writeTab = el("button", "lib-ed-mode", "Write");
+  writeTab.type = "button";
+  writeTab.setAttribute("role", "tab");
+  const prevTab = el("button", "lib-ed-mode", "Preview");
+  prevTab.type = "button";
+  prevTab.setAttribute("role", "tab");
+  modeTabs.append(writeTab, prevTab);
+  toolRow.append(toolsGroup, modeTabs);
+
+  function setMode(next) {
+    const previewing = next === "preview";
+    writeTab.setAttribute("aria-selected", String(!previewing));
+    prevTab.setAttribute("aria-selected", String(previewing));
+    area.hidden = previewing;
+    previewCard.hidden = !previewing;
+    if (previewing) renderArticleBlocks(previewCard, area.value);
+    else area.focus();
+  }
+  writeTab.onclick = () => setMode("write");
+  prevTab.onclick = () => setMode("preview");
+  setMode("write");
 
   const foot = el("div", "lib-mat-editor-foot");
   const summaryIn = document.createElement("input");
   summaryIn.name = "summary";
   summaryIn.maxLength = 240;
-  summaryIn.placeholder = "Edit summary";
+  summaryIn.placeholder = "Edit summary (what changed and why)";
   summaryIn.setAttribute("aria-label", "Edit summary");
   const cancelBtn = el("button", "lib-btn quiet", "Cancel");
   cancelBtn.type = "button";
@@ -105,28 +240,69 @@ export function renderMaterialsTab({
   saveBtn.type = "submit";
   foot.append(summaryIn, cancelBtn, saveBtn);
 
+  const hint = el(
+    "p",
+    "lib-ed-hint",
+    "Markup: **bold** · *italic* · ~~strike~~ · ==highlight== · `code` · > quote · | tables | · [[type:id|Related]] · [label](url)",
+  );
   const msg = el("p", "lib-msg");
   msg.setAttribute("role", "status");
-  form.append(area, foot, msg);
+  form.append(toolRow, area, previewCard, hint, foot, msg);
+
+  const dossierEl = buildDossier(type, item);
+  let foldsEl = null;
+
+  function setEditing(opening) {
+    form.hidden = !opening;
+    articleCard.hidden = opening;
+    dossierEl.hidden = opening;
+    if (foldsEl) foldsEl.hidden = opening;
+    wrap.classList.toggle("is-editing", opening);
+    editBtn.textContent = opening ? "View content" : "Edit content";
+    editBtn.setAttribute("aria-pressed", String(opening));
+    onEditingChange?.(opening);
+    if (opening) {
+      setMode("write");
+      area.focus();
+    } else {
+      msg.textContent = "";
+      msg.classList.remove("err");
+    }
+  }
+
+  area.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setEditing(false);
+    } else if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "b"
+    ) {
+      event.preventDefault();
+      wrapSelection(area, "**", "**", "bold");
+    } else if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "i"
+    ) {
+      event.preventDefault();
+      wrapSelection(area, "*", "*", "italic");
+    } else if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "k"
+    ) {
+      event.preventDefault();
+      wrapSelection(area, "[", "](https://)", "label");
+    }
+  });
 
   editBtn.onclick = () => {
     if (!signedIn) {
       openAuthModal({ mode: "login", onSignedIn: onPosted });
       return;
     }
-    const opening = form.hidden;
-    form.hidden = !opening;
-    articleCard.hidden = opening;
-    editBtn.textContent = opening ? "View content" : "Edit content";
-    if (opening) area.focus();
+    setEditing(form.hidden);
   };
-  cancelBtn.onclick = () => {
-    form.hidden = true;
-    articleCard.hidden = false;
-    editBtn.textContent = "Edit content";
-    msg.textContent = "";
-    msg.classList.remove("err");
-  };
+  cancelBtn.onclick = () => setEditing(false);
   form.onsubmit = async (event) => {
     event.preventDefault();
     saveBtn.disabled = true;
@@ -152,9 +328,7 @@ export function renderMaterialsTab({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not submit revision.");
       msg.textContent = json.message || "Revision submitted.";
-      form.hidden = true;
-      articleCard.hidden = false;
-      editBtn.textContent = "Edit content";
+      setEditing(false);
       await onPosted();
     } catch (err) {
       msg.classList.add("err");
@@ -164,10 +338,12 @@ export function renderMaterialsTab({
     }
   };
 
-  wrap.append(toolbar, articleCard, form, buildDossier(type, item));
+  wrap.append(articleCard, form, dossierEl);
+  wrap.toolbar = toolbar;
   const stops = [];
   if (extraPages.length) {
     const folds = el("div", "lib-ov-folds wt-folds");
+    foldsEl = folds;
     extraPages.forEach((p, idx) => {
       const det = el("details", "lib-ov-fold wt-fold");
       det.append(el("summary", "lib-ov-fold-head wt-fold-head", p.title));

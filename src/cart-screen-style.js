@@ -1,18 +1,18 @@
 // Dashboard dimensions are in screen widths until the final canvas pass.
 export const MIN_TEXT = 0.024,
-  INK = "#173642",
-  CREAM = "#f6d49a",
-  WHITE = "#ffffff",
-  BLUE = "#1c6ea4",
-  AMBER = "#f0b13c",
-  LAND = "#dfe6d2";
+  INK = "#091b22",
+  CREAM = "#f4b956",
+  WHITE = "#eef6f7",
+  BLUE = "#48b8d0",
+  AMBER = "#f2b24a",
+  LAND = "#0d1f26",
+  NAME_INK = "#e2f0f3";
 
-// WCAG contrast with the ink below: open 4.80, locked 5.81, goal 6.73.
-// White and cream on the panels give 12.78 and 9.01 respectively.
+// WCAG contrast with the ink below: all pairs >= 8.3:1 on dark-slate masterplan.
 export const ROOFS = {
-  open: { fill: "#55787e", edge: "#395760", ink: WHITE },
-  locked: { fill: "#d7dcdc", edge: "#a1adae", ink: "#45525b" },
-  goal: { fill: AMBER, edge: "#bd7a1b", ink: INK },
+  open: { fill: "#1f4754", edge: "#102830", ink: WHITE },
+  locked: { fill: "#283940", edge: "#142126", ink: "#c8d9df" },
+  goal: { fill: AMBER, edge: "#a97118", ink: INK },
 };
 
 export function pixels({ x, y, width, height }, w, h) {
@@ -108,7 +108,7 @@ function disc(c, x, y, r, fill) {
 }
 
 export function puck(c, x, y, heading, r) {
-  disc(c, x, y, r * 1.08, "#21405266");
+  disc(c, x, y, r * 1.12, "#040d11aa");
   disc(c, x, y, r, WHITE);
   c.save();
   c.translate(x, y);
@@ -119,7 +119,7 @@ export function puck(c, x, y, heading, r) {
   c.lineTo(0, r * 0.32);
   c.lineTo(-r * 0.63, r * 0.58);
   c.closePath();
-  c.fillStyle = BLUE;
+  c.fillStyle = INK;
   c.fill();
   c.restore();
 }

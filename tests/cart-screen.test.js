@@ -7,6 +7,7 @@ import {
   MIN_TEXT,
   ROOFS,
   INK,
+  NAME_INK,
   WHITE,
   CREAM,
 } from "../src/cart-screen-style.js";
@@ -177,7 +178,7 @@ function record(view) {
       assert.ok(onGlass(text), s + " outside screen");
       words.push(text);
       if (
-        this.fillStyle === INK &&
+        this.fillStyle === NAME_INK &&
         this.textAlign === "center" &&
         !layout.some((p) => p.code === s)
       )

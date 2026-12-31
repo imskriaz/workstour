@@ -1,11 +1,11 @@
 /* Unified information blocks (shared by in-park #info-panel and /status
    object inspector). Crisp compact industrial styling with smooth transitions. */
 .info-body :is(p, ul, ol, dl) {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 .info-body .info-lead {
-  font-size: 13px;
-  line-height: 1.38;
+  font-size: 12.5px;
+  line-height: 1.32;
 }
 .info-body h3 {
   margin: 10px 0 4px;
@@ -61,17 +61,44 @@
   border-top: 1px solid rgba(154, 210, 222, 0.14);
 }
 .info-body summary {
-  min-height: 44px;
-  padding: 10px 0;
+  min-height: 26px;
+  padding: 3px 0;
   cursor: pointer;
   font-weight: 600;
   transition: color 0.14s ease;
+}
+@media (pointer: coarse) {
+  .info-body summary {
+    min-height: 40px;
+  }
 }
 .info-body summary:hover {
   color: var(--accent, #f4b956);
 }
 .info-body details > dl {
   margin-left: 12px;
+}
+.info-body .info-loc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 2px 0 4px;
+}
+.info-body .info-loc-chip {
+  background: rgba(16, 38, 46, 0.72);
+  border: 1px solid rgba(75, 184, 204, 0.24);
+  border-radius: 3px;
+  color: #cfe4ea;
+  cursor: default;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.25;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.info-body .info-loc-chip:hover {
+  border-color: var(--accent, #f2b24a);
+  color: var(--accent, #f2b24a);
 }
 .info-body .info-sources {
   margin-top: 6px;
@@ -88,12 +115,12 @@
 .info-body .info-figures {
   grid-template-columns: 1fr 1fr;
   grid-auto-flow: dense;
-  gap: 4px;
+  gap: 3px;
 }
 .info-body .info-figures > div {
-  padding: 4px 7px 5px;
+  padding: 3px 6px;
   border: 1px solid rgba(154, 210, 222, 0.12);
-  border-radius: 4px;
+  border-radius: 3px;
   background: rgba(7, 19, 23, 0.5);
 }
 .info-body .info-figures > .is-wide {
@@ -246,22 +273,29 @@
 
 /* Unified collapsible Content folds shared across Library, Status & 3D app */
 .wt-folds {
+  background: rgba(11, 25, 32, 0.85);
+  border: 1px solid rgba(75, 184, 204, 0.22);
+  border-radius: 4px;
   display: grid;
-  gap: 5px;
+  gap: 0;
   margin-top: 2px;
+  overflow: hidden;
 }
 .info-body details.wt-fold,
 details.wt-fold {
-  background: rgba(11, 25, 32, 0.85);
-  border: 1px solid rgba(75, 184, 204, 0.22);
-  border-radius: 5px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   overflow: hidden;
-  transition: border-color 0.14s ease;
+  transition: background-color 0.14s ease;
+}
+.info-body details.wt-fold + details.wt-fold,
+details.wt-fold + details.wt-fold {
+  border-top: 1px solid rgba(75, 184, 204, 0.18);
 }
 .info-body details.wt-fold[open],
-details.wt-fold[open],
-details.wt-fold:hover {
-  border-color: rgba(75, 184, 204, 0.42);
+details.wt-fold[open] {
+  background: rgba(16, 38, 46, 0.34);
 }
 .info-body summary.wt-fold-head,
 summary.wt-fold-head {
@@ -271,15 +305,19 @@ summary.wt-fold-head {
   display: flex;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-  font-size: 0.82rem;
+  font-size: 12px;
   font-weight: 700;
   justify-content: space-between;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.045em;
+  line-height: 1.15;
   list-style: none;
-  min-height: 34px;
-  padding: 0 28px 0 10px;
+  min-height: 26px;
+  padding: 0 24px 0 8px;
   position: relative;
   text-transform: uppercase;
+}
+summary.wt-fold-head:hover {
+  background: rgba(242, 178, 74, 0.07);
 }
 summary.wt-fold-head::-webkit-details-marker {
   display: none;
@@ -290,39 +328,47 @@ summary.wt-fold-head::after {
   content: "";
   height: 5px;
   position: absolute;
-  right: 11px;
+  right: 9px;
+  rotate: 45deg;
   top: 50%;
-  transform: translateY(-65%) rotate(45deg);
-  transition: transform 0.15s ease;
+  translate: 0 -65%;
+  transition:
+    rotate 0.15s ease,
+    border-color 0.14s ease;
   width: 5px;
 }
 details.wt-fold[open] > summary.wt-fold-head::after {
   border-color: var(--accent, #f2b24a);
-  transform: translateY(-25%) rotate(225deg);
+  rotate: 225deg;
+  translate: 0 -25%;
 }
 .wt-fold-body {
-  border-top: 1px solid rgba(75, 184, 204, 0.16);
-  padding: 7px 10px 8px;
+  border-top: 1px solid rgba(75, 184, 204, 0.14);
+  font-size: 12.5px;
+  line-height: 1.38;
+  padding: 5px 8px 6px;
 }
 @media (pointer: coarse) {
   .info-body summary.wt-fold-head,
   summary.wt-fold-head {
-    min-height: 42px;
+    min-height: 40px;
   }
 }
 
-/* Unified 3-tab recessed strip matching Library tabs in Status modals */
+/* Compact flat underline tabs matching the Status top navigation bar */
 .status-pages {
   align-items: center;
-  background: #08151b;
-  border: 1px solid rgba(75, 184, 204, 0.3);
-  border-radius: 5px;
-  display: inline-flex;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(75, 184, 204, 0.22);
+  border-radius: 0;
+  display: flex;
+  flex: none;
   gap: 2px;
-  margin: 6px 8px 0;
-  max-width: calc(100% - 16px);
+  margin: 0;
+  max-width: 100%;
   overflow-x: auto;
-  padding: 2px;
+  padding: 0 8px;
   scrollbar-width: none;
 }
 .status-pages::-webkit-scrollbar {
@@ -331,28 +377,32 @@ details.wt-fold[open] > summary.wt-fold-head::after {
 .status-pages button {
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--muted-strong, #9ab6be);
   cursor: pointer;
   flex: none;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  min-height: 28px;
-  padding: 0 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  min-height: 30px;
+  padding: 0 8px;
+  position: relative;
   text-transform: uppercase;
   white-space: nowrap;
 }
+.status-pages button:hover {
+  color: #eef6f7;
+}
 .status-pages button[aria-selected="true"] {
-  background: rgba(242, 178, 74, 0.14);
+  background: transparent;
   box-shadow: inset 0 -2px 0 #f2b24a;
-  color: #f2b24a;
+  color: #f6fafb;
 }
 @media (pointer: coarse) {
   .status-pages button {
-    min-height: 36px;
-    padding: 0 12px;
+    min-height: 40px;
+    padding: 0 10px;
   }
 }

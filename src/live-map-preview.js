@@ -4,6 +4,11 @@
 import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { createParkDrawing } from "./campus-drawing.js";
 import { mapCode, mapName } from "./map-names.js";
+import {
+  campusCenter,
+  campusTourOrder,
+  easeInOutCubic,
+} from "./campus-tour.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const HOLD_MS = 2200;
@@ -15,37 +20,6 @@ function padBounds([x, z, width, height], padding = 180) {
   return [x - padding, z - padding, width + padding * 2, height + padding * 2];
 }
 
-function campusCenter(campus) {
-  const b = campus.bounds;
-  return [
-    campus.origin.x + (b.x0 + b.x1) / 2,
-    campus.origin.z + (b.z0 + b.z1) / 2,
-  ];
-}
-
-// Nearest-neighbor path from the first campus so each glide tracks neighboring
-// sites and roads instead of jumping across the full park between stops.
-function buildTourOrder(campuses) {
-  if (campuses.length <= 1) return campuses.slice();
-  const remaining = campuses.slice(1);
-  const route = [campuses[0]];
-  while (remaining.length) {
-    const [cx, cz] = campusCenter(route[route.length - 1]);
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < remaining.length; i++) {
-      const [nx, nz] = campusCenter(remaining[i]);
-      const d = (nx - cx) ** 2 + (nz - cz) ** 2;
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
-      }
-    }
-    route.push(remaining.splice(bestIdx, 1)[0]);
-  }
-  return route;
-}
-
 function campusViewBox(campus, aspect) {
   const b = campus.bounds;
   const bw = b.x1 - b.x0 + CAMPUS_MARGIN * 2;
@@ -54,10 +28,6 @@ function campusViewBox(campus, aspect) {
   const h = w / aspect;
   const [cx, cz] = campusCenter(campus);
   return [cx - w / 2, cz - h / 2, w, h];
-}
-
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 function lerpBox(a, b, t) {
@@ -90,7 +60,7 @@ export function createLiveMapPreview({
 
   const drawing = createParkDrawing();
   const worldBounds = padBounds(drawing.world, 180);
-  const tour = buildTourOrder(PUBLIC_CAMPUSES);
+  const tour = campusTourOrder(PUBLIC_CAMPUSES);
   drawing.mount(svg);
 
   let selected = null;

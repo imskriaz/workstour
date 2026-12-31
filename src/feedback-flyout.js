@@ -23,7 +23,7 @@ function svg(markup) {
 const CLIP_SVG =
   '<path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
 const SEND_SVG =
-  '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  '<path d="M3.4 20.4 21 12 3.4 3.6v6.53L15.6 12 3.4 13.87v6.53Z" fill="currentColor"/>';
 const TAB_SVG =
   '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
 
@@ -136,8 +136,8 @@ export function createFeedbackFlyout({
   const send = el("button", "wt-fb-icon wt-fb-send");
   send.type = "submit";
   send.title = "Send feedback";
-  send.setAttribute("aria-label", "Send");
-  send.append(svg(SEND_SVG));
+  send.setAttribute("aria-label", "Send feedback");
+  send.append(svg(SEND_SVG), el("span", "", "Send"));
 
   const composeRow = el("div", "wt-fb-compose");
   composeRow.append(attachBtn, fileIn, msgBox, send);

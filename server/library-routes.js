@@ -197,7 +197,7 @@ export function mountLibraryRoutes(
                   String(k).slice(0, 32),
                   String(v ?? "").slice(
                     0,
-                    k === "materialArticle" ? 8000 : 500,
+                    k === "materialArticle" ? 16000 : 500,
                   ),
                 ]),
             )

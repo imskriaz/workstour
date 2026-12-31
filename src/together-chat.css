@@ -4,8 +4,9 @@
   z-index: 5;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
-  width: min(352px, calc(100% - 16px));
-  height: min(328px, 52dvh);
+  width: min(332px, calc(100% - 16px));
+  height: auto;
+  max-height: min(304px, 48dvh);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -38,7 +39,7 @@
   flex: none;
   min-width: 0;
   max-width: min(14em, 100%);
-  min-height: 38px;
+  min-height: 30px;
   padding: 0 8px;
   border: 0;
   border-radius: 0;
@@ -58,6 +59,9 @@
   flex: 1 1 auto;
   max-width: 100%;
 }
+.talk-window .talk-tabs button:only-child::after {
+  display: none;
+}
 .talk-window .talk-tabs button[aria-selected="true"] {
   color: var(--text);
   font-weight: 700;
@@ -70,9 +74,9 @@
 }
 .talk-window .talk-close {
   flex: none;
-  width: 40px;
+  width: 32px;
+  min-height: 30px;
   border: 0;
-  border-left: 1px solid var(--line);
   border-radius: 0;
   background: none;
 }
@@ -150,7 +154,7 @@
 }
 .talk-window .talk-scope {
   margin: 0;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--soft);
   font-size: 12px;
@@ -159,9 +163,10 @@
   display: none;
 }
 .talk-window .talk-history {
-  flex: 1;
-  min-height: 56px;
-  padding: 6px 10px;
+  flex: 1 1 auto;
+  min-height: 18px;
+  max-height: 176px;
+  padding: 5px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -218,15 +223,15 @@
 }
 .talk-window .talk-emotes {
   display: flex;
-  gap: 3px;
-  padding: 4px 8px 0;
+  gap: 2px;
+  padding: 2px 6px 0;
   border-top: 1px solid var(--line);
 }
 .talk-window .talk-emotes button {
-  width: 36px;
-  min-height: 32px;
+  width: 30px;
+  min-height: 28px;
   padding: 0;
-  font-size: 17px;
+  font-size: 15px;
   border-color: transparent;
   background: transparent;
 }
@@ -236,18 +241,19 @@
 .talk-window .talk-compose {
   display: flex;
   gap: 4px;
-  padding: 4px 8px 7px;
+  padding: 4px 6px 6px;
 }
 .talk-window .talk-compose input {
   flex: 1;
   min-width: 0;
-  min-height: 36px;
-  padding: 4px 9px;
+  min-height: 30px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: #071317;
   color: var(--text);
   font: inherit;
+  font-size: 12.5px;
 }
 .talk-window .talk-compose input:focus-visible {
   border-color: var(--accent);
@@ -256,11 +262,15 @@
   color: rgba(154, 210, 222, 0.52);
 }
 .talk-window .talk-compose button {
+  min-height: 30px;
+  padding: 0 10px;
   border-color: var(--accent);
+  border-radius: 4px;
   background: var(--go);
   color: var(--go-text);
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -299,20 +309,26 @@ body[data-touch-walking] .talk-window .talk-tabs button {
 }
 
 #crew-radio .talk-person {
-  padding: 0 0 0 10px;
+  padding: 3px 6px 3px 8px;
   border-bottom: 1px solid var(--line);
   background: #08171c;
 }
 #crew-radio .talk-who {
-  padding: 6px 0;
+  padding: 2px 0;
 }
 #crew-radio .radio-end {
   flex: none;
-  margin-right: 6px;
+  min-height: 28px;
+  margin-right: 0;
+  padding: 0 8px;
+  border-radius: 4px;
   font-size: 12px;
 }
 #crew-radio .radio-sound {
   flex: none;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
   font-size: 12px;
 }
 #crew-radio .radio-sound[aria-pressed="true"] {
@@ -324,13 +340,17 @@ body[data-touch-walking] .talk-window .talk-tabs button {
   display: none;
 }
 #crew-radio .radio-play {
-  margin: 0 10px 4px;
+  margin: 0 8px 4px;
 }
 #crew-radio .radio-play[hidden] {
   display: none;
 }
 #crew-radio .radio-mic {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 4px;
   border-color: var(--line);
   background: rgba(16, 38, 46, 0.85);
   color: var(--text);
+  font-size: 12px;
 }

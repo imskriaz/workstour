@@ -108,21 +108,32 @@ dialog:is(
   #profile-dialog,
   #help-dialog
 ) {
-  --dialog-inset: clamp(10px, 2.5vw, 14px);
-  --control-height: 44px;
+  --dialog-inset: clamp(8px, 2vw, 12px);
+  --control-height: 32px;
   --control-edge: rgba(154, 210, 222, 0.28);
   border: 1px solid rgba(118, 222, 240, 0.34);
   border-top: 2px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(8, 22, 28, 0.94);
   backdrop-filter: blur(12px);
   color: #eef6f7;
   font:
-    13.5px/1.4 "Segoe UI",
+    12.5px/1.35 "Segoe UI",
     system-ui,
     sans-serif;
   box-shadow: var(--lift);
   overscroll-behavior: contain;
+}
+@media (pointer: coarse) {
+  dialog:is(
+    #buy-dialog,
+    #figure-dialog,
+    #access-dialog,
+    #profile-dialog,
+    #help-dialog
+  ) {
+    --control-height: 44px;
+  }
 }
 dialog:is(
     #buy-dialog,
@@ -147,10 +158,10 @@ dialog:is(
     #help-dialog
   )
   h2 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -159,28 +170,28 @@ dialog:is(#buy-dialog, #profile-dialog, #help-dialog) h2 {
   padding-inline-end: var(--control-height);
 }
 dialog:is(#buy-dialog, #access-dialog, #profile-dialog, #help-dialog) h3 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--accent);
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-  font-size: 14px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 :is(#buy-close, #profile-close, #help-close) {
   position: absolute;
-  inset-block-start: calc(var(--dialog-inset) - 6px);
-  inset-inline-end: calc(var(--dialog-inset) - 6px);
+  inset-block-start: calc(var(--dialog-inset) - 4px);
+  inset-inline-end: calc(var(--dialog-inset) - 4px);
   display: grid;
   place-items: center;
   inline-size: var(--control-height);
   block-size: var(--control-height);
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: none;
   color: #9bb6be;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -265,14 +276,14 @@ dialog:is(
   )
   :is(footer, .figure-turn, .access-coupon, .profile-log)
   button {
-  min-height: var(--control-height);
-  padding: 6px 14px;
+  min-height: 30px;
+  padding: 0 12px;
   border: 1px solid var(--control-edge);
-  border-radius: 5px;
+  border-radius: 4px;
   background: #10262e;
   color: #eef6f7;
   font:
-    700 13px/1.2 "Bahnschrift",
+    700 12px/1.2 "Bahnschrift",
     "DIN Alternate",
     "Segoe UI",
     sans-serif;
@@ -341,9 +352,9 @@ dialog:is(
   )
   footer {
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid rgba(154, 210, 222, 0.16);
 }
 #figure-dialog footer {
@@ -410,16 +421,16 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
 
 /* Help dialog */
 #help-dialog {
-  width: min(600px, calc(100vw - 16px));
+  width: min(540px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   overflow: auto;
 }
 #help-dialog .visitor-context {
-  margin-block: 10px 14px;
-  padding: 10px 12px;
+  margin-block: 6px 8px;
+  padding: 7px 10px;
   border: 1px solid rgba(118, 222, 240, 0.26);
   border-left: 2px solid var(--accent);
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(16, 38, 46, 0.72);
   overflow-wrap: anywhere;
 }
@@ -429,14 +440,14 @@ dialog:is(#buy-dialog, #figure-dialog, #access-dialog)
   font-weight: 700;
 }
 #visitor-lesson > p {
-  margin-block: 6px 0;
+  margin-block: 4px 0;
   color: #c8dce0;
 }
 #help-dialog dl {
   display: grid;
-  grid-template-columns: minmax(110px, auto) 1fr;
-  gap: 6px 14px;
-  margin: 0 0 12px;
+  grid-template-columns: minmax(100px, auto) 1fr;
+  gap: 4px 12px;
+  margin: 0 0 8px;
 }
 #help-dialog dt {
   font-weight: 650;

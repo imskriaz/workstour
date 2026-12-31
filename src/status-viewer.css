@@ -82,15 +82,18 @@ dialog.status-detail.is-expanded .object-stage {
 
 .viewer-camera {
   align-items: center;
-  background: #08171c;
-  border-bottom: 1px solid var(--line);
+  background: transparent;
+  border: 0;
   display: flex;
-  flex: none;
   flex-wrap: nowrap;
-  gap: 5px;
+  gap: 6px;
+  inset: 12px 12px auto;
   justify-content: space-between;
-  min-height: 34px;
-  padding: 2px 5px 2px 8px;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
 }
 
 .viewer-title-group {
@@ -99,10 +102,12 @@ dialog.status-detail.is-expanded .object-stage {
   gap: 6px;
   min-width: 0;
   overflow: hidden;
+  pointer-events: auto;
 }
 
 .viewer-schematic-badge {
-  background: rgba(72, 184, 208, 0.14);
+  background: rgba(7, 19, 25, 0.84);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(72, 184, 208, 0.42);
   border-radius: 999px;
   color: #48b8d0;
@@ -118,11 +123,14 @@ dialog.status-detail.is-expanded .object-stage {
 
 .viewer-actions {
   align-items: center;
-  background: rgba(16, 38, 46, 0.5);
-  border: 1px solid var(--line);
+  background: rgba(7, 19, 25, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(75, 184, 204, 0.34);
   border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.65);
   display: inline-flex;
   flex: none;
+  pointer-events: auto;
 }
 
 .viewer-camera .detail-button:first-child {
@@ -135,6 +143,11 @@ dialog.status-detail.is-expanded .object-stage {
 
 .viewer-camera select,
 .viewer-code {
+  background: rgba(7, 19, 25, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.65);
   color: var(--accent);
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -145,10 +158,11 @@ dialog.status-detail.is-expanded .object-stage {
   white-space: nowrap;
 }
 
+.viewer-code {
+  padding: 4px 8px;
+}
+
 .viewer-camera select {
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
   height: 30px;
   min-height: 30px;
   max-width: 12rem;
@@ -238,18 +252,18 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 .viewer-hint {
-  background: rgba(7, 19, 23, 0.8);
-  border: 1px solid rgba(154, 210, 222, 0.22);
+  background: rgba(7, 19, 23, 0.78);
+  border: 1px solid rgba(154, 210, 222, 0.2);
   border-radius: 3px;
   bottom: 12px;
-  color: rgba(238, 246, 247, 0.9);
+  color: rgba(238, 246, 247, 0.88);
   font-family: var(--mono);
   font-size: 0.75rem;
   left: 12px;
   line-height: 1.25;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 260px);
   overflow: hidden;
-  padding: 2px 7px;
+  padding: 2px 6px;
   pointer-events: none;
   position: absolute;
   text-overflow: ellipsis;
@@ -257,28 +271,63 @@ dialog.status-detail.is-expanded .object-stage {
   z-index: 2;
 }
 
-/* ---- Compact Control Slider Deck (matches in-app #info-panel compactness) ---- */
+/* ---- Compact Corner Control Dock Inside 3D Canvas ---- */
+.viewer-canvas-wrap {
+  container-type: inline-size;
+}
 .viewer-adjustments {
-  background: #08171c;
-  border-top: 1px solid var(--line-strong);
+  background: rgba(7, 19, 25, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  border-radius: 3px;
+  bottom: 10px;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.65);
   display: grid;
-  flex: none;
-  gap: 3px;
+  gap: 0;
+  grid-auto-columns: minmax(118px, 148px);
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  padding: 3px 5px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  right: 10px;
+  transition: opacity 0.16s ease;
+  z-index: 3;
+}
+@media (hover: hover) {
+  .viewer-adjustments {
+    opacity: 0.86;
+  }
+  .viewer-canvas-wrap:hover .viewer-adjustments,
+  .viewer-adjustments:focus-within {
+    opacity: 1;
+  }
+}
+@container (max-width: 440px) {
+  .viewer-hint {
+    display: none;
+  }
+  .viewer-adjustments {
+    grid-auto-columns: minmax(0, 1fr);
+    left: 10px;
+    max-width: none;
+    right: 10px;
+  }
 }
 
 .viewer-slider-field {
-  background: rgba(16, 38, 46, 0.42);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding: 1px 6px 2px;
+  padding: 2px 7px 3px;
   position: relative;
+}
+.viewer-slider-field + .viewer-slider-field {
+  border-inline-start: 1px solid rgba(75, 184, 204, 0.2);
 }
 
 .viewer-slider-label {
@@ -289,13 +338,13 @@ dialog.status-detail.is-expanded .object-stage {
   cursor: pointer;
   display: flex;
   font-family: var(--display);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 700;
   gap: 4px;
   justify-content: space-between;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-  min-height: 18px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  min-height: 15px;
   padding: 0;
   text-transform: uppercase;
   white-space: nowrap;
@@ -314,13 +363,12 @@ span.viewer-slider-label {
 .viewer-slider-label strong {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .viewer-slider-field:has(.viewer-slider-label[aria-pressed="true"]) {
-  background: rgba(244, 185, 86, 0.08);
-  border-color: rgba(244, 185, 86, 0.48);
+  background: rgba(244, 185, 86, 0.12);
 }
 
 .viewer-slider-label[aria-pressed="true"],
@@ -336,18 +384,18 @@ span.viewer-slider-label {
 .viewer-adjustments input[type="range"] {
   accent-color: var(--accent);
   background: transparent;
-  border-radius: 4px;
+  border-radius: 3px;
   cursor: pointer;
   display: block;
-  height: 18px;
+  height: 15px;
   margin: 0;
-  min-height: 18px;
+  min-height: 15px;
   width: 100%;
   --fill: 0%;
 }
 @media (pointer: coarse) {
   .viewer-slider-field {
-    padding: 0 6px;
+    padding: 0 7px;
   }
   .viewer-slider-label {
     height: 44px;
@@ -375,36 +423,36 @@ span.viewer-slider-label {
     --rail: linear-gradient(
       to right,
       var(--accent) var(--fill),
-      rgba(154, 210, 222, 0.24) var(--fill)
+      rgba(154, 210, 222, 0.26) var(--fill)
     );
   }
   .viewer-adjustments input[type="range"]::-webkit-slider-runnable-track {
     background: var(--rail);
     border-radius: 999px;
-    height: 4px;
+    height: 5px;
   }
   .viewer-adjustments input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     background: var(--accent);
-    border: 2px solid #08171c;
+    border: 1.5px solid #08171c;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.65);
-    height: 16px;
-    margin-top: -6px;
-    width: 16px;
+    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.55);
+    height: 14px;
+    margin-top: -4.5px;
+    width: 14px;
   }
   .viewer-adjustments input[type="range"]::-moz-range-track {
     background: var(--rail);
     border-radius: 999px;
-    height: 4px;
+    height: 5px;
   }
   .viewer-adjustments input[type="range"]::-moz-range-thumb {
     background: var(--accent);
-    border: 2px solid #08171c;
+    border: 1.5px solid #08171c;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.65);
-    height: 14px;
-    width: 14px;
+    box-shadow: 0 0 0 1px rgba(244, 185, 86, 0.55);
+    height: 13px;
+    width: 13px;
   }
 }
 
@@ -515,7 +563,7 @@ span.viewer-slider-label {
 
 .object-info-pane .status-pages {
   margin: 0;
-  padding-inline: 6px;
+  padding-inline: 8px;
 }
 
 .object-info-pane .status-info {
@@ -578,7 +626,8 @@ span.viewer-slider-label {
 
   .viewer-camera {
     flex-wrap: nowrap;
-    padding: 2px 5px;
+    inset: 10px 10px auto;
+    padding: 0;
   }
   .viewer-camera select {
     height: 30px;

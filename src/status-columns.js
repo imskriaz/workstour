@@ -75,7 +75,7 @@ function selectionRow({
 
 const collapsedBoards = new Set();
 
-function makeCollapsibleHeading(column, key, label, count, id) {
+function makeCollapsibleHeading(column, key, label, count, id, countTitle) {
   const header = element("div", "column-heading");
   const toggle = element("button", "column-toggle");
   toggle.type = "button";
@@ -96,12 +96,14 @@ function makeCollapsibleHeading(column, key, label, count, id) {
     apply();
   });
   apply();
-  header.append(toggle, element("span", "column-count", count));
+  const badge = element("span", "column-count", count);
+  if (countTitle) badge.title = countTitle;
+  header.append(toggle, badge);
   column.setAttribute("aria-labelledby", id);
   return header;
 }
 
-function boardColumn(key, label, cards, count, empty) {
+function boardColumn(key, label, cards, count, empty, countTitle) {
   const column = element("section", "kanban-column campus-column");
   column.dataset.campusColumn = key;
   column.dataset.campusFocus = `column-${key}`;
@@ -112,6 +114,7 @@ function boardColumn(key, label, cards, count, empty) {
     label,
     count,
     `campus-column-${key}`,
+    countTitle,
   );
   const stack = element("div", "task-stack");
   if (cards.length) stack.append(...cards);

@@ -2,6 +2,7 @@ import { clamp } from "../core/math.js";
 import { fit } from "./cart-map-plan.js";
 import { paintMap, PUCK } from "./cart-map.js";
 import {
+  AMBER,
   INK,
   WHITE,
   CREAM,
@@ -19,11 +20,18 @@ import {
 // Map features sit between the controls, while the ground fills the display.
 const REACH = 0.022,
   GAP = 0.012,
-  ROW = 0.128,
-  TOP = { x: GAP, y: 0.02, width: 1 - 2 * GAP, height: 0.118 },
-  ZOOM = { ...TOP, x: 0.735, width: 1 - GAP - 0.735 },
-  DISTANCE = { x: GAP, y: 0.87, width: 0.21, height: 0.11 },
-  MAP = { x: GAP, y: 0.16, width: 1 - 2 * GAP, height: 0.82 };
+  ROW = 0.124,
+  TOP = { x: GAP, y: 0.018, width: 1 - 2 * GAP, height: 0.095 },
+  ZOOM = { ...TOP, x: 0.76, width: 1 - GAP - 0.76 },
+  CONFIRM_YES = { x: 0.695, y: TOP.y, width: 0.125, height: TOP.height },
+  CONFIRM_NO = {
+    x: 0.832,
+    y: TOP.y,
+    width: 1 - GAP - 0.832,
+    height: TOP.height,
+  },
+  DISTANCE = { x: GAP, y: 0.885, width: 0.19, height: 0.095 },
+  MAP = { x: GAP, y: 0.132, width: 1 - 2 * GAP, height: 0.848 };
 
 function contains({ x, y, width, height }, u, v) {
   return u >= x && u <= x + width && v >= y && v <= y + height;
@@ -128,9 +136,24 @@ export function screenLayout(view, aspect) {
       : [],
     card = floors[0]?.card;
   return [
-    ...(view.zoom
-      ? [{ key: view.zoom[0], caption: view.zoom[1], cell: ZOOM }]
-      : []),
+    ...(view.confirm
+      ? [
+          {
+            key: "confirm/yes",
+            caption: "Go",
+            tone: "confirm",
+            cell: CONFIRM_YES,
+          },
+          {
+            key: "confirm/no",
+            caption: "Cancel",
+            tone: "cancel",
+            cell: CONFIRM_NO,
+          },
+        ]
+      : view.zoom
+        ? [{ key: view.zoom[0], caption: view.zoom[1], cell: ZOOM }]
+        : []),
     ...floors,
     ...places.filter(
       ({ cell }) =>
@@ -163,9 +186,14 @@ export function keyAt(layout, u, v, aspect) {
   return best;
 }
 
-function panel(c, w, box) {
-  block(c, { ...box, y: box.y + w * 0.003 }, w * 0.016, "#17364235");
-  block(c, box, w * 0.016, INK);
+function panel(c, w, box, fill = INK, rim = "#48b8d055") {
+  block(c, { ...box, y: box.y + w * 0.002 }, w * 0.008, "#02090c66");
+  block(c, box, w * 0.008, fill);
+  if (rim && c.stroke) {
+    c.lineWidth = Math.max(1, w * 0.0018);
+    c.strokeStyle = rim;
+    c.stroke();
+  }
 }
 
 // Measure first so park names can use the space left beside each panel.
@@ -221,6 +249,7 @@ export function paintScreen(c, w, h, view, layout) {
   c.textBaseline = "middle";
   const area = mapArea(view),
     zoom = layout.find((item) => item.key.startsWith("zoom/")),
+    confirms = layout.filter((item) => item.key.startsWith("confirm/")),
     floors = layout.filter((item) => item.card),
     // A card removes covered keys from the hit list, but the roofs remain.
     places = floors.length
@@ -229,11 +258,14 @@ export function paintScreen(c, w, h, view, layout) {
     top = pixels(TOP, w, h),
     panels = [top],
     labels = [];
-  if (zoom) {
+  if (confirms.length) {
+    top.width = (CONFIRM_YES.x - 2 * GAP) * w;
+    for (const btn of confirms) panels.push(pixels(btn.cell, w, h));
+  } else if (zoom) {
     top.width = (zoom.cell.x - 2 * GAP) * w;
     panels.push(pixels(zoom.cell, w, h));
   }
-  labels.push(caption(c, w, top, view.title, 0.046, CREAM));
+  labels.push(caption(c, w, top, view.title, 0.036, CREAM));
   if (Number.isFinite(view.left)) {
     const distance = pixels(DISTANCE, w, h);
     panels.push(distance);
@@ -243,7 +275,7 @@ export function paintScreen(c, w, h, view, layout) {
         w,
         distance,
         (view.left / 1000).toFixed(1) + " km",
-        0.037,
+        0.031,
         WHITE,
       ),
     );
@@ -256,15 +288,26 @@ export function paintScreen(c, w, h, view, layout) {
     c.fillStyle = colour;
     c.fillText(label, box.x + w * 0.019, box.y + box.height / 2);
   }
-  if (zoom) {
+  if (confirms.length) {
+    c.textAlign = "center";
+    for (const [i, btn] of confirms.entries()) {
+      const box = panels[1 + i],
+        yes = btn.tone === "confirm";
+      panel(c, w, box, yes ? AMBER : "#173440", yes ? AMBER : "#48b8d066");
+      sizeText(c, w, btn.caption, box.width - w * 0.02, 0.026);
+      c.fillStyle = yes ? INK : WHITE;
+      c.fillText(btn.caption, box.x + box.width / 2, box.y + box.height / 2);
+    }
+    c.textAlign = "left";
+  } else if (zoom) {
     const box = panels[1],
       cy = box.y + box.height / 2;
     panel(c, w, box);
-    mapIcon(c, box.x + w * 0.035, cy, w * 0.032);
+    mapIcon(c, box.x + w * 0.028, cy, w * 0.026);
     c.fillStyle = WHITE;
     c.fillText(
-      fitText(c, w, zoom.caption, box.width - w * 0.081, 0.029),
-      box.x + w * 0.064,
+      fitText(c, w, zoom.caption, box.width - w * 0.068, 0.025),
+      box.x + w * 0.052,
       cy,
     );
   }

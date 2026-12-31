@@ -220,12 +220,12 @@ export function renderCommunityTab({
   sendSvg.setAttribute("viewBox", "0 0 24 24");
   sendSvg.setAttribute("aria-hidden", "true");
   sendSvg.innerHTML =
-    '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+    '<path d="M3.4 20.4 21 12 3.4 3.6v6.53L15.6 12 3.4 13.87v6.53Z" fill="currentColor"/>';
   const submit = el("button", "lib-icon-btn lib-compose-send");
   submit.type = "submit";
   submit.title = "Send message";
-  submit.setAttribute("aria-label", "Send");
-  submit.append(sendSvg);
+  submit.setAttribute("aria-label", "Send message");
+  submit.append(sendSvg, el("span", "", "Send"));
 
   composeRow.append(attachBtn, fileIn, bodyIn, submit);
 

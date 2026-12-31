@@ -13,6 +13,7 @@ export function mapCamera(
   elevation = () => 0,
   // The margins taken by what lies over the map.
   covered = () => ({}),
+  onManual = () => {},
 ) {
   let mpp,
     cx,
@@ -29,7 +30,8 @@ export function mapCamera(
     // The place last brought into view, until the visitor moves the map. A
     // turn of the phone or a change of view brings it back there.
     chosen = null,
-    focusPoint;
+    focusPoint,
+    autoPose = false;
   const minimum = 0.026;
   const limit = (m) => clamp(m, minimum, fitSize * 1.35);
   // How far the middle of the view may go past the edge of the park.
@@ -52,7 +54,7 @@ export function mapCamera(
         ? mapProjection(cx, cz, mpp, width, height, elevation(mpp))
         : null,
       zoom: fitSize / mpp,
-      manual: !targetBox,
+      manual: !targetBox && !autoPose,
       point: focusPoint ?? [cx, cz],
       min: mpp >= fitSize * 1.35 - 0.0001,
       max: mpp <= minimum + 0.00001,
@@ -237,6 +239,20 @@ export function mapCamera(
     chosen = null;
     targetBox = null;
     padding = null;
+    onManual();
+  }
+  function setPose(x, z, scale) {
+    stop();
+    chosen = null;
+    targetBox = null;
+    padding = null;
+    mpp = limit(scale);
+    cx = x;
+    cz = z;
+    focusPoint = null;
+    autoPose = true;
+    paint();
+    autoPose = false;
   }
   // Without a point, as from the buttons and keys, it is about the place last
   // brought to the middle, or the middle of what is in view.
@@ -401,6 +417,7 @@ export function mapCamera(
     redraw,
     zoom,
     stop,
+    setPose,
     get mpp() {
       return mpp;
     },

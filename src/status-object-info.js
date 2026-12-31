@@ -219,7 +219,28 @@ export function objectPages(object, location, locations, models = []) {
         heading("Selected"),
         node("p", location),
         ...(locations.length
-          ? [heading("Other locations"), list(locations)]
+          ? [
+              heading("Other locations"),
+              (() => {
+                const wrap = document.createElement("div");
+                wrap.className = "info-loc-chips";
+                for (const loc of locations) {
+                  const chip = document.createElement("span");
+                  chip.className = "info-loc-chip";
+                  const parts = String(loc).split(" · ");
+                  const tail = parts.at(-1)?.trim() || loc;
+                  chip.textContent =
+                    loc === globalRegister
+                      ? "COMMONS"
+                      : /^C\d+F\d+$/i.test(tail)
+                        ? tail.toUpperCase()
+                        : tail;
+                  chip.title = loc;
+                  wrap.append(chip);
+                }
+                return wrap;
+              })(),
+            ]
           : []),
       ];
     }),

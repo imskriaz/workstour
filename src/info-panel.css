@@ -3,13 +3,16 @@
 #info-panel {
   --panel-gap: 7px;
   --panel-target: 44px;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: 4px;
+  font-size: 12.5px;
   line-height: 1.32;
+}
+#info-panel:has(#info-object:not([hidden])) {
+  height: min(328px, 52dvh);
 }
 @media (pointer: fine) {
   #info-panel {
-    --panel-target: 36px;
+    --panel-target: 32px;
   }
 }
 #info-panel .talk-top {
@@ -20,20 +23,19 @@
   min-width: 0;
 }
 #info-panel .talk-tabs button {
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   min-width: 0;
   max-width: min(14em, 100%);
   justify-content: center;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  min-height: 30px;
   padding: 0 8px;
-  transition:
-    color 0.14s ease,
-    background-color 0.14s ease;
+  transition: color 0.14s ease;
 }
 #info-panel .talk-tabs button:only-child {
   flex: 1 1 auto;
@@ -42,14 +44,23 @@
   padding: 0 10px;
 }
 #info-panel .talk-tabs button[aria-selected="true"] {
-  color: var(--accent);
-  background: rgba(244, 185, 86, 0.08);
+  color: #f6fafb;
+  background: transparent;
 }
 #info-panel .talk-close {
-  width: var(--panel-target);
+  width: 32px;
+  min-height: 30px;
 }
 #info-panel :is(button, summary) {
   min-height: var(--panel-target);
+}
+#info-panel .talk-top :is(button) {
+  min-height: 30px;
+}
+@media (pointer: coarse) {
+  #info-panel .talk-top :is(button) {
+    min-height: 40px;
+  }
 }
 #info-panel [role="tabpanel"] {
   flex: 1;
@@ -230,14 +241,20 @@
   padding: 5px 2px;
 }
 #info-panel .talk-person {
-  padding: 4px var(--panel-gap);
+  padding: 3px var(--panel-gap);
 }
 #info-panel .talk-compose {
   gap: 4px;
   padding: 4px var(--panel-gap) 6px;
 }
 #info-panel .talk-compose input {
-  min-height: var(--panel-target);
+  min-height: 30px;
+}
+@media (pointer: coarse) {
+  #info-panel .talk-compose input,
+  #info-panel .talk-compose button {
+    min-height: 44px;
+  }
 }
 @media (max-height: 520px) {
   #info-panel:has(.info-tools:not([hidden]) input) {

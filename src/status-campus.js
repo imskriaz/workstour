@@ -7,7 +7,12 @@ import {
   columnScroll,
 } from "./status-columns.js";
 import { filterCampusObjects } from "./status-filters.js";
-import { reviewRows, globalRegister, locationOf } from "./status-object.js";
+import {
+  objectProgress,
+  reviewRows,
+  globalRegister,
+  locationOf,
+} from "./status-object.js";
 import { objectCard } from "./status-object-card.js";
 import { placePages, sectionPages } from "./status-object-info.js";
 import { lanes, laneByStatus } from "./status-lanes.js";
@@ -215,12 +220,19 @@ function objectsColumn(campus, floor, common) {
     inventory,
     location: floor ? locationOf(campus, floor) : globalRegister,
   };
+  const doneCount = matches.filter(
+    (object) => objectProgress(object).lane === "completed",
+  ).length;
+  const softCount = matches.filter(
+    (object) => objectProgress(object).lane === "software",
+  ).length;
   return boardColumn(
     "objects",
     "Objects",
     matches.map((object) => objectCard(object, context)),
-    matches.length,
+    `${doneCount}/${matches.length}`,
     objects.length ? "No matching objects" : "No registered object groups",
+    `${doneCount} accepted, ${softCount} software checked of ${matches.length}`,
   );
 }
 
@@ -305,12 +317,16 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
   );
   campusColumn.querySelector(".column-count").title =
     `${completedCampuses} completed of ${campuses.length}`;
+  const completedFloors = floors.filter(
+    (entry) => routeLane(routeTasks.get(entry.routeTask)) === "completed",
+  ).length;
   const buildingFloorColumn = boardColumn(
     "building-floors",
     "Buildings · Floors",
     buildingFloorCards,
-    buildingFloorCards.length - Number(Boolean(common)),
+    `${completedFloors}/${floors.length}`,
     "No buildings or floors",
+    `${completedFloors} completed floors of ${floors.length}`,
   );
   const objectColumn = objectsColumn(campus, floor, common);
   board.append(campusColumn, buildingFloorColumn, objectColumn);

@@ -3,7 +3,7 @@ dialog.wt-auth-dialog {
   background: #0a1820;
   border: 1px solid rgba(75, 184, 204, 0.36);
   border-top: 2px solid #f2b24a;
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
   color: #eef6f7;
   font-family:
@@ -12,7 +12,7 @@ dialog.wt-auth-dialog {
     system-ui,
     -apple-system,
     sans-serif;
-  max-width: min(400px, calc(100vw - 24px));
+  max-width: min(370px, calc(100vw - 20px));
   padding: 0;
   width: 100%;
 }
@@ -27,8 +27,8 @@ dialog.wt-auth-dialog::backdrop {
   display: flex;
   gap: 8px;
   justify-content: space-between;
-  min-height: 40px;
-  padding: 4px 6px 4px 12px;
+  min-height: 34px;
+  padding: 2px 4px 2px 10px;
 }
 .wt-auth-brand {
   align-items: center;
@@ -71,41 +71,41 @@ dialog.wt-auth-dialog::backdrop {
 }
 .wt-auth-body {
   display: grid;
-  gap: 10px;
-  padding: 12px 14px 14px;
+  gap: 8px;
+  padding: 8px 12px 12px;
 }
 .wt-auth-tabs {
-  background: #071318;
-  border: 1px solid rgba(75, 184, 204, 0.22);
-  border-radius: 5px;
-  display: grid;
-  gap: 2px;
-  grid-template-columns: 1fr 1fr;
-  padding: 2px;
-}
-.wt-auth-tabs:has(button[hidden]) {
-  grid-template-columns: 1fr;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(75, 184, 204, 0.22);
+  border-radius: 0;
+  display: flex;
+  gap: 4px;
+  padding: 0;
 }
 .wt-auth-tabs button {
   background: transparent;
   border: 0;
-  border-radius: 3px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   color: #96b2bb;
   cursor: pointer;
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  min-height: 32px;
+  min-height: 30px;
+  padding: 0 10px;
   text-transform: uppercase;
 }
 .wt-auth-tabs button[aria-selected="true"] {
-  background: #f2b24a;
-  color: #071115;
+  background: transparent;
+  border-bottom-color: #f2b24a;
+  color: #eef6f7;
 }
 .wt-auth-form {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .wt-auth-join {
   display: grid;
@@ -130,8 +130,8 @@ dialog.wt-auth-dialog::backdrop {
   border-radius: 4px;
   color: #eef6f7;
   font: inherit;
-  font-size: 0.84rem;
-  height: 34px;
+  font-size: 0.82rem;
+  height: 32px;
   padding: 0 9px;
   width: 100%;
 }
@@ -139,7 +139,7 @@ dialog.wt-auth-dialog::backdrop {
   position: relative;
 }
 .wt-auth-pw input {
-  padding-inline-end: 62px;
+  padding-inline-end: 58px;
 }
 .wt-auth-show {
   background: transparent;
@@ -149,7 +149,7 @@ dialog.wt-auth-dialog::backdrop {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.72rem;
   font-weight: 600;
-  height: 34px;
+  height: 32px;
   padding: 0 8px;
   position: absolute;
   right: 0;
@@ -160,9 +160,9 @@ dialog.wt-auth-dialog::backdrop {
   border: 1px solid rgba(239, 118, 107, 0.4);
   border-radius: 4px;
   color: #ffaaa2;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   margin: 0;
-  padding: 6px 8px;
+  padding: 5px 8px;
 }
 .wt-auth-submit {
   background: #f2b24a;
@@ -171,10 +171,10 @@ dialog.wt-auth-dialog::backdrop {
   color: #071115;
   cursor: pointer;
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  min-height: 36px;
+  min-height: 32px;
   text-transform: uppercase;
   width: 100%;
 }

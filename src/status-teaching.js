@@ -286,34 +286,43 @@ function draw() {
     return row;
   });
 
-  const objectCards = buildLinkedObjects(
-    cachedIndex,
-    lesson,
-    kindFilter,
-    q,
-  ).map((o, i) => teachingObjectRow(o, `tobj-${i}-${o.code}`));
+  const linkedItems = buildLinkedObjects(cachedIndex, lesson, kindFilter, q);
+  const objectCards = linkedItems.map((o, i) =>
+    teachingObjectRow(o, `tobj-${i}-${o.code}`),
+  );
+  const doneModules = modules.filter(hasLinks).length;
+  const doneLessons = modLessons.filter(
+    (l) =>
+      (l.formulaIds?.length ?? 0) > 0 ||
+      (l.floorCount ?? 0) > 0 ||
+      (cachedIndex.processes ?? []).some((p) => p.academicIds?.includes(l.id)),
+  ).length;
+  const doneItems = linkedItems.filter((o) => o.lane === "completed").length;
 
   const board = element("div", "kanban campus-board teaching-board");
   const cCol = boardColumn(
     "curriculum",
     "Curriculum",
     curriculumRows,
-    modules.length,
+    `${doneModules}/${modules.length}`,
     "No curriculum modules",
+    `${doneModules} linked modules of ${modules.length}`,
   );
   const lCol = boardColumn(
     "lessons",
     "Lessons",
     lessonRows,
-    modLessons.length,
+    `${doneLessons}/${modLessons.length}`,
     q ? "No matching lessons" : "No linked lessons",
+    `${doneLessons} linked lessons of ${modLessons.length}`,
   );
   const oCol = boardColumn(
     "teaching-objects",
     "Objects · Formulas · Processes",
     objectCards,
-    objectCards.length,
+    `${doneItems}/${linkedItems.length}`,
     lesson ? "No matching linked items" : "Select a lesson",
+    `${doneItems} completed of ${linkedItems.length}`,
   );
   board.append(cCol, lCol, oCol);
   host.replaceChildren(board);

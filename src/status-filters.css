@@ -326,69 +326,77 @@
   }
 }
 
-@media (max-width: 520px) {
-  .tabs {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+@media (max-width: 640px) {
+  .board-bar {
+    flex-wrap: wrap;
+    gap: 0;
+    height: auto;
+    padding: 4px 0 0;
   }
-  .tabs::-webkit-scrollbar {
+  .board-brand {
     display: none;
   }
+  .tab-home {
+    border-inline-end: 0;
+    flex: none;
+    height: 32px;
+    min-height: 32px;
+    order: 1;
+    padding: 0 8px;
+  }
   .bar-actions {
-    flex: 0 0 auto;
+    flex: 1 1 0;
     gap: 4px;
-    padding-inline-end: 2px;
+    min-width: 0;
+    order: 2;
+    padding: 0 4px 0 2px;
+  }
+  #latest-progress {
+    display: none;
+  }
+  .cmd-search-group {
+    flex: 1 1 auto;
+    height: 30px;
+    max-width: none;
+    min-width: 0;
+    padding: 1px 2px 1px 8px;
+  }
+  .cmd-search-group:focus-within {
+    background: #08181f;
+    inset: auto;
+    position: relative;
   }
   .cmd-filter-text {
     display: none;
   }
   .cmd-filter-btn {
-    flex: 0 0 2rem;
-    min-width: 2rem;
-    padding-inline: 0;
-    width: 2rem;
-  }
-  .cmd-search-group:not(:focus-within) {
-    flex: 0 0 auto;
-    gap: 2px;
-    max-width: none;
-    min-width: 0;
-    padding: 2px 3px;
-    width: auto;
-  }
-  .cmd-search-group:not(:focus-within) .cmd-search-label {
-    flex: 0 0 26px;
+    flex: 0 0 28px;
     height: 26px;
-    justify-content: center;
+    min-height: 26px;
+    min-width: 28px;
     padding-inline: 0;
-    position: relative;
-    width: 26px;
+    width: 28px;
   }
-  .cmd-search-group:not(:focus-within) #status-global-search {
-    cursor: pointer;
-    height: 100%;
-    inset: 0;
-    opacity: 0;
-    padding: 0;
-    position: absolute;
+  .tabs {
+    border-top: 1px solid var(--line);
+    display: grid;
+    flex: 1 0 100%;
+    gap: 0;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    order: 3;
+    overflow: hidden;
     width: 100%;
   }
-  .cmd-search-group:not(:focus-within) .cmd-clear-btn {
-    display: none;
+  .tab {
+    font-size: 12px;
+    justify-content: center;
+    min-height: 34px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 2px;
+    text-overflow: ellipsis;
   }
-  .cmd-search-ico {
-    display: block;
-  }
-}
-
-@media (max-width: 420px) {
-  .cmd-clear-btn {
-    min-width: 28px;
-  }
-  .cmd-filter-btn {
-    min-width: 40px;
-    padding-inline: 6px;
+  .tab[aria-selected="true"]::after {
+    inset: auto 4px 0;
   }
 }

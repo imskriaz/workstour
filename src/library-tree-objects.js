@@ -23,8 +23,7 @@ export async function loadFloorObjects(floorCode, targetBox, currentRoute) {
     }
     wait.remove();
     const activeCat =
-      document.querySelector('#lib-cat-filters button[aria-pressed="true"]')
-        ?.dataset?.cat || "all";
+      document.querySelector("#lib-cat-filters")?.value || "all";
     const list =
       activeCat === "all"
         ? objects

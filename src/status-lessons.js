@@ -10,13 +10,15 @@ const node = (tag, className, text) => {
   return el;
 };
 
-function column(key, label, entries, type, empty) {
+function column(key, label, entries, type, empty, doneCount = 0) {
   const section = node("section", "kanban-column lesson-column");
   section.dataset.lessonColumn = key;
   const header = node("div", "column-heading");
   const title = node("h3", "", label);
   title.id = `lesson-column-${key}`;
-  header.append(title, node("span", "column-count", entries.length));
+  const badge = node("span", "column-count", `${doneCount}/${entries.length}`);
+  badge.title = `${doneCount} linked of ${entries.length}`;
+  header.append(title, badge);
   section.setAttribute("aria-labelledby", title.id);
   const stack = node("div", "task-stack");
   if (entries.length) {
@@ -55,13 +57,21 @@ function draw(query = "") {
   const unlinked = processes.filter((process) => !process.academicIds?.length);
   const board = node("div", "kanban lesson-board");
   board.append(
-    column("lessons", "Lessons", lessons, "lesson", "No lessons match."),
+    column(
+      "lessons",
+      "Lessons",
+      lessons,
+      "lesson",
+      "No lessons match.",
+      lessons.filter((l) => (l.floorCount ?? 0) > 0).length,
+    ),
     column(
       "processes",
       "Processes",
       processes,
       "process",
       "No processes match.",
+      processes.filter((p) => p.academicIds?.length).length,
     ),
     column(
       "unlinked",
@@ -69,6 +79,7 @@ function draw(query = "") {
       unlinked,
       "process",
       "Every matching process has a lesson.",
+      0,
     ),
   );
   const result = byId("lesson-filter-result");

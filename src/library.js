@@ -6,7 +6,8 @@ import { installations, shortCode } from "./status-installations.js";
 import { globalRegister } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
-import { el, renderLibraryHome } from "./library-home.js";
+import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
+import { createClusterPicker } from "./cluster-picker.js";
 import {
   bindLibrarySearch,
   makeWikiTabs,
@@ -222,7 +223,7 @@ function renderEntity(payload) {
     pageStops.forEach((s) => s());
     pageStops = [];
   };
-  const tabHost = el("div"),
+  const tabHost = el("div", "lib-tabs-row"),
     bodyHost = el("div");
 
   const sharedModels =
@@ -311,7 +312,11 @@ function renderEntity(payload) {
         access,
         extraPages,
         onPosted: reload,
+        onEditingChange: (editing) => {
+          discussionHost.hidden = editing || tab === "history";
+        },
       });
+      if (mat.toolbar) tabHost.append(mat.toolbar);
       pageStops = mat.stops ?? [];
       return bodyHost.append(mat);
     }
@@ -608,7 +613,20 @@ async function loadRoute(pathname) {
   const main = $("#lib-main");
   if (currentRoute.type === "home") {
     if (!indexData) return;
+    stopViewer();
     renderLibraryHome(indexData, drawCrumbs, main, $("#lib-infobox"));
+    return;
+  }
+  if (currentRoute.type === "cluster") {
+    if (!indexData) return;
+    stopViewer();
+    renderClusterHome(
+      indexData,
+      currentRoute.id,
+      drawCrumbs,
+      main,
+      $("#lib-infobox"),
+    );
     const hash = location.hash.slice(1);
     if (hash)
       requestAnimationFrame(() => {
@@ -654,20 +672,70 @@ bindLibrarySearch({
   resultsBox: $("#lib-search-results"),
   getCat: () => activeCat,
 });
-for (const btn of document.querySelectorAll("#lib-cat-filters button"))
-  btn.onclick = () => {
-    activeCat = btn.dataset.cat;
-    for (const b of document.querySelectorAll("#lib-cat-filters button"))
-      b.setAttribute("aria-pressed", String(b === btn));
+const catSelect = $("#lib-cat-filters");
+if (catSelect) {
+  catSelect.addEventListener("change", () => {
+    activeCat = catSelect.value || "all";
+    catSelect.toggleAttribute("data-filtered", activeCat !== "all");
     if (activeCat === "process" || activeCat === "teaching") {
       const anchor = activeCat === "process" ? "processes" : "curriculum";
-      history.pushState(null, "", `/library#${anchor}`);
-      loadRoute("/library");
+      history.pushState(null, "", `/library/cluster/textile-garment#${anchor}`);
+      loadRoute("/library/cluster/textile-garment");
       return;
     }
     if (currentRoute?.type === "floor") loadRoute(location.pathname);
     if (searchIn.value.trim()) searchIn.oninput();
-  };
+  });
+}
+
+const clusterPicker = createClusterPicker({
+  onEnterCluster: () => {
+    location.href = "/#enter";
+  },
+});
+
+const avatarWrap = $("#lib-account-wrap");
+const avatarBtn = $("#lib-avatar-btn");
+const avatarMenu = $("#lib-avatar-menu");
+const closeAvatarMenu = () => {
+  if (avatarMenu) avatarMenu.hidden = true;
+  avatarBtn?.setAttribute("aria-expanded", "false");
+};
+avatarBtn?.addEventListener("click", () => {
+  if (!avatarMenu) return;
+  const open = avatarMenu.hidden;
+  avatarMenu.hidden = !open;
+  avatarBtn.setAttribute("aria-expanded", String(open));
+  if (open) avatarMenu.querySelector("button, a")?.focus();
+});
+$("#lib-menu-visit")?.addEventListener("click", () => {
+  closeAvatarMenu();
+  clusterPicker.open();
+});
+$("#lib-menu-logout")?.addEventListener("click", async () => {
+  closeAvatarMenu();
+  try {
+    await fetch("/api/logout", { method: "POST" });
+  } catch {
+    // refresh UI regardless
+  }
+  try {
+    localStorage.removeItem("tourfactory.signed-in");
+  } catch {
+    // ignore storage errors
+  }
+  await syncAccessUi();
+  await loadRoute(location.pathname);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (avatarWrap && !avatarWrap.contains(e.target)) closeAvatarMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && avatarMenu && !avatarMenu.hidden) {
+    closeAvatarMenu();
+    avatarBtn?.focus();
+  }
+});
 
 async function syncAccessUi() {
   try {
@@ -675,11 +743,19 @@ async function syncAccessUi() {
     if (!accRes.ok) return;
     const acc = await accRes.json();
     const statusLink = $("#lib-status-link");
-    if (statusLink) statusLink.hidden = !(acc.signedIn || acc.isAdmin);
+    if (statusLink) statusLink.hidden = false;
     const authLink = $("#lib-account-link");
-    if (authLink && acc.signedIn && acc.username) {
-      authLink.textContent = acc.username;
-      authLink.href = "/#enter";
+    const signedIn = Boolean(acc.signedIn && acc.username);
+    if (authLink) authLink.hidden = signedIn;
+    if (avatarWrap) avatarWrap.hidden = !signedIn;
+    if (signedIn) {
+      const label = String(acc.username);
+      const init = $("#lib-avatar-initial");
+      const name = $("#lib-avatar-name");
+      if (init) init.textContent = label.trim().charAt(0).toUpperCase();
+      if (name) name.textContent = label;
+    } else {
+      closeAvatarMenu();
     }
   } catch {
     // keep logged-out defaults

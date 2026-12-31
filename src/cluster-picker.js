@@ -3,7 +3,7 @@
 // so newly added industry clusters appear automatically.
 import "./cluster-picker.css";
 
-const PLANNED = [
+export const PLANNED_CLUSTERS = [
   {
     code: "CL-02",
     slug: "food-beverage",
@@ -23,6 +23,7 @@ const PLANNED = [
     desc: "Request a dedicated digital twin cluster for your own industrial park.",
   },
 ];
+const PLANNED = PLANNED_CLUSTERS;
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -117,7 +118,7 @@ export function createClusterPicker({ onEnterCluster } = {}) {
       );
       const actions = el("div", "wt-cp-actions");
       const req = el("a", "wt-cp-btn is-ghost", "Request cluster");
-      req.href = "#contact";
+      req.href = location.pathname === "/" ? "#contact" : "/#contact";
       req.onclick = () => dialog.close();
       actions.append(req);
       card.append(top, el("h3", "", p.title), el("p", "", p.desc), actions);

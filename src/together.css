@@ -9,12 +9,12 @@
   --go-text: #08171c;
   box-sizing: border-box;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--glass);
   backdrop-filter: blur(12px);
   color: var(--text);
   font:
-    13px / 1.35 "Segoe UI",
+    12.5px / 1.32 "Segoe UI",
     system-ui,
     sans-serif;
   box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.8);
@@ -35,12 +35,13 @@
 .together-glass button,
 #together-toasts button {
   font: inherit;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 28px;
+  padding: 2px 9px;
   border: 1px solid rgba(154, 210, 222, 0.16);
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(16, 38, 46, 0.85);
   color: var(--text);
+  font-size: 12px;
   cursor: pointer;
   transition:
     background-color 0.14s ease,
@@ -104,7 +105,7 @@ body[data-touch-walking] #together-toasts button {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 6px 6px 10px;
+  padding: 4px 4px 4px 8px;
   border-bottom: 1px solid var(--line);
   background: #08171c;
 }
@@ -112,7 +113,7 @@ body[data-touch-walking] #together-toasts button {
   margin: 0;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -124,7 +125,8 @@ body[data-touch-walking] #together-toasts button {
   font-size: 12px;
 }
 #people-panel .people-close {
-  width: 36px;
+  width: 30px;
+  height: 28px;
   padding: 0;
   border-color: transparent;
   background: transparent;
@@ -136,8 +138,8 @@ body[data-touch-walking] #together-toasts button {
 #people-panel .people-me {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 5px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--line);
 }
 #people-panel .people-me label {
@@ -151,14 +153,14 @@ body[data-touch-walking] #together-toasts button {
   text-transform: uppercase;
 }
 #people-panel select {
-  min-height: 34px;
-  padding: 3px 6px;
+  min-height: 30px;
+  padding: 2px 6px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: #10262e;
   color: var(--text);
   font:
-    13px "Segoe UI",
+    12.5px "Segoe UI",
     sans-serif;
   text-transform: none;
   letter-spacing: 0;
@@ -271,8 +273,8 @@ body[data-touch-walking] #together-toasts button {
 }
 #together-toasts .together-toast {
   display: grid;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 5px;
+  padding: 6px 8px;
   border-left: 3px solid var(--accent);
   pointer-events: auto;
 }
