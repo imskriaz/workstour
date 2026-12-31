@@ -37,6 +37,12 @@ The exact Status object group `C1F1-bale-receiving-role-bale-checker` is recorde
 
 This is software evidence only. The assigned checkers, shift headcount, inspection sequence, weight-record handoff, exception handling, sightline, access, relief coverage and Bangladesh mill staffing remain open until a measured receiving schedule or observed shift is recorded. No factory acceptance is claimed.
 
+## 31 December 2026 - C1F1 bale receiving weighing helper software review
+
+The exact Status object group `C1F1-bale-receiving-role-weighing-helper` is recorded for the two registered Weighing helper roles. Status and Library preserve the receiving section, place bales on the platform, stack them after weighing and link the role to the C1F1 receiving floor and process references.
+
+This is software evidence only. The assigned helpers, shift headcount, safe placement and removal sequence, platform exclusion zone, stacking handoff, manual-handling controls, aisle clearance and Bangladesh mill staffing remain open until a measured receiving schedule or observed shift is recorded. No factory acceptance is claimed.
+
 ## 31 December 2026 - C1F1 bale receiving bale tag and ticket book software review
 
 The exact Status object group `C1F1-bale-receiving-equipment-bale-tag-and-ticket-book` is recorded for the forty registered Bale tag and ticket books. Status and Library preserve the C1F1 receiving section, register basis and bale-ticket workflow. The viewer reports measured 3D pending because no individual book installation is registered, avoiding an invented model.

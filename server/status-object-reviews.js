@@ -72,6 +72,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-role-weighing-helper",
+    {
+      title: "Weighing helper",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving weighing helper software review",
+      software:
+        "The exact C1F1 Weighing helper role is present in Status and Library with two registered posts in Bale receiving and weighing. The role text preserves placing bales on the platform and stacking them after weighing, with the role linked to the C1F1 receiving floor and process references.",
+      comparison:
+        "Confirm the two assigned helpers, shift headcount, safe bale placement and removal sequence, platform exclusion zone, post-weigh stacking handoff, manual-handling controls, aisle clearance, relief coverage and Bangladesh mill staffing against a measured receiving schedule or observed shift.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",
