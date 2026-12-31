@@ -1,3 +1,4 @@
+import { meterSubject } from "./meter-subjects.js";
 // Structured article defaults, block renderer, commercial product refs,
 // sample records, external citations and merged academic/content dossier for /library.
 import { objectKinds, basisText } from "../core/object-kinds.js";
@@ -660,6 +661,27 @@ export function buildDossier(type, item) {
           ),
         ],
   );
+  if (obj.variants?.length) {
+    const rows = obj.variants.map((variant) => {
+      const row = el("div", "lib-ref-item");
+      row.append(
+        el("strong", "", variant.name),
+        el("span", "lib-muted", ` ${variant.source} Â· reference variant`),
+      );
+      if (variant.url) {
+        row.append(
+          el(
+            "p",
+            "lib-mat-p",
+            variant.note || "Candidate replacement or configuration reference.",
+          ),
+          extLink(variant.url, "Open source"),
+        );
+      }
+      return row;
+    });
+    addCard("Models, closest match & replacements", rows);
+  }
   const samples = [];
   for (const k of kinds) {
     const page = recordPageFor(k.id);
@@ -693,8 +715,9 @@ export function buildDossier(type, item) {
     if (typeof src === "string") pushRef("", src);
     else pushRef(src.url || src.href, src.title || src.name, src.note);
   }
-  if (obj.review?.reference) {
-    const { name, url, scope } = obj.review.reference;
+  const reference = obj.review?.reference ?? meterSubject(obj);
+  if (reference) {
+    const { name, url, scope } = reference;
     pushRef(url, name, scope);
   }
   if (obj.review?.evidence)

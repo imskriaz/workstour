@@ -13,6 +13,7 @@ import {
   statusSlug as slug,
 } from "./status-object-reviews.js";
 import { inventoryCategories, readStatusTargets } from "./status-targets.js";
+import { variantsForObject } from "./status-object-variants.js";
 function groupsFor(
   section,
   scope,
@@ -81,6 +82,8 @@ function groupsFor(
         contextualReviewForInventoryGroup(group);
       if (candidate?.title === title) {
         group.review = candidate.review;
+        const variants = variantsForObject(title, candidate.review?.reference);
+        if (variants.length) group.variants = variants;
         const subject =
           section.id +
           "/" +

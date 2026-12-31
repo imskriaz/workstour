@@ -17,6 +17,7 @@ import { isSnapshot } from "../src/status-schema.js";
 import { groupSignoff } from "../server/status-acceptance.js";
 import { objectProgress, reviewRows } from "../src/status-object.js";
 import { contextualReviewForInventoryGroup } from "../server/status-object-reviews.js";
+import { variantsForObject } from "../server/status-object-variants.js";
 
 test("a sign-off covers a single installed group only after every comparison passes", () => {
   const group = {
@@ -127,6 +128,23 @@ test("the dye-liquor pump review uses a Bangladesh pump reference", () => {
   assert.match(review.reference.name, /Sellco Bangladesh/);
   assert.match(review.reference.url, /sellcobd\.com/);
   assert.match(review.reference.scope, /does not identify the C5F3 pump model/);
+});
+
+test("dyeing objects expose sourced replacement variants", () => {
+  const variants = variantsForObject("Dye liquor pump");
+  assert.ok(variants.length >= 4);
+  assert.ok(variants.every((variant) => variant.level === "reference"));
+  assert.ok(
+    variants.some((variant) => /Sellco Bangladesh/.test(variant.source)),
+  );
+  assert.equal(variants[0].match, "closest");
+  assert.equal(variants[1].match, "alternative");
+  const fallback = variantsForObject("Unmapped object", {
+    name: "Bangladesh source",
+    url: "https://example.com/source",
+    scope: "Context only",
+  });
+  assert.equal(fallback[0].match, "closest-reference");
 });
 
 test("the board rejects broken review details and accepts groups without evidence", async () => {
