@@ -294,6 +294,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[13],
       reviewIds[14],
       reviewIds[15],
+      reviewIds[15],
     ],
   );
   register.sections.push(post);
