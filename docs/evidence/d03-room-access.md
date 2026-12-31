@@ -78,3 +78,9 @@ This is software evidence only. The cabinet construction, lock, shelf loading, s
 The C23F3 chemistry-lab group Eye-wash station was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The flow rate, activation, basin, drainage, signage, unobstructed approach and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 9 January 2027 - C23F3 spill tray software review
+
+The C23F3 chemistry-lab group Spill containment tray was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The tray material, capacity, lip height, chemical compatibility, drain or disposal handling, load, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.

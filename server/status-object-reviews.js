@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-spill-containment-tray",
+    {
+      title: "Spill containment tray",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "9 January 2027 - C23F3 spill tray software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 spill-containment-tray inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the tray material, capacity, lip height, chemical compatibility, drain or disposal handling, load and placement under the reagent storage against a measured chemistry-lab safety schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-eye-wash-station",
     {
       title: "Eye-wash station",
