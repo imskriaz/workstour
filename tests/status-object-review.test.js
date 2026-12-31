@@ -175,6 +175,17 @@ test("dye dosing unit uses Bangladesh automation evidence", () => {
   assert.equal(variantsForObject("Dye dosing unit")[0].match, "closest");
 });
 
+test("an unmapped line machine stays pending instead of showing generic geometry", async () => {
+  const snapshot = await statusSnapshot();
+  const floor = snapshot.inventory.campuses
+    .flatMap((campus) => campus.floors)
+    .find((candidate) => candidate.code === "C5F15");
+  const object = floor.objects.find(
+    (candidate) => candidate.title === "Beam dyeing machine",
+  );
+  assert.deepEqual(viewerModels(object, floor), []);
+});
+
 test("the board rejects broken review details and accepts groups without evidence", async () => {
   const snapshot = await statusSnapshot();
   const group = reviewedObjects(snapshot)[0];

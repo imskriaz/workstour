@@ -37,11 +37,20 @@ export function viewerModels(object, entry) {
       .filter(Boolean);
     return rendered.length || !includeBase ? rendered : base;
   };
+  const reference = referenceModels();
   const installed = installations(object, entry);
-  if (installed.length || object.acceptance)
-    return [...installed, ...referenceModels(false)];
+  if (installed.length || object.acceptance) {
+    // A line-layout placement is not a faithful subject model. Keep it out of
+    // the viewer when no dedicated sourced model exists, so the visitor sees
+    // the pending message instead of a misleading box or placeholder.
+    if (!reference.length && !object.acceptance) return [];
+    return [
+      ...installed,
+      ...reference.filter((model) => model.reference === "online"),
+    ];
+  }
   const example = examples.get(object.id);
-  if (!example || entry || !object.review?.reference) return referenceModels();
+  if (!example || entry || !object.review?.reference) return reference;
   const [id, code] = example;
   const kind = objectKinds.get(id);
   if (
