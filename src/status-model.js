@@ -252,8 +252,19 @@ export function showModel(canvas, model) {
       direction
         .set(0.14, 2.9, 1)
         .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
-    let distance, zoomGoal;
+    let distance,
+      zoomGoal,
+      targetRadius = 0;
     const render = () => renderer.render(scene, camera);
+    function clampTarget() {
+      if (!targetRadius) return;
+      const length = orbit.target.length();
+      if (length <= targetRadius) return;
+      const next = orbit.target.clone().setLength(targetRadius);
+      const correction = next.sub(orbit.target);
+      orbit.target.copy(next);
+      camera.position.add(correction);
+    }
     function reset() {
       zoomGoal = undefined;
       // Flush drag inertia before restoring the fitted camera.
@@ -324,7 +335,10 @@ export function showModel(canvas, model) {
       // Bound the target even while damping or pinching. A sphere inside
       // the narrower field of view keeps the centred subject in frame through
       // any subsequent orbit, including a zoom straight to the near limit.
-      orbit.maxTargetRadius = orbit.minDistance * Math.sin(half) * 0.8;
+      targetRadius = Math.max(
+        0,
+        distance * Math.sin(half) * 0.84 - extent * 1.12,
+      );
       orbit.maxDistance = Math.max(distance * 2.5, radius * 2.2);
       reset();
     }
@@ -355,6 +369,7 @@ export function showModel(canvas, model) {
         if (settled) zoomGoal = undefined;
       }
       orbit.update(dt);
+      clampTarget();
       const state = activeInspector?.state();
       if (
         people.length ||

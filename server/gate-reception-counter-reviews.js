@@ -41,4 +41,17 @@ export const gateReceptionCounterReviews = [
         "Confirm the installed book count, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, receptionist handoff, security escalation, staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
     },
   ],
+  [
+    "commons-gate-reception-equipment-visitor-safety-kit-rack-vest-cap-ear-plugs-mask",
+    {
+      title: "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+      source,
+      heading:
+        "Gate reception visitor safety kit rack software check, 31 December 2026",
+      software:
+        "The exact Gate reception Visitor safety kit rack group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the pass printer, register book and reception counter. The visitor-intake sequence issues the kit only after the host response and safety briefing gate, records the kit handoff, and keeps a refusal or missing host response from granting floor access.",
+      comparison:
+        "Confirm the rack dimensions, vest, cap, ear-plug and mask stock, size range, clean and used separation, accessible reach, queue and exit clearance, briefing sightline, replenishment and disposal handoff, receptionist staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
+    },
+  ],
 ];
