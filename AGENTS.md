@@ -19,6 +19,9 @@ Follow this order for every change:
 - Use parallel subagents by default whenever work can be separated safely. Use as many concurrent workers as the available quota can support, while keeping each task bounded to one clear deliverable and avoiding conflicting edits.
 - Delegated work must cover completion, correction, quality, content accuracy, source references, edge cases, optimisation, accessibility, responsive layout, interaction, and release readiness within its assigned scope. A worker must report tests and unresolved gaps, and the lead must integrate, re-check, and sign off the complete end-to-end result.
 - Do not declare a slice complete from a partial implementation or a passing narrow test. Resolve discovered defects, verify the affected paths and dependent pages, and keep the work open when required evidence or a real-world check is missing.
+- Coordinate delegated work through the lead's shared plan. Reconcile overlapping edits, dependencies, evidence, test results, and release state before each commit so the combined result is one coherent end-to-end change.
+- Choose the model and reasoning level deliberately for each task. Use the strongest available specialist for architecture, real-world evidence, safety, content correctness, interaction, visual quality, and release verification. Use a lighter suitable worker only for bounded mechanical work, and have the lead review every result at the same quality bar.
+- For task routing, send architecture, 3D, spatial fidelity, safety, and factory-evidence work to Astra 6.3 with high reasoning. Send content, curriculum, source-link, UI polish, responsive, and browser-audit work to GPT-6.2 Sol with high reasoning. When a task crosses these areas, split it into coordinated specialist slices and keep final integration with the lead.
 
 ## 2. Visitor Interaction
 

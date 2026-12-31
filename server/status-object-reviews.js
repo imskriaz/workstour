@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-record-safety-data-sheet-file",
+    {
+      title: "Safety data sheet file",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "15 January 2027 - C23F3 safety data sheet software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 safety-data-sheet-file inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm document identity, revision control, hazard communication, authorised access, secure storage, issue handoff, retention and laboratory chemical-register linkage against a measured safety-records procedure.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-record-student-practical-log-titration",
     {
       title: "Student practical log, titration",
