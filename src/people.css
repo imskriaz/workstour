@@ -1229,6 +1229,73 @@
   justify-content: center;
   margin-top: 4px;
 }
+.ppl-chat-form.is-pro {
+  background: rgba(6, 18, 23, 0.72);
+  border-top: 1px solid var(--line);
+  display: block;
+  padding: 9px 10px;
+}
+.ppl-chat-compose-wrap {
+  align-items: center;
+  background: #061217;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 4px 4px 4px 6px;
+  transition: border-color 0.14s ease;
+}
+.ppl-chat-compose-wrap:focus-within {
+  border-color: var(--amber);
+}
+.ppl-chat-icon-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+.ppl-chat-icon-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--amber);
+}
+.ppl-chat-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+.ppl-chat-input {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  font-size: 13px;
+  height: 30px;
+  min-width: 0;
+  outline: none;
+  padding: 0 4px !important;
+  width: 100%;
+}
+.ppl-chat-input:disabled {
+  color: var(--muted) !important;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.ppl-chat-send {
+  align-items: center;
+  display: inline-flex;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+}
+.ppl-chat-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
 .ppl-chat-form input[type="text"],
 .ppl-chat-form input:not([type="file"]) {
   box-sizing: border-box;
@@ -1564,6 +1631,24 @@ a.ppl-feed-title:hover {
   display: grid;
   gap: 8px;
 }
+.ppl-composer-modes {
+  justify-self: start;
+}
+.ppl-composer-modes a {
+  align-items: center;
+  color: var(--cyan);
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  height: 30px;
+  padding: 0 11px;
+  text-decoration: none;
+}
+.ppl-composer-modes a:hover {
+  background: var(--panel-2);
+  color: var(--amber);
+}
 .ppl-composer-who {
   align-items: center;
   display: flex;
@@ -1632,6 +1717,69 @@ a.ppl-feed-title:hover {
   gap: 8px;
   justify-content: space-between;
   padding-top: 8px;
+}
+/* Compact buttons & 3-dot overflow menu */
+.ppl-btn-sm {
+  height: 28px !important;
+  padding: 0 10px !important;
+}
+.ppl-more-wrap {
+  position: relative;
+}
+.ppl-more-btn {
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+.ppl-more-btn:hover,
+.ppl-more-btn[aria-expanded="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.ppl-more-menu {
+  background: #091a20;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--amber);
+  border-radius: 5px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+  display: grid;
+  min-width: 168px;
+  padding: 4px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+}
+.ppl-more-menu a,
+.ppl-more-menu button {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12.5px;
+  padding: 6px 9px;
+  text-align: left;
+  text-decoration: none;
+}
+.ppl-more-menu a:hover,
+.ppl-more-menu button:hover {
+  background: var(--panel-2);
+  color: var(--amber);
+}
+.ppl-more-menu .is-danger {
+  color: #ff8e7a;
+}
+.ppl-more-menu .is-danger:hover {
+  background: rgba(235, 92, 71, 0.14);
+  color: #ffb1a3;
 }
 /* Shared Community <dialog> modal (matches Status / Library aesthetic) */
 .ppl-modal {

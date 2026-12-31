@@ -815,7 +815,7 @@ async function boot() {
   });
   const libFeedback = createFeedbackFlyout({
     source: "library",
-    showTab: false,
+    showTab: true,
     getContext: () => ({ page: location.pathname, title: document.title }),
     onTrigger: jumpToDiscussion,
   });
@@ -830,7 +830,7 @@ async function boot() {
       const p = d?.platform;
       support.update(p);
       libFeedback.setEnabled(p?.feedbackEnabled !== false);
-      libFeedback.setShowTab(p?.supportEnabled === false);
+      libFeedback.setShowTab(p?.feedbackEnabled !== false);
     })
     .catch(() => {
       libFeedback.setEnabled(true);

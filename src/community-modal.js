@@ -126,3 +126,58 @@ export function buildReactionBar({
   }
   return row;
 }
+
+export function createMoreMenu(items = [], ariaLabel = "More actions") {
+  const activeItems = items.filter(Boolean);
+  if (!activeItems.length) return document.createDocumentFragment();
+  const wrap = document.createElement("div");
+  wrap.className = "ppl-more-wrap";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "ppl-more-btn";
+  btn.title = ariaLabel;
+  btn.setAttribute("aria-label", ariaLabel);
+  btn.setAttribute("aria-haspopup", "menu");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+  const menu = document.createElement("div");
+  menu.className = "ppl-more-menu";
+  menu.setAttribute("role", "menu");
+  menu.hidden = true;
+  const close = () => {
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  for (const item of activeItems) {
+    const elItem = item.href
+      ? document.createElement("a")
+      : document.createElement("button");
+    elItem.setAttribute("role", "menuitem");
+    if (item.danger) elItem.className = "is-danger";
+    elItem.textContent = item.label;
+    if (item.href) elItem.href = item.href;
+    else {
+      elItem.type = "button";
+      elItem.onclick = () => {
+        close();
+        item.onClick?.();
+      };
+    }
+    menu.append(elItem);
+  }
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const open = !menu.hidden;
+    menu.hidden = open;
+    btn.setAttribute("aria-expanded", String(!open));
+  };
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  wrap.append(btn, menu);
+  return wrap;
+}

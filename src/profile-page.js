@@ -337,7 +337,28 @@ export async function renderPublicProfileView(main, username) {
     const certGrid = el("div", "ppl-grid-2");
     if (p.certificates?.length)
       p.certificates.forEach((c) => certGrid.append(certCard(c, true)));
-    else certGrid.append(el("p", "lib-muted", "No certificates earned yet."));
+    else
+      certGrid.append(
+        el("p", "lib-muted ppl-empty-card", "No certificates earned yet."),
+      );
+
+    const artGrid = el("div", "ppl-grid");
+    if (p.articles?.length) {
+      for (const a of p.articles) {
+        const card = el("a", "lib-card");
+        card.href = `/articles/${encodeURIComponent(a.slug)}`;
+        card.append(
+          el("span", "lib-code-tag", "ARTICLE"),
+          el("h3", "", a.title),
+          el("small", "lib-muted", fmtDate(a.at)),
+        );
+        artGrid.append(card);
+      }
+    } else {
+      artGrid.append(
+        el("p", "lib-muted ppl-empty-card", "No published articles yet."),
+      );
+    }
 
     const contribGrid = el("div", "ppl-grid");
     if (p.contributions?.length) {
@@ -351,10 +372,31 @@ export async function renderPublicProfileView(main, username) {
         );
         contribGrid.append(card);
       }
-    } else
+    } else {
       contribGrid.append(
-        el("p", "lib-muted", "No approved Library contributions yet."),
+        el(
+          "p",
+          "lib-muted ppl-empty-card",
+          "No approved Library contributions yet.",
+        ),
       );
+    }
+
+    const grpGrid = el("div", "ppl-grid");
+    if (p.groups?.length) {
+      for (const g of p.groups) {
+        const card = el("a", "lib-card");
+        card.href = `/groups/${encodeURIComponent(g.slug)}`;
+        card.append(
+          el("span", "lib-code-tag", g.category || "GROUP"),
+          el("h3", "", g.name),
+          el("small", "lib-muted", `${g.membersCount} members`),
+        );
+        grpGrid.append(card);
+      }
+    } else {
+      grpGrid.append(el("p", "lib-muted ppl-empty-card", "No groups yet."));
+    }
 
     const targetsGrid = el("div", "ppl-grid");
     for (const t of p.targets || []) {
@@ -366,61 +408,62 @@ export async function renderPublicProfileView(main, username) {
       );
       targetsGrid.append(card);
     }
-    const nodes = [
-      hero,
-      el(
-        "h2",
-        "lib-section-title",
-        `Certificates (${p.certificates?.length ?? 0})`,
-      ),
-      certGrid,
-      el(
-        "h2",
-        "lib-section-title",
-        `Approved Library Contributions (${p.contributions?.length ?? 0})`,
-      ),
-      contribGrid,
+
+    // Compact tabbed public profile (always includes Articles, avoids long vertical stack)
+    let pubTab = "overview";
+    const pubTabs = el("div", "ppl-tabs");
+    pubTabs.setAttribute("role", "tablist");
+    const pubBody = el("div");
+    const defs = [
+      ["overview", "Overview"],
+      ["articles", `Articles (${p.articles?.length ?? 0})`],
+      ["certs", `Certificates (${p.certificates?.length ?? 0})`],
+      ["edits", `Contributions (${p.contributions?.length ?? 0})`],
+      ["groups", `Groups (${p.groups?.length ?? 0})`],
+      ["targets", `Targets (${p.targets?.length ?? 0})`],
     ];
-    if (p.articles?.length) {
-      const ag = el("div", "ppl-grid");
-      for (const a of p.articles) {
-        const card = el("a", "lib-card");
-        card.href = `/articles/${encodeURIComponent(a.slug)}`;
-        card.append(
-          el("span", "lib-code-tag", "ARTICLE"),
-          el("h3", "", a.title),
-          el("small", "lib-muted", fmtDate(a.at)),
-        );
-        ag.append(card);
+    const paintPub = () => {
+      pubTabs.replaceChildren();
+      for (const [k, label] of defs) {
+        const b = el("button", "", label);
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(pubTab === k));
+        b.onclick = () => {
+          pubTab = k;
+          paintPub();
+        };
+        pubTabs.append(b);
       }
-      nodes.push(
-        el(
-          "h2",
-          "lib-section-title",
-          `Published Articles (${p.articles.length})`,
-        ),
-        ag,
-      );
-    }
-    if (p.groups?.length) {
-      const gg = el("div", "ppl-grid");
-      for (const g of p.groups) {
-        const card = el("a", "lib-card");
-        card.href = `/groups/${encodeURIComponent(g.slug)}`;
-        card.append(
-          el("span", "lib-code-tag", g.category || "GROUP"),
-          el("h3", "", g.name),
-          el("small", "lib-muted", `${g.membersCount} members`),
+      if (pubTab === "articles") pubBody.replaceChildren(artGrid);
+      else if (pubTab === "certs") pubBody.replaceChildren(certGrid);
+      else if (pubTab === "edits") pubBody.replaceChildren(contribGrid);
+      else if (pubTab === "groups") pubBody.replaceChildren(grpGrid);
+      else if (pubTab === "targets") pubBody.replaceChildren(targetsGrid);
+      else {
+        const topRow = el("div", "ppl-grid-2");
+        const c1 = el("div", "ppl-card");
+        c1.append(
+          el("span", "lib-kicker", `ARTICLES (${p.articles?.length ?? 0})`),
+          artGrid.cloneNode(true),
         );
-        gg.append(card);
+        const c2 = el("div", "ppl-card");
+        c2.append(
+          el("span", "lib-kicker", `GROUPS (${p.groups?.length ?? 0})`),
+          grpGrid.cloneNode(true),
+        );
+        topRow.append(c1, c2);
+        const tWrap = el("div");
+        tWrap.style.marginTop = "8px";
+        tWrap.append(
+          el("h2", "lib-section-title", "Targets & Badges"),
+          targetsGrid,
+        );
+        pubBody.replaceChildren(topRow, tWrap);
       }
-      nodes.push(
-        el("h2", "lib-section-title", `Groups (${p.groups.length})`),
-        gg,
-      );
-    }
-    nodes.push(el("h2", "lib-section-title", "Targets & Badges"), targetsGrid);
-    main.replaceChildren(...nodes);
+    };
+    paintPub();
+    main.replaceChildren(hero, pubTabs, pubBody);
   } catch (err) {
     main.replaceChildren(el("p", "lib-muted", err.message));
   }

@@ -5,6 +5,7 @@ import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
 import {
   buildReactionBar,
+  createMoreMenu,
   openCommunityModal,
   openTextPromptModal,
 } from "./community-modal.js";
@@ -112,6 +113,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
   searchIn.placeholder = "Filter feed…";
   const countEl = el("span", "lib-code-tag", "0");
   filterBar.append(pills, searchIn, countEl);
+  if (groupFilter) filterBar.append(newPostBtn);
 
   const openPostModal = () => {
     if (!access.signedIn)
@@ -122,6 +124,17 @@ export async function renderFeedView(main, access, groupFilter = "") {
     openCommunityModal({
       title: groupFilter ? `Post to ${groupFilter}` : "Post update",
       build: (body, close) => {
+        const modeRow = el("div", "ppl-seg ppl-composer-modes");
+        const quickMode = el("button", "", "Quick post");
+        quickMode.type = "button";
+        quickMode.setAttribute("aria-pressed", "true");
+        const artLink = el("a", "", "Write article ↗");
+        artLink.href = groupFilter
+          ? `/articles/new?group=${encodeURIComponent(groupFilter)}`
+          : "/articles/new";
+        artLink.title = "Open full-page focused article editor";
+        modeRow.append(quickMode, artLink);
+
         const composer = el("form", "ppl-composer");
         const who = el("div", "ppl-composer-who");
         who.append(
@@ -218,7 +231,15 @@ export async function renderFeedView(main, access, groupFilter = "") {
         rightActs.append(cancelBtn, postBtn);
         foot.append(leftActs, rightActs);
 
-        composer.append(who, textIn, previewWrap, tagsIn, suggest, foot);
+        composer.append(
+          modeRow,
+          who,
+          textIn,
+          previewWrap,
+          tagsIn,
+          suggest,
+          foot,
+        );
         composer.onsubmit = async (ev) => {
           ev.preventDefault();
           try {
@@ -554,7 +575,8 @@ export async function renderFeedView(main, access, groupFilter = "") {
   mainCol.append(filterBar, list);
   layout.append(mainCol);
   if (!groupFilter) layout.append(rail);
-  main.replaceChildren(hero, layout);
+  if (groupFilter) main.replaceChildren(layout);
+  else main.replaceChildren(hero, layout);
   await load();
 }
 
@@ -580,61 +602,78 @@ export async function renderGroupsView(main, access, slug = "", opts = {}) {
       ),
     );
     const btns = el("div", "ppl-row-actions");
-    const joinBtn = el(
-      "button",
-      "lib-btn",
-      isMember ? "Leave group" : "Join group",
-    );
-    joinBtn.type = "button";
-    joinBtn.onclick = async () => {
-      if (!access.signedIn)
-        return openAuthModal({
-          mode: "login",
-          onSignedIn: () => location.reload(),
-        });
-      await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
-        action: isMember ? "leave" : "join",
-      });
-      location.reload();
-    };
-    const chatLink = el("a", "lib-btn quiet", "Group chat");
+    const chatLink = el("a", "lib-btn quiet ppl-btn-sm", "Chat");
     chatLink.href = `/messages?group=${encodeURIComponent(g.slug)}`;
-    btns.append(joinBtn, chatLink);
-    if (access.isAdmin || access.canModerate || g.owner === access.username) {
-      const editGrp = el("button", "lib-btn quiet", "Edit");
-      editGrp.type = "button";
-      editGrp.onclick = async () => {
-        const nextDesc = window.prompt(
-          "Group description:",
-          g.description || "",
-        );
-        if (nextDesc === null) return;
-        try {
-          await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
-            action: "update",
-            description: nextDesc.trim(),
+    if (!isMember) {
+      const joinBtn = el("button", "lib-btn ppl-btn-sm", "Join");
+      joinBtn.type = "button";
+      joinBtn.onclick = async () => {
+        if (!access.signedIn)
+          return openAuthModal({
+            mode: "login",
+            onSignedIn: () => location.reload(),
           });
-          location.reload();
-        } catch (err) {
-          window.alert(err.message);
-        }
+        await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
+          action: "join",
+        });
+        location.reload();
       };
-      const delGrp = el("button", "lib-btn quiet", "Delete");
-      delGrp.type = "button";
-      delGrp.onclick = async () => {
-        if (!window.confirm(`Delete group "${g.name}"?`)) return;
-        try {
-          await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
-            action: "delete",
-          });
-          location.href = "/groups";
-        } catch (err) {
-          window.alert(err.message);
-        }
-      };
-      btns.append(editGrp, delGrp);
+      btns.append(joinBtn);
     }
-    btns.append(createShareBar({ url: location.href, title: g.name }));
+    const isGrpManager =
+      access.isAdmin || access.canModerate || g.owner === access.username;
+    const moreItems = [
+      isMember
+        ? {
+            label: "Leave group",
+            onClick: async () => {
+              await apiJson(
+                `/api/social/groups/${encodeURIComponent(g.slug)}`,
+                { action: "leave" },
+              );
+              location.reload();
+            },
+          }
+        : null,
+      isGrpManager
+        ? {
+            label: "Edit group description",
+            onClick: () =>
+              openTextPromptModal({
+                title: `Edit ${g.name}`,
+                label: "Group description…",
+                initial: g.description || "",
+                submitLabel: "Save",
+                onSubmit: async (nextDesc) => {
+                  await apiJson(
+                    `/api/social/groups/${encodeURIComponent(g.slug)}`,
+                    { action: "update", description: nextDesc },
+                  );
+                  location.reload();
+                },
+              }),
+          }
+        : null,
+      isGrpManager
+        ? {
+            label: "Delete group",
+            danger: true,
+            onClick: async () => {
+              if (!window.confirm(`Delete group "${g.name}"?`)) return;
+              await apiJson(
+                `/api/social/groups/${encodeURIComponent(g.slug)}`,
+                { action: "delete" },
+              );
+              location.href = "/people#groups";
+            },
+          }
+        : null,
+    ];
+    btns.append(
+      chatLink,
+      createShareBar({ url: location.href, title: g.name }),
+      createMoreMenu(moreItems, "Group actions"),
+    );
     row.append(info, btns);
     bar.append(row);
     const canManageGrp = Boolean(
@@ -1126,12 +1165,17 @@ export async function renderMessagesView(main, access) {
   const fileChip = el("button", "wt-support-file-chip");
   fileChip.type = "button";
   fileChip.hidden = true;
-  const form = el("form", "ppl-chat-form is-rich");
+  const form = el("form", "ppl-chat-form is-pro");
+  const composeWrap = el("div", "ppl-chat-compose-wrap");
   const fileIn = el("input", "wt-sup-sr");
   fileIn.type = "file";
   fileIn.accept = "image/png,image/jpeg,image/webp,image/gif";
-  const clipBtn = el("button", "lib-btn quiet ppl-chat-clip", "Attach");
+  const clipBtn = el("button", "ppl-chat-icon-btn");
   clipBtn.type = "button";
+  clipBtn.title = "Attach image";
+  clipBtn.setAttribute("aria-label", "Attach image");
+  clipBtn.innerHTML =
+    '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   clipBtn.onclick = () => fileIn.click();
   fileChip.onclick = () => {
     attachedImg = null;
@@ -1150,11 +1194,14 @@ export async function renderMessagesView(main, access) {
       window.alert(err.message);
     }
   };
-  const msgIn = el("input");
-  msgIn.placeholder = "Write a message…";
-  const sendBtn = el("button", "lib-btn", "Send");
+  const msgIn = el("input", "ppl-chat-input");
+  msgIn.placeholder = "Select a member or group to message…";
+  const sendBtn = el("button", "lib-btn ppl-chat-send");
   sendBtn.type = "submit";
-  form.append(clipBtn, fileIn, msgIn, sendBtn);
+  sendBtn.innerHTML =
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6v6.53L15.6 12 3.4 13.87v6.53Z" fill="currentColor"/></svg><span>Send</span>';
+  composeWrap.append(clipBtn, fileIn, msgIn, sendBtn);
+  form.append(composeWrap);
   chatMain.append(head, log, fileChip, form);
   shell.append(side, chatMain);
 

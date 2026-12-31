@@ -165,7 +165,7 @@ export function createLanding({ buy, selling }) {
   const webFeedback = createFeedbackFlyout({
     source: "website",
     className: "is-web",
-    showTab: false,
+    showTab: true,
     getContext: () => ({ page: location.pathname, title: document.title }),
     onTrigger: jumpToContact,
   });
@@ -283,7 +283,7 @@ export function createLanding({ buy, selling }) {
     setPlatform(platform) {
       support.update(platform);
       webFeedback.setEnabled(platform?.feedbackEnabled !== false);
-      webFeedback.setShowTab(platform?.supportEnabled === false);
+      webFeedback.setShowTab(platform?.feedbackEnabled !== false);
     },
     // What is on sale, as the server set it: the three passes and their
     // prices, or a line saying none is on sale.

@@ -421,7 +421,9 @@ export async function renderJournalView(main, access, slug = "") {
       initial = article;
       document.title = `Edit: ${article.title} — Works Tour Articles`;
     } else {
-      const tplId = new URLSearchParams(location.search).get("template") || "";
+      const sp = new URLSearchParams(location.search);
+      const tplId = sp.get("template") || "";
+      const grpSlug = sp.get("group") || "";
       const found = TEMPLATES.find((t) => t.id === tplId);
       if (found)
         initial = {
@@ -429,7 +431,9 @@ export async function renderJournalView(main, access, slug = "") {
           summary: found.summary,
           tags: found.tags.split(","),
           body: found.body,
+          groupSlug: grpSlug,
         };
+      else if (grpSlug) initial = { groupSlug: grpSlug };
       document.title = "New article — Works Tour Articles";
     }
     const pageWrap = el("div", "jrn-page-editor");
