@@ -5,10 +5,11 @@ const clean = (value) =>
     .replace(/\/+$/, "");
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
+export const providerBase = (value) =>
+  clean(value || process.env.PARK_AI_BASE_URL) || official;
 function config(overrides = {}) {
   return {
-    base:
-      clean(overrides.aiEndpoint || process.env.PARK_AI_BASE_URL) || official,
+    base: providerBase(overrides.aiEndpoint),
     model: overrides.aiModel || process.env.PARK_AI_MODEL || "gpt-4o-mini",
     audioModel: process.env.PARK_AI_TRANSCRIPTION_MODEL || "whisper-1",
     speechModel: process.env.PARK_AI_SPEECH_MODEL || "",
@@ -17,11 +18,12 @@ function config(overrides = {}) {
 }
 
 export function connection(overrides = {}) {
-  const key = process.env.PARK_AI_API_KEY || "";
+  const same = providerBase(overrides.aiEndpoint) === providerBase();
+  const key = overrides.aiKey || (same && process.env.PARK_AI_API_KEY) || "";
   return {
     ...config(overrides),
     key,
-    enabled: Boolean(key || process.env.PARK_AI_NO_AUTH === "1"),
+    enabled: Boolean(key || (same && process.env.PARK_AI_NO_AUTH === "1")),
   };
 }
 
@@ -33,7 +35,7 @@ export async function request(c, suffix, body, headers, signal) {
   let response;
   try {
     response = await fetch(c.base + suffix, {
-      method: "POST",
+      method: body === undefined ? "GET" : "POST",
       redirect: "error",
       headers: {
         ...headers,

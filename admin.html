@@ -919,33 +919,74 @@
             <div id="stab-ai" role="tabpanel" data-spanel="ai" hidden>
               <fieldset class="panel">
                 <legend>AI crew and campus guide</legend>
-                <p class="hint">
-                  The secret API key stays in the server environment. These
-                  fields control the endpoint, model and safe fallback used by
-                  crew and guide conversations.
-                </p>
                 <p class="hint" id="ai-connection-state" role="status">
-                  Checking AI connection…
+                  Loading saved AI settings…
                 </p>
-                <div class="grid">
-                  <label
-                    >AI endpoint
+                <div class="grid" id="ai-fields">
+                  <label>
+                    AI endpoint
                     <input
                       name="aiEndpoint"
                       type="url"
                       placeholder="https://api.openai.com/v1"
-                  /></label>
-                  <label
-                    >AI model <input name="aiModel" placeholder="gpt-4o-mini"
-                  /></label>
-                  <label
-                    >Fallback when AI is unavailable
+                      spellcheck="false"
+                    />
+                  </label>
+                  <label>
+                    API key
+                    <input
+                      name="aiKey"
+                      type="password"
+                      autocomplete="new-password"
+                      spellcheck="false"
+                      aria-describedby="ai-connection-state"
+                    />
+                  </label>
+                  <div class="ai-model-fields">
+                    <label id="ai-model-options-field" hidden>
+                      AI model
+                      <select id="ai-model-options"></select>
+                    </label>
+                    <label id="ai-model-field">
+                      <span id="ai-model-label">AI model</span>
+                      <input
+                        name="aiModel"
+                        placeholder="gpt-4o-mini"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    Fallback when AI is unavailable
                     <select name="aiFallback">
                       <option value="floor-notes">Use floor notes</option>
                       <option value="disabled">Disable AI reply</option>
                     </select>
                   </label>
                 </div>
+                <label class="switch-row" id="ai-remove-key" hidden>
+                  <input type="checkbox" name="clearAiKey" />
+                  Remove saved key when saving
+                </label>
+                <div class="ai-actions">
+                  <button class="quiet" type="button" id="ai-load-models">
+                    Load models
+                  </button>
+                  <button
+                    class="quiet"
+                    type="button"
+                    id="ai-test-model"
+                    aria-describedby="ai-test-cost"
+                  >
+                    Test model
+                  </button>
+                  <span class="hint" id="ai-test-cost">
+                    The test sends a short chat request and may cost money.
+                  </span>
+                </div>
+                <p class="hint" id="ai-action-state" role="status" hidden></p>
               </fieldset>
             </div>
             <div class="savebar" id="support-savebar">
@@ -1102,10 +1143,9 @@
                 </table>
               </div>
               <p class="hint" style="padding: 8px 14px; margin: 0">
-                The API key is never returned by the server. Set
-                <code>PARK_AI_API_KEY</code> in the server environment. AI
-                endpoint, model and fallback are editable in the AI tab and
-                apply without a restart.
+                The API key is never returned by the server. Set a key in the AI
+                tab or configure <code>PARK_AI_API_KEY</code> as the server
+                default.
               </p>
             </section>
           </div>

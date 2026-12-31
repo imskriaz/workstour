@@ -126,6 +126,8 @@ test("only the administrator reaches the admin routes, and a coupon's price is t
     const closed = router.list().filter((route) => route.admin);
     assert.deepEqual(closed.map((route) => route.path).sort(), [
       "/api/admin/activity",
+      "/api/admin/ai/models",
+      "/api/admin/ai/test",
       "/api/admin/config",
       "/api/admin/coupons",
       "/api/admin/engagement",

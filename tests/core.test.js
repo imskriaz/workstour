@@ -315,6 +315,8 @@ test("the API of the park is one table of routes", () => {
       "GET /api/admin/config",
       "GET /api/admin/support",
       "POST /api/admin/support",
+      "POST /api/admin/ai/models",
+      "POST /api/admin/ai/test",
       "GET /api/admin/feedback",
       "POST /api/admin/feedback/:id",
       "GET /api/admin/wiki",

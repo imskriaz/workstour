@@ -850,6 +850,51 @@ dialog#modal::backdrop {
 #view-settings [data-spanel] > fieldset.panel {
   margin-bottom: 12px;
 }
+.ai-model-fields {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+#ai-fields input,
+#ai-fields select {
+  min-width: 0;
+  width: 100%;
+}
+#ai-remove-key[hidden] {
+  display: none !important;
+}
+#stab-ai:not([hidden]) ~ #support-savebar {
+  position: static;
+}
+#ai-fields input,
+#ai-fields select,
+#ai-remove-key,
+.ai-actions button,
+#support-savebar button {
+  min-height: 44px;
+}
+.ai-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ai-actions .hint {
+  flex: 1 1 250px;
+}
+#ai-action-state {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#ai-action-state:not(:empty) {
+  margin-top: 6px;
+}
+@media (max-width: 460px) {
+  #ai-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .server-tools {
   align-items: center;
   display: flex;

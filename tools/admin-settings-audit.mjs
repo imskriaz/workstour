@@ -11,13 +11,13 @@ await audit("admin-settings", async ({ page, mark }) => {
     (await page.request.get(origin + "/api/admin/config")).status(),
     401,
   );
-  await page.goto(origin + "/admin");
+  await page.goto(origin + "/admin#ai");
   await page.locator("#signin").waitFor({ state: "visible" });
   await checkReleaseFooter(page);
   await page.locator("#password").fill(password);
   await page.locator("#signin button").click();
   await page.locator("#app").waitFor({ state: "visible" });
-  await page.locator('.side nav [data-view="settings"]').click();
+  await page.locator("#stab-ai:not([hidden])").waitFor();
   await page.locator("#view-settings:not([hidden])").waitFor();
   assert.equal(
     await page.locator('#support-form [name="public3dEnabled"]').count(),
@@ -29,6 +29,54 @@ await audit("admin-settings", async ({ page, mark }) => {
       await page.locator(`#support-form [name="${name}"]`).count(),
       1,
     );
+  const secret = page.locator('#support-form [name="aiKey"]');
+  assert.equal(await secret.getAttribute("type"), "password");
+  assert.equal(await secret.inputValue(), "");
+  // Only probe a fixture on an isolated audit server. Never submit credentials
+  // or modify the configuration of a supplied live address.
+  if (
+    process.env.PARK_AI_AUDIT_FIXTURE &&
+    new URL(origin).hostname === "127.0.0.1"
+  ) {
+    await page
+      .locator('[name="aiEndpoint"]')
+      .fill(process.env.PARK_AI_AUDIT_FIXTURE);
+    await secret.fill("fixture-only");
+    await page.locator("#ai-load-models").click();
+    const picker = page.locator("#ai-model-options");
+    await picker.selectOption("fixture-chat");
+    await page.locator("#ai-test-model").click();
+    await page
+      .locator("#ai-action-state")
+      .filter({ hasText: "Test passed" })
+      .waitFor();
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+      [1152, 720],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const panel = page.locator("#stab-ai");
+      assert.ok(
+        await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      );
+      await panel.screenshot({
+        path: "test-results/admin-ai-" + width + ".png",
+      });
+    }
+    await page.locator("#support-savebar button").click();
+    await page.locator("#ai-remove-key").waitFor();
+    assert.equal(await secret.inputValue(), "");
+    await page.locator("#ai-test-model").click();
+    await page
+      .locator("#ai-action-state")
+      .filter({ hasText: "Test passed" })
+      .waitFor();
+    await page.locator('[name="clearAiKey"]').check();
+    await page.locator("#support-savebar button").click();
+    await page.locator("#ai-remove-key").waitFor({ state: "hidden" });
+    mark("AI picker, draft and saved credential probes and removal passed");
+  }
   await page.locator('[data-stab="pricing"]').click();
   await page.locator("#stab-pricing:not([hidden])").waitFor();
   await page.locator('[data-stab="server"]').click();

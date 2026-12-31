@@ -12,6 +12,7 @@ import {
   tally,
   toast,
 } from "./admin-kit.js";
+import { createAiAdmin } from "./admin-ai.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -36,6 +37,9 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
   // ---- Features & Live Support ----
   const supportForm = $("#support-form");
   const waLink = $("#support-wa-preview");
+  const saveSupport = supportForm?.querySelector('button[type="submit"]');
+  const ai = supportForm && createAiAdmin({ api, fail, form: supportForm });
+  let supportRequest = 0;
 
   function syncWaPreview() {
     if (!supportForm || !waLink) return;
@@ -50,8 +54,11 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
   }
 
   async function loadSupport() {
+    if (saveSupport.disabled) return;
+    const request = ++supportRequest;
     try {
       const { settings, communication } = await api("support");
+      if (request !== supportRequest) return;
       supportForm.supportEnabled.checked = Boolean(settings.supportEnabled);
       supportForm.feedbackEnabled.checked = Boolean(settings.feedbackEnabled);
       supportForm.libraryEnabled.checked = Boolean(settings.libraryEnabled);
@@ -64,24 +71,30 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       supportForm.whatsappMessage.value = settings.whatsappMessage || "";
       supportForm.brand.value = settings.brand || "";
       supportForm.tagline.value = settings.tagline || "";
-      supportForm.aiEndpoint.value = settings.aiEndpoint || "";
-      supportForm.aiModel.value = settings.aiModel || "";
-      supportForm.aiFallback.value = settings.aiFallback || "floor-notes";
-      const aiState = $("#ai-connection-state");
-      if (aiState)
-        aiState.textContent = communication?.ai
-          ? "AI provider connected. The API key remains server-only."
-          : "AI provider unavailable. Guide and crew use the configured fallback.";
+      ai.update(settings, communication);
       syncWaPreview();
     } catch (err) {
-      fail(err);
+      if (request === supportRequest) fail(err);
     }
   }
+
+  function clearAi() {
+    ++supportRequest;
+    ai?.clear();
+    ai?.setLocked(false);
+    if (saveSupport) saveSupport.disabled = false;
+  }
+
+  window.addEventListener("pagehide", clearAi);
 
   if (supportForm) {
     supportForm.whatsappNumber.oninput = syncWaPreview;
     supportForm.onsubmit = async (e) => {
       e.preventDefault();
+      if (saveSupport.disabled) return;
+      const request = ++supportRequest;
+      saveSupport.disabled = true;
+      ai.setLocked(true);
       try {
         const res = await api("support", {
           supportEnabled: supportForm.supportEnabled.checked,
@@ -96,15 +109,20 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
           whatsappMessage: supportForm.whatsappMessage.value,
           brand: supportForm.brand.value,
           tagline: supportForm.tagline.value,
-          aiEndpoint: supportForm.aiEndpoint.value,
-          aiModel: supportForm.aiModel.value,
-          aiFallback: supportForm.aiFallback.value,
+          ...ai.settings(),
         });
+        if (request !== supportRequest) return;
         supportForm.whatsappNumber.value = res.settings.whatsappNumber;
+        ai.update(res.settings, res.communication);
         syncWaPreview();
-        toast("Features & support settings saved.");
+        toast("Settings saved.");
       } catch (err) {
-        fail(err);
+        if (request === supportRequest) fail(err);
+      } finally {
+        if (request === supportRequest) {
+          saveSupport.disabled = false;
+          ai.setLocked(false);
+        }
       }
     };
   }
@@ -544,6 +562,7 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       loadWiki().catch(() => {});
     },
     loadSupport,
+    clearAi,
     loadFeedback,
     loadWiki,
     loadHealth,

@@ -94,8 +94,8 @@ export function routes(auth, config = DEFAULTS, park = {}) {
   const sale = () => ({
       features: config.features,
       ready: {
-        ai: communicationOptions().ai,
-        guide: communicationOptions().ai,
+        ai: communicationOptions(platform.ai.options()).ai,
+        guide: communicationOptions(platform.ai.options()).ai,
       },
     }),
     // A session that says nothing about add-ons has them all.
@@ -120,7 +120,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
 
   router.get("/api/config", () => ({
     json: {
-      communication: communicationOptions(),
+      communication: communicationOptions(platform.ai.options()),
       render: config.render,
       features: config.features,
       cards: config.cards,
@@ -321,6 +321,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
           body,
           req.headers["content-type"] || "",
           signal,
+          platform.ai.options(),
         ),
       };
     },
@@ -339,6 +340,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
         auth.privateState(token),
         body.speechId,
         signal,
+        platform.ai.options(),
       );
       return { bytes: audio, type: contentType };
     },
@@ -363,7 +365,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
           signal,
           {
             ai: config.features["crew-ai"] && hasAi(session),
-            aiOptions: platform.get(),
+            aiOptions: { ...platform.get(), ...platform.ai.options() },
             guideContext: guide
               ? {
                   campus: body.guideCampus || "current campus",

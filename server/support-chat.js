@@ -101,10 +101,7 @@ export function mountSupportChatRoute(
         };
       }
 
-      const ai = connection({
-        aiEndpoint: cfg.aiEndpoint,
-        aiModel: cfg.aiModel,
-      });
+      const ai = connection(platform.ai.options());
       if (ai.enabled) {
         const rawHist = Array.isArray(body.history)
           ? body.history.slice(-6)

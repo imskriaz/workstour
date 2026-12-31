@@ -1,6 +1,6 @@
 // Admin-only routes for support settings, feedback inbox & wiki moderation.
 import { fail } from "./router.js";
-import { communicationOptions } from "./conversation.js";
+
 import { adminSettingCatalog } from "./config.js";
 
 const FEEDBACK_STATES = new Set(["open", "reviewed", "resolved"]);
@@ -16,7 +16,7 @@ export function mountAdminCommunityRoutes(
       json: {
         settings: adminSettingCatalog(config),
         platform: platform.get(),
-        communication: communicationOptions(platform.get()),
+        communication: platform.ai.state(),
         features,
       },
     }),
@@ -28,7 +28,7 @@ export function mountAdminCommunityRoutes(
       json: {
         settings: platform.get(),
         serverFeatures: features,
-        communication: communicationOptions(platform.get()),
+        communication: platform.ai.state(),
       },
     }),
     { admin: true },
@@ -39,11 +39,20 @@ export function mountAdminCommunityRoutes(
       json: {
         ok: true,
         settings: await platform.set(body ?? {}),
+        communication: platform.ai.state(),
         serverFeatures: features,
       },
     }),
     { admin: true },
   );
+  for (const action of ["models", "test"])
+    router.post(
+      "/api/admin/ai/" + action,
+      async ({ body, signal }) => ({
+        json: await platform.ai.probe(action, body ?? {}, signal),
+      }),
+      { admin: true },
+    );
   router.get(
     "/api/admin/feedback",
     ({ req }) => {

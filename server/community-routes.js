@@ -1,6 +1,7 @@
 // Community, public feedback, Object Library API & admin mount.
 // Cache/changelog helpers live in library-cache.js, library routes in
 // library-routes.js and admin routes in admin-community-routes.js.
+import { providerSettings } from "./admin-ai.js";
 import { randomUUID } from "node:crypto";
 import { freeFloorsOf } from "./config.js";
 import { fail } from "./router.js";
@@ -38,8 +39,12 @@ const PLATFORM_DEFAULTS = Object.freeze({
   brand: "Works Tour",
   tagline:
     "Interactive 3D industrial clusters, digital twin floors and live library.",
-  aiEndpoint: process.env.PARK_AI_BASE_URL || "",
-  aiModel: process.env.PARK_AI_MODEL || "gpt-4o-mini",
+  get aiEndpoint() {
+    return process.env.PARK_AI_BASE_URL || "";
+  },
+  get aiModel() {
+    return process.env.PARK_AI_MODEL || "gpt-4o-mini";
+  },
   aiFallback: "floor-notes",
 });
 const SETTING_KEYS = {
@@ -74,7 +79,11 @@ const cleanUpload = (value, label, re) => {
   return value;
 };
 
-export function createPlatformSettings(keptSettings, features = {}) {
+export function createPlatformSettings(
+  keptSettings,
+  features = {},
+  persistent = false,
+) {
   const readBool = (k, fb) => {
     const r = keptSettings.get(SETTING_KEYS[k]);
     return r ? r.value === "true" || r.value === "1" : fb;
@@ -117,11 +126,15 @@ export function createPlatformSettings(keptSettings, features = {}) {
       ? readStr("aiFallback", PLATFORM_DEFAULTS.aiFallback, 30)
       : PLATFORM_DEFAULTS.aiFallback,
   });
+  const ai = providerSettings(keptSettings, current, persistent);
   return {
+    ai,
     get: current,
     public: () => current(),
     async set(patch = {}) {
-      const put = [];
+      const put = [],
+        drop = [];
+      ai.stage(patch, put, drop);
       const b = (k) =>
         typeof patch[k] === "boolean" &&
         put.push({ name: SETTING_KEYS[k], value: String(patch[k]) });
@@ -144,7 +157,7 @@ export function createPlatformSettings(keptSettings, features = {}) {
       s("aiModel", 120, (v) => v.trim() || PLATFORM_DEFAULTS.aiModel);
       if (["floor-notes", "disabled"].includes(patch.aiFallback))
         s("aiFallback", 30, (v) => v);
-      if (put.length) await keptSettings.apply({ put, drop: [] });
+      if (put.length || drop.length) await keptSettings.apply({ put, drop });
       return current();
     },
   };

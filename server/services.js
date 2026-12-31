@@ -14,6 +14,7 @@ import { createPayments } from "./payments.js";
 import { createPresence } from "./presence.js";
 import { memoryRecords, openRecords } from "./records.js";
 import { openRedisRecords } from "./redis-store.js";
+import { createPlatformSettings } from "./community-routes.js";
 import { communicationOptions } from "./conversation.js";
 import { addonsFor } from "../shared/addons.js";
 import { freeHours } from "../shared/free-time.js";
@@ -71,6 +72,11 @@ export function createServer({
       daily.unref();
       return {
         ...createPayments(records.payments),
+        platform: createPlatformSettings(
+          records.settings,
+          config.features,
+          records.kept !== "this run only",
+        ),
         settings: createParkSettings(records.settings, config.access),
         coupons: createCoupons(records.coupons),
         presence: createPresence({
@@ -98,6 +104,7 @@ export function createServer({
   kernel.provide(
     "accounts",
     ({ payments, records }) => {
+      const platform = payments.platform;
       const path = env.PARK_ACCOUNTS,
         service = auth(accounts(path), !path, {
           ...config.server,
@@ -110,8 +117,8 @@ export function createServer({
               features: config.features,
               plans: payments.plans(account.username),
               ready: {
-                ai: communicationOptions().ai,
-                guide: communicationOptions().ai,
+                ai: communicationOptions(platform.ai.options()).ai,
+                guide: communicationOptions(platform.ai.options()).ai,
               },
             }),
           freeFloors: () => freeFloorsOf(payments.settings.access()),
@@ -136,6 +143,7 @@ export function createServer({
     ({ accounts, payments, records }) => {
       const server = app(accounts, files, config, {
         payments,
+        platform: payments.platform,
         settings: payments.settings,
         settingsTable: records.settings,
         feedback: records.feedback,

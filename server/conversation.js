@@ -261,8 +261,8 @@ function binaryVoiceType(audio) {
   if (audio.toString("ascii", 0, 4) === "OggS") return "audio/ogg";
   if (audio.toString("ascii", 0, 4) === "fLaC") return "audio/flac";
 }
-export async function speak(state, speechId, signal) {
-  const c = connection(),
+export async function speak(state, speechId, signal, aiOptions) {
+  const c = connection(aiOptions),
     input = state.speechReplies?.get(speechId);
   if (!c.enabled || !c.speechModel || !input)
     throw fail(409, "Ask the crew for a reply with voice enabled.");
@@ -317,8 +317,8 @@ export async function speak(state, speechId, signal) {
     throw fail(502, "The voice service returned no playable audio.");
   return { audio, contentType };
 }
-export async function transcribe(state, bytes, type, signal) {
-  const c = connection();
+export async function transcribe(state, bytes, type, signal, aiOptions) {
+  const c = connection(aiOptions);
   if (!c.enabled)
     throw fail(
       503,

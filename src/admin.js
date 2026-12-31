@@ -264,6 +264,7 @@ for (const id of ["refresh", "payments-refresh"])
 
 // --- Signing in and out ---
 function signedOut(message) {
+  community.clearAi();
   if ($("#modal").open) $("#modal").close();
   $("#starting").hidden = true;
   $("#app").hidden = true;
@@ -279,12 +280,9 @@ async function signedIn() {
   $("#signin").hidden = true;
   $("#app").hidden = false;
   const rawHash = location.hash.slice(1);
-  const alias =
-    rawHash === "support"
-      ? ["settings", "support"]
-      : rawHash === "pricing"
-        ? ["settings", "pricing"]
-        : [rawHash, "modules"];
+  const alias = ["support", "pricing", "ai"].includes(rawHash)
+    ? ["settings", rawHash]
+    : [rawHash, "modules"];
   const [target, stab] = alias;
   view(document.getElementById("view-" + target) ? target : "overview");
   if (target === "settings") openSettingsTab(stab);
@@ -318,6 +316,7 @@ $("#signout").onclick = (event) =>
   once(
     event.currentTarget,
     async () => {
+      community.clearAi();
       try {
         await api("logout", {});
       } catch (error) {

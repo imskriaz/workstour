@@ -2,6 +2,7 @@
 // wallet number and the coupons. Each is checked by the same rules as the
 // settings read at start-up, so a price typed into the admin page is held to
 // exactly what PARK_FLOOR_PRICE is.
+import { AI_SECRET } from "./admin-ai.js";
 import { accessFrom, ACCESS_NAMES, DEFAULTS } from "./config.js";
 import { cleanCoupon } from "../shared/coupons.js";
 
@@ -9,7 +10,12 @@ import { cleanCoupon } from "../shared/coupons.js";
 // the administrator has changed since on top.
 export function createParkSettings(kept, base = DEFAULTS.access) {
   const changes = () =>
-      Object.fromEntries(kept.all().map(({ name, value }) => [name, value])),
+      Object.fromEntries(
+        kept
+          .all()
+          .filter((row) => row.name !== AI_SECRET)
+          .map(({ name, value }) => [name, value]),
+      ),
     current = () => accessFrom(base, changes());
   return {
     access: current,

@@ -5,6 +5,7 @@ import { createServer } from "../server/services.js";
 
 const PNG_1PX =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const ADMIN_PASSWORD = "test-admin-password-123";
 
 async function unusedPort() {
   const server = net.createServer();
@@ -23,7 +24,7 @@ async function startTestServer() {
       PORT: String(await unusedPort()),
       PARK_HOST: "127.0.0.1",
       PARK_DATABASE_URL: "memory",
-      PARK_ADMIN_PASSWORD: "test-admin-password-123",
+      PARK_ADMIN_PASSWORD: ADMIN_PASSWORD,
       PARK_FILES: "dist",
     },
   });
@@ -196,7 +197,7 @@ test("community feedback, library wiki, and admin support routes work end to end
     const loginRes = await fetch(`${base}/api/admin/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: "test-admin-password-123" }),
+      body: JSON.stringify({ password: ADMIN_PASSWORD }),
     });
     assert.equal(loginRes.status, 200);
     const cookie = loginRes.headers.get("set-cookie").split(";")[0];
@@ -344,4 +345,157 @@ test("community feedback, library wiki, and admin support routes work end to end
   } finally {
     await stop();
   }
+});
+
+test("administrator checks AI providers and keeps saved keys private and endpoint-bound", async (t) => {
+  const { base, stop } = await startTestServer();
+  t.after(stop);
+  const fetchLocal = globalThis.fetch;
+  const aiEndpoint = "https://provider.example/v1";
+  const aiModel = "test-chat-model";
+  const draftKey = "draft-provider-secret";
+  const savedKey = "saved-provider-secret";
+  const rejectedKey = "rejected-provider-secret";
+  const upstreamDetail = "private upstream error details";
+  const providerCalls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const request = new Request(url, options);
+    const authorization = request.headers.get("authorization");
+    const body = request.body ? await request.json() : null;
+    providerCalls.push({
+      url: request.url,
+      method: request.method,
+      authorization,
+      model: body?.model,
+    });
+    if (authorization === `Bearer ${rejectedKey}`)
+      return Response.json(
+        { error: { message: `${upstreamDetail}: ${rejectedKey}` } },
+        { status: 401 },
+      );
+    if (request.url === `${aiEndpoint}/models` && request.method === "GET")
+      return Response.json({
+        data: [{ id: aiModel }, { id: `debug-${authorization?.slice(7)}` }],
+      });
+    if (
+      request.url === `${aiEndpoint}/chat/completions` &&
+      request.method === "POST"
+    )
+      return Response.json({ choices: [{ message: { content: "Ready" } }] });
+    return Response.json({}, { status: 404 });
+  });
+
+  const login = await fetchLocal(`${base}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: ADMIN_PASSWORD }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const adminGet = (path) =>
+    fetchLocal(`${base}/api/admin/${path}`, { headers: { Cookie: cookie } });
+  const adminPost = (path, body) =>
+    fetchLocal(`${base}/api/admin/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify(body),
+    });
+  async function privateJson(response, status = 200) {
+    assert.equal(response.status, status);
+    const content = await response.text();
+    for (const privateValue of [
+      draftKey,
+      savedKey,
+      rejectedKey,
+      upstreamDetail,
+    ])
+      assert.equal(
+        content.includes(privateValue),
+        false,
+        "A response exposed private provider data",
+      );
+    return JSON.parse(content);
+  }
+
+  const draft = { aiEndpoint, aiModel, aiKey: draftKey };
+  assert.deepEqual(await privateJson(await adminPost("ai/models", draft)), {
+    models: [aiModel],
+  });
+  assert.deepEqual(await privateJson(await adminPost("ai/test", draft)), {
+    ok: true,
+  });
+  assert.equal(
+    (await privateJson(await adminGet("support"))).communication.savedKey,
+    false,
+  );
+  assert.deepEqual(providerCalls, [
+    {
+      url: `${aiEndpoint}/models`,
+      method: "GET",
+      authorization: `Bearer ${draftKey}`,
+      model: undefined,
+    },
+    {
+      url: `${aiEndpoint}/chat/completions`,
+      method: "POST",
+      authorization: `Bearer ${draftKey}`,
+      model: aiModel,
+    },
+  ]);
+
+  const rejected = await privateJson(
+    await adminPost("ai/test", { ...draft, aiKey: rejectedKey }),
+    502,
+  );
+  assert.match(rejected.error, /provider.*key/i);
+
+  assert.equal(
+    (
+      await privateJson(
+        await adminPost("support", { ...draft, aiKey: savedKey }),
+      )
+    ).ok,
+    true,
+  );
+  assert.equal(
+    (await privateJson(await adminGet("support"))).communication.savedKey,
+    true,
+  );
+  await privateJson(await adminGet("config"));
+  await privateJson(await fetchLocal(`${base}/api/config`));
+
+  assert.deepEqual(
+    await privateJson(
+      await adminPost("ai/models", { aiEndpoint: `${aiEndpoint}/`, aiModel }),
+    ),
+    { models: [aiModel] },
+  );
+  assert.equal(providerCalls.at(-1).authorization, `Bearer ${savedKey}`);
+
+  const callCount = providerCalls.length;
+  const otherEndpoint = "https://provider.example/other-tenant/v1";
+  await privateJson(
+    await adminPost("ai/test", {
+      aiEndpoint: otherEndpoint,
+      aiModel,
+    }),
+    400,
+  );
+  assert.equal(providerCalls.length, callCount);
+  await privateJson(
+    await adminPost("support", { aiEndpoint: otherEndpoint }),
+    400,
+  );
+  const support = await privateJson(await adminGet("support"));
+  assert.equal(support.settings.aiEndpoint, aiEndpoint);
+  assert.equal(support.communication.savedKey, true);
+
+  assert.equal(
+    (await privateJson(await adminPost("support", { clearAiKey: true }))).ok,
+    true,
+  );
+  assert.equal(
+    (await privateJson(await adminGet("support"))).communication.savedKey,
+    false,
+  );
 });
