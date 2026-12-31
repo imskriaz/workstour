@@ -16,6 +16,9 @@ Follow this order for every change:
 - The lead agent owns planning, running tests, inspecting evidence, and final sign-off.
 - Delegate only to **Astra 6.3** or **GPT-6.2 Sol** with high reasoning.
 - On interruption or usage limits, check running commands and prior output before retrying, preserve progress in the session report, continue independent work, and resume the same worker when capacity returns.
+- Use parallel subagents by default whenever work can be separated safely. Use as many concurrent workers as the available quota can support, while keeping each task bounded to one clear deliverable and avoiding conflicting edits.
+- Delegated work must cover completion, correction, quality, content accuracy, source references, edge cases, optimisation, accessibility, responsive layout, interaction, and release readiness within its assigned scope. A worker must report tests and unresolved gaps, and the lead must integrate, re-check, and sign off the complete end-to-end result.
+- Do not declare a slice complete from a partial implementation or a passing narrow test. Resolve discovered defects, verify the affected paths and dependent pages, and keep the work open when required evidence or a real-world check is missing.
 
 ## 2. Visitor Interaction
 

@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-record-student-practical-log-titration",
+    {
+      title: "Student practical log, titration",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "14 January 2027 - C23F3 student practical log software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 student-practical-log-titration inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the log fields, student and instructor signatures, result traceability, retention, secure storage, privacy controls and handoff through the titration practical against a measured laboratory records procedure.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-role-chemistry-lab-technician",
     {
       title: "Chemistry lab technician",
