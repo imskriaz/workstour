@@ -133,7 +133,10 @@ export function designReference(object) {
     if (fitting) return view({ fitting }, reference);
   }
   const id = catalog.get(category + "/" + title);
-  if (id)
+  // A catalog kind is enough for records and simple equipment forms. It is
+  // not enough for a visitor-facing machine render. Machines need a dedicated
+  // sourced assembly in the map above or a measured installation model.
+  if (id && category !== "machine")
     return view({ pieces: [placeKind(id, { x: 0, y: 0, z: 0 })] }, reference);
   return [];
 }

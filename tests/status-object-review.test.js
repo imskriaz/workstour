@@ -186,6 +186,24 @@ test("an unmapped line machine stays pending instead of showing generic geometry
   assert.deepEqual(viewerModels(object, floor), []);
 });
 
+test("catalog-only machines do not receive generic reference geometry", () => {
+  const models = viewerModels(
+    {
+      id: "C5F15-dyeing-machine-beam-dyeing-machine",
+      title: "Beam dyeing machine",
+      category: "machine",
+      review: {
+        reference: {
+          name: "Bangladesh source",
+          url: "https://example.com/source",
+        },
+      },
+    },
+    null,
+  );
+  assert.deepEqual(models, []);
+});
+
 test("the board rejects broken review details and accepts groups without evidence", async () => {
   const snapshot = await statusSnapshot();
   const group = reviewedObjects(snapshot)[0];
