@@ -41,6 +41,8 @@ export function summarizeObjects(objects = []) {
 
 export function objectStatusOf(obj) {
   if (obj.acceptance) return { lane: "completed", status: "Accepted" };
+  if (obj.review?.level === "reference")
+    return { lane: "unverified", status: "Reference checked" };
   if (obj.review) return { lane: "software", status: "Software checked" };
   return { lane: "unverified", status: "Unverified" };
 }
