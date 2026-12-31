@@ -3,7 +3,8 @@
 // library-views.js, Content/References in library-materials.js, Discussion &
 // History in library-community.js.
 import { modelIndex, viewerModels, shortCode } from "./status-installations.js";
-import { globalRegister } from "./status-object.js";
+import { withProductModels } from "../core/product-models.js";
+import { globalRegister, objectProgress } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
 import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
@@ -208,6 +209,11 @@ function renderEntity(payload) {
     changelogs = [],
     access,
   } = payload;
+  if (type === "object") {
+    item.object = withProductModels(item.object);
+    if (item.object.review?.state === "reset" && !item.object.acceptance)
+      item.status = objectProgress(item.object);
+  }
   drawCrumbs(breadcrumbs);
   const titleText =
     type === "object"

@@ -1,5 +1,6 @@
 // Compact Floor Overview & full-width filterable register table for /library/floor/:code.
 import { el, kpiStrip } from "./library-home.js";
+import { objectStatusLabel } from "./status-object.js";
 import { renderCompactProcessTree } from "./library-process-tree.js";
 
 const FLOOR_CATS = [
@@ -99,7 +100,7 @@ export function drawFloorOverview({
       const secTd = el("td", "col-sec", o.section || "—");
       const qtyTd = el("td", "col-qty is-num", String(o.count));
       const stTd = el("td", "col-status");
-      const st = el("span", "lib-status-tag", o.status);
+      const st = el("span", "lib-status-tag", objectStatusLabel(o));
       st.dataset.lane = o.lane;
       stTd.append(st);
       tr.append(codeTd, nameTd, typeTd, secTd, qtyTd, stTd);

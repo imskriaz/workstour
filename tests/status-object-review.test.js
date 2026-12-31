@@ -17,7 +17,10 @@ import { isSnapshot } from "../src/status-schema.js";
 import { groupSignoff } from "../server/status-acceptance.js";
 import { objectProgress, reviewRows } from "../src/status-object.js";
 import { contextualReviewForInventoryGroup } from "../server/status-object-reviews.js";
-import { variantsForObject } from "../server/status-object-variants.js";
+import {
+  variantsForObject,
+  withProductModels,
+} from "../core/product-models.js";
 import { viewerModels } from "../src/status-installations.js";
 
 test("a sign-off covers a single installed group only after every comparison passes", () => {
@@ -161,6 +164,27 @@ test("dyeing objects expose sourced replacement variants", () => {
   assert.equal(models[0].code, variants[0].name);
   assert.equal(models[0].modelId, variants[0].id);
   assert.equal(models[0].reference, "online");
+});
+
+test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
+  const legacy = {
+    category: "machine",
+    variants: [{ match: "closest-reference", name: "Curriculum" }],
+  };
+  assert.deepEqual(
+    withProductModels({ ...legacy, title: "Unknown" }).variants,
+    [],
+  );
+  const beam = withProductModels({ ...legacy, title: "Beam dyeing machine" });
+  assert.equal(beam.variants[0].name, "THEN HST");
+  assert.deepEqual(viewerModels(beam), []);
+  const dosing = withProductModels({
+    ...legacy,
+    title: "Dye dosing unit",
+    variants: [{ renderKind: "dye-dosing-unit", id: "old", name: "Old model" }],
+  });
+  assert.equal(dosing.variants[1].name, "Enmos Profix C");
+  assert.deepEqual(viewerModels(dosing), []);
 });
 
 test("dye dosing unit uses Bangladesh automation evidence", () => {

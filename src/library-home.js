@@ -1,5 +1,6 @@
 // Polished, ultra-compact Library home dashboard & shared DOM helpers.
 import { renderProcessTree } from "./library-process-tree.js";
+import { objectStatusLabel } from "./status-object.js";
 import { renderCurriculumDirectory } from "./library-curriculum.js";
 import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 import { PLANNED_CLUSTERS } from "./cluster-picker.js";
@@ -464,7 +465,7 @@ export function renderClusterHome(
           card.href = `/library/object/${encodeURIComponent(obj.id)}`;
           card.title = `${obj.title} — ${obj.section}`;
           const head = el("div", "lib-card-head");
-          const stShort = String(obj.status || "")
+          const stShort = String(objectStatusLabel(obj) || "")
             .replace(/software checked/i, "Checked")
             .slice(0, 12);
           head.append(

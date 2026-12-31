@@ -1,6 +1,7 @@
 // Dedicated listing pages for every Library object type so every section
 // has a crisp "Show all ->" destination with search/filter and compact rows.
 import { el, kpiStrip, pctBar } from "./library-home.js";
+import { objectStatusLabel } from "./status-object.js";
 import { renderProcessTree } from "./library-process-tree.js";
 import { renderCurriculumDirectory } from "./library-curriculum.js";
 
@@ -275,7 +276,7 @@ export function renderLibraryListing(
         const h = el("div", "lib-card-head");
         h.append(
           el("span", "lib-code-tag", obj.category.toUpperCase()),
-          el("span", "lib-status-tag", obj.status),
+          el("span", "lib-status-tag", objectStatusLabel(obj)),
         );
         card.append(h, el("h3", "", obj.title), el("small", "", obj.section));
         grid.append(card);

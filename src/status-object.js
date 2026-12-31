@@ -314,6 +314,12 @@ export function objectInteractions(object) {
   };
 }
 
+export function objectStatusLabel(row) {
+  return row.lane === "unverified" && row.status?.startsWith("Unverified")
+    ? "Unverified"
+    : row.status;
+}
+
 export function objectProgress(object) {
   if (object.acceptance) return { lane: "completed", status: accepted };
   if (object.review?.state === "reset")

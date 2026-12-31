@@ -1,4 +1,5 @@
 import { viewerModels, shortCode } from "./status-installations.js";
+import { withProductModels } from "../core/product-models.js";
 import { returnTo } from "./status-columns.js";
 import { element, openStatusDetail } from "./status-detail.js";
 import { completionIcon } from "./status-lanes.js";
@@ -21,7 +22,8 @@ function viewBadge() {
   return badge;
 }
 
-export function objectCard(object, { floor, location, inventory }) {
+export function objectCard(entry, { floor, location, inventory }) {
+  const object = withProductModels(entry);
   const { status, lane } = objectProgress(object);
   const key = `object-${object.id}`;
   const card = element("button", "task-card compact-card object-card");
