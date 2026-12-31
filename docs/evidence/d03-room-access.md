@@ -48,3 +48,9 @@ This is software evidence only. The model, measurement range, calibration buffer
 The C23F3 chemistry-lab group Fume hood was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The model, face velocity, sash travel, exhaust route, service clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 4 January 2027 - C23F3 drying oven software review
+
+The C23F3 chemistry-lab group Drying oven, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The model, temperature range, ventilation, electrical supply, service clearance and Bangladesh laboratory comparison remain open until measured evidence is recorded.

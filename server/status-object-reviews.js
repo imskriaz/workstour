@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-machine-drying-oven-teaching",
+    {
+      title: "Drying oven, teaching",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "4 January 2027 - C23F3 drying oven software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 teaching drying-oven inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed drying oven model, temperature range, ventilation, electrical supply, service clearance and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-machine-fume-hood",
     {
       title: "Fume hood",
