@@ -824,7 +824,7 @@ const INVENTORY_REVIEW_CONTEXT = Object.freeze({
   },
   role: {
     name: "DIFE occupational safety and labour inspection report, Bangladesh",
-    url: "https://dife.gov.bd/sites/default/files/files/dife.portal.gov.bd/publications/7279243a_b524_4edc_b8a7_461394aba3a5/2025-02-12-03-41-ca00b771d5c94f80887bb4599fc1cd19.pdf#page=10",
+    url: "https://lima.dife.gov.bd/en",
     scope:
       "The Bangladesh labour-inspection source supports the occupational-health, safety and welfare role context for factory staffing. It does not establish the registered person's identity, working headcount, shift, post or supervision.",
   },

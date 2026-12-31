@@ -51,7 +51,7 @@ const ITEMS = [
         model:
           "NAFFCO NP6, UAE. 150 mm body and 520 mm height. Mount depth is design.",
         citation:
-          "https://naffco.com/media/lof/assets/fire-fighting/fire-extinguishers/dcp/portable-dcp-kitemark-approved-(abc-dry-powder)/NP6.pdf",
+          "https://naffco.com/media/lof/assets/fire-fighting/fire-extinguishers/portable-extinguisher/dcp/portable-dcp-kitemark-approved-%28abc-dry-powder%29/NP6.pdf#page=1",
       },
     },
   ],

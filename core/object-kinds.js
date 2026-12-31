@@ -132,7 +132,7 @@ define("guard-desk", {
   mount: "floor",
   basis: cited(
     "OTOBI Beverley R004 desk envelope, Bangladesh",
-    "https://www.otobi.com/Products.aspx?p=799",
+    "https://otobi.com/shop/office-furniture/office-table/computer-table/otobi-computer-table-alice-tccp002lb/",
   ),
   use: "The guard checks passes and records arrivals here.",
 });
