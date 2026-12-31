@@ -213,6 +213,12 @@ The main-gate Security post cabin was selected through its exact Object Library 
 
 This is software evidence only. Cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection and Bangladesh gate comparison remain open until measured evidence is recorded.
 
+## 21 January 2027 - main gate visitor register book software review
+
+The main-gate Visitor register book was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Book count, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, handoff procedure and Bangladesh gate comparison remain open until measured evidence is recorded.
+
 ## 21 January 2027 - main gate hand-held metal detector software review
 
 The main-gate Hand-held metal detector was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
