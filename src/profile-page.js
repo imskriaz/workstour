@@ -3,6 +3,8 @@ import { el, kpiStrip, pctBar } from "./library-home.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
 import { runModerationAction } from "./library-history.js";
+import { renderGroupsView } from "./community-social.js";
+import { openCommunityModal } from "./community-modal.js";
 
 const fmtDate = (iso) => {
   if (!iso) return "—";
@@ -111,7 +113,7 @@ export async function renderCertificateView(main, certId) {
   }
 }
 
-export async function renderDirectoryView(main) {
+export async function renderDirectoryView(main, access = {}) {
   document.title = "People & Leaderboard — Works Tour";
   const { people, rules } = await apiJson("/api/people");
   const hero = el("section", "ppl-hero");
@@ -134,10 +136,12 @@ export async function renderDirectoryView(main) {
   const tabs = el("div", "ppl-tabs");
   tabs.setAttribute("role", "tablist");
   const panel = el("div");
-  let tab = "leaderboard";
+  let tab =
+    location.hash.replace(/^#/, "") === "groups" ? "groups" : "leaderboard";
   const defs = [
     ["leaderboard", `Leaderboard (${people.length})`],
     ["directory", "Directory"],
+    ["groups", "Groups"],
     ["targets", "Points & Targets"],
   ];
 
@@ -150,6 +154,9 @@ export async function renderDirectoryView(main) {
       b.setAttribute("aria-selected", String(tab === k));
       b.onclick = () => {
         tab = k;
+        if (k === "groups") history.replaceState(null, "", "#groups");
+        else if (location.hash)
+          history.replaceState(null, "", location.pathname);
         draw();
       };
       tabs.append(b);
@@ -225,6 +232,10 @@ export async function renderDirectoryView(main) {
       q.oninput = paint;
       paint();
       panel.replaceChildren(bar, grid);
+    } else if (tab === "groups") {
+      const host = el("div");
+      panel.replaceChildren(host);
+      renderGroupsView(host, access, "", { embedded: true });
     } else {
       const ptsGrid = el("div", "ppl-grid");
       for (const [k, v] of Object.entries(rules.points || {})) {
@@ -736,27 +747,274 @@ export async function renderSelfProfileView(main, access) {
         );
       panel.replaceChildren(g);
     } else if (tab === "passes") {
-      const wrap = el("div", "ppl-card");
-      wrap.append(
-        el(
-          "h3",
+      panel.replaceChildren(el("p", "lib-muted", "Loading plans & passes…"));
+      const cfg = await fetch("/api/config", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+      const offer = cfg.access || {};
+      const plans = [
+        ...(offer.plans || []),
+        ...(offer.addons || []).map((a) => ({ ...a, isAddon: true })),
+      ];
+      const wallets = offer.wallets || [];
+      const currency = offer.currency || "BDT";
+      const passes = priv.passes || [];
+
+      const openPlanModal = (presetId = "") => {
+        openCommunityModal({
+          title: presetId ? "Request / Add Plan" : "Manage & Add Plan",
+          build: (body, close) => {
+            if (!plans.length) {
+              body.append(
+                el(
+                  "p",
+                  "lib-muted",
+                  "No plans are currently published by the administrator.",
+                ),
+              );
+              return;
+            }
+            const form = el("form", "ppl-form");
+            const planSel = el("select");
+            for (const p of plans) {
+              const lbl = `${p.name || p.title || p.id}${p.price != null ? ` · ${p.price} ${currency}` : ""}`;
+              planSel.add(new Option(lbl, p.id));
+            }
+            if (presetId) planSel.value = presetId;
+            const couponRow = el("div", "ppl-row-actions");
+            const couponIn = el("input");
+            couponIn.placeholder = "Coupon code (optional)";
+            couponIn.style.flex = "1 1 auto";
+            const quoteBtn = el("button", "lib-btn quiet", "Check quote");
+            quoteBtn.type = "button";
+            couponRow.append(couponIn, quoteBtn);
+            const quoteOut = el("small", "lib-muted", "");
+            const updateQuote = async () => {
+              quoteOut.textContent = "Checking server price…";
+              try {
+                const q = await apiJson("/api/access/quote", {
+                  plan: planSel.value,
+                  coupon: couponIn.value.trim() || undefined,
+                });
+                quoteOut.textContent = `Price: ${q.price} ${q.currency || currency}${q.coupon ? ` (coupon ${q.coupon} applied, list ${q.listPrice})` : ""}`;
+              } catch (err) {
+                quoteOut.textContent = err.message;
+              }
+            };
+            planSel.onchange = updateQuote;
+            quoteBtn.onclick = updateQuote;
+
+            const modeSel = el("select");
+            for (const w of wallets)
+              modeSel.add(
+                new Option(
+                  `${w.name}${w.number ? ` · ${w.number}` : ""}`,
+                  w.name,
+                ),
+              );
+            const trxIn = el("input");
+            trxIn.placeholder = "Payment transaction ID";
+            trxIn.required = wallets.length > 0;
+            const msg = el("small", "lib-muted", "");
+            const acts = el("div", "ppl-row-actions");
+            const submit = el(
+              "button",
+              "lib-btn",
+              wallets.length ? "Submit payment request" : "Payments paused",
+            );
+            submit.type = "submit";
+            submit.disabled = !wallets.length;
+            const cancel = el("button", "lib-btn quiet", "Close");
+            cancel.type = "button";
+            cancel.onclick = close;
+            acts.append(submit, cancel, msg);
+
+            form.append(
+              el("label", "", "Plan / Add-on"),
+              planSel,
+              el("label", "", "Coupon"),
+              couponRow,
+              quoteOut,
+              el("label", "", "Payment method"),
+              wallets.length
+                ? modeSel
+                : el(
+                    "small",
+                    "lib-muted",
+                    "Online wallets are not configured yet. Ask gate reception.",
+                  ),
+              el("label", "", "Transaction ID"),
+              trxIn,
+              acts,
+            );
+            form.onsubmit = async (ev) => {
+              ev.preventDefault();
+              try {
+                submit.disabled = true;
+                const res = await apiJson("/api/access/purchase", {
+                  plan: planSel.value,
+                  mode: modeSel.value,
+                  transaction: trxIn.value.trim(),
+                  coupon: couponIn.value.trim() || undefined,
+                });
+                msg.textContent = res.message || `Request ${res.id} submitted.`;
+                await reloadBundle();
+                setTimeout(close, 900);
+              } catch (err) {
+                submit.disabled = false;
+                msg.textContent = err.message;
+              }
+            };
+            body.append(form);
+            updateQuote();
+          },
+        });
+      };
+
+      const openRequestModal = async (p) => {
+        openCommunityModal({
+          title: `Pass request · ${p.id}`,
+          build: async (body, close) => {
+            const dl = el("dl", "status-detail-fields");
+            const fill = (rec) => {
+              dl.replaceChildren();
+              for (const [k, v] of [
+                ["Request ID", rec.id || p.id],
+                ["Plan", rec.plan || rec.title || p.title || "—"],
+                ["State", rec.state || p.state || "—"],
+                [
+                  "Amount",
+                  rec.price != null
+                    ? `${rec.price} ${rec.currency || currency}`
+                    : "—",
+                ],
+                ["Method", rec.mode || "—"],
+                ["Transaction", rec.transaction || "—"],
+              ]) {
+                dl.append(el("dt", "", k), el("dd", "", String(v)));
+              }
+            };
+            fill(p);
+            const row = el("div", "ppl-row-actions");
+            const addBtn = el("button", "lib-btn", "+ Request another plan");
+            addBtn.type = "button";
+            addBtn.onclick = () => {
+              close();
+              openPlanModal("");
+            };
+            const closeB = el("button", "lib-btn quiet", "Close");
+            closeB.type = "button";
+            closeB.onclick = close;
+            row.append(addBtn, closeB);
+            body.append(dl, row);
+            if (/^P\d{4,}$/.test(String(p.id))) {
+              try {
+                const live = await apiJson(`/api/access/request/${p.id}`);
+                fill(live);
+              } catch {
+                // Keep snapshot details if live lookup fails.
+              }
+            }
+          },
+        });
+      };
+
+      const summary = kpiStrip([
+        [
+          `${priv.pass?.floors ?? 0} / ${priv.pass?.of ?? 489}`,
+          "Active floors",
           "",
-          `Active floors on pass: ${priv.pass?.floors ?? 0} / ${priv.pass?.of ?? 489}`,
-        ),
-        el(
-          "p",
-          "lib-muted",
-          `Package: ${bundle.package || "visitor"} · ID card ribbon: ${bundle.card?.label || "Visitor"}`,
-        ),
+        ],
+        [bundle.package || "visitor", "Package", ""],
+        [bundle.card?.label || "Visitor", "ID card", ""],
+        [String(passes.length), "Requests", ""],
+      ]);
+
+      const head = el("div", "ppl-hero-row");
+      head.append(el("h2", "lib-section-title", "Available plans & passes"));
+      const addPlanBtn = el("button", "lib-btn", "+ Add / Request plan");
+      addPlanBtn.type = "button";
+      addPlanBtn.onclick = () => openPlanModal("");
+      head.append(addPlanBtn);
+
+      const planGrid = el("div", "ppl-grid");
+      for (const p of plans) {
+        const c = el("article", "ppl-card");
+        const top = el("div", "ppl-hero-row");
+        top.append(
+          el("span", "lib-code-tag", p.isAddon ? "ADD-ON" : "PLAN"),
+          el(
+            "strong",
+            "",
+            p.price != null ? `${p.price} ${currency}` : "Custom",
+          ),
+        );
+        const selBtn = el("button", "lib-btn quiet", "Select / Manage");
+        selBtn.type = "button";
+        selBtn.onclick = () => openPlanModal(p.id);
+        c.append(
+          top,
+          el("h3", "", p.name || p.title || p.id),
+          el(
+            "p",
+            "lib-muted",
+            p.note ||
+              p.description ||
+              (offer.months
+                ? `Valid for ${offer.months} ${offer.months === 1 ? "month" : "months"}.`
+                : "Pass"),
+          ),
+          selBtn,
+        );
+        planGrid.append(c);
+      }
+      if (!plans.length)
+        planGrid.append(
+          el(
+            "p",
+            "lib-muted ppl-empty-card",
+            "No plans published yet. Contact gate reception.",
+          ),
+        );
+
+      const reqWrap = el("div", "ppl-table-wrap");
+      const table = el("table", "ppl-table");
+      table.innerHTML =
+        "<thead><tr><th>Request ID</th><th>Plan</th><th>State</th><th class='num'>Action</th></tr></thead>";
+      const tbody = document.createElement("tbody");
+      for (const p of passes) {
+        const tr = document.createElement("tr");
+        const actTd = document.createElement("td");
+        actTd.className = "num";
+        const mBtn = el("button", "lib-btn quiet", "Manage");
+        mBtn.type = "button";
+        mBtn.onclick = () => openRequestModal(p);
+        actTd.append(mBtn);
+        tr.append(
+          el("td", "", p.id),
+          el("td", "", p.title || p.plan || "—"),
+          el("td", "", p.state || "—"),
+          actTd,
+        );
+        tbody.append(tr);
+      }
+      if (!passes.length) {
+        const tr = document.createElement("tr");
+        const td = el("td", "lib-muted", "No payment requests recorded yet.");
+        td.colSpan = 4;
+        tr.append(td);
+        tbody.append(tr);
+      }
+      table.append(tbody);
+      reqWrap.append(table);
+
+      panel.replaceChildren(
+        summary,
+        head,
+        planGrid,
+        el("h2", "lib-section-title", "My plan & payment requests"),
+        reqWrap,
       );
-      for (const p of priv.passes || [])
-        wrap.append(el("p", "", `${p.id} · ${p.title} · ${p.state}`));
-      if (!priv.passes?.length)
-        wrap.append(el("p", "lib-muted", "No payment requests recorded."));
-      const buy = el("a", "lib-btn", "Browse passes");
-      buy.href = "/#passes";
-      wrap.append(buy);
-      panel.replaceChildren(wrap);
     } else if (tab === "settings") {
       const infoCard = el("div", "ppl-card");
       infoCard.style.marginBottom = "10px";

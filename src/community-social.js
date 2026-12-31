@@ -3,6 +3,11 @@ import { el } from "./library-home.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
+import {
+  buildReactionBar,
+  openCommunityModal,
+  openTextPromptModal,
+} from "./community-modal.js";
 
 const fmtDate = (iso) => {
   if (!iso) return "";
@@ -52,6 +57,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
   const row = el("div", "ppl-hero-row");
   const left = el("div");
   left.append(
+    el("span", "lib-kicker", groupFilter ? "GROUP WORKSPACE" : "LIVE STREAM"),
     el(
       "h1",
       "",
@@ -60,249 +66,388 @@ export async function renderFeedView(main, access, groupFilter = "") {
     el(
       "p",
       "",
-      "System updates, approved Library edits, journal articles, groups and member posts.",
+      "System checks, Library edits, journal articles, groups and member posts.",
     ),
   );
-  row.append(
-    left,
-    createShareBar({ url: location.href, title: "Works Tour Community Feed" }),
-  );
-  hero.append(row);
-
-  const filterBar = el("div", "lib-list-toolbar");
-  const kindSel = el("select");
-  for (const [v, l] of [
-    ["", "All activity"],
-    ["post", "Posts"],
-    ["article", "Journal articles"],
-    ["wiki", "Library updates"],
-    ["group", "Groups"],
-  ])
-    kindSel.add(new Option(l, v));
-  filterBar.append(kindSel);
-
-  const composer = el("form", "ppl-form");
-  const textIn = el("textarea");
-  textIn.placeholder = access.signedIn
-    ? "Share a factory note, question, milestone or photo…"
-    : "Log in to post updates to the feed…";
-  textIn.disabled = !access.signedIn;
-  const tagsIn = el("input");
-  tagsIn.placeholder = "Tags (comma-separated, e.g. spinning, quality)";
-  tagsIn.disabled = !access.signedIn;
-  const imgIn = el("input");
-  imgIn.type = "file";
-  imgIn.accept = "image/png,image/jpeg,image/webp,image/gif";
-  imgIn.disabled = !access.signedIn;
-  const postBtn = el(
+  const newPostBtn = el(
     "button",
     "lib-btn",
-    access.signedIn ? "Post update" : "Log in to post",
+    access.signedIn ? "+ Post update" : "Log in to post",
   );
-  postBtn.type = access.signedIn ? "submit" : "button";
-  if (!access.signedIn)
-    postBtn.onclick = () =>
-      openAuthModal({ mode: "login", onSignedIn: () => location.reload() });
-  const msg = el("small", "lib-muted");
-  const actRow = el("div", "ppl-row-actions");
-  actRow.append(imgIn, postBtn, msg);
-  composer.append(textIn, tagsIn, actRow);
+  newPostBtn.type = "button";
+  const heroActs = el("div", "ppl-row-actions");
+  heroActs.append(
+    createShareBar({ url: location.href, title: "Works Tour Community Feed" }),
+    newPostBtn,
+  );
+  row.append(left, heroActs);
+  hero.append(row);
+
+  let activeKind = "";
+  const filterBar = el("div", "ppl-feed-bar");
+  const pills = el("div", "ppl-filter-pills");
+  pills.setAttribute("role", "tablist");
+  for (const [v, l] of [
+    ["", "All"],
+    ["post", "Posts"],
+    ["article", "Journal"],
+    ["wiki", "Library"],
+    ["status", "Status"],
+    ["group", "Groups"],
+  ]) {
+    const b = el("button", "ppl-pill", l);
+    b.type = "button";
+    b.dataset.kind = v;
+    b.setAttribute("aria-pressed", String(v === activeKind));
+    b.onclick = () => {
+      activeKind = v;
+      for (const p of pills.children)
+        p.setAttribute("aria-pressed", String(p.dataset.kind === activeKind));
+      load();
+    };
+    pills.append(b);
+  }
+  const searchIn = el("input", "ppl-feed-search");
+  searchIn.type = "search";
+  searchIn.placeholder = "Filter feed…";
+  const countEl = el("span", "lib-code-tag", "0");
+  filterBar.append(pills, searchIn, countEl);
+
+  const openPostModal = () => {
+    if (!access.signedIn)
+      return openAuthModal({
+        mode: "login",
+        onSignedIn: () => location.reload(),
+      });
+    openCommunityModal({
+      title: groupFilter ? `Post to ${groupFilter}` : "Post update",
+      build: (body, close) => {
+        const composer = el("form", "ppl-form");
+        const textIn = el("textarea");
+        textIn.placeholder =
+          "Share a factory note, question, milestone or photo…";
+        textIn.required = true;
+        const tagsIn = el("input");
+        tagsIn.placeholder = "Tags (comma-separated, e.g. spinning, quality)";
+        const fileLabel = el("label", "lib-btn quiet ppl-file-btn");
+        fileLabel.textContent = "Attach image";
+        const imgIn = el("input", "wt-sup-sr");
+        imgIn.type = "file";
+        imgIn.accept = "image/png,image/jpeg,image/webp,image/gif";
+        const fileName = el("small", "lib-muted", "");
+        imgIn.onchange = () => {
+          fileName.textContent = imgIn.files?.[0]?.name || "";
+        };
+        fileLabel.append(imgIn);
+        const postBtn = el("button", "lib-btn", "Post update");
+        postBtn.type = "submit";
+        const cancelBtn = el("button", "lib-btn quiet", "Cancel");
+        cancelBtn.type = "button";
+        cancelBtn.onclick = close;
+        const msg = el("small", "lib-muted");
+        const actRow = el("div", "ppl-row-actions");
+        actRow.append(fileLabel, fileName, postBtn, cancelBtn, msg);
+        composer.append(textIn, tagsIn, actRow);
+        composer.onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            postBtn.disabled = true;
+            const imageData = await readImg(imgIn.files?.[0]);
+            await apiJson("/api/social/posts", {
+              text: textIn.value,
+              tags: tagsIn.value,
+              groupSlug: groupFilter,
+              imageData,
+              imageCaption: imgIn.files?.[0]?.name || "",
+            });
+            close();
+            load();
+          } catch (err) {
+            postBtn.disabled = false;
+            msg.textContent = err.message;
+          }
+        };
+        body.append(composer);
+        textIn.focus();
+      },
+    });
+  };
+  newPostBtn.onclick = openPostModal;
 
   const list = el("div", "ppl-feed-list");
+  const rail = el("aside", "ppl-feed-rail");
+  let cachedEntries = [];
+  const paintRail = (entries) => {
+    const counts = { post: 0, article: 0, wiki: 0, status: 0, group: 0 };
+    for (const e of entries)
+      if (e.eventType in counts) counts[e.eventType] += 1;
+    const pulse = el("div", "ppl-rail-card");
+    pulse.append(el("span", "lib-kicker", "PULSE"));
+    const grid = el("div", "ppl-pulse-grid");
+    for (const [k, lbl] of [
+      ["status", "Status"],
+      ["wiki", "Library"],
+      ["article", "Journal"],
+      ["post", "Posts"],
+    ]) {
+      const cell = el("div", "ppl-pulse-cell");
+      cell.append(
+        el("strong", "", String(counts[k])),
+        el("small", "lib-muted", lbl),
+      );
+      grid.append(cell);
+    }
+    pulse.append(grid);
+    const links = el("div", "ppl-rail-card");
+    links.append(el("span", "lib-kicker", "EXPLORE"));
+    for (const [href, lbl] of [
+      ["/journal", "Engineering Journal →"],
+      ["/people#groups", "Groups & Teams →"],
+      ["/people", "Leaderboard & People →"],
+      ["/library", "Library Wiki →"],
+      ["/status", "Live Status Ops →"],
+    ]) {
+      const a = el("a", "ppl-rail-link", lbl);
+      a.href = href;
+      links.append(a);
+    }
+    rail.replaceChildren(pulse, links);
+  };
+  const paintList = () => {
+    const q = searchIn.value.trim().toLowerCase();
+    const entries = cachedEntries.filter(
+      (e) =>
+        !q ||
+        `${e.eventType} ${e.author} ${e.title || ""} ${e.body || ""} ${(e.tags || []).join(" ")}`
+          .toLowerCase()
+          .includes(q),
+    );
+    countEl.textContent = `${entries.length}`;
+    list.replaceChildren();
+    if (!entries.length)
+      return list.append(
+        el("p", "lib-muted ppl-empty-card", "No matching feed activity yet."),
+      );
+    for (const e of entries) {
+      const card = el("article", `ppl-card ppl-feed-card is-${e.eventType}`);
+      const meta = el("div", "ppl-post-meta");
+      const av = el(
+        "span",
+        `ppl-avatar-sm is-${e.eventType}`,
+        String(e.author || "S")
+          .charAt(0)
+          .toUpperCase(),
+      );
+      const authEl = e.system
+        ? el("span", "ppl-author-sys", e.author)
+        : Object.assign(el("a", "lib-wiki-link", e.author), {
+            href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
+          });
+      meta.append(
+        av,
+        authEl,
+        el("span", "lib-code-tag", e.eventType.toUpperCase()),
+        el("span", "ppl-feed-time", fmtDate(e.at)),
+      );
+      if (e.status && e.status !== "published" && e.status !== "approved")
+        meta.append(el("span", "lib-status-tag", e.status));
+      card.append(meta);
+      if (e.title) {
+        const h = e.href
+          ? el("a", "ppl-feed-title", e.title)
+          : el("h3", "ppl-feed-title", e.title);
+        if (e.href) h.href = e.href;
+        card.append(h);
+      }
+      if (e.body) card.append(el("p", "ppl-feed-body", e.body));
+      if (e.imageData)
+        card.append(
+          makeFramedImage(e.imageData, e.imageCaption || e.title || ""),
+        );
+      if (e.tags?.length) {
+        const tags = el("div", "ppl-tags");
+        e.tags.forEach((t) => tags.append(el("span", "ppl-tag", `#${t}`)));
+        card.append(tags);
+      }
+      const foot = el("div", "ppl-feed-foot");
+      const actions = el("div", "lib-inline-mod");
+      if (e.eventType === "post") {
+        const likeBtn = el("button", "", `♥ ${e.likes?.length ?? 0}`);
+        likeBtn.type = "button";
+        likeBtn.onclick = async () => {
+          if (!access.signedIn)
+            return openAuthModal({
+              mode: "login",
+              onSignedIn: () => location.reload(),
+            });
+          await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+            action: "like",
+          });
+          load();
+        };
+        actions.append(likeBtn);
+        const repBtn = el("button", "", `Reply (${e.comments?.length ?? 0})`);
+        repBtn.type = "button";
+        repBtn.onclick = () => {
+          if (!access.signedIn)
+            return openAuthModal({
+              mode: "login",
+              onSignedIn: () => location.reload(),
+            });
+          openTextPromptModal({
+            title: "Reply to post",
+            label: "Write your reply…",
+            submitLabel: "Post reply",
+            onSubmit: async (txt) => {
+              await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+                action: "comment",
+                text: txt,
+              });
+              load();
+            },
+          });
+        };
+        actions.append(repBtn);
+        if (
+          access.isAdmin ||
+          access.canModerate ||
+          e.author === access.username
+        ) {
+          const editBtn = el("button", "", "Edit");
+          editBtn.type = "button";
+          editBtn.onclick = () =>
+            openTextPromptModal({
+              title: "Edit post",
+              label: "Update your post…",
+              initial: e.body || "",
+              submitLabel: "Save changes",
+              onSubmit: async (nextText) => {
+                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+                  action: "edit",
+                  text: nextText,
+                });
+                load();
+              },
+            });
+          const del = el("button", "is-delete", "Delete");
+          del.type = "button";
+          del.onclick = async () => {
+            if (!window.confirm("Delete this post?")) return;
+            try {
+              await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+                action: "delete",
+              });
+              load();
+            } catch (err) {
+              window.alert(err.message);
+            }
+          };
+          actions.append(editBtn, del);
+        }
+      }
+      if (
+        e.eventType === "wiki" &&
+        e.wikiId &&
+        (access.isAdmin || access.canModerate) &&
+        e.status !== "approved"
+      ) {
+        const app = el("button", "is-approve", "Approve");
+        app.type = "button";
+        app.onclick = async () => {
+          await apiJson(
+            `/api/library/moderate/${encodeURIComponent(e.wikiId)}`,
+            { action: "approve" },
+          );
+          load();
+        };
+        actions.append(app);
+      }
+      if (
+        e.eventType === "article" &&
+        e.slug &&
+        (access.isAdmin || access.canModerate) &&
+        e.status !== "published"
+      ) {
+        const app = el("button", "is-approve", "Publish");
+        app.type = "button";
+        app.onclick = async () => {
+          await apiJson(
+            `/api/social/articles/${encodeURIComponent(e.slug)}/action`,
+            { action: "approve" },
+          );
+          load();
+        };
+        actions.append(app);
+      }
+      foot.append(
+        actions,
+        createShareBar({
+          url: e.href || `/feed`,
+          title: e.title || e.body.slice(0, 60),
+        }),
+      );
+      card.append(foot);
+      if (e.comments?.length) {
+        const cm = el("div", "ppl-comments");
+        const startIdx = Math.max(0, e.comments.length - 5);
+        e.comments.slice(startIdx).forEach((c, offset) => {
+          const idx = startIdx + offset;
+          const line = el("div", "ppl-comment");
+          line.append(
+            el("strong", "", `${c.author}: `),
+            document.createTextNode(c.text),
+            buildReactionBar({
+              comment: c,
+              index: idx,
+              access,
+              onRequireLogin: () =>
+                openAuthModal({
+                  mode: "login",
+                  onSignedIn: () => location.reload(),
+                }),
+              onReact: async ({ commentId, index, emoji }) => {
+                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+                  action: "react",
+                  commentId,
+                  index,
+                  emoji,
+                });
+                load();
+              },
+            }),
+          );
+          cm.append(line);
+        });
+        card.append(cm);
+      }
+      list.append(card);
+    }
+  };
   const load = async () => {
     list.replaceChildren(el("p", "lib-muted", "Loading feed…"));
     try {
       const qs = new URLSearchParams();
       if (groupFilter) qs.set("group", groupFilter);
-      if (kindSel.value) qs.set("kind", kindSel.value);
+      if (activeKind) qs.set("kind", activeKind);
       const { entries } = await apiJson(`/api/social/feed?${qs}`);
-      list.replaceChildren();
-      if (!entries.length)
-        return list.append(el("p", "lib-muted", "No feed activity yet."));
-      for (const e of entries) {
-        const card = el("article", "ppl-card");
-        const meta = el("div", "ppl-post-meta");
-        const authLink = el("a", "lib-wiki-link", e.author);
-        authLink.href = `/people/${encodeURIComponent(String(e.author).toLowerCase())}`;
-        meta.append(
-          el("span", "lib-code-tag", e.eventType.toUpperCase()),
-          authLink,
-          el("span", "", fmtDate(e.at)),
-        );
-        if (e.status && e.status !== "published" && e.status !== "approved")
-          meta.append(el("span", "lib-status-tag", e.status));
-        card.append(meta);
-        if (e.title) {
-          const h = e.href
-            ? el("a", "lib-cl-title", e.title)
-            : el("h3", "", e.title);
-          if (e.href) h.href = e.href;
-          card.append(h);
-        }
-        if (e.body) card.append(el("p", "", e.body));
-        if (e.imageData)
-          card.append(
-            makeFramedImage(e.imageData, e.imageCaption || e.title || ""),
-          );
-        if (e.tags?.length) {
-          const tags = el("div", "ppl-tags");
-          e.tags.forEach((t) => tags.append(el("span", "ppl-tag", `#${t}`)));
-          card.append(tags);
-        }
-        const actions = el("div", "lib-inline-mod");
-        if (e.eventType === "post") {
-          const likeBtn = el("button", "", `♥ ${e.likes?.length ?? 0}`);
-          likeBtn.type = "button";
-          likeBtn.onclick = async () => {
-            if (!access.signedIn)
-              return openAuthModal({
-                mode: "login",
-                onSignedIn: () => location.reload(),
-              });
-            await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-              action: "like",
-            });
-            load();
-          };
-          actions.append(likeBtn);
-          const repBtn = el("button", "", `Reply (${e.comments?.length ?? 0})`);
-          repBtn.type = "button";
-          repBtn.onclick = async () => {
-            if (!access.signedIn)
-              return openAuthModal({
-                mode: "login",
-                onSignedIn: () => location.reload(),
-              });
-            const txt = window.prompt("Reply:");
-            if (!txt) return;
-            await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-              action: "comment",
-              text: txt,
-            });
-            load();
-          };
-          actions.append(repBtn);
-          if (
-            access.isAdmin ||
-            access.canModerate ||
-            e.author === access.username
-          ) {
-            const editBtn = el("button", "", "Edit");
-            editBtn.type = "button";
-            editBtn.onclick = async () => {
-              const nextText = window.prompt("Update post:", e.body || "");
-              if (!nextText || nextText.trim().length < 2) return;
-              try {
-                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                  action: "edit",
-                  text: nextText.trim(),
-                });
-                load();
-              } catch (err) {
-                window.alert(err.message);
-              }
-            };
-            const del = el("button", "is-delete", "Delete");
-            del.type = "button";
-            del.onclick = async () => {
-              if (!window.confirm("Delete this post?")) return;
-              try {
-                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                  action: "delete",
-                });
-                load();
-              } catch (err) {
-                window.alert(err.message);
-              }
-            };
-            actions.append(editBtn, del);
-          }
-        }
-        if (
-          e.eventType === "wiki" &&
-          e.wikiId &&
-          (access.isAdmin || access.canModerate) &&
-          e.status !== "approved"
-        ) {
-          const app = el("button", "is-approve", "Approve");
-          app.type = "button";
-          app.onclick = async () => {
-            await apiJson(
-              `/api/library/moderate/${encodeURIComponent(e.wikiId)}`,
-              { action: "approve" },
-            );
-            load();
-          };
-          actions.append(app);
-        }
-        if (
-          e.eventType === "article" &&
-          e.slug &&
-          (access.isAdmin || access.canModerate) &&
-          e.status !== "published"
-        ) {
-          const app = el("button", "is-approve", "Publish");
-          app.type = "button";
-          app.onclick = async () => {
-            await apiJson(
-              `/api/social/articles/${encodeURIComponent(e.slug)}/action`,
-              { action: "approve" },
-            );
-            load();
-          };
-          actions.append(app);
-        }
-        actions.append(
-          createShareBar({
-            url: e.href || `/feed`,
-            title: e.title || e.body.slice(0, 60),
-          }),
-        );
-        card.append(actions);
-        if (e.comments?.length) {
-          const cm = el("div", "ppl-comments");
-          for (const c of e.comments.slice(-5)) {
-            const line = el("div", "ppl-comment");
-            line.append(
-              el("strong", "", `${c.author}: `),
-              document.createTextNode(c.text),
-            );
-            cm.append(line);
-          }
-          card.append(cm);
-        }
-        list.append(card);
-      }
+      cachedEntries = entries || [];
+      if (!activeKind) paintRail(cachedEntries);
+      paintList();
     } catch (err) {
       list.replaceChildren(el("p", "lib-muted", err.message));
     }
   };
-  composer.onsubmit = async (ev) => {
-    ev.preventDefault();
-    try {
-      const imageData = await readImg(imgIn.files?.[0]);
-      await apiJson("/api/social/posts", {
-        text: textIn.value,
-        tags: tagsIn.value,
-        groupSlug: groupFilter,
-        imageData,
-        imageCaption: imgIn.files?.[0]?.name || "",
-      });
-      textIn.value = "";
-      tagsIn.value = "";
-      imgIn.value = "";
-      msg.textContent = "Posted.";
-      load();
-    } catch (err) {
-      msg.textContent = err.message;
-    }
-  };
-  kindSel.onchange = load;
-  main.replaceChildren(hero, filterBar, composer, list);
+  searchIn.oninput = paintList;
+  const layout = el("div", groupFilter ? "ppl-feed-main" : "ppl-feed-layout");
+  const mainCol = el("div", "ppl-feed-main");
+  mainCol.append(filterBar, list);
+  layout.append(mainCol);
+  if (!groupFilter) layout.append(rail);
+  main.replaceChildren(hero, layout);
   await load();
 }
 
-export async function renderGroupsView(main, access, slug = "") {
+export async function renderGroupsView(main, access, slug = "", opts = {}) {
   if (slug) {
     const { groups } = await apiJson("/api/social/groups");
     const g = groups.find((x) => x.slug === slug);
@@ -461,33 +606,58 @@ export async function renderGroupsView(main, access, slug = "") {
   hRow.append(hLeft, hActs);
   hero.append(hRow);
 
-  const form = el("form", "ppl-form");
-  form.hidden = true;
-  const nameIn = el("input");
-  nameIn.placeholder = "New group name";
-  nameIn.required = true;
-  const catIn = el("input");
-  catIn.placeholder = "Category (e.g. Spinning, Dyeing, Compliance)";
-  const descIn = el("textarea");
-  descIn.placeholder = "Short description of what members collaborate on…";
-  const btn = el("button", "lib-btn", "Create group");
-  btn.type = "submit";
-  const cancelBtn = el("button", "lib-btn quiet", "Cancel");
-  cancelBtn.type = "button";
-  cancelBtn.onclick = () => (form.hidden = true);
-  const msg = el("small", "lib-muted");
-  const fRow = el("div", "ppl-row-actions");
-  fRow.append(btn, cancelBtn, msg);
-  form.append(nameIn, catIn, descIn, fRow);
-  newBtn.onclick = () => {
+  const openGroupModal = (preset = null) => {
     if (!access.signedIn)
       return openAuthModal({
         mode: "login",
         onSignedIn: () => location.reload(),
       });
-    form.hidden = !form.hidden;
-    if (!form.hidden) nameIn.focus();
+    openCommunityModal({
+      title: preset ? `Create group · ${preset.name}` : "Create group",
+      build: (body, close) => {
+        const form = el("form", "ppl-form");
+        const nameIn = el("input");
+        nameIn.placeholder = "New group name";
+        nameIn.required = true;
+        nameIn.value = preset?.name || "";
+        const catIn = el("input");
+        catIn.placeholder = "Category (e.g. Spinning, Dyeing, Compliance)";
+        catIn.value = preset?.cat || "";
+        const descIn = el("textarea");
+        descIn.placeholder =
+          "Short description of what members collaborate on…";
+        descIn.value = preset?.desc || "";
+        const btn = el("button", "lib-btn", "Create group");
+        btn.type = "submit";
+        const cancelBtn = el("button", "lib-btn quiet", "Cancel");
+        cancelBtn.type = "button";
+        cancelBtn.onclick = close;
+        const msg = el("small", "lib-muted");
+        const fRow = el("div", "ppl-row-actions");
+        fRow.append(btn, cancelBtn, msg);
+        form.append(nameIn, catIn, descIn, fRow);
+        form.onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            btn.disabled = true;
+            await apiJson("/api/social/groups", {
+              name: nameIn.value,
+              category: catIn.value,
+              description: descIn.value,
+            });
+            close();
+            load();
+          } catch (err) {
+            btn.disabled = false;
+            msg.textContent = err.message;
+          }
+        };
+        body.append(form);
+        nameIn.focus();
+      },
+    });
   };
+  newBtn.onclick = () => openGroupModal(null);
 
   const toolbar = el("div", "lib-list-toolbar");
   const qIn = el("input");
@@ -548,18 +718,7 @@ export async function renderGroupsView(main, access, slug = "") {
             el("strong", "", name),
             el("small", "lib-muted", desc),
           );
-          card.onclick = () => {
-            if (!access.signedIn)
-              return openAuthModal({
-                mode: "login",
-                onSignedIn: () => location.reload(),
-              });
-            nameIn.value = name;
-            catIn.value = cat;
-            descIn.value = desc;
-            form.hidden = false;
-            nameIn.focus();
-          };
+          card.onclick = () => openGroupModal({ name, cat, desc });
           tpls.append(card);
         }
         empty.append(tpls);
@@ -597,23 +756,12 @@ export async function renderGroupsView(main, access, slug = "") {
     paint();
   };
   qIn.oninput = paint;
-  form.onsubmit = async (ev) => {
-    ev.preventDefault();
-    try {
-      await apiJson("/api/social/groups", {
-        name: nameIn.value,
-        category: catIn.value,
-        description: descIn.value,
-      });
-      nameIn.value = catIn.value = descIn.value = "";
-      form.hidden = true;
-      msg.textContent = "";
-      load();
-    } catch (err) {
-      msg.textContent = err.message;
-    }
-  };
-  main.replaceChildren(hero, form, toolbar, grid);
+  if (opts.embedded) {
+    toolbar.append(msgLink, newBtn);
+    main.replaceChildren(toolbar, grid);
+  } else {
+    main.replaceChildren(hero, toolbar, grid);
+  }
   await load();
 }
 

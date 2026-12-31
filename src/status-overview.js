@@ -229,64 +229,6 @@ function buildKpis(stats, health, healthState, onNavigate) {
 
 let lastKey = "";
 
-function buildBrowserCard() {
-  const card = element("section", "ov-card");
-  card.dataset.ovSection = "browser";
-  const head = element("div", "ov-card-head");
-  head.append(element("h2", "ov-card-title", "Browser & device status"));
-  const copyBtn = element("button", "ov-link-btn", "Copy report");
-  copyBtn.type = "button";
-  head.append(copyBtn);
-
-  let glInfo = "Unavailable";
-  let webgl2 = "No";
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") || c.getContext("webgl");
-    if (gl) {
-      webgl2 = c.getContext("webgl2") ? "Yes" : "WebGL1";
-      const ext = gl.getExtension("WEBGL_debug_renderer_info");
-      glInfo = ext
-        ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 48)
-        : "Available";
-    }
-  } catch {
-    glInfo = "Blocked";
-  }
-
-  const rows = [
-    ["Connection", navigator.onLine ? "Online" : "Offline"],
-    [
-      "Viewport",
-      `${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(1)}x`,
-    ],
-    ["WebGL2 / GPU", `${webgl2} · ${glInfo}`],
-    [
-      "Hardware",
-      `${navigator.hardwareConcurrency || "?"} threads · ${navigator.deviceMemory || "?"} GB RAM`,
-    ],
-    [
-      "Pointer / Motion",
-      `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Mouse"} · ${matchMedia("(prefers-reduced-motion: reduce)").matches ? "Reduced" : "Full"}`,
-    ],
-  ];
-  const dl = element("dl", "status-detail-fields");
-  for (const [k, v] of rows)
-    dl.append(element("dt", "", k), element("dd", "", v));
-  copyBtn.onclick = async () => {
-    const txt = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-    try {
-      await navigator.clipboard.writeText(txt);
-      copyBtn.textContent = "Copied";
-    } catch {
-      copyBtn.textContent = "Unavailable";
-    }
-    setTimeout(() => (copyBtn.textContent = "Copy report"), 1600);
-  };
-  card.append(head, dl);
-  return card;
-}
-
 export function renderOverview({
   snapshot,
   health,
@@ -359,7 +301,6 @@ export function renderOverview({
   right.append(
     buildChecksCard(snapshot, onOpenCheck, onOpenRecords),
     buildRequestsAndFeaturesCard(stats, health, healthState, onOpenRecords),
-    buildBrowserCard(),
   );
   grid.append(left, right);
   frag.append(grid);

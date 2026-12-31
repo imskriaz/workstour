@@ -18,32 +18,156 @@
     <link rel="stylesheet" href="/src/auth-modal.css" />
   </head>
   <body class="ppl-body">
-    <header class="ppl-bar">
+    <header class="lib-bar">
+      <button
+        type="button"
+        class="lib-tree-toggle"
+        id="ppl-side-toggle"
+        aria-label="Toggle navigation sidebar"
+        aria-expanded="false"
+        aria-controls="ppl-sidebar"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M3 5h14M3 10h14M3 15h10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
       <a class="lib-brand" href="/" aria-label="Works Tour home">
-        <img src="/favicon.svg" alt="" width="24" height="24" />
-        <span class="lib-brand-text">Works Tour</span>
+        <img
+          class="lib-mark-img"
+          src="/favicon.svg"
+          alt=""
+          width="28"
+          height="28"
+        />
+        <span class="lib-brand-text" id="ppl-brand-text">Community</span>
       </a>
-      <nav class="ppl-nav" aria-label="Community navigation">
+      <nav
+        class="lib-nav-links lib-nav-primary ppl-nav"
+        aria-label="Community navigation"
+      >
         <a href="/feed" data-nav="feed">Feed</a>
         <a href="/journal" data-nav="journal">Journal</a>
         <a href="/people" data-nav="people">People</a>
         <a href="/library">Library</a>
         <a href="/status">Status</a>
       </nav>
-      <div class="ppl-end">
-        <a href="/#signin" id="ppl-login" class="lib-auth-btn ppl-login-btn"
-          >Log in</a
-        >
-        <a href="/profile" id="ppl-me" class="ppl-me-chip" hidden>
-          <span id="ppl-me-init"></span>
-          <span id="ppl-me-name"></span>
-        </a>
+      <div class="lib-search-wrap" role="search">
+        <input
+          id="ppl-search"
+          type="search"
+          placeholder="Search people, journal, feed, groups…"
+          autocomplete="off"
+          aria-label="Search community"
+        />
+        <div id="ppl-search-results" class="lib-search-results" hidden></div>
+      </div>
+      <div class="lib-nav-links lib-end">
+        <a href="/#signin" id="ppl-login" class="lib-auth-btn">Log in</a>
+        <div class="lib-account-wrap" id="ppl-account-wrap" hidden>
+          <button
+            type="button"
+            class="lib-avatar-btn"
+            id="ppl-avatar-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="ppl-avatar-menu"
+          >
+            <span class="lib-avatar-initial" id="ppl-avatar-initial"></span>
+            <span id="ppl-avatar-name"></span>
+          </button>
+          <div class="lib-avatar-menu" id="ppl-avatar-menu" role="menu" hidden>
+            <a role="menuitem" href="/profile">Profile &amp; settings</a>
+            <a role="menuitem" id="ppl-menu-public" href="/people"
+              >Public profile</a
+            >
+            <a role="menuitem" href="/messages">Messages</a>
+            <a role="menuitem" href="/groups">Groups</a>
+            <a
+              role="menuitem"
+              id="ppl-menu-mod"
+              href="/profile#moderation"
+              hidden
+              >Moderation queue</a
+            >
+            <a role="menuitem" href="/">Visit campuses</a>
+            <button type="button" role="menuitem" id="ppl-menu-logout">
+              Log out
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main class="ppl-main" id="ppl-main" tabindex="-1">
-      <p class="lib-loading">Loading…</p>
-    </main>
+    <div class="ppl-shell">
+      <aside
+        class="ppl-sidebar"
+        id="ppl-sidebar"
+        aria-label="Community navigation and details"
+      >
+        <div class="lib-side-head">
+          <span>Navigation</span>
+          <span class="lib-side-count" id="ppl-side-count">—</span>
+          <button
+            type="button"
+            class="lib-side-close"
+            id="ppl-side-close"
+            aria-label="Close sidebar"
+          >
+            ×
+          </button>
+        </div>
+        <div class="ppl-side-body" id="ppl-side-body">
+          <div class="ppl-side-group">
+            <span class="ppl-side-label">Community</span>
+            <a href="/feed" data-side="feed">Activity Feed</a>
+            <a href="/journal" data-side="journal">Engineering Journal</a>
+            <a href="/people" data-side="people">People &amp; Leaderboard</a>
+            <a href="/people#groups" data-side="groups">Groups &amp; Teams</a>
+            <a href="/messages" data-side="messages" id="ppl-side-msg"
+              >Messages</a
+            >
+          </div>
+          <div class="ppl-side-group" id="ppl-side-account" hidden>
+            <span class="ppl-side-label">My Profile</span>
+            <a href="/profile#overview" data-side-tab="overview">Overview</a>
+            <a href="/profile#content" data-side-tab="content">My Content</a>
+            <a href="/profile#activity" data-side-tab="activity">Activity</a>
+            <a href="/profile#certs" data-side-tab="certs">Certificates</a>
+            <a href="/profile#passes" data-side-tab="passes"
+              >Plans &amp; Passes</a
+            >
+            <a href="/profile#settings" data-side-tab="settings">Settings</a>
+            <a
+              href="/profile#moderation"
+              data-side-tab="moderation"
+              id="ppl-side-mod"
+              hidden
+              >Moderation Queue</a
+            >
+          </div>
+          <div class="ppl-side-group">
+            <span class="ppl-side-label">Summary</span>
+            <div class="ppl-side-stats" id="ppl-side-stats"></div>
+          </div>
+          <div class="ppl-side-group">
+            <span class="ppl-side-label">Workspace</span>
+            <a href="/library">Library Wiki</a>
+            <a href="/status">Live Status Ops</a>
+            <a href="/">Factory Tour Home</a>
+            <a href="/admin" id="ppl-side-admin" hidden>Admin Console</a>
+          </div>
+        </div>
+      </aside>
+      <main class="ppl-main" id="ppl-main" tabindex="-1">
+        <p class="lib-loading">Loading…</p>
+      </main>
+    </div>
 
     <footer class="lib-footer">
       <span>© 2026 Works Tour</span>

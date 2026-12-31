@@ -12,10 +12,41 @@ import {
 } from "../shared/gamification.js";
 import { fail } from "./router.js";
 import { createSocialStore, slugify } from "./social-store.js";
+import { STATUS_CHECKS, STATUS_TASKS } from "./status-data.js";
+
+function toFeedIso(dateText, fallback = "2026-12-30T00:00:00.000Z") {
+  const ms = Date.parse(String(dateText ?? ""));
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : fallback;
+}
 
 const ALLOWED_IMAGE_RE =
   /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const ALLOWED_REACTIONS = new Set(["👍", "❤️", "🔥", "💡"]);
 const WIKI_STATUSES = new Set(["pending", "approved", "rejected"]);
+
+const makeCommentId = () =>
+  `CM-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+function toggleCommentReaction(comments, { commentId, index, emoji, actor }) {
+  if (!ALLOWED_REACTIONS.has(emoji))
+    throw fail(400, "Unsupported reaction emoji.");
+  const list = [...(comments ?? [])];
+  const idx = commentId
+    ? list.findIndex((c) => c.id === commentId)
+    : Number.isInteger(index)
+      ? index
+      : -1;
+  if (idx < 0 || idx >= list.length) throw fail(404, "Comment not found.");
+  const target = list[idx];
+  const nextReactions = { ...(target.reactions ?? {}) };
+  const set = new Set(nextReactions[emoji] ?? []);
+  if (set.has(actor)) set.delete(actor);
+  else set.add(actor);
+  if (set.size > 0) nextReactions[emoji] = [...set];
+  else delete nextReactions[emoji];
+  list[idx] = { ...target, reactions: nextReactions };
+  return list;
+}
 
 const cleanTags = (raw) =>
   (Array.isArray(raw) ? raw : String(raw ?? "").split(","))
@@ -475,6 +506,37 @@ export function mountCommunityHubRoutes(
           at: w.at,
         });
       }
+      for (const c of STATUS_CHECKS) {
+        events.push({
+          id: `CHK-${slugify(c.check, "check")}`,
+          eventType: "status",
+          system: true,
+          author: c.report || "System",
+          title: c.check,
+          body: c.result,
+          tags: ["status", "check"],
+          status: "verified",
+          href: "/status",
+          at: toFeedIso(c.date),
+        });
+      }
+      const builtTasks = STATUS_TASKS.filter((t) => t[3] === "built");
+      builtTasks.forEach((t, idx) => {
+        events.push({
+          id: `TSK-${t[0]}`,
+          eventType: "status",
+          system: true,
+          author: "Works Tour",
+          title: t[1],
+          body: t[4],
+          tags: ["status", t[2]],
+          status: "built",
+          href: "/status#tasks",
+          at: new Date(
+            Date.parse("2026-12-29T18:00:00.000Z") - idx * 3_600_000,
+          ).toISOString(),
+        });
+      });
     }
 
     const filtered = events
@@ -535,8 +597,24 @@ export function mountCommunityHubRoutes(
         if (text.length < 1) throw fail(400, "Comment cannot be empty.");
         const comments = [
           ...(post.comments ?? []),
-          { author: me, text, at: new Date().toISOString() },
+          {
+            id: makeCommentId(),
+            author: me,
+            text,
+            reactions: {},
+            at: new Date().toISOString(),
+          },
         ].slice(-100);
+        const saved = await social.savePost({ ...post, comments });
+        return { json: { ok: true, post: saved } };
+      }
+      if (action === "react") {
+        const comments = toggleCommentReaction(post.comments, {
+          commentId: body?.commentId,
+          index: Number.isInteger(body?.index) ? body.index : -1,
+          emoji: String(body?.emoji ?? ""),
+          actor: me,
+        });
         const saved = await social.savePost({ ...post, comments });
         return { json: { ok: true, post: saved } };
       }
@@ -784,8 +862,28 @@ export function mountCommunityHubRoutes(
         if (!text) throw fail(400, "Write a comment first.");
         const comments = [
           ...(a.comments ?? []),
-          { author: me, text, at: new Date().toISOString() },
+          {
+            id: makeCommentId(),
+            author: me,
+            text,
+            reactions: {},
+            at: new Date().toISOString(),
+          },
         ].slice(-100);
+        return {
+          json: {
+            ok: true,
+            article: await social.saveArticle({ ...a, comments }),
+          },
+        };
+      }
+      if (action === "react") {
+        const comments = toggleCommentReaction(a.comments, {
+          commentId: body?.commentId,
+          index: Number.isInteger(body?.index) ? body.index : -1,
+          emoji: String(body?.emoji ?? ""),
+          actor: me,
+        });
         return {
           json: {
             ok: true,

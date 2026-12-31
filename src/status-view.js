@@ -1,4 +1,5 @@
 import { lanes, laneByStatus } from "./status-lanes.js";
+import { buildBrowserCard } from "./status-cards.js";
 import { projectRecords } from "./status-records.js";
 import { setFilterBadge } from "./status-filters.js";
 import { makeCollapsibleHeading } from "./status-columns.js";
@@ -272,7 +273,92 @@ export function openCheckDetail(
   records = projectRecords(snapshot, initialSource, {
     currentTitle: check.check,
   });
-  body.append(records.section);
+
+  // Re-organize modal body into a wider 2-column workspace:
+  // Left tabbed pane (Overview + Browser checks), right pane (Project records).
+  const grid = element("div", "progress-modal-grid");
+  const leftPane = element("div", "progress-modal-left");
+  const tabs = element("div", "progress-modal-tabs");
+  tabs.setAttribute("role", "tablist");
+  const ovTab = element("button", "progress-modal-tab", "Overview");
+  ovTab.type = "button";
+  ovTab.setAttribute("role", "tab");
+  ovTab.setAttribute("aria-selected", "true");
+  const chkTab = element("button", "progress-modal-tab", "Browser checks");
+  chkTab.type = "button";
+  chkTab.setAttribute("role", "tab");
+  chkTab.setAttribute("aria-selected", "false");
+  tabs.append(ovTab, chkTab);
+
+  const ovPanel = element("div", "progress-modal-panel");
+  const existingChildren = [...body.childNodes];
+  for (const node of existingChildren) ovPanel.append(node);
+  ovPanel.append(buildBrowserCard());
+
+  const chkPanel = element("div", "progress-modal-panel");
+  chkPanel.hidden = true;
+  const liveChecks = snapshot?.live?.checks;
+  const runningList =
+    liveChecks?.active ?? (liveChecks?.running ? [liveChecks.running] : []);
+  const dayMs = 86_400_000;
+  const recentList = (liveChecks?.runs ?? []).filter(
+    (r) => !r.passed || Date.now() - Date.parse(r.at) < dayMs,
+  );
+  if (runningList.length || recentList.length) {
+    const dl = element("dl", "status-detail-fields progress-checks-dl");
+    for (const r of runningList) {
+      dl.append(
+        element("dt", "", String(r.name).toUpperCase()),
+        element("dd", "is-run", "Running now"),
+      );
+    }
+    for (const r of recentList) {
+      const mins = Math.max(
+        1,
+        Math.round((Date.now() - Date.parse(r.at)) / 60_000),
+      );
+      const ago =
+        mins >= 1440
+          ? `${Math.round(mins / 1440)}d ago`
+          : mins >= 60
+            ? `${Math.round(mins / 60)}h ago`
+            : `${mins}m ago`;
+      dl.append(
+        element("dt", "", String(r.name).toUpperCase()),
+        element(
+          "dd",
+          r.passed ? "is-pass" : "is-fail",
+          `${r.passed ? "Passed" : "Failed"} ${ago}, took ${r.seconds} s`,
+        ),
+      );
+    }
+    chkPanel.append(
+      dl,
+      element(
+        "p",
+        "ov-scope-note",
+        "Passes from the last 24 hours and any failures still awaiting a passing run.",
+      ),
+    );
+  } else {
+    chkPanel.append(
+      element("p", "empty-state", "No recent browser check runs recorded."),
+    );
+  }
+
+  const pickTab = (which) => {
+    const isOv = which === "overview";
+    ovTab.setAttribute("aria-selected", String(isOv));
+    chkTab.setAttribute("aria-selected", String(!isOv));
+    ovPanel.hidden = !isOv;
+    chkPanel.hidden = isOv;
+  };
+  ovTab.onclick = () => pickTab("overview");
+  chkTab.onclick = () => pickTab("checks");
+
+  leftPane.append(tabs, ovPanel, chkPanel);
+  grid.append(leftPane, records.section);
+  body.replaceChildren(grid);
 }
 
 export function openRecordsDialog(

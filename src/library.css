@@ -229,7 +229,8 @@ textarea {
   position: relative;
   width: 100%;
 }
-#lib-search {
+#lib-search,
+#ppl-search {
   background: #08151b;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
@@ -314,9 +315,16 @@ textarea {
   text-decoration: none;
   text-transform: uppercase;
 }
-.lib-nav-links a:hover {
+.lib-nav-links a:hover,
+.lib-nav-primary a[aria-current="page"] {
   background: var(--panel-2);
-  color: var(--ink);
+  color: var(--amber);
+}
+.lib-nav-primary {
+  margin-inline-start: 6px;
+}
+.lib-end {
+  flex: none;
 }
 .lib-auth-btn {
   background: var(--amber-soft);

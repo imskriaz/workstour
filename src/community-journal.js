@@ -6,6 +6,7 @@ import { el } from "./library-home.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
+import { buildReactionBar, openCommunityModal } from "./community-modal.js";
 
 const fmtDate = (iso) => {
   if (!iso) return "";
@@ -387,7 +388,6 @@ export async function renderJournalView(main, access, slug = "") {
     const isAuthor = Boolean(
       access.username && article.author === access.username,
     );
-    const editHost = el("div");
     const reader = el("div", "jrn-reader-layout");
     const mainCol = el("div", "jrn-reader-main");
     const hero = el("section", "jrn-reader-hero");
@@ -460,17 +460,20 @@ export async function renderJournalView(main, access, slug = "") {
       const ed = el("button", "", "Edit");
       ed.type = "button";
       ed.onclick = () => {
-        reader.hidden = true;
-        openJournalEditor(editHost, {
-          initial: article,
-          groups,
-          access,
-          onSaved: (next) => {
-            location.href = `/journal/${encodeURIComponent(next.slug)}`;
-          },
-          onCancel: () => {
-            editHost.replaceChildren();
-            reader.hidden = false;
+        openCommunityModal({
+          title: "Edit journal article",
+          wide: true,
+          build: (body, close) => {
+            openJournalEditor(body, {
+              initial: article,
+              groups,
+              access,
+              onSaved: (next) => {
+                close();
+                location.href = `/journal/${encodeURIComponent(next.slug)}`;
+              },
+              onCancel: close,
+            });
           },
         });
       };
@@ -496,7 +499,7 @@ export async function renderJournalView(main, access, slug = "") {
         `Comments (${article.comments?.length ?? 0})`,
       ),
     );
-    for (const c of article.comments ?? []) {
+    (article.comments ?? []).forEach((c, idx) => {
       const row = el("div", "ppl-comment");
       const aLink = el("a", "lib-wiki-link", c.author);
       aLink.href = `/people/${encodeURIComponent(c.author.toLowerCase())}`;
@@ -504,9 +507,26 @@ export async function renderJournalView(main, access, slug = "") {
         aLink,
         el("small", "lib-muted", ` · ${fmtDate(c.at)}`),
         el("div", "", c.text),
+        buildReactionBar({
+          comment: c,
+          index: idx,
+          access,
+          onRequireLogin: () =>
+            openAuthModal({
+              mode: "login",
+              onSignedIn: () => location.reload(),
+            }),
+          onReact: async ({ commentId, index, emoji }) => {
+            await apiJson(
+              `/api/social/articles/${encodeURIComponent(article.slug)}/action`,
+              { action: "react", commentId, index, emoji },
+            );
+            location.reload();
+          },
+        }),
       );
       commentsSec.append(row);
-    }
+    });
     const cForm = el("form", "ppl-chat-form");
     const cIn = el("input");
     cIn.placeholder = access.signedIn
@@ -544,7 +564,7 @@ export async function renderJournalView(main, access, slug = "") {
       });
     } else toc.append(el("small", "lib-muted", "Single-section article"));
     reader.append(mainCol, toc);
-    main.replaceChildren(editHost, reader);
+    main.replaceChildren(reader);
     return;
   }
 
@@ -571,21 +591,6 @@ export async function renderJournalView(main, access, slug = "") {
   heroRow.append(left, writeBtn);
   hero.append(heroRow);
 
-  const editorHost = el("div");
-  const toolbar = el("div", "lib-list-toolbar");
-  const searchIn = el("input");
-  searchIn.type = "search";
-  searchIn.placeholder = "Search articles, tags or authors…";
-  const statusSel = el("select");
-  for (const [v, l] of [
-    ["", "All statuses"],
-    ["published", "Published"],
-    ["pending", "Pending review"],
-    ["draft", "Drafts"],
-  ])
-    statusSel.add(new Option(l, v));
-  toolbar.append(searchIn, statusSel);
-
   const contentHost = el("div");
   let allArticles = [];
   const openEditorWith = (tpl = null) => {
@@ -594,21 +599,24 @@ export async function renderJournalView(main, access, slug = "") {
         mode: "login",
         onSignedIn: () => location.reload(),
       });
-    contentHost.hidden = true;
-    toolbar.hidden = true;
-    openJournalEditor(editorHost, {
-      initial: tpl,
-      groups,
-      access,
-      onSaved: (saved) => {
-        if (saved?.slug)
-          location.href = `/journal/${encodeURIComponent(saved.slug)}`;
-        else location.reload();
-      },
-      onCancel: () => {
-        editorHost.replaceChildren();
-        contentHost.hidden = false;
-        toolbar.hidden = false;
+    openCommunityModal({
+      title: tpl
+        ? `New article · ${tpl.title || "Template"}`
+        : "Write journal article",
+      wide: true,
+      build: (body, close) => {
+        openJournalEditor(body, {
+          initial: tpl,
+          groups,
+          access,
+          onSaved: (saved) => {
+            close();
+            if (saved?.slug)
+              location.href = `/journal/${encodeURIComponent(saved.slug)}`;
+            else location.reload();
+          },
+          onCancel: close,
+        });
       },
     });
   };
@@ -687,8 +695,21 @@ export async function renderJournalView(main, access, slug = "") {
     allArticles = data.articles || [];
     drawList();
   };
+  const toolbar = el("div", "lib-list-toolbar");
+  const searchIn = el("input");
+  searchIn.type = "search";
+  searchIn.placeholder = "Search articles, tags or authors…";
+  const statusSel = el("select");
+  for (const [v, l] of [
+    ["", "All statuses"],
+    ["published", "Published"],
+    ["pending", "Pending review"],
+    ["draft", "Drafts"],
+  ])
+    statusSel.add(new Option(l, v));
+  toolbar.append(searchIn, statusSel);
   searchIn.oninput = drawList;
   statusSel.onchange = drawList;
-  main.replaceChildren(hero, editorHost, toolbar, contentHost);
+  main.replaceChildren(hero, toolbar, contentHost);
   await load();
 }

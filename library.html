@@ -102,6 +102,15 @@
         />
         <span class="lib-brand-text">Library</span>
       </a>
+      <nav
+        class="lib-nav-links lib-nav-primary"
+        aria-label="Primary navigation"
+      >
+        <a href="/feed">Feed</a>
+        <a href="/journal">Journal</a>
+        <a href="/people">People</a>
+        <a href="/status" id="lib-status-link">Status</a>
+      </nav>
       <div class="lib-search-wrap" role="search">
         <input
           id="lib-search"
@@ -112,11 +121,7 @@
         />
         <div id="lib-search-results" class="lib-search-results" hidden></div>
       </div>
-      <div class="lib-nav-links">
-        <a href="/feed">Feed</a>
-        <a href="/journal">Journal</a>
-        <a href="/people">People</a>
-        <a href="/status" id="lib-status-link">Status</a>
+      <div class="lib-nav-links lib-end">
         <a href="/#signin" id="lib-account-link" class="lib-auth-btn">Log in</a>
         <div class="lib-account-wrap" id="lib-account-wrap" hidden>
           <button
