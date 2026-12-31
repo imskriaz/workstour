@@ -66,3 +66,9 @@ This is software evidence only. The glassware capacities, graduated accuracy, st
 The C23F3 chemistry-lab group Burette and stand was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The capacity, graduation, stopcock, stand stability, clamp height, spill control and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 7 January 2027 - C23F3 reagent cabinet software review
+
+The C23F3 chemistry-lab group Reagent store cabinet was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The cabinet construction, lock, shelf loading, segregation, ventilation, spill containment and Bangladesh laboratory comparison remain open until measured evidence is recorded.

@@ -84,6 +84,7 @@ const reviewIds = [
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-burette-and-stand",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
+  "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-analytical-balance-teaching",
   "C23F3-chemistry-lab-machine-drying-oven-teaching",
@@ -114,6 +115,7 @@ const fixtureReviewIds = new Set([
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-burette-and-stand",
   "C23F3-chemistry-lab-equipment-glassware-set-titration",
+  "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-machine-analytical-balance-teaching",
   "C23F3-chemistry-lab-machine-drying-oven-teaching",
@@ -121,6 +123,7 @@ const fixtureReviewIds = new Set([
   "C23F3-chemistry-lab-machine-hot-plate-stirrer",
   "C23F3-chemistry-lab-machine-ph-meter-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
+  "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -294,6 +297,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[13],
       reviewIds[14],
       reviewIds[15],
+      reviewIds[16],
     ],
   );
   register.sections.push(post);
@@ -315,6 +319,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[13],
       reviewIds[14],
       reviewIds[15],
+      reviewIds[16],
     ],
   );
   await rm(path);
@@ -331,6 +336,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[13],
       reviewIds[14],
       reviewIds[15],
+      reviewIds[16],
     ],
   );
 });

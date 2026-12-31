@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-reagent-store-cabinet",
+    {
+      title: "Reagent store cabinet",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "7 January 2027 - C23F3 reagent cabinet software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 reagent-store-cabinet inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the cabinet construction, lock, shelf loading, segregation, ventilation, spill containment and laboratory placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-equipment-burette-and-stand",
     {
       title: "Burette and stand",
