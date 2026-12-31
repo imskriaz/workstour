@@ -1,4 +1,5 @@
 import { c1f1PostReviews } from "./c1f1-post-reviews.js";
+import { gateReceptionPrinterReviews } from "./gate-reception-printer-reviews.js";
 import { gateReviews } from "./gate-software-reviews.js";
 
 const VISITOR_ROUTE = "docs/evidence/real-world/campus-visitor-centre-route.md";
@@ -782,6 +783,7 @@ const OBJECT_REVIEWS = new Map([
   ],
   ...gateReviews,
   ...c1f1PostReviews,
+  ...gateReceptionPrinterReviews.map(([id, review]) => [id, review]),
 ]);
 
 export const statusSlug = (value) =>

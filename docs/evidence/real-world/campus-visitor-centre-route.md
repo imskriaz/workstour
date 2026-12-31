@@ -258,3 +258,7 @@ This is software evidence only. The twelve-camera count, model and lens, mountin
 ## Main gate register entries and scene targets, 31 December 2026
 
 Status and Library preserve the exact fourteen Commons gate groups with their names, counts, roles, records and comparison notes. These are software and inventory checks only. Commons does not yet have measured installation geometry or a verified person model for these entries, so the viewer must keep the measured 3D and factory acceptance gates open.
+
+## Gate reception visitor pass printer software check, 31 December 2026
+
+The exact Gate reception Visitor pass printer group is present in the shared Commons inventory with count one, design basis and its own visitor-intake detail. Its Object Library route is distinct from the similarly named main-gate printer. This is software evidence only. Printer model, pass fields, operator reach, queue handling and Bangladesh reception placement remain open until measured evidence is recorded.
