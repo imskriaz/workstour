@@ -104,6 +104,10 @@ const c1f1PostReviewIds = [
   "C1F1-floor-security-record-incident-note",
 ];
 
+const gateReceptionIntercomReviewIds = [
+  "commons-gate-reception-machine-intercom-and-telephone-set",
+];
+
 const gateReceptionReviewIds = [
   "commons-gate-reception-machine-visitor-pass-printer",
 ];
@@ -188,6 +192,7 @@ const reviewIds = [
   ...gateReviewIds,
   ...c1f1PostReviewIds,
   ...gateReceptionReviewIds,
+  ...gateReceptionIntercomReviewIds,
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -240,6 +245,7 @@ const fixtureReviewIds = new Set([
   ...gateReviewIds,
   ...c1f1PostReviewIds,
   ...gateReceptionReviewIds,
+  ...gateReceptionIntercomReviewIds,
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -515,6 +521,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...c1f1PostReviewIds,
 
       ...gateReceptionReviewIds,
+
+      ...gateReceptionIntercomReviewIds,
     ],
   );
   register.sections.push(post);
@@ -572,6 +580,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...c1f1PostReviewIds,
 
       ...gateReceptionReviewIds,
+
+      ...gateReceptionIntercomReviewIds,
     ],
   );
   await rm(path);
@@ -624,6 +634,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...c1f1PostReviewIds,
 
       ...gateReceptionReviewIds,
+
+      ...gateReceptionIntercomReviewIds,
     ],
   );
 });
