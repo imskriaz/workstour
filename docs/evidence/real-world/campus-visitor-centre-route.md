@@ -206,3 +206,9 @@ The visitor practice route now exposes the installed walk-through detector after
 The main-gate Boom barrier was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Barrier dimensions, two-lane placement, vehicle clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate comparison remain open until measured evidence is recorded.
+
+## 21 January 2027 - main gate walk-through metal detector software review
+
+The main-gate Walk-through metal detector was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Detector lane count, aperture dimensions, bag-screening route, alarm response, accessible bypass, guard sightline and Bangladesh gate comparison remain open until measured evidence is recorded.

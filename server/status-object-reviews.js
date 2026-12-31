@@ -18,6 +18,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "commons-main-gate-machine-walk-through-metal-detector",
+    {
+      title: "Walk-through metal detector",
+      source: VISITOR_ROUTE,
+      heading:
+        "21 January 2027 - main gate walk-through metal detector software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Walk-through metal detector inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the two installed detector lanes, aperture and conveyor or arch dimensions, bag-screening route, alarm response, guard sightline, accessible bypass and Bangladesh gate placement against a measured security-gate schedule.",
+    },
+  ],
+  [
     "C23F3-floor-security-machine-door-access-card-reader",
     {
       title: "Door access card reader",
