@@ -140,6 +140,16 @@ const gateReceptionRoleReviewIds = [
   "commons-gate-reception-role-gate-receptionist",
 ];
 
+const gateReceptionEscortReviewIds = [
+  "commons-gate-reception-role-visitor-escort",
+];
+
+const gateReceptionRecordReviewIds = [
+  "commons-gate-reception-record-visitor-register",
+  "commons-gate-reception-record-visitor-pass",
+  "commons-gate-reception-record-safety-kit-issue-and-return-log",
+];
+
 const gateReceptionReviewIds = [
   "commons-gate-reception-machine-visitor-pass-printer",
 ];
@@ -233,6 +243,8 @@ const reviewIds = [
   ...gateReceptionBoardReviewIds,
   ...gateReceptionWaterReviewIds,
   ...gateReceptionRoleReviewIds,
+  ...gateReceptionEscortReviewIds,
+  ...gateReceptionRecordReviewIds,
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -294,6 +306,8 @@ const fixtureReviewIds = new Set([
   ...gateReceptionBoardReviewIds,
   ...gateReceptionWaterReviewIds,
   ...gateReceptionRoleReviewIds,
+  ...gateReceptionEscortReviewIds,
+  ...gateReceptionRecordReviewIds,
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -579,6 +593,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionBoardReviewIds,
       ...gateReceptionWaterReviewIds,
       ...gateReceptionRoleReviewIds,
+      ...gateReceptionEscortReviewIds,
+      ...gateReceptionRecordReviewIds,
     ],
   );
   register.sections.push(post);
@@ -646,6 +662,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionBoardReviewIds,
       ...gateReceptionWaterReviewIds,
       ...gateReceptionRoleReviewIds,
+      ...gateReceptionEscortReviewIds,
+      ...gateReceptionRecordReviewIds,
     ],
   );
   await rm(path);
@@ -708,6 +726,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionBoardReviewIds,
       ...gateReceptionWaterReviewIds,
       ...gateReceptionRoleReviewIds,
+      ...gateReceptionEscortReviewIds,
+      ...gateReceptionRecordReviewIds,
     ],
   );
 });

@@ -106,4 +106,56 @@ export const gateReceptionCounterReviews = [
         "Confirm the assigned receptionist, shift headcount, appointment and identity checks, host-call and waiting handoff, pass and safety-kit issue, briefing delivery, refusal escalation, desk reach, privacy, sightline, relief coverage and Bangladesh gate staffing against an observed visitor-intake schedule.",
     },
   ],
+  [
+    "commons-gate-reception-role-visitor-escort",
+    {
+      title: "Visitor escort",
+      source,
+      heading:
+        "Gate reception visitor escort role software check, 31 December 2026",
+      software:
+        "The exact Gate reception Visitor escort role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to the host handoff, safety briefing, approved route, transport-pool or campus transfer and return-to-gate sequence. Status and Library keep the role separate from the receptionist, visitor liaison officer and security guard.",
+      comparison:
+        "Confirm the assigned escort, shift headcount, host handoff, group control, approved route and return procedure, radio or contact method, visitor count, accessibility support, emergency response, relief coverage and Bangladesh visitor-centre staffing against an observed visitor-intake schedule.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-visitor-register",
+    {
+      title: "Visitor register",
+      source,
+      heading:
+        "Gate reception visitor register record software check, 31 December 2026",
+      software:
+        "The exact Gate reception Visitor register record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the physical visitor register book and the main-gate register. The reception sequence records visitor identity and visit status before host approval, pass issue and escorted movement.",
+      comparison:
+        "Confirm the register fields, record ownership, entry and exit timestamps, identity and host details, privacy access, correction and retention procedure, receptionist-to-security handoff, visitor count reconciliation and Bangladesh visitor-centre record practice against an observed intake schedule.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-visitor-pass",
+    {
+      title: "Visitor pass",
+      source,
+      heading:
+        "Gate reception visitor pass record software check, 31 December 2026",
+      software:
+        "The exact Gate reception Visitor pass record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the pass printer and visitor register. The pass sequence names the visitor, approved floor or route and guide, and keeps release, escort and return checks behind reception and Security decisions.",
+      comparison:
+        "Confirm the pass fields, date and expiry, approved floor or route, guide name, numbering and duplicate control, print or issue handoff, visible security check, return or cancellation procedure, privacy and retention, receptionist and guard staffing and Bangladesh gate practice against an observed visitor schedule.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-safety-kit-issue-and-return-log",
+    {
+      title: "Safety kit issue and return log",
+      source,
+      heading:
+        "Gate reception safety kit issue and return log software check, 31 December 2026",
+      software:
+        "The exact Gate reception Safety kit issue and return log is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the safety kit rack and visitor pass record. The reception sequence records kit issue after briefing and ties return or exception handling to the visitor, escort and departure handoff.",
+      comparison:
+        "Confirm the log fields, visitor and kit identifiers, issue and return timestamps, clean and used status, missing or damaged-item escalation, replenishment handoff, privacy and retention, receptionist and escort responsibilities and Bangladesh visitor-centre practice against an observed intake and departure schedule.",
+    },
+  ],
 ];

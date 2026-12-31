@@ -298,3 +298,19 @@ The exact Gate reception Drinking water dispenser group is present in the shared
 ## Gate reception receptionist role software check, 31 December 2026
 
 The exact Gate reception Gate receptionist role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to appointment checking, visitor registration, host contact, pass and safety-kit issue, safety briefing and refusal escalation. Status and Library keep the role separate from the security guard, visitor escort and reception equipment groups. This is software evidence only. The assigned receptionist, shift headcount, appointment and identity checks, host-call and waiting handoff, pass and safety-kit issue, briefing delivery, refusal escalation, desk reach, privacy, sightline, relief coverage and Bangladesh gate staffing remain open until an observed visitor-intake schedule is recorded.
+
+## Gate reception visitor escort role software check, 31 December 2026
+
+The exact Gate reception Visitor escort role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to the host handoff, safety briefing, approved route, transport-pool or campus transfer and return-to-gate sequence. Status and Library keep the role separate from the receptionist, visitor liaison officer and security guard. This is software evidence only. Assigned escort, shift headcount, host handoff, group control, approved route, contact method, accessibility support, emergency response, relief coverage and Bangladesh visitor-centre staffing remain open until measured evidence is recorded.
+
+## Gate reception visitor register record software check, 31 December 2026
+
+The exact Gate reception Visitor register record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the physical visitor register book and the main-gate register. The reception sequence records visitor identity and visit status before host approval, pass issue and escorted movement. This is software evidence only. Register fields, ownership, timestamps, identity and host details, privacy access, correction and retention, receptionist-to-security handoff, count reconciliation and Bangladesh record practice remain open until measured evidence is recorded.
+
+## Gate reception visitor pass record software check, 31 December 2026
+
+The exact Gate reception Visitor pass record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the pass printer and visitor register. The pass sequence names the visitor, approved floor or route and guide, and keeps release, escort and return checks behind reception and Security decisions. This is software evidence only. Pass fields, expiry, approved route, guide name, numbering, duplicate control, issue handoff, visible security check, return or cancellation, privacy and Bangladesh gate practice remain open until measured evidence is recorded.
+
+## Gate reception safety kit issue and return log software check, 31 December 2026
+
+The exact Gate reception Safety kit issue and return log is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the safety kit rack and visitor pass record. The reception sequence records kit issue after briefing and ties return or exception handling to the visitor, escort and departure handoff. This is software evidence only. Log fields, visitor and kit identifiers, timestamps, clean and used status, missing or damaged-item escalation, replenishment, privacy, retention, receptionist and escort responsibilities and Bangladesh practice remain open until measured evidence is recorded.
