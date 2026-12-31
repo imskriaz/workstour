@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-machine-ph-meter-teaching",
+    {
+      title: "pH meter, teaching",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "2 January 2027 - C23F3 pH meter software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 teaching pH-meter inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed pH meter model, measurement range, calibration buffers, probe storage, bench clearance and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-machine-hot-plate-stirrer",
     {
       title: "Hot plate stirrer",
