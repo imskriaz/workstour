@@ -67,4 +67,43 @@ export const gateReceptionCounterReviews = [
         "Reconcile the installed locker count with the visitor-centre register, then confirm locker bank dimensions, compartment size and numbering, lock or key control, accessible height, queue and exit clearance, privacy, lost-property handoff, receptionist staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
     },
   ],
+  [
+    "commons-gate-reception-equipment-safety-induction-board",
+    {
+      title: "Safety induction board",
+      source,
+      heading:
+        "Gate reception safety induction board software check, 31 December 2026",
+      software:
+        "The exact Gate reception Safety induction board group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the visitor safety kit rack and reception counter. The visitor-intake sequence keeps the safety briefing before kit issue and floor access, and the board remains available as the shared briefing reference for the receptionist and visitor escort.",
+      comparison:
+        "Confirm board dimensions, language and legibility, emergency and PPE content, mounting height, viewing distance, lighting, queue and exit clearance, briefing sightline, update ownership, receptionist handoff and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
+    },
+  ],
+  [
+    "commons-gate-reception-equipment-drinking-water-dispenser",
+    {
+      title: "Drinking water dispenser",
+      source,
+      heading:
+        "Gate reception drinking water dispenser software check, 31 December 2026",
+      software:
+        "The exact Gate reception Drinking water dispenser group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the reception counter, safety board and visitor waiting furniture. The reception route makes drinking water available during waiting and briefing without changing host approval, pass issue or floor access state.",
+      comparison:
+        "Reconcile the installed dispenser count with the visitor-centre register, then confirm dispenser height, cup or bottle access, potable-water source, drainage, hygiene and cleaning record, queue and exit clearance, accessible approach, receptionist supervision and Bangladesh reception placement against a measured visitor-centre schedule and gate layout.",
+    },
+  ],
+  [
+    "commons-gate-reception-role-gate-receptionist",
+    {
+      title: "Gate receptionist",
+      source,
+      heading:
+        "Gate reception receptionist role software check, 31 December 2026",
+      software:
+        "The exact Gate reception Gate receptionist role is present in the shared Commons inventory with one registered post and its visitor-intake duty text. The role remains linked to appointment checking, visitor registration, host contact, pass and safety-kit issue, safety briefing and refusal escalation. Status and Library keep the role separate from the security guard, visitor escort and reception equipment groups.",
+      comparison:
+        "Confirm the assigned receptionist, shift headcount, appointment and identity checks, host-call and waiting handoff, pass and safety-kit issue, briefing delivery, refusal escalation, desk reach, privacy, sightline, relief coverage and Bangladesh gate staffing against an observed visitor-intake schedule.",
+    },
+  ],
 ];

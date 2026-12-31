@@ -128,6 +128,18 @@ const gateReceptionLockerReviewIds = [
   "commons-gate-reception-equipment-locker-for-phones-and-bags",
 ];
 
+const gateReceptionBoardReviewIds = [
+  "commons-gate-reception-equipment-safety-induction-board",
+];
+
+const gateReceptionWaterReviewIds = [
+  "commons-gate-reception-equipment-drinking-water-dispenser",
+];
+
+const gateReceptionRoleReviewIds = [
+  "commons-gate-reception-role-gate-receptionist",
+];
+
 const gateReceptionReviewIds = [
   "commons-gate-reception-machine-visitor-pass-printer",
 ];
@@ -218,6 +230,9 @@ const reviewIds = [
   ...gateReceptionRegisterReviewIds,
   ...gateReceptionSafetyKitReviewIds,
   ...gateReceptionLockerReviewIds,
+  ...gateReceptionBoardReviewIds,
+  ...gateReceptionWaterReviewIds,
+  ...gateReceptionRoleReviewIds,
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -276,6 +291,9 @@ const fixtureReviewIds = new Set([
   ...gateReceptionRegisterReviewIds,
   ...gateReceptionSafetyKitReviewIds,
   ...gateReceptionLockerReviewIds,
+  ...gateReceptionBoardReviewIds,
+  ...gateReceptionWaterReviewIds,
+  ...gateReceptionRoleReviewIds,
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -558,6 +576,9 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionRegisterReviewIds,
       ...gateReceptionSafetyKitReviewIds,
       ...gateReceptionLockerReviewIds,
+      ...gateReceptionBoardReviewIds,
+      ...gateReceptionWaterReviewIds,
+      ...gateReceptionRoleReviewIds,
     ],
   );
   register.sections.push(post);
@@ -622,6 +643,9 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionRegisterReviewIds,
       ...gateReceptionSafetyKitReviewIds,
       ...gateReceptionLockerReviewIds,
+      ...gateReceptionBoardReviewIds,
+      ...gateReceptionWaterReviewIds,
+      ...gateReceptionRoleReviewIds,
     ],
   );
   await rm(path);
@@ -681,6 +705,9 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       ...gateReceptionRegisterReviewIds,
       ...gateReceptionSafetyKitReviewIds,
       ...gateReceptionLockerReviewIds,
+      ...gateReceptionBoardReviewIds,
+      ...gateReceptionWaterReviewIds,
+      ...gateReceptionRoleReviewIds,
     ],
   );
 });
