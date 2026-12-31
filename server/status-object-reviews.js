@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-equipment-glassware-set-titration",
+    {
+      title: "Glassware set, titration",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "5 January 2027 - C23F3 titration glassware software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 titration-glassware inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed glassware set, capacities, graduated accuracy, storage, breakage controls and bench placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-machine-drying-oven-teaching",
     {
       title: "Drying oven, teaching",
