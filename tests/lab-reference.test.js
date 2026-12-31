@@ -63,15 +63,15 @@ test("dye-liquor pump reference draws a bounded pump envelope", () => {
   disposeGroup(root);
 });
 
-test("dye dosing reference draws tanks, manifold and control cabinet", () => {
-  const [model] = designReference({
+test("the three-tank example cannot stand in for a dyehouse installation", () => {
+  const models = designReference({
     title: "Dye dosing unit",
     category: "machine",
     review: { reference: { name: "Tropical Knitex" } },
   });
-  assert.equal(model.kind, "dye-dosing-unit");
+  assert.deepEqual(models, []);
   const root = new Group();
-  assert.equal(drawLab(root, model.kind), true);
+  assert.equal(drawLab(root, "dye-dosing-unit"), true);
   const size = new Box3().setFromObject(root).getSize(new Vector3());
   assert.ok(size.x > 1.6 && size.y > 1.3 && size.z > 0.5);
   disposeGroup(root);

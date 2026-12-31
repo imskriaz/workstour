@@ -1,0 +1,278 @@
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import { audit, openPage, origin, results } from "./kit.mjs";
+
+const pump = "/library/object/C5F3-yarn-dyeing-machine-dye-liquor-pump";
+const beam = "/library/object/C5F15-dyeing-machine-beam-dyeing-machine";
+const reference = "TD241E balanced reversible circulation pump";
+const referencePath = `${pump}?model=td241e-balanced-reversible-circulation-pump`;
+const context = "https://textile.bubt.edu.bd/page/curriculum";
+const pumpSources = [
+  [reference, "www.sellcobd.com"],
+  ["Turbo pump, axial-flow liquor circulation", "www.dalalengineering.com"],
+  ["Stainless centrifugal circulation pump", "evergreentechbd.com"],
+  ["Belt-driven or direct-coupled pump arrangement", "www.textiletoday.com.bd"],
+];
+const beamSources = [
+  ["THEN HST", "https://www.fongs.eu/machines/then-hst-beam-dyeing/"],
+  ["FONG'S CBS", "https://www.fongs.eu/machines/fongs-cbs/"],
+  ["KRANTZ BEAMDYE", "https://www.krantz.com.tr/en/products/beamdye"],
+  [
+    "Thies HT Fabric Beam Dyeing Machine",
+    "https://www.thiestextilmaschinen.com/product-portfolio/fabric-dyeing/fabric-beam-dyeing-machine-and-winding-machine/beam-dyeing-machine/",
+  ],
+];
+
+async function openProducts(page, press) {
+  await press(page.getByRole("tab", { name: "Content", exact: true }));
+  const dossier = page.locator(".lib-dossier");
+  const card = dossier.locator(".lib-dossier-card").filter({
+    has: page.getByRole("heading", { name: "Products & models", exact: true }),
+  });
+  await card.waitFor();
+  assert.equal(await card.count(), 1, "one products and models card");
+  assert.equal(
+    await dossier
+      .getByRole("heading", { name: /models, closest match/i })
+      .count(),
+    0,
+    "the old variants card is consolidated",
+  );
+  assert.equal(
+    await page
+      .locator('.lib-hero .lib-status-tag[data-lane="unverified"]')
+      .textContent(),
+    "Unverified",
+  );
+  return card;
+}
+
+async function captureProducts(card, caption, viewport) {
+  const layout = await card.evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect();
+    return {
+      page: document.documentElement.scrollWidth,
+      card: element.scrollWidth,
+      cardWidth: element.clientWidth,
+      left,
+      right,
+    };
+  });
+  assert.ok(
+    layout.page <= viewport.width &&
+      layout.card <= layout.cardWidth + 1 &&
+      layout.left >= -1 &&
+      layout.right <= viewport.width + 1,
+    `${caption} at ${viewport.width}×${viewport.height} has horizontal overflow: ${JSON.stringify(layout)}`,
+  );
+  await card.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await card.page().screenshot({
+    path: resolve(results, `product-models-${caption}-${viewport.width}.png`),
+    animations: "disabled",
+  });
+}
+
+async function checkProducts(page, { touch = false } = {}) {
+  page.setDefaultTimeout(15000);
+  const viewport = page.viewportSize();
+  const press = (control) => (touch ? control.tap() : control.click());
+  await page.goto(origin + pump);
+  const pumpCard = await openProducts(page, press);
+  const pumpRows = pumpCard.locator(".lib-ref-item");
+  assert.equal(await pumpRows.count(), pumpSources.length);
+  for (const [label, hostname] of pumpSources) {
+    const row = pumpRows.filter({ hasText: label });
+    assert.equal(await row.count(), 1, label);
+    assert.deepEqual(
+      await row
+        .locator('a[href^="https://"]')
+        .evaluateAll((links) =>
+          links.map((link) => new URL(link.href).hostname),
+        ),
+      [hostname],
+      label,
+    );
+    await row
+      .getByText(label === reference ? /closest match/i : /alternative/i)
+      .waitFor();
+  }
+  assert.equal(
+    await pumpCard.getByText(/no commercial model linked/i).count(),
+    0,
+  );
+  const view = pumpCard.getByRole("link", { name: /view .*3d/i });
+  assert.equal(await view.count(), 1);
+  assert.equal(await view.getAttribute("href"), referencePath);
+  if (touch) {
+    const target = await view.boundingBox();
+    assert.ok(target?.height >= 44, "the model link is a 44px touch target");
+  }
+  await captureProducts(pumpCard, "pump", viewport);
+
+  await press(view);
+  await page.waitForURL(origin + referencePath);
+  const viewer = page.locator(".lib-viewer-box");
+  await viewer.getByText(/^reference only$/i).waitFor();
+  assert.ok(
+    (await viewer.locator("canvas").getAttribute("aria-label")).endsWith(
+      reference,
+    ),
+  );
+  await page.screenshot({
+    path: resolve(results, `product-models-reference-${viewport.width}.png`),
+    animations: "disabled",
+  });
+
+  await page.goto(origin + beam);
+  await viewer.getByText(/^3D view pending$/i).waitFor();
+  assert.equal(await viewer.locator("canvas").count(), 0);
+  const productsLink = viewer.getByRole("link", { name: "Products & models" });
+  assert.equal(
+    await productsLink.getAttribute("href"),
+    beam + "#products-models",
+  );
+  await press(productsLink);
+  await page.locator("#products-models").waitFor();
+  const beamCard = await openProducts(page, press);
+  assert.equal(
+    await beamCard.getByRole("link", { name: /view .*3d/i }).count(),
+    0,
+  );
+  assert.equal(await beamCard.locator(`a[href="${context}"]`).count(), 0);
+  assert.equal(await beamCard.getByText(/BUBT/i).count(), 0);
+  await page.locator(`.lib-dossier a[href="${context}"]`).waitFor();
+  const beamRows = beamCard.locator(".lib-ref-item");
+  assert.equal(await beamRows.count(), beamSources.length);
+  for (const [label, url] of beamSources) {
+    const row = beamRows.filter({ hasText: label });
+    assert.equal(await row.count(), 1, label);
+    await row.locator(`a[href="${url}"]`).waitFor();
+    await row
+      .getByText(label === "THEN HST" ? /closest match/i : /alternative/i)
+      .waitFor();
+  }
+  await captureProducts(beamCard, "beam", viewport);
+  if (!touch) {
+    for (const path of [
+      pump + "?model=turbo-pump-axial-flow-liquor-circulation",
+      pump + "?model=unknown",
+      "/library/object/C5F3-yarn-dyeing-machine-dye-dosing-unit",
+    ]) {
+      await page.goto(origin + path);
+      await viewer.getByText(/^3D view pending$/i).waitFor();
+      assert.equal(await viewer.locator("canvas").count(), 0, path);
+      await page
+        .locator("#lib-infobox")
+        .getByText("Pending", { exact: true })
+        .waitFor();
+    }
+  }
+}
+
+async function checkStatus(page) {
+  await page.goto(origin + "/status");
+  await page.locator("#tab-campuses").click();
+  await page
+    .locator('[data-campus-select="woven-fabric-mill"] .card-title')
+    .click();
+  for (const [building, floor, path, available] of [
+    ["D03", "C5F3", pump, true],
+    ["D15", "C5F15", beam, false],
+  ]) {
+    await page
+      .locator(`[data-building-select^="${building}"] .card-title`)
+      .click();
+    await page.locator(`[data-campus-floor="${floor}"] .card-title`).click();
+    const button = page.locator(`[data-object-id="${path.split("/").at(-1)}"]`);
+    assert.equal(
+      await button.getAttribute("data-has-model"),
+      String(available),
+    );
+    await button.press("Enter");
+    const detail = page.locator("#status-detail");
+    assert.equal(
+      await detail.locator(".status-detail-badge").textContent(),
+      "Unverified",
+    );
+    await detail
+      .getByText(available ? /^reference only$/i : /^3D view pending$/i)
+      .waitFor();
+    assert.equal(await detail.locator("canvas").count(), Number(available));
+    await detail.getByRole("tab", { name: "Notes" }).click();
+    await detail
+      .getByRole("heading", { name: "Products & models", exact: true })
+      .waitFor();
+    assert.equal(
+      await detail
+        .locator("summary")
+        .filter({ hasText: /closest match/i })
+        .count(),
+      1,
+    );
+    await page.screenshot({
+      path: resolve(results, `product-models-status-${floor}.png`),
+      animations: "disabled",
+    });
+    await page.keyboard.press("Escape");
+  }
+}
+
+async function checkRetry(page) {
+  // Refuse the first canvas only, then let Chrome create a real WebGL context.
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    let failedCanvas;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
+      if (kind === "webgl2" && this.closest(".lib-viewer-box")) {
+        failedCanvas ??= this;
+        if (this === failedCanvas) return null;
+      }
+      return getContext.call(this, kind, ...options);
+    };
+  });
+  await page.goto(origin + referencePath);
+  await page
+    .getByRole("button", { name: "Retry 3D view" })
+    .click({ position: { x: 9, y: 12 } });
+  const viewer = page.locator(".lib-viewer-box");
+  await viewer.getByText(/^reference only$/i).waitFor();
+  assert.ok(
+    (await viewer.locator("canvas").getAttribute("aria-label")).endsWith(
+      reference,
+    ),
+  );
+  assert.equal(page.url(), origin + referencePath);
+}
+
+await audit("product-models", async ({ page, mark }) => {
+  await checkProducts(page);
+  mark(
+    "Desktop click, pump and beam source cards, and reference viewer passed (1152×720)",
+  );
+
+  const { page: phone, errors } = await openPage(page.context().browser(), {
+    touch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ]) {
+      await phone.setViewportSize({ width, height });
+      await checkProducts(phone, { touch: true });
+      mark(
+        `Touch, compact source cards, and reference viewer passed (${width}×${height})`,
+      );
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await phone.close();
+  }
+  await checkStatus(page);
+  mark(
+    "Status matches the Library for the pump and beam, including model availability and review labels",
+  );
+  await checkRetry(page);
+  mark("Retry after WebGL startup failure preserves the selected model");
+});

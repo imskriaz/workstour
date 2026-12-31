@@ -317,7 +317,7 @@ export function objectInteractions(object) {
 export function objectProgress(object) {
   if (object.acceptance) return { lane: "completed", status: accepted };
   if (object.review?.state === "reset")
-    return { lane: "unverified", status: "Unverified · Rebaseline required" };
+    return { lane: "unverified", status: "Unverified" };
   if (object.review?.level === "reference")
     return { lane: "unverified", status: "Reference checked" };
   if (object.review) return { lane: "software", status: checked };

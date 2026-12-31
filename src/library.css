@@ -221,6 +221,7 @@ textarea {
   }
 }
 .lib-dossier-card {
+  scroll-margin-top: 52px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -269,6 +270,30 @@ textarea {
 .lib-ref-item {
   font-size: 0.88rem;
   line-height: 1.45;
+}
+.lib-product {
+  overflow-wrap: anywhere;
+}
+.lib-product + .lib-product {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.lib-product-heading,
+.lib-product-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.lib-product-match {
+  font-size: 12px;
+  color: var(--amber);
+}
+.lib-product-links .lib-ref-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: max(12px, 0.82rem);
 }
 .lib-crumbs a {
   color: var(--ink-soft);

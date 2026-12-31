@@ -1,5 +1,5 @@
 ﻿import assert from "node:assert/strict";
-import test from "node:test";
+import test, { before } from "node:test";
 import { buildLibraryCache } from "../server/library-cache.js";
 import { buildLibraryItemPayload } from "../server/library-item.js";
 import { statusSnapshot } from "../server/status.js";
@@ -50,24 +50,28 @@ const cases = [
   ],
 ];
 
+let objects, lib;
+before(async () => {
+  const snapshot = await statusSnapshot();
+  objects = snapshot.inventory.commons[0].objects;
+  lib = buildLibraryCache(snapshot);
+});
+
 for (const [id, title, category, count, evidence] of cases) {
-  test(`${title} is reviewed as its own Commons group`, async () => {
-    const snapshot = await statusSnapshot(process.cwd());
-    const object = snapshot.inventory.commons[0].objects.find(
-      (entry) => entry.id === id,
-    );
+  test(`${title} has its own Commons group`, () => {
+    const object = objects.find((entry) => entry.id === id);
     assert.ok(object);
     assert.equal(object.title, title);
     assert.equal(object.category, category);
     assert.equal(object.section, "Gate reception");
     assert.equal(object.count, count);
     assert.equal(object.basis, "register");
+    assert.equal(object.review.state, "reset");
     assert.deepEqual(objectProgress(object), {
-      lane: "software",
-      status: "Software checked",
+      lane: "unverified",
+      status: "Unverified",
     });
     assert.match(object.review.evidence, evidence);
-    const lib = buildLibraryCache(snapshot);
     const item = buildLibraryItemPayload({
       type: "object",
       id,
@@ -76,10 +80,10 @@ for (const [id, title, category, count, evidence] of cases) {
       freeFloors: [],
       isAdmin: false,
     });
-    assert.equal(item.item.object.id, id);
+    assert.deepEqual(item.item.object, object);
     assert.deepEqual(item.item.status, {
-      lane: "software",
-      status: "Software checked",
+      lane: "unverified",
+      status: "Unverified",
     });
     assert.equal(item.breadcrumbs.at(-2).href, "/library");
   });

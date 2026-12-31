@@ -76,7 +76,7 @@ export const STATUS_TASKS = Object.freeze([
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "Check every new and previous review against named online sources. Inspect the 3D view in Status and Library. Keep the group at software level until the actual installation, placement, workflow and staffing are verified. 104 named groups currently have software reviews with HTTPS references. Compare the 1,103 line crew groups with their floor rosters. The Orion Versa Star and Datacolor Spectro 1050 are laboratory references. Neither these examples nor the roster establishes site acceptance.",
+    "Previous reviews are Unverified. Check each object in Status and Library. Under Products & models, list the closest match and alternatives with their sources. Check Bangladesh suppliers and international manufacturers for equipment specifications. Confirm local installation, placement, workflow and staffing separately. Offer a 3D view only for a matching model.",
   ],
   [
     "fidelity",

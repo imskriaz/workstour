@@ -1,4 +1,5 @@
 import { node } from "./info-blocks.js";
+import { modelIndex } from "./status-installations.js";
 import { openAuthModal } from "./auth-modal.js";
 import { WORLD } from "../core/world.js";
 
@@ -173,10 +174,21 @@ export function mountObjectViewer(
     container.replaceChildren(wrap);
   };
 
-  if (!effectiveModels.length) {
+  const requestedIndex = modelIndex(effectiveModels, modelKey);
+  if (requestedIndex < 0) {
+    const products =
+      object?.id && object.variants?.length
+        ? node("a", "Products & models", "viewer-products-link")
+        : null;
+    if (products)
+      products.href = `/library/object/${encodeURIComponent(object.id)}#products-models`;
     message(
       "3D view pending",
-      "No model is linked to this entry. Installation evidence is pending.",
+      products
+        ? [products]
+        : modelKey
+          ? "No 3D view matches this selection."
+          : "No model is linked to this entry. Installation evidence is pending.",
     );
     return {
       dispose() {
@@ -205,17 +217,7 @@ export function mountObjectViewer(
           selector.add(
             new Option(model.label || model.code, model.modelId || model.code),
           );
-        const requestedModel =
-          modelKey || new URLSearchParams(window.location.search).get("model");
-        if (requestedModel) {
-          const requestedIndex = effectiveModels.findIndex(
-            (model) =>
-              model.modelId === requestedModel ||
-              model.code === requestedModel ||
-              model.label === requestedModel,
-          );
-          if (requestedIndex >= 0) selector.selectedIndex = requestedIndex;
-        }
+        selector.selectedIndex = requestedIndex;
 
         const runBtn = button("Play / Pause", "▶", () => {
           current?.inspection?.use("run");
@@ -291,6 +293,7 @@ export function mountObjectViewer(
 
         const originalHint = hint.textContent;
         function load() {
+          if (disposed) return;
           hint.textContent = originalHint;
           current?.dispose();
           current = null;
@@ -377,19 +380,27 @@ export function mountObjectViewer(
           } catch {
             current?.dispose();
             current = null;
-            message(
-              "3D view unavailable",
-              "This model could not be displayed.",
-            );
+            // Recreate the canvas on request if WebGL could not start.
+            // Never replace a failed reference with another model.
+            message("3D view unavailable", [
+              button(
+                "Retry 3D view",
+                "Retry 3D view",
+                load,
+                "detail-button viewer-retry",
+              ),
+            ]);
           }
         }
 
         selector.onchange = () => {
           const selected =
             effectiveModels[selector.selectedIndex] ?? effectiveModels[0];
-          const url = new URL(window.location.href);
-          url.searchParams.set("model", selected.modelId || selected.code);
-          window.history.replaceState({}, "", url);
+          if (window.location.pathname.startsWith("/library/object/")) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("model", selected.modelId || selected.code);
+            window.history.replaceState(window.history.state, "", url);
+          }
           load();
         };
         load();

@@ -85,8 +85,6 @@ function groupsFor(
         group.review = OBJECT_REVIEW_REBASELINE
           ? { ...candidate.review, state: "reset" }
           : candidate.review;
-        const variants = variantsForObject(title, candidate.review?.reference);
-        if (variants.length) group.variants = variants;
         const subject =
           section.id +
           "/" +
@@ -97,6 +95,8 @@ function groupsFor(
         const acceptance = signoff?.(group, subject, field);
         if (acceptance) group.acceptance = acceptance;
       }
+      const variants = variantsForObject(title);
+      if (variants.length) group.variants = variants;
       used.set(id, group);
       groups.push(group);
     }

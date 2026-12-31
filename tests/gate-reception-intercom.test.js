@@ -5,7 +5,7 @@ import { buildLibraryItemPayload } from "../server/library-item.js";
 import { statusSnapshot } from "../server/status.js";
 import { objectProgress } from "../src/status-object.js";
 
-test("Gate reception intercom and telephone is reviewed as its own Commons group", async () => {
+test("Gate reception intercom and telephone has its own Commons group", async () => {
   const snapshot = await statusSnapshot(process.cwd());
   const object = snapshot.inventory.commons[0].objects.find(
     ({ id }) =>
@@ -17,9 +17,10 @@ test("Gate reception intercom and telephone is reviewed as its own Commons group
   assert.equal(object.section, "Gate reception");
   assert.equal(object.count, 1);
   assert.equal(object.basis, "design");
+  assert.equal(object.review.state, "reset");
   assert.deepEqual(objectProgress(object), {
-    lane: "software",
-    status: "Software checked",
+    lane: "unverified",
+    status: "Unverified",
   });
   assert.match(
     object.review.evidence,
@@ -34,10 +35,10 @@ test("Gate reception intercom and telephone is reviewed as its own Commons group
     freeFloors: [],
     isAdmin: false,
   });
-  assert.equal(item.item.object.id, object.id);
+  assert.deepEqual(item.item.object, object);
   assert.deepEqual(item.item.status, {
-    lane: "software",
-    status: "Software checked",
+    lane: "unverified",
+    status: "Unverified",
   });
   assert.equal(item.breadcrumbs.at(-2).href, "/library");
 });

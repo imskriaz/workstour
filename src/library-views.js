@@ -166,6 +166,8 @@ export function buildRelatedTags(type, item) {
 export function drawOverview({
   type,
   item,
+  models,
+  modelKey,
   access,
   activeCat,
   inlinePages,
@@ -337,6 +339,8 @@ export function drawOverview({
   }
   return drawObjectOverview({
     item,
+    models,
+    modelKey,
     access,
     inlinePages,
     pageStops,

@@ -2,7 +2,7 @@
 // library-chrome.js, Home view in library-home.js, Overview layouts in
 // library-views.js, Content/References in library-materials.js, Discussion &
 // History in library-community.js.
-import { viewerModels, shortCode } from "./status-installations.js";
+import { modelIndex, viewerModels, shortCode } from "./status-installations.js";
 import { globalRegister } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
@@ -225,7 +225,7 @@ function renderEntity(payload) {
                 : `${item.code} · ${item.title}`;
   const seoDesc =
     type === "object"
-      ? `${item.object.title} (${item.object.category}) in ${item.location} — interactive 3D inspection, technical specs and discussion on Works Tour Library.`
+      ? `${item.object.title} (${item.object.category}) in ${item.location} — inventory, references and discussion on Works Tour Library.`
       : type === "process"
         ? `${item.title} (${item.type} flow): ${item.fromFloor?.code ?? item.from} to ${item.toFloor?.code ?? item.to} with merged academic guide and hierarchy tree.`
         : type === "lesson"
@@ -239,7 +239,9 @@ function renderEntity(payload) {
 
   const reload = () => loadRoute(location.pathname, false);
   let tab =
-    type === "lesson" && location.hash.slice(1) === "content"
+    (type === "lesson" && location.hash === "#content") ||
+    (type === "object" &&
+      ["#content", "#products-models"].includes(location.hash))
       ? "content"
       : "overview";
   let pageStops = [];
@@ -252,6 +254,8 @@ function renderEntity(payload) {
 
   const sharedModels =
     type === "object" ? viewerModels(item.object, item.floorDescriptor) : [];
+  const modelKey = new URLSearchParams(location.search).get("model");
+  const selectedModel = sharedModels[modelIndex(sharedModels, modelKey)];
   const sharedLocations =
     type === "object"
       ? (item.otherLocations ?? []).map((loc) =>
@@ -318,6 +322,17 @@ function renderEntity(payload) {
   appendInlineDiscussion(discussionHost);
 
   function drawTab(next) {
+    if (
+      type === "object" &&
+      next !== "content" &&
+      ["#content", "#products-models"].includes(location.hash)
+    ) {
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    }
     stopViewer();
     stopPage();
     tab = next;
@@ -360,6 +375,8 @@ function renderEntity(payload) {
         item,
         access,
         activeCat,
+        models: sharedModels,
+        modelKey,
         inlinePages,
         pageStops,
         onOpenContent: () => drawTab("content"),
@@ -478,7 +495,16 @@ function renderEntity(payload) {
         ["Cluster", "CL-01"],
         ["Campus", item.clusterTitle],
         ["Floor", item.floorCode || "Commons"],
-        ["3D", access.canView3d ? "Unlocked" : access.accessReason],
+        [
+          "3D",
+          !selectedModel
+            ? "Pending"
+            : !access.canView3d
+              ? "Locked"
+              : selectedModel.reference
+                ? "Reference only"
+                : "Available",
+        ],
       ],
       [
         ...(item.floorCode

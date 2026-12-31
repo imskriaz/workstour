@@ -1,4 +1,5 @@
 import { meterSubject } from "./meter-subjects.js";
+import { variantModels } from "./status-installations.js";
 // Structured article defaults, block renderer, commercial product refs,
 // sample records, external citations and merged academic/content dossier for /library.
 import { objectKinds, basisText } from "../core/object-kinds.js";
@@ -572,6 +573,7 @@ export function buildDossier(type, item) {
     const card = el("section", "lib-dossier-card");
     card.append(el("h3", "lib-mat-h2", title), ...bodyNodes);
     box.append(card);
+    return card;
   };
 
   if (type === "process") {
@@ -637,7 +639,29 @@ export function buildDossier(type, item) {
     .filter(
       (k) => k.category === obj.category && k.registeredAs.includes(obj.title),
     );
-  const products = kinds.map((k) => {
+  const renderable = new Set(variantModels(obj).map((model) => model.modelId));
+  const products = (obj.variants ?? []).map((variant) => {
+    const row = el("div", "lib-ref-item lib-product");
+    const match = variant.match === "closest" ? "Closest match" : "Alternative";
+    const heading = el("div", "lib-product-heading");
+    heading.append(
+      el("strong", "", variant.name),
+      el("span", "lib-product-match", match),
+    );
+    const links = el("div", "lib-product-links");
+    if (variant.url) links.append(extLink(variant.url, variant.source));
+    if (renderable.has(variant.id)) {
+      const view = el("a", "lib-ref-link", "View 3D");
+      view.href = `/library/object/${encodeURIComponent(obj.id)}?model=${encodeURIComponent(variant.id)}`;
+      view.setAttribute("aria-label", "View 3D reference for " + variant.name);
+      links.append(view);
+    }
+    row.append(heading);
+    if (variant.note) row.append(el("div", "lib-muted", variant.note));
+    row.append(links);
+    return row;
+  });
+  for (const k of kinds) {
     const row = el("div", "lib-ref-item");
     const label =
       typeof k.basis === "object" && k.basis?.model
@@ -647,41 +671,15 @@ export function buildDossier(type, item) {
       el("strong", "", label),
       el("span", "lib-muted", ` ${k.size.join(" × ")} m · ${k.use}`),
     );
-    return row;
-  });
-  addCard(
-    "Commercial products & models",
+    products.push(row);
+  }
+  const productCard = addCard(
+    "Products & models",
     products.length
       ? products
-      : [
-          el(
-            "p",
-            "lib-muted lib-mat-p",
-            "No commercial model linked yet. Signed-in contributors can add specs above.",
-          ),
-        ],
+      : [el("p", "lib-muted lib-mat-p", "No product or model is linked yet.")],
   );
-  if (obj.variants?.length) {
-    const rows = obj.variants.map((variant) => {
-      const row = el("div", "lib-ref-item");
-      row.append(
-        el("strong", "", variant.name),
-        el("span", "lib-muted", ` ${variant.source} Â· reference variant`),
-      );
-      if (variant.url) {
-        row.append(
-          el(
-            "p",
-            "lib-mat-p",
-            variant.note || "Candidate replacement or configuration reference.",
-          ),
-          extLink(variant.url, "Open source"),
-        );
-      }
-      return row;
-    });
-    addCard("Models, closest match & replacements", rows);
-  }
+  productCard.id = "products-models";
   const samples = [];
   for (const k of kinds) {
     const page = recordPageFor(k.id);

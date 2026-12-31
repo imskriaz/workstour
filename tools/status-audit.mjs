@@ -72,9 +72,25 @@ async function checkTaskBoard(page, snapshot, press, touch = false) {
 }
 
 await audit("status", async ({ page, mark }) => {
-  const feed = page.waitForResponse(origin + "/api/status");
+  // Chromium can evict the full inventory before Playwright reads the body.
+  // Capture the actual response once, before passing it through to the page.
+  const feed = Promise.withResolvers();
+  await page.route(
+    origin + "/api/status",
+    async (route) => {
+      try {
+        const response = await route.fetch();
+        feed.resolve(await response.json());
+        await route.fulfill({ response });
+      } catch (error) {
+        feed.reject(error);
+        await route.abort();
+      }
+    },
+    { times: 1 },
+  );
   await page.goto(origin + "/status");
-  const snapshot = await (await feed).json();
+  const snapshot = await feed.promise;
   assert.equal(snapshot.sourceState, "current", snapshot.errors?.join("\n"));
   assert.ok(snapshot.tasks.length > 0, "Status has current tasks");
   assert.ok(snapshot.checks.length > 0, "Status has current checks");

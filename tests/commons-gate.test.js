@@ -45,9 +45,17 @@ test("main gate inventory preserves each remaining group across Status and Libra
       assert.equal(group.count, entry.count);
       assert.equal(group.target, undefined);
       assert.equal(group.acceptance, undefined);
-      assert.equal(objectProgress(group).lane, "software");
+      assert.equal(group.review.state, "reset");
+      assert.deepEqual(objectProgress(group), {
+        lane: "unverified",
+        status: "Unverified",
+      });
       assert.equal(group.review.software, review.software);
       assert.equal(group.review.comparison, review.comparison);
+      assert.equal(
+        group.review.evidence,
+        `${review.source}#${statusSlug(review.heading)}`,
+      );
       assert.equal(
         objectInteractions(group).label,
         "Expected interactions. Check each installation.",
@@ -64,7 +72,10 @@ test("main gate inventory preserves each remaining group across Status and Libra
         public3d: true,
       });
       assert.deepEqual(item.object, group);
-      assert.equal(item.status.lane, "software");
+      assert.deepEqual(item.status, {
+        lane: "unverified",
+        status: "Unverified",
+      });
       assert.equal(item.clusterSlug, "commons");
       assert.equal(item.floorDescriptor, null);
       assert.equal(breadcrumbs.at(-1).href, `/library/object/${id}`);
@@ -78,7 +89,7 @@ test("main gate inventory preserves each remaining group across Status and Libra
   assert.equal(torch.objectCode, undefined);
 });
 
-test("each main gate software review points to the gate evidence", async () => {
+test("the historical main gate reviews point to the gate evidence", async () => {
   const [[, { source, heading }]] = gateReviews;
   const evidence = await readFile(
     new URL(`../${source}`, import.meta.url),

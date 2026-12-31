@@ -14,35 +14,48 @@ const examples = new Map([
   ["commons-main-gate-equipment-torch", ["patrol-torch", "Maglite ML300LX"]],
   ["commons-main-gate-machine-cctv-camera", ["cctv-camera", "AXIS M3067-P"]],
 ]);
+export function modelIndex(models, key) {
+  if (!key) return models.length ? 0 : -1;
+  return models.findIndex((model) =>
+    [model.modelId, model.code, model.label].includes(key),
+  );
+}
+
+export function variantModels(object) {
+  if (!object.variants?.length) return [];
+  const base = designReference(object);
+  return object.variants.flatMap((variant) => {
+    if (!variant.renderKind || !variant.id) return [];
+    const model = base.find(({ kind }) => kind === variant.renderKind);
+    if (!model) return [];
+    return [
+      {
+        ...model,
+        code: variant.name,
+        modelId: variant.id,
+        label: variant.name,
+        variant: variant.name,
+        reference: "online",
+      },
+    ];
+  });
+}
+
 export function viewerModels(object, entry) {
-  const referenceModels = (includeBase = true) => {
-    const base = designReference(object);
-    const rendered = (object.variants ?? [])
-      .filter((variant) => variant.renderKind)
-      .map((variant) => {
-        const model = base.find(
-          (candidate) => candidate.kind === variant.renderKind,
-        );
-        return model
-          ? {
-              ...model,
-              code: variant.name,
-              modelId: variant.id,
-              label: variant.name,
-              variant: variant.name,
-              reference: "online",
-            }
-          : null;
-      })
-      .filter(Boolean);
-    return rendered.length || !includeBase ? rendered : base;
-  };
-  const reference = referenceModels();
+  // A hall position supplies the asset code, never the geometry of a named
+  // product. Keep placement lookups available to the inventory separately.
+  const reference = object.variants?.length
+    ? variantModels(object)
+    : designReference(object);
+  if (
+    object.category === "machine" &&
+    object.target === "panel" &&
+    !object.objectCode &&
+    !object.acceptance
+  )
+    return reference;
   const installed = installations(object, entry);
   if (installed.length || object.acceptance) {
-    // A line-layout placement is not a faithful subject model. Keep it out of
-    // the viewer when no dedicated sourced model exists, so the visitor sees
-    // the pending message instead of a misleading box or placeholder.
     if (!reference.length && !object.acceptance) return [];
     return [
       ...installed,

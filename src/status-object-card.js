@@ -31,6 +31,7 @@ export function objectCard(object, { floor, location, inventory }) {
   card.dataset.objectId = object.id;
   const models = viewerModels(object, floor);
   const code = shortCode(object, floor, inventory);
+  const displayCode = models[0]?.reference ? code : (models[0]?.code ?? code);
   const hasModel = models.length > 0;
   card.dataset.hasModel = String(hasModel);
   const marks = element("span", "card-marks");
@@ -42,7 +43,7 @@ export function objectCard(object, { floor, location, inventory }) {
     element("span", "card-title", `${object.title} · ${object.count}`),
   );
   card.title = [
-    models[0]?.code ?? code,
+    displayCode,
     object.category,
     object.title,
     status,
@@ -52,7 +53,7 @@ export function objectCard(object, { floor, location, inventory }) {
     const locations = otherLocations(inventory, object, location);
     openStatusDetail({
       kind: "object",
-      code: models[0]?.code ?? code,
+      code: displayCode,
       badge: { label: status, lane },
       view: { object, status, models, floorId: floor?.id ?? null },
       title: object.title,

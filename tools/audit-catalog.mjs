@@ -1,6 +1,7 @@
 export const AUDITS = {
   "library-academy": ["tools/library-academy-audit.mjs"],
   "object-library": ["tools/object-library-audit.mjs"],
+  "product-models": ["tools/product-models-audit.mjs"],
   "object-pages": ["tools/object-pages-audit.mjs"],
   "object-pages-touch": ["tools/object-pages-audit.mjs", "--finger"],
   "object-pages-landscape": [

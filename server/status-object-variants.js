@@ -2,6 +2,39 @@
 // These are candidate variants, never proof of the installed local model.
 const VARIANTS = new Map([
   [
+    "beam dyeing machine",
+    [
+      {
+        name: "THEN HST",
+        source: "FONG'S Europe",
+        url: "https://www.fongs.eu/machines/then-hst-beam-dyeing/",
+        note: "Matches the woven mill process. A pump circulates liquor through fabric wound on a perforated beam. Narrow fabrics can run on several beams in line.",
+        match: "closest",
+      },
+      {
+        name: "FONG'S CBS",
+        source: "FONG'S Europe",
+        url: "https://www.fongs.eu/machines/fongs-cbs/",
+        note: "A horizontal vessel with reversible flow for fabrics that need dye liquor to pass through the winding in both directions.",
+        match: "alternative",
+      },
+      {
+        name: "KRANTZ BEAMDYE",
+        source: "KTM Krantz",
+        url: "https://www.krantz.com.tr/en/products/beamdye",
+        note: "Single- and double-beam configurations for high-temperature dyeing and bleaching of woven and knitted fabrics.",
+        match: "alternative",
+      },
+      {
+        name: "Thies HT Fabric Beam Dyeing Machine",
+        source: "Thies Textilmaschinen",
+        url: "https://www.thiestextilmaschinen.com/product-portfolio/fabric-dyeing/fabric-beam-dyeing-machine-and-winding-machine/beam-dyeing-machine/",
+        note: "For exhaust dyeing with winding diameters from 230 to 1,570 mm. Check the wound roll diameter before selecting a size.",
+        match: "alternative",
+      },
+    ],
+  ],
+  [
     "dye liquor pump",
     [
       {
@@ -71,15 +104,13 @@ const VARIANTS = new Map([
         url: "https://www.textiletoday.com.bd/embracing-dyeing-automation-at-tropical-knitex-ltd-drives-itself-towards-precision-and-sustainability",
         note: "Bangladesh installation reference for colour, chemical, salt and soda dosing to dyeing machines.",
         match: "closest",
-        renderKind: "dye-dosing-unit",
       },
       {
-        name: "Three-tank automatic chemical dosing system",
-        source: "Envirotech Solutions Bangladesh",
-        url: "https://envirotechsolutionsbd.com/product/chemical-dosing-system/",
-        note: "Mixing, ageing and storage tanks with liquid injection and control.",
+        name: "Enmos Profix C",
+        source: "Enmos",
+        url: "https://enmos.com/en/urunler/kimyasal-otomasyon/sivi-kimyasal-otomasyon-2/",
+        note: "Meters liquid chemicals from a tank farm and delivers them to dyeing vessels through a shared line. Check dye preparation separately.",
         match: "alternative",
-        renderKind: "dye-dosing-unit",
       },
       {
         name: "TecnoDos textile dosing system",
@@ -92,36 +123,22 @@ const VARIANTS = new Map([
   ],
 ]);
 
-export function variantsForObject(title, fallback) {
+// Context citations (including curricula and registers) belong to the review.
+// Only named configurations may appear in the model list.
+export function variantsForObject(title) {
   const rows = VARIANTS.get(
     String(title ?? "")
       .trim()
       .toLowerCase(),
   );
-  const withIds = (items) =>
-    items.map((row) => ({
-      ...row,
-      id:
-        row.id ||
-        String(row.name)
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, ""),
-      level: "reference",
-    }));
-  if (rows) return withIds(rows);
-  if (fallback?.url)
-    return withIds([
-      {
-        name: fallback.name || `${title} reference configuration`,
-        source: fallback.name || "Registered source",
-        url: fallback.url,
-        note:
-          fallback.scope ||
-          "Closest sourced reference. Check the installed variant before use.",
-        match: "closest-reference",
-        level: "reference",
-      },
-    ]);
-  return [];
+  return (rows ?? []).map((row) => ({
+    ...row,
+    id:
+      row.id ||
+      String(row.name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, ""),
+    level: "reference",
+  }));
 }

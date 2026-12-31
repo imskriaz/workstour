@@ -516,6 +516,19 @@ span.viewer-slider-label {
   color: var(--muted-strong);
   font-size: 0.875rem;
 }
+.viewer-empty .viewer-retry,
+.viewer-products-link,
+.info-body .product-source {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent);
+}
+.info-body details.product-note > summary {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 .viewer-empty-meta {
   color: var(--muted);
@@ -706,4 +719,16 @@ span.viewer-slider-label {
 }
 .viewer-title-group .viewer-schematic-badge:first-child {
   font-size: 12px;
+}
+.viewer-camera:has(.viewer-schematic-badge + .viewer-code) {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.viewer-camera:has(.viewer-schematic-badge + .viewer-code) .viewer-title-group {
+  display: contents;
+}
+.viewer-schematic-badge + .viewer-code {
+  order: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

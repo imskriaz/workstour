@@ -204,16 +204,48 @@ export function objectPages(object, location, locations, models = []) {
             ),
           ]
         : []),
-      ...(review
+      ...(review?.state === "reset"
         ? [
-            heading(
-              review.state === "reset"
-                ? "Review reset · rebaseline required"
-                : review.level === "reference"
+            node(
+              "details",
+              [node("summary", "Previous review"), node("p", review.software)],
+              "product-note",
+            ),
+          ]
+        : review
+          ? [
+              heading(
+                review.level === "reference"
                   ? "Reference check"
                   : "Software check",
-            ),
-            node("p", review.software),
+              ),
+              node("p", review.software),
+            ]
+          : []),
+      ...(object.variants?.length
+        ? [
+            heading("Products & models"),
+            ...object.variants.map((variant) => {
+              const link = node("a", variant.source, "product-source");
+              link.href = variant.url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              return node(
+                "details",
+                [
+                  node(
+                    "summary",
+                    variant.name +
+                      (variant.match === "closest"
+                        ? " · Closest match"
+                        : " · Alternative"),
+                  ),
+                  node("p", variant.note),
+                  link,
+                ],
+                "product-note",
+              );
+            }),
           ]
         : []),
       ...referenceNotes(review?.reference ?? models[0]?.source),

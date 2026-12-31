@@ -1,9 +1,11 @@
-import { viewerModels } from "./status-installations.js";
+import { modelIndex } from "./status-installations.js";
 import { mountObjectViewer } from "./status-viewer.js";
 import { el } from "./library-home.js";
 
 export function drawObjectOverview({
   item,
+  models,
+  modelKey,
   access,
   inlinePages,
   pageStops,
@@ -39,11 +41,9 @@ export function drawObjectOverview({
     }
     infoCol.append(stack);
   }
-  if (access.canView3d !== false) {
+  if (access.canView3d !== false || modelIndex(models, modelKey) < 0) {
     const stage = el("div", "lib-viewer-box");
     viewCol.append(stage);
-    const models = viewerModels(item.object, item.floorDescriptor);
-    const specimen = null;
     onSetViewer(
       mountObjectViewer(
         stage,
@@ -52,9 +52,8 @@ export function drawObjectOverview({
           status: item.status.status,
           lane: item.status.lane,
           models,
-          specimen,
           floorId: item.floorId ?? null,
-          modelKey: new URLSearchParams(window.location.search).get("model"),
+          modelKey,
         },
         { enforceAccess: false },
       ),

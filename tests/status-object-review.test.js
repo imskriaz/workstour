@@ -145,7 +145,7 @@ test("dyeing objects expose sourced replacement variants", () => {
     url: "https://example.com/source",
     scope: "Context only",
   });
-  assert.equal(fallback[0].match, "closest-reference");
+  assert.deepEqual(fallback, [], "contextual evidence is not a product");
   const models = viewerModels(
     {
       id: "C5F3-yarn-dyeing-machine-dye-liquor-pump",
@@ -184,6 +184,72 @@ test("an unmapped line machine stays pending instead of showing generic geometry
     (candidate) => candidate.title === "Beam dyeing machine",
   );
   assert.deepEqual(viewerModels(object, floor), []);
+  assert.equal(object.variants.length, 4);
+  assert.equal(
+    object.variants.find((v) => v.match === "closest").name,
+    "THEN HST",
+  );
+  assert.ok(object.variants.every((v) => !v.renderKind));
+});
+
+test("every named product has one source and only matching renders reach the viewer", async () => {
+  const { inventory } = await statusSnapshot();
+  const places = [
+    ...inventory.commons,
+    ...inventory.campuses.flatMap((c) => c.floors),
+  ];
+  const seen = new Set();
+  for (const place of places) {
+    for (const object of place.objects) {
+      if (object.review?.state === "reset" && !object.acceptance) {
+        assert.equal(objectProgress(object).status, "Unverified", object.id);
+        assert.deepEqual(
+          objectProgress(object),
+          objectStatusOf(object),
+          object.id,
+        );
+      }
+      if (object.category !== "machine") continue;
+      const models = viewerModels(object, place);
+      if (!object.acceptance)
+        assert.ok(!models.some((m) => m.group || m.generic), object.id);
+      if (!object.variants?.length) continue;
+      seen.add(object.title);
+      const rows = object.variants;
+      assert.equal(rows.filter((v) => v.match === "closest").length, 1);
+      assert.equal(new Set(rows.map((v) => v.id)).size, rows.length);
+      assert.ok(
+        rows.every(
+          (v) =>
+            v.id && v.name && v.source && new URL(v.url).protocol === "https:",
+        ),
+      );
+      const supported = rows.filter((v) => v.renderKind);
+      assert.equal(
+        new Set(supported.map((v) => v.renderKind)).size,
+        supported.length,
+      );
+      assert.deepEqual(
+        models.map((m) => m.modelId),
+        supported.map((v) => v.id),
+        object.id,
+      );
+      assert.ok(models.every((m) => m.reference === "online"));
+      if (object.title === "Dye dosing unit")
+        assert.deepEqual(
+          models,
+          [],
+          "no dyehouse model matches the three-tank layout",
+        );
+    }
+  }
+  for (const name of [
+    "Dye liquor pump",
+    "Dye dosing unit",
+    "Beam dyeing machine",
+    "Package dyeing machine (Fong's or Thies type)",
+  ])
+    assert.ok(seen.has(name), name);
 });
 
 test("catalog-only machines do not receive generic reference geometry", () => {
@@ -613,14 +679,14 @@ test("C1F1 cleaner and receiving records carry their own review and Library rout
     evidence.add(object.review.evidence);
     assert.deepEqual(objectProgress(object), {
       lane: "unverified",
-      status: "Unverified · Rebaseline required",
+      status: "Unverified",
     });
 
     const { item, breadcrumbs } = libraryItem("object", id);
     assert.deepEqual(item.object, object);
     assert.deepEqual(item.status, {
       lane: "unverified",
-      status: "Unverified · Rebaseline required",
+      status: "Unverified",
     });
     assert.ok(
       libraryFloor.objects.some((entry) => entry.id === id),
