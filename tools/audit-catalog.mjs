@@ -2,6 +2,12 @@ export const AUDITS = {
   "library-academy": ["tools/library-academy-audit.mjs"],
   "object-library": ["tools/object-library-audit.mjs"],
   "object-pages": ["tools/object-pages-audit.mjs"],
+  "object-pages-touch": ["tools/object-pages-audit.mjs", "--finger"],
+  "object-pages-landscape": [
+    "tools/object-pages-audit.mjs",
+    "--finger",
+    "--landscape",
+  ],
   walkthrough: ["tools/browser-audit.mjs"],
   operators: ["tools/browser-audit.mjs", "--operators"],
   roads: ["tools/browser-audit.mjs", "--roads"],

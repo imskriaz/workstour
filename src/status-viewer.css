@@ -342,20 +342,18 @@ dialog.status-detail.is-expanded .object-stage {
 }
 @media (pointer: coarse) {
   .viewer-slider-field {
-    isolation: isolate;
     padding: 0 6px;
   }
   .viewer-slider-label {
-    inset: 2px 6px auto;
-    min-height: 16px;
-    position: absolute;
-    width: calc(100% - 12px);
-    z-index: 3;
+    height: 44px;
+    min-height: 44px;
+    position: relative;
+    z-index: 2;
   }
   .viewer-adjustments input[type="range"] {
     height: 44px;
     min-height: 44px;
-    padding: 14px 0 0;
+    padding: 0;
     position: relative;
     z-index: 1;
   }

@@ -17,73 +17,93 @@ const inventoryRows = (snapshot) => [
   ),
 ];
 
-await audit("object-pages", async ({ page, mark, report }) => {
-  const snapshot = await (await fetch(origin + "/api/status")).json();
-  const rows = inventoryRows(snapshot);
-  const selected = objectKinds.all().map((kind) => {
-    const row = rows.find(
-      (entry) =>
-        entry.category === kind.category &&
-        kind.registeredAs.includes(entry.title),
-    );
-    assert.ok(row, `No inventory page for ${kind.id}`);
-    return { kind, row };
-  });
-  report.kinds = selected.map(({ kind, row }) => ({
-    id: kind.id,
-    objectId: row.id,
-    title: row.title,
-    floor: row.floor ?? "commons",
-  }));
+const touch = process.argv.includes("--finger");
+const landscape = process.argv.includes("--landscape");
+const auditName = landscape
+  ? "object-pages-landscape"
+  : touch
+    ? "object-pages-touch"
+    : "object-pages";
 
-  for (const [{ kind, row }, index] of selected.map((entry, index) => [
-    entry,
-    index,
-  ])) {
-    const url = origin + "/library/object/" + encodeURIComponent(row.id);
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
-    await page.waitForFunction(
-      () =>
-        Boolean(document.querySelector(".lib-viewer-box canvas")) ||
-        Boolean(document.querySelector(".viewer-empty")),
-      null,
-      { timeout: 15000 },
-    );
-    assert.equal(
-      await page.locator(".lib-hero h1").innerText(),
-      row.title,
-      `${kind.id} title`,
-    );
-    const viewer = page.locator(".lib-viewer-box");
-    assert.equal(await viewer.count(), 1, `${kind.id} viewer shell`);
-    assert.equal(
-      await viewer.locator(".viewer-empty").count(),
-      0,
-      `${kind.id} viewer error`,
-    );
-    const canvas = viewer.locator("canvas");
-    assert.equal(await canvas.count(), 1, `${kind.id} viewer canvas`);
-    const box = await canvas.boundingBox();
-    assert.ok(
-      box && box.width >= 180 && box.height >= 120,
-      `${kind.id} canvas layout`,
-    );
-    const imageSize = await canvas.evaluate((element) => {
-      const data = element.toDataURL("image/png");
-      return {
-        dataLength: data.length,
-        width: element.width,
-        height: element.height,
-      };
-    });
-    assert.ok(
-      imageSize.width > 0 && imageSize.height > 0,
-      `${kind.id} canvas size`,
-    );
-    assert.ok(imageSize.dataLength > 1500, `${kind.id} rendered pixels`);
-    if (index === 0 || (index + 1) % 24 === 0 || index + 1 === selected.length)
-      mark(
-        `${index + 1}/${selected.length} object pages rendered (${kind.id})`,
+await audit(
+  auditName,
+  async ({ page, mark, report }) => {
+    if (touch)
+      await page.setViewportSize(
+        landscape ? { width: 844, height: 390 } : { width: 390, height: 844 },
       );
-  }
-});
+    const snapshot = await (await fetch(origin + "/api/status")).json();
+    const rows = inventoryRows(snapshot);
+    const selected = objectKinds.all().map((kind) => {
+      const row = rows.find(
+        (entry) =>
+          entry.category === kind.category &&
+          kind.registeredAs.includes(entry.title),
+      );
+      assert.ok(row, `No inventory page for ${kind.id}`);
+      return { kind, row };
+    });
+    report.kinds = selected.map(({ kind, row }) => ({
+      id: kind.id,
+      objectId: row.id,
+      title: row.title,
+      floor: row.floor ?? "commons",
+    }));
+
+    for (const [{ kind, row }, index] of selected.map((entry, index) => [
+      entry,
+      index,
+    ])) {
+      const url = origin + "/library/object/" + encodeURIComponent(row.id);
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.waitForFunction(
+        () =>
+          Boolean(document.querySelector(".lib-viewer-box canvas")) ||
+          Boolean(document.querySelector(".viewer-empty")),
+        null,
+        { timeout: 15000 },
+      );
+      assert.equal(
+        await page.locator(".lib-hero h1").innerText(),
+        row.title,
+        `${kind.id} title`,
+      );
+      const viewer = page.locator(".lib-viewer-box");
+      assert.equal(await viewer.count(), 1, `${kind.id} viewer shell`);
+      assert.equal(
+        await viewer.locator(".viewer-empty").count(),
+        0,
+        `${kind.id} viewer error`,
+      );
+      const canvas = viewer.locator("canvas");
+      assert.equal(await canvas.count(), 1, `${kind.id} viewer canvas`);
+      const box = await canvas.boundingBox();
+      assert.ok(
+        box && box.width >= 180 && box.height >= 120,
+        `${kind.id} canvas layout`,
+      );
+      const imageSize = await canvas.evaluate((element) => {
+        const data = element.toDataURL("image/png");
+        return {
+          dataLength: data.length,
+          width: element.width,
+          height: element.height,
+        };
+      });
+      assert.ok(
+        imageSize.width > 0 && imageSize.height > 0,
+        `${kind.id} canvas size`,
+      );
+      assert.ok(imageSize.dataLength > 1500, `${kind.id} rendered pixels`);
+      if (
+        index === 0 ||
+        (index + 1) % 24 === 0 ||
+        index + 1 === selected.length
+      )
+        mark(
+          `${index + 1}/${selected.length} object pages rendered (${kind.id})`,
+        );
+    }
+  },
+  { touch },
+);
