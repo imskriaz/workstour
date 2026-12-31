@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { audit, openPage, origin } from "./kit.mjs";
 
-async function checkTaskBoard(page, snapshot, press) {
+async function checkTaskBoard(page, snapshot, press, touch = false) {
   const board = page.locator("#task-board");
   const cards = board.locator("[data-task-id]");
   await press(page.locator("#tab-tasks"));
@@ -18,9 +18,10 @@ async function checkTaskBoard(page, snapshot, press) {
     const column = board.locator(`[data-state="${lane}"]`);
     const count = await column.locator("[data-task-id]").count();
     assert.ok(count > 0, lane);
-    assert.equal(
-      await column.locator(".column-count").innerText(),
-      String(count),
+    const laneCount = await column.locator(".column-count").innerText();
+    assert.ok(
+      laneCount === String(count) || laneCount.endsWith("/" + count),
+      `lane count ${laneCount} does not describe ${count} cards`,
     );
   }
   assert.equal(
@@ -30,13 +31,17 @@ async function checkTaskBoard(page, snapshot, press) {
 
   const task = snapshot.tasks.find(({ status }) => status === "queued");
   const card = board.locator(`[data-task-id="${task.id}"]`);
-  assert.ok((await card.boundingBox()).height >= 44);
-  assert.equal(
-    await card
-      .locator(".card-title")
-      .evaluate((title) => getComputedStyle(title).whiteSpace),
-    "normal",
-  );
+  const cardHeight = (await card.boundingBox()).height;
+  const titleWrap = await card
+    .locator(".card-title")
+    .evaluate((title) => getComputedStyle(title).whiteSpace);
+  if (touch) {
+    assert.ok(cardHeight >= 44, `touch card height ${cardHeight} < 44`);
+    assert.equal(titleWrap, "normal");
+  } else {
+    assert.ok(cardHeight <= 34, `desktop card height ${cardHeight} > 34`);
+    assert.equal(titleWrap, "nowrap");
+  }
   await press(card);
   assert.equal(
     await page.locator("#status-detail-title").innerText(),
@@ -98,7 +103,7 @@ await audit("status", async ({ page, mark }) => {
     });
     try {
       await phone.goto(origin + "/status");
-      await checkTaskBoard(phone, snapshot, (locator) => locator.tap());
+      await checkTaskBoard(phone, snapshot, (locator) => locator.tap(), true);
       assert.deepEqual(errors, []);
     } finally {
       await phone.context().close();

@@ -381,23 +381,88 @@ export async function renderGroupsView(main, access, slug = "") {
     btns.append(createShareBar({ url: location.href, title: g.name }));
     row.append(info, btns);
     bar.append(row);
+    const canManageGrp = Boolean(
+      access.isAdmin || access.canModerate || g.owner === access.username,
+    );
+    const membersCard = el("section", "ppl-card");
+    membersCard.style.marginBottom = "10px";
+    membersCard.append(el("h3", "", `Members (${g.members?.length ?? 0})`));
+    const mRow = el("div", "ppl-row-actions");
+    const modSet = new Set(g.moderators ?? []);
+    for (const m of g.members ?? []) {
+      const chip = el("span", "lib-status-tag");
+      const roleTag = m === g.owner ? "OWNER" : modSet.has(m) ? "MOD" : "";
+      const a = el("a", "lib-wiki-link", roleTag ? `${m} (${roleTag})` : m);
+      a.href = `/people/${encodeURIComponent(m.toLowerCase())}`;
+      chip.append(a);
+      if (canManageGrp && m !== g.owner) {
+        const isGrpMod = modSet.has(m);
+        const toggleMod = el(
+          "button",
+          "ppl-chat-acts-btn",
+          isGrpMod ? "↓" : "↑",
+        );
+        toggleMod.type = "button";
+        toggleMod.title = isGrpMod
+          ? "Demote moderator"
+          : "Promote to moderator";
+        toggleMod.onclick = async () => {
+          await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
+            action: isGrpMod ? "demote" : "promote",
+            username: m,
+          });
+          location.reload();
+        };
+        const kick = el("button", "ppl-chat-acts-btn", "×");
+        kick.type = "button";
+        kick.title = `Remove ${m}`;
+        kick.onclick = async () => {
+          if (!window.confirm(`Remove ${m} from ${g.name}?`)) return;
+          await apiJson(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
+            action: "kick",
+            username: m,
+          });
+          location.reload();
+        };
+        chip.append(document.createTextNode(" "), toggleMod, kick);
+      }
+      mRow.append(chip);
+    }
+    membersCard.append(mRow);
     const feedHost = el("div");
-    main.replaceChildren(bar, feedHost);
+    main.replaceChildren(bar, membersCard, feedHost);
     await renderFeedView(feedHost, access, g.slug);
     return;
   }
 
   document.title = "Groups — Works Tour";
-  const hero = el("section", "ppl-hero");
-  hero.append(
+  const hero = el("section", "jrn-hero");
+  const hRow = el("div", "ppl-hero-row");
+  const hLeft = el("div");
+  hLeft.append(
+    el("span", "lib-kicker", "INTERNAL WORKSPACES"),
     el("h1", "", "Interest & Campus Groups"),
     el(
       "p",
       "",
-      "Join domain groups, share floor notes, publish articles and chat together.",
+      "Private or open engineering spaces for floor notes, linked articles and group chat.",
     ),
   );
+  const newBtn = el(
+    "button",
+    "lib-btn",
+    access.signedIn ? "+ Create group" : "Log in to create",
+  );
+  newBtn.type = "button";
+  const msgLink = el("a", "lib-btn quiet", "Messages");
+  msgLink.href = "/messages";
+  const hActs = el("div", "ppl-row-actions");
+  hActs.append(msgLink, newBtn);
+  hRow.append(hLeft, hActs);
+  hero.append(hRow);
+
   const form = el("form", "ppl-form");
+  form.hidden = true;
   const nameIn = el("input");
   nameIn.placeholder = "New group name";
   nameIn.required = true;
@@ -405,32 +470,113 @@ export async function renderGroupsView(main, access, slug = "") {
   catIn.placeholder = "Category (e.g. Spinning, Dyeing, Compliance)";
   const descIn = el("textarea");
   descIn.placeholder = "Short description of what members collaborate on…";
-  const btn = el(
-    "button",
-    "lib-btn",
-    access.signedIn ? "Create group" : "Log in to create",
-  );
-  btn.type = access.signedIn ? "submit" : "button";
-  if (!access.signedIn)
-    btn.onclick = () =>
-      openAuthModal({ mode: "login", onSignedIn: () => location.reload() });
+  const btn = el("button", "lib-btn", "Create group");
+  btn.type = "submit";
+  const cancelBtn = el("button", "lib-btn quiet", "Cancel");
+  cancelBtn.type = "button";
+  cancelBtn.onclick = () => (form.hidden = true);
   const msg = el("small", "lib-muted");
-  form.append(nameIn, catIn, descIn, el("div", "ppl-row-actions"));
-  form.lastChild.append(btn, msg);
+  const fRow = el("div", "ppl-row-actions");
+  fRow.append(btn, cancelBtn, msg);
+  form.append(nameIn, catIn, descIn, fRow);
+  newBtn.onclick = () => {
+    if (!access.signedIn)
+      return openAuthModal({
+        mode: "login",
+        onSignedIn: () => location.reload(),
+      });
+    form.hidden = !form.hidden;
+    if (!form.hidden) nameIn.focus();
+  };
+
+  const toolbar = el("div", "lib-list-toolbar");
+  const qIn = el("input");
+  qIn.type = "search";
+  qIn.placeholder = "Search groups by name or category…";
+  toolbar.append(qIn);
 
   const grid = el("div", "ppl-grid");
-  grid.style.marginTop = "12px";
-  const load = async () => {
-    const { groups } = await apiJson("/api/social/groups");
+  let allGroups = [];
+  const paint = () => {
+    const q = qIn.value.trim().toLowerCase();
+    const shown = allGroups.filter(
+      (g) =>
+        !q ||
+        `${g.name} ${g.category} ${g.description}`.toLowerCase().includes(q),
+    );
     grid.replaceChildren();
-    if (!groups.length)
-      return grid.append(
-        el("p", "lib-muted", "No groups yet — create the first one above."),
+    if (!shown.length) {
+      const empty = el("div", "jrn-empty");
+      empty.style.gridColumn = "1 / -1";
+      empty.append(
+        el(
+          "h3",
+          "",
+          allGroups.length ? "No matching groups" : "Start a domain group",
+        ),
+        el(
+          "p",
+          "lib-muted",
+          allGroups.length
+            ? "Clear your filter to see all groups."
+            : "Pick a suggested workspace below to launch a group in 1 click.",
+        ),
       );
-    for (const g of groups) {
+      if (!allGroups.length) {
+        const tpls = el("div", "ppl-grid");
+        for (const [name, cat, desc] of [
+          [
+            "Spinning Engineers",
+            "Spinning",
+            "Ring, rotor, air-jet counts, TM & carding QA.",
+          ],
+          [
+            "Dyeing & ETP Ops",
+            "Wet Processing",
+            "Shade matching, recipe notes & ETP compliance.",
+          ],
+          [
+            "Garment IE & Lean",
+            "Apparel",
+            "SAM, line balancing, SMV & floor ergonomics.",
+          ],
+        ]) {
+          const card = el("button", "jrn-tpl-card");
+          card.type = "button";
+          card.append(
+            el("span", "lib-code-tag", cat.toUpperCase()),
+            el("strong", "", name),
+            el("small", "lib-muted", desc),
+          );
+          card.onclick = () => {
+            if (!access.signedIn)
+              return openAuthModal({
+                mode: "login",
+                onSignedIn: () => location.reload(),
+              });
+            nameIn.value = name;
+            catIn.value = cat;
+            descIn.value = desc;
+            form.hidden = false;
+            nameIn.focus();
+          };
+          tpls.append(card);
+        }
+        empty.append(tpls);
+      }
+      grid.append(empty);
+      return;
+    }
+    for (const g of shown) {
       const card = el("article", "ppl-card");
       const a = el("a", "lib-cl-title", g.name);
       a.href = `/groups/${encodeURIComponent(g.slug)}`;
+      const cFoot = el("div", "ppl-row-actions");
+      const open = el("a", "lib-btn quiet", "Open");
+      open.href = `/groups/${encodeURIComponent(g.slug)}`;
+      const chat = el("a", "lib-btn quiet", "Chat");
+      chat.href = `/messages?group=${encodeURIComponent(g.slug)}`;
+      cFoot.append(open, chat);
       card.append(
         el("span", "lib-code-tag", g.category || "GROUP"),
         a,
@@ -440,10 +586,17 @@ export async function renderGroupsView(main, access, slug = "") {
           "lib-muted",
           `${g.members?.length ?? 0} members · Owner: ${g.owner}`,
         ),
+        cFoot,
       );
       grid.append(card);
     }
   };
+  const load = async () => {
+    const { groups } = await apiJson("/api/social/groups");
+    allGroups = groups || [];
+    paint();
+  };
+  qIn.oninput = paint;
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     try {
@@ -453,13 +606,14 @@ export async function renderGroupsView(main, access, slug = "") {
         description: descIn.value,
       });
       nameIn.value = catIn.value = descIn.value = "";
-      msg.textContent = "Group created.";
+      form.hidden = true;
+      msg.textContent = "";
       load();
     } catch (err) {
       msg.textContent = err.message;
     }
   };
-  main.replaceChildren(hero, form, grid);
+  main.replaceChildren(hero, form, toolbar, grid);
   await load();
 }
 
@@ -695,27 +849,82 @@ export async function renderMessagesView(main, access) {
   const params = new URLSearchParams(location.search);
   let activeGroup = params.get("group") || "";
   let activePeer = params.get("with") || "";
+  let filterText = "";
+  let attachedImg = null;
+  let lastSig = "";
+
   const shell = el("div", "ppl-chat-shell");
   const side = el("aside", "ppl-chat-side");
   const chatMain = el("section", "ppl-chat-main");
+  const head = el("div", "ppl-chat-head");
+  const roomTitle = el("strong", "", "Select a conversation");
+  const searchIn = el("input", "ppl-chat-search");
+  searchIn.type = "search";
+  searchIn.placeholder = "Filter messages…";
+  head.append(roomTitle, searchIn);
+
   const log = el("div", "ppl-chat-log");
-  const form = el("form", "ppl-chat-form");
+  const fileChip = el("button", "wt-support-file-chip");
+  fileChip.type = "button";
+  fileChip.hidden = true;
+  const form = el("form", "ppl-chat-form is-rich");
+  const fileIn = el("input", "wt-sup-sr");
+  fileIn.type = "file";
+  fileIn.accept = "image/png,image/jpeg,image/webp,image/gif";
+  const clipBtn = el("button", "lib-btn quiet ppl-chat-clip", "Attach");
+  clipBtn.type = "button";
+  clipBtn.onclick = () => fileIn.click();
+  fileChip.onclick = () => {
+    attachedImg = null;
+    fileIn.value = "";
+    fileChip.hidden = true;
+  };
+  fileIn.onchange = async () => {
+    const f = fileIn.files?.[0];
+    if (!f) return;
+    try {
+      const dataUrl = await readImg(f);
+      attachedImg = { name: f.name, dataUrl };
+      fileChip.textContent = `${f.name.slice(0, 24)} ×`;
+      fileChip.hidden = false;
+    } catch (err) {
+      window.alert(err.message);
+    }
+  };
   const msgIn = el("input");
   msgIn.placeholder = "Write a message…";
   const sendBtn = el("button", "lib-btn", "Send");
   sendBtn.type = "submit";
-  form.append(msgIn, sendBtn);
-  chatMain.append(log, form);
+  form.append(clipBtn, fileIn, msgIn, sendBtn);
+  chatMain.append(head, log, fileChip, form);
   shell.append(side, chatMain);
 
-  const load = async () => {
+  const load = async (force = false) => {
     const qs = new URLSearchParams();
     if (activeGroup) qs.set("group", activeGroup);
     else if (activePeer) qs.set("with", activePeer);
-    const [{ messages, conversations }, { groups }] = await Promise.all([
-      apiJson(`/api/social/messages?${qs}`),
-      apiJson("/api/social/groups"),
+    const [{ messages, conversations }, { groups }, peopleData] =
+      await Promise.all([
+        apiJson(`/api/social/messages?${qs}`),
+        apiJson("/api/social/groups"),
+        apiJson("/api/people").catch(() => ({ people: [] })),
+      ]);
+    const sig = JSON.stringify([
+      activeGroup,
+      activePeer,
+      filterText,
+      conversations.length,
+      groups.length,
+      messages.map((m) => [m.id, m.text, m.editedAt]),
     ]);
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+    roomTitle.textContent = activeGroup
+      ? `#${activeGroup}`
+      : activePeer
+        ? `@${activePeer}`
+        : "Messages";
+
     side.replaceChildren(el("strong", "lib-kicker", "DIRECT & GROUPS"));
     const newPeerBtn = el("button", "ppl-chat-peer", "+ New direct message");
     newPeerBtn.type = "button";
@@ -724,7 +933,7 @@ export async function renderMessagesView(main, access) {
       if (!u) return;
       activePeer = u.trim().toLowerCase();
       activeGroup = "";
-      load();
+      load(true);
     };
     side.append(newPeerBtn);
     for (const u of conversations) {
@@ -737,7 +946,7 @@ export async function renderMessagesView(main, access) {
       b.onclick = () => {
         activePeer = u;
         activeGroup = "";
-        load();
+        load(true);
       };
       side.append(b);
     }
@@ -751,33 +960,109 @@ export async function renderMessagesView(main, access) {
       b.onclick = () => {
         activeGroup = g.slug;
         activePeer = "";
-        load();
+        load(true);
       };
       side.append(b);
     }
+    const others = (peopleData?.people || [])
+      .map((p) => p.username)
+      .filter((u) => u !== access.username && !conversations.includes(u))
+      .slice(0, 8);
+    if (others.length) {
+      side.append(el("strong", "lib-kicker", "MEMBERS"));
+      for (const u of others) {
+        const b = el(
+          "button",
+          `ppl-chat-peer${activePeer === u && !activeGroup ? " is-active" : ""}`,
+          `@${u}`,
+        );
+        b.type = "button";
+        b.onclick = () => {
+          activePeer = u;
+          activeGroup = "";
+          load(true);
+        };
+        side.append(b);
+      }
+    }
+
+    const q = filterText.trim().toLowerCase();
+    const shown = q
+      ? messages.filter((m) =>
+          `${m.from} ${m.text || ""}`.toLowerCase().includes(q),
+        )
+      : messages;
     log.replaceChildren();
     if (!activeGroup && !activePeer) {
       log.append(
         el("p", "lib-muted", "Pick a conversation or start a direct message."),
       );
-    } else if (!messages.length) {
-      log.append(el("p", "lib-muted", "No messages yet — say hello!"));
+    } else if (!shown.length) {
+      log.append(
+        el(
+          "p",
+          "lib-muted",
+          q ? "No matching messages." : "No messages yet — say hello!",
+        ),
+      );
     } else {
-      for (const m of messages) {
-        const b = el(
-          "div",
-          `ppl-chat-msg${m.from === access.username ? " is-mine" : ""}`,
+      for (const m of shown) {
+        const mine = m.from === access.username;
+        const b = el("div", `ppl-chat-msg${mine ? " is-mine" : ""}`);
+        const meta = el("div", "ppl-chat-meta");
+        meta.append(
+          el(
+            "small",
+            "lib-muted",
+            `${m.from} · ${fmtDate(m.at)}${m.editedAt ? " (edited)" : ""}`,
+          ),
         );
-        b.append(
-          el("small", "lib-muted", `${m.from} · ${fmtDate(m.at)}`),
-          el("div", "", m.text || ""),
-        );
+        if (mine || access.isAdmin || access.canModerate) {
+          const acts = el("span", "ppl-chat-acts");
+          if (mine) {
+            const ed = el("button", "", "Edit");
+            ed.type = "button";
+            ed.onclick = async () => {
+              const next = window.prompt("Edit message:", m.text || "");
+              if (!next || !next.trim()) return;
+              await apiJson(
+                `/api/social/messages/${encodeURIComponent(m.id)}`,
+                {
+                  action: "edit",
+                  text: next.trim(),
+                },
+              );
+              load(true);
+            };
+            acts.append(ed);
+          }
+          const del = el("button", "", "×");
+          del.type = "button";
+          del.title = "Delete message";
+          del.onclick = async () => {
+            if (!window.confirm("Delete this message?")) return;
+            await apiJson(`/api/social/messages/${encodeURIComponent(m.id)}`, {
+              action: "delete",
+            });
+            load(true);
+          };
+          acts.append(del);
+          meta.append(acts);
+        }
+        b.append(meta);
+        if (m.text) b.append(el("div", "", m.text));
         if (m.imageData)
           b.append(makeFramedImage(m.imageData, m.imageCaption || ""));
         log.append(b);
       }
       log.scrollTop = log.scrollHeight;
     }
+    apiJson("/api/social/messages/read", {}).catch(() => {});
+  };
+
+  searchIn.oninput = () => {
+    filterText = searchIn.value;
+    load(true);
   };
   form.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -786,15 +1071,32 @@ export async function renderMessagesView(main, access) {
       if (!u) return;
       activePeer = u.trim().toLowerCase();
     }
-    if (!msgIn.value.trim()) return;
-    await apiJson("/api/social/messages", {
-      to: activeGroup ? "" : activePeer,
-      groupSlug: activeGroup,
-      text: msgIn.value.trim(),
-    });
-    msgIn.value = "";
-    load();
+    if (!msgIn.value.trim() && !attachedImg) return;
+    try {
+      await apiJson("/api/social/messages", {
+        to: activeGroup ? "" : activePeer,
+        groupSlug: activeGroup,
+        text: msgIn.value.trim(),
+        imageData: attachedImg?.dataUrl || null,
+        imageCaption: attachedImg?.name || "",
+      });
+      msgIn.value = "";
+      attachedImg = null;
+      fileIn.value = "";
+      fileChip.hidden = true;
+      load(true);
+    } catch (err) {
+      window.alert(err.message);
+    }
   };
   main.replaceChildren(shell);
-  await load();
+  await load(true);
+  const poll = setInterval(() => {
+    if (!document.hidden && location.pathname.startsWith("/messages"))
+      load(false).catch(() => {});
+    else if (!location.pathname.startsWith("/messages")) clearInterval(poll);
+  }, 5000);
+  window.addEventListener("pagehide", () => clearInterval(poll), {
+    once: true,
+  });
 }

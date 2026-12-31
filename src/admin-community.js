@@ -228,7 +228,170 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       if (wikiState) params.set("status", wikiState);
       if (kind) params.set("kind", kind);
       const data = await api("wiki?" + params.toString());
-      tally("wiki", data.pendingCount, "pending wiki submissions");
+      const [artRes, feedRes, grpRes] = await Promise.all([
+        fetch("/api/social/articles", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { articles: [] }))
+          .catch(() => ({ articles: [] })),
+        fetch("/api/social/feed?kind=post", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { entries: [] }))
+          .catch(() => ({ entries: [] })),
+        fetch("/api/social/groups", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { groups: [] }))
+          .catch(() => ({ groups: [] })),
+      ]);
+      const pendingArts = (artRes.articles ?? []).filter(
+        (a) => a.status === "pending",
+      ).length;
+      tally(
+        "wiki",
+        data.pendingCount + pendingArts,
+        "pending library and journal submissions",
+      );
+      const artBody = $("#adm-articles-table tbody");
+      if (artBody) {
+        $("#adm-articles-count").textContent =
+          `${artRes.articles?.length ?? 0} total · ${pendingArts} pending`;
+        rows(
+          artBody,
+          artRes.articles ?? [],
+          "No journal articles yet.",
+          (a) => {
+            const tr = el("tr");
+            const link = document.createElement("a");
+            link.href = `/journal/${encodeURIComponent(a.slug)}`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = a.title;
+            const tTd = el("td");
+            tTd.append(link);
+            const stTone =
+              a.status === "published"
+                ? "verified"
+                : a.status === "rejected"
+                  ? "rejected"
+                  : "pending";
+            tr.append(
+              tTd,
+              cell(a.author),
+              badge(a.status, stTone),
+              moment(a.updatedAt || a.at),
+              actions(
+                ...[
+                  a.status !== "published"
+                    ? action(
+                        "Publish",
+                        async () => {
+                          await fetch(
+                            `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
+                            {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "approve" }),
+                            },
+                          );
+                          toast(`${a.title} published.`);
+                          loadWiki();
+                        },
+                        "primary",
+                      )
+                    : null,
+                  a.status !== "rejected"
+                    ? action("Reject", async () => {
+                        await fetch(
+                          `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "reject" }),
+                          },
+                        );
+                        loadWiki();
+                      })
+                    : null,
+                  action("Delete", () =>
+                    confirmBox({
+                      title: `Delete "${a.title}"?`,
+                      text: "Removes this journal article permanently.",
+                      label: "Delete",
+                      danger: true,
+                      submit: async () => {
+                        await fetch(
+                          `/api/social/articles/${encodeURIComponent(a.slug)}/action`,
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "delete" }),
+                          },
+                        );
+                        await loadWiki();
+                        return null;
+                      },
+                      said: "Article deleted.",
+                    }),
+                  ),
+                ].filter(Boolean),
+              ),
+            );
+            return tr;
+          },
+        );
+      }
+      const socBody = $("#adm-social-table tbody");
+      if (socBody) {
+        const items = [
+          ...(feedRes.entries ?? []).map((p) => ({
+            kind: "POST",
+            who: p.author,
+            text: p.body,
+            at: p.at,
+            del: () =>
+              fetch(`/api/social/posts/${encodeURIComponent(p.id)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "delete" }),
+              }),
+          })),
+          ...(grpRes.groups ?? []).map((g) => ({
+            kind: "GROUP",
+            who: g.owner,
+            text: `${g.name} (${g.members?.length ?? 0} members) — ${g.description}`,
+            at: g.createdAt,
+            del: () =>
+              fetch(`/api/social/groups/${encodeURIComponent(g.slug)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "delete" }),
+              }),
+          })),
+        ];
+        $("#adm-social-count").textContent = `${items.length} items`;
+        rows(socBody, items, "No community posts or groups yet.", (item) => {
+          const tr = el("tr");
+          tr.append(
+            cell(item.kind, "mono"),
+            cell(item.who),
+            cell(item.text, "said"),
+            moment(item.at),
+            actions(
+              action("Delete", () =>
+                confirmBox({
+                  title: `Delete ${item.kind.toLowerCase()}?`,
+                  text: "Removes this community item permanently.",
+                  label: "Delete",
+                  danger: true,
+                  submit: async () => {
+                    await item.del();
+                    await loadWiki();
+                    return null;
+                  },
+                  said: `${item.kind} deleted.`,
+                }),
+              ),
+            ),
+          );
+          return tr;
+        });
+      }
       rows(
         $("#wiki-table tbody"),
         data.entries,

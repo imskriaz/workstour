@@ -1009,7 +1009,7 @@ h2 {
   grid-template-columns: 6px auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
-  min-height: 29px;
+  min-height: 28px;
   padding: 2px 7px;
   border-color: rgba(154, 210, 222, 0.1);
   border-radius: 3px;
@@ -1053,9 +1053,16 @@ h2 {
 }
 
 @media (pointer: coarse) {
+  .compact-card {
+    min-height: 44px;
+  }
   #task-board .compact-card {
     min-height: 44px;
     padding: 4px 8px;
+  }
+  #task-board .card-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

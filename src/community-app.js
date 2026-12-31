@@ -9,9 +9,9 @@ import {
 import {
   renderFeedView,
   renderGroupsView,
-  renderJournalView,
   renderMessagesView,
 } from "./community-social.js";
+import { renderJournalView } from "./community-journal.js";
 
 const main = document.querySelector("#ppl-main");
 const loginEl = document.querySelector("#ppl-login");
@@ -31,6 +31,23 @@ async function boot() {
         .toUpperCase();
       document.querySelector("#ppl-me-name").textContent = access.username;
     }
+  }
+
+  if (signedIn) {
+    fetch("/api/social/unread", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => {
+        if (!u) return;
+        const total = (u.unreadMessages || 0) + (u.unreadPending || 0);
+        if (total > 0 && meEl) {
+          const mb = document.createElement("span");
+          mb.className = "ppl-nav-badge";
+          mb.title = `${u.unreadMessages || 0} unread messages · ${u.unreadPending || 0} pending reviews`;
+          mb.textContent = String(total);
+          meEl.append(mb);
+        }
+      })
+      .catch(() => {});
   }
 
   const parts = location.pathname

@@ -117,6 +117,9 @@
         </nav>
         <div class="side-links">
           <a href="/library" target="_blank" rel="noopener">Library ↗</a>
+          <a href="/feed" target="_blank" rel="noopener">Feed ↗</a>
+          <a href="/journal" target="_blank" rel="noopener">Journal ↗</a>
+          <a href="/people" target="_blank" rel="noopener">People ↗</a>
           <a href="/status" target="_blank" rel="noopener">Status Ops ↗</a>
           <button type="button" id="signout" class="quiet">Sign out</button>
         </div>
@@ -351,6 +354,56 @@
                     <th>Author</th>
                     <th>Content</th>
                     <th>Status</th>
+                    <th><span class="sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel" style="margin-top: 12px">
+            <div class="panel-head">
+              <h2>Journal Articles</h2>
+              <span class="hint" id="adm-articles-count"></span>
+            </div>
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Journal articles moderation"
+            >
+              <table id="adm-articles-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th><span class="sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel" style="margin-top: 12px">
+            <div class="panel-head">
+              <h2>Feed Posts &amp; Groups</h2>
+              <span class="hint" id="adm-social-count"></span>
+            </div>
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Community posts and groups"
+            >
+              <table id="adm-social-table">
+                <thead>
+                  <tr>
+                    <th>Kind</th>
+                    <th>Author / Owner</th>
+                    <th>Content</th>
+                    <th>Time</th>
                     <th><span class="sr">Actions</span></th>
                   </tr>
                 </thead>

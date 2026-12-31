@@ -46,6 +46,10 @@ export function mountCommunityHubRoutes(
   },
 ) {
   const social = createSocialStore(settingsTable);
+  const readKey = (u) => `USER_READ_AT:${String(u ?? "").toLowerCase()}`;
+  const getReadAt = (u) => settingsTable.get(readKey(u))?.value || "";
+  const setReadAt = (u, iso) =>
+    settingsTable.put({ name: readKey(u), value: iso });
   const isModReq = (req, session) =>
     Boolean(admin?.of?.(req) || session?.canModerate || canModerate(session));
   const requireMod = (req, session) => {
@@ -625,6 +629,50 @@ export function mountCommunityHubRoutes(
         });
         return { json: { ok: true, group: next } };
       }
+      if (action === "promote" || action === "demote") {
+        if (!isModReq(req, session) && g.owner !== me)
+          throw fail(403, "Only the group owner or an admin can change roles.");
+        const target = String(body?.username ?? "")
+          .trim()
+          .toLowerCase();
+        if (!target) throw fail(400, "Username required.");
+        const mods = new Set(g.moderators ?? []);
+        if (action === "promote") mods.add(target);
+        else if (target !== g.owner) mods.delete(target);
+        const members =
+          action === "promote"
+            ? [...new Set([...(g.members ?? []), target])]
+            : (g.members ?? []);
+        return {
+          json: {
+            ok: true,
+            group: await social.saveGroup({
+              ...g,
+              moderators: [...mods],
+              members,
+            }),
+          },
+        };
+      }
+      if (action === "kick") {
+        if (!isAdminOrOwner)
+          throw fail(403, "Only group managers can remove members.");
+        const target = String(body?.username ?? "")
+          .trim()
+          .toLowerCase();
+        if (!target || target === g.owner)
+          throw fail(400, "Cannot remove the group owner.");
+        return {
+          json: {
+            ok: true,
+            group: await social.saveGroup({
+              ...g,
+              members: (g.members ?? []).filter((m) => m !== target),
+              moderators: (g.moderators ?? []).filter((m) => m !== target),
+            }),
+          },
+        };
+      }
       if (action === "delete") {
         if (!isModReq(req, session) && g.owner !== me)
           throw fail(
@@ -830,5 +878,65 @@ export function mountCommunityHubRoutes(
       return { status: 201, json: { ok: true, message } };
     },
     { maxBytes: 3_500_000 },
+  );
+
+  router.get("/api/social/unread", ({ req, session }) => {
+    requireSignedIn(req, session);
+    const me = actorName(req, session);
+    const since = getReadAt(me);
+    const myGroups = new Set(
+      social
+        .listGroups()
+        .filter((g) => (g.members ?? []).includes(me))
+        .map((g) => g.slug),
+    );
+    const unreadMessages = social.listMessages().filter((m) => {
+      if (m.from === me) return false;
+      if (since && String(m.at ?? "") <= since) return false;
+      if (m.groupSlug) return myGroups.has(m.groupSlug);
+      return m.to === me;
+    }).length;
+    const mod = isModReq(req, session);
+    const unreadPending = mod
+      ? wiki.all().filter((w) => w.status === "pending").length +
+        social.listArticles().filter((a) => a.status === "pending").length
+      : 0;
+    return { json: { unreadMessages, unreadPending } };
+  });
+
+  router.post("/api/social/messages/read", async ({ req, session }) => {
+    requireSignedIn(req, session);
+    const me = actorName(req, session);
+    const at = new Date().toISOString();
+    await setReadAt(me, at);
+    return { json: { ok: true, readAt: at } };
+  });
+
+  router.post(
+    "/api/social/messages/:id",
+    async ({ req, session, params, body }) => {
+      requireSignedIn(req, session);
+      const me = actorName(req, session);
+      const mod = isModReq(req, session);
+      const existing = social.listMessages().find((m) => m.id === params.id);
+      if (!existing) throw fail(404, "Message not found.");
+      if (existing.from !== me && !mod)
+        throw fail(403, "You can only edit or delete your own messages.");
+      if (body?.action === "delete") {
+        await social.dropMessage(params.id);
+        return { json: { ok: true, deleted: params.id } };
+      }
+      if (body?.action === "edit") {
+        const text = cleanText(body?.text, 1500);
+        if (!text) throw fail(400, "Message cannot be empty.");
+        const saved = await social.saveMessage({
+          ...existing,
+          text,
+          editedAt: new Date().toISOString(),
+        });
+        return { json: { ok: true, message: saved } };
+      }
+      throw fail(400, "Unknown message action.");
+    },
   );
 }
