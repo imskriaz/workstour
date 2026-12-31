@@ -1,10 +1,24 @@
 const VISITOR_ROUTE = "docs/evidence/real-world/campus-visitor-centre-route.md";
+const SPINNING_ROUTE = "docs/evidence/real-world/campus-spinning-route.md";
 const OFFICE_POST = "docs/evidence/office-guard-post.md";
 const SEATED_REVIEW = "D01 guard chair, 21 December 2026";
 const WRITING_REVIEW = "Writing at E115, 21 December 2026";
 const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
+  [
+    "C1F1-bale-receiving-machine-bale-weighing-platform",
+    {
+      title: "Bale weighing platform",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving weighing platform software review",
+      software:
+        "The exact C1F1 Bale weighing platform group is present in Status and Library with its registered count of two, receiving section, bale-ticket purpose and shared floor-scene model path. The C1F1 hall data resolves both registered machine placements from the same line layout used by the walkable floor.",
+      comparison:
+        "Confirm the two installed weighing platforms, deck and indicator dimensions, load capacity, calibration and ticket workflow, operator reach, bale traffic clearance, receiving supervision and Bangladesh mill placement against a measured bale-receiving schedule or site observation.",
+    },
+  ],
   [
     "commons-main-gate-equipment-gate-pass-book",
     {

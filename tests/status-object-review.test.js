@@ -74,6 +74,7 @@ const visitorEvidence =
   "docs/evidence/real-world/campus-visitor-centre-route.md";
 const radioEvidence = "docs/evidence/office-guard-post.md";
 const roomEvidence = "docs/evidence/d03-room-access.md";
+const spinningEvidence = "docs/evidence/real-world/campus-spinning-route.md";
 const reviewIds = [
   "C23F1-floor-security-equipment-floor-entry-register",
   "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
@@ -127,6 +128,7 @@ const reviewIds = [
   "commons-main-gate-machine-cctv-camera",
   "commons-main-gate-machine-visitor-pass-printer",
   "commons-main-gate-machine-walk-through-metal-detector",
+  "C1F1-bale-receiving-machine-bale-weighing-platform",
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -169,13 +171,14 @@ const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-hand-held-metal-detector",
   "commons-main-gate-equipment-visitor-register-book",
   "commons-main-gate-equipment-under-vehicle-inspection-mirror",
+  "C1F1-bale-receiving-machine-bale-weighing-platform",
 ]);
 
 function reviewedObjects({ inventory }) {
   return [...inventory.commons, ...inventory.campuses.flatMap((c) => c.floors)]
     .flatMap(({ objects }) => objects)
     .filter(({ review }) => review)
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => reviewIds.indexOf(a.id) - reviewIds.indexOf(b.id));
 }
 
 async function fixture(t) {
@@ -191,6 +194,7 @@ async function fixture(t) {
       cp(join(project, path), join(root, path)),
     ),
   );
+  await cp(join(project, spinningEvidence), join(root, spinningEvidence));
   return root;
 }
 
@@ -296,14 +300,16 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
     ),
   );
   await Promise.all(
-    [visitorEvidence, roomEvidence].map((path) => rm(join(root, path))),
+    [visitorEvidence, roomEvidence, spinningEvidence].map((path) =>
+      rm(join(root, path)),
+    ),
   );
   const missingFiles = await statusInventory(root);
   assert.notEqual(missingFiles.revision, missingAnchor.revision);
   assert.deepEqual(reviewedObjects(missingFiles), []);
   await Promise.all(
-    [visitorEvidence, radioEvidence, roomEvidence].map((path) =>
-      cp(join(project, path), join(root, path)),
+    [visitorEvidence, radioEvidence, roomEvidence, spinningEvidence].map(
+      (path) => cp(join(project, path), join(root, path)),
     ),
   );
   assert.equal((await statusInventory(root)).revision, baseline.revision);
@@ -366,6 +372,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[49],
       reviewIds[50],
       reviewIds[51],
+      reviewIds[52],
     ],
   );
   register.sections.push(post);
@@ -411,6 +418,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[49],
       reviewIds[50],
       reviewIds[51],
+      reviewIds[52],
     ],
   );
   await rm(path);
@@ -451,6 +459,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[49],
       reviewIds[50],
       reviewIds[51],
+      reviewIds[52],
     ],
   );
 });

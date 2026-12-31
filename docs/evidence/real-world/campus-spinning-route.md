@@ -13,3 +13,9 @@ The [flow audit](../../../tools/spinning-flow-audit.mjs) samples the first regis
 The Bangladesh-oriented Maksons source supports the expected cotton preparation sequence through plucker, pre-cleaner, mixer, condenser, card, drawing, simplex, ring spinning and autoconer. The organogram names production, quality, store and maintenance roles. Neither source provides a measured installed floor plan, ring-frame spacing, aisle widths, machine model, shift headcount or building dimensions.
 
 Next check is a measured Bangladesh ring-spinning layout or plant asset sheet, followed by a measured receiving and blow-room route comparison. Every other spinning floor remains open until its software route and real-world comparison are recorded.
+## 31 December 2026 - C1F1 bale receiving weighing platform software review
+
+The exact Status object group `C1F1-bale-receiving-machine-bale-weighing-platform` is recorded for the two registered Bale weighing platforms. Status and Library use the C1F1 floor scene sourced from the shared hall layout, retain the receiving section and bale-ticket purpose, and resolve both registered placements from the same floor data used by the walkable route.
+
+This is software evidence only. Platform deck and indicator dimensions, capacity, calibration, ticket handoff, operator reach, bale traffic clearance, receiving supervision and Bangladesh mill placement remain open until a measured bale-receiving schedule or site observation is recorded. No factory acceptance is claimed.
+
