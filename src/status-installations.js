@@ -10,6 +10,15 @@ export function installations(object, entry) {
   if (!floor || floor.code !== entry.code) return [];
   const building = WORLD.buildings[floor.division - 1];
   if (
+    object.id ===
+      `${floor.code}-floor-security-machine-door-access-card-reader` &&
+    object.title === "Door access card reader" &&
+    object.category === "machine" &&
+    object.count === 1 &&
+    object.target === (floor.doorPost ? "reader" : "door-reader")
+  )
+    return [{ doorReader: true, code: `${floor.code} · Reader (design)` }];
+  if (
     object.category === "role" &&
     ["crew", "door-guard"].includes(object.target) &&
     (object.title === "Floor security guard" ||

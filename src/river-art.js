@@ -12,10 +12,10 @@ import { Batch } from "./render-kit.js";
 export const RIVER_ART = Object.freeze({
   bankY: -0.16,
   waterY: -0.11,
-  bank: "#284044",
-  water: "#175e73",
-  deck: "#495a61",
-  parapet: "#798e96",
+  bank: "#142c35",
+  water: "#0f4e64",
+  deck: "#2e4650",
+  parapet: "#638f9f",
 });
 
 // Two strips along the centre line, as triangles, moved by (dx, dz).
@@ -66,8 +66,8 @@ export function riverSurfaces(
   });
   surface(root, ribbon(parkRiver.width / 2, waterY, dx, dz), {
     color: RIVER_ART.water,
-    roughness: 0.25,
-    metalness: 0.1,
+    roughness: 0.82,
+    metalness: 0.04,
   });
   const batch = new Batch(root);
   for (const road of roads) bridge(batch, road, dx, dz);

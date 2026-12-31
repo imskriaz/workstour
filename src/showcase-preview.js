@@ -32,7 +32,9 @@ function createMapOnlyPreview() {
         image && (image.hidden = true);
         host.classList.add("has-3d");
         if (map.element.parentNode !== host) host.append(map.element);
+        map.setActive(true);
       } else {
+        map.setActive(false);
         map.element.remove();
         image && (image.hidden = false);
       }
@@ -85,7 +87,34 @@ export function createShowcasePreview() {
   const xray = mkSlider("X-ray", "90");
   const split = mkSlider("Split", "100");
   controls.append(runBtn, xray.w, split.w);
-  stage.append(canvas, badge, topRight, reply, hint, controls);
+  const crewBar = el("div", "cap-crew-bar");
+  crewBar.setAttribute("role", "group");
+  crewBar.setAttribute("aria-label", "Ask the floor crew");
+  crewBar.hidden = true;
+  const crewRoleBtns = [
+    ["operator", "Operator"],
+    ["supervisor", "Supervisor"],
+    ["guard", "Guard"],
+  ].map(([role, label]) => {
+    const b = el("button", "cap-crew-chip", label);
+    b.type = "button";
+    b.dataset.crewRole = role;
+    b.setAttribute("aria-pressed", "false");
+    crewBar.append(b);
+    return b;
+  });
+  const crewTopics = [
+    ["safety", "Safety?"],
+    ["entry", "Entry?"],
+    ["output", "Output?"],
+  ].map(([topic, label]) => {
+    const b = el("button", "cap-crew-chip is-topic", label);
+    b.type = "button";
+    b.dataset.crewTopic = topic;
+    crewBar.append(b);
+    return b;
+  });
+  stage.append(canvas, badge, topRight, reply, hint, controls, crewBar);
 
   let liveMap = null;
   let fallbackImage = null;
@@ -191,7 +220,10 @@ export function createShowcasePreview() {
     last = performance.now(),
     modeClock = 0,
     replyTimer = 0,
-    downAt = null;
+    downAt = null,
+    activeSpeaker = null,
+    speakerTimer = 0,
+    selectedRole = "supervisor";
 
   const showScene = () => {
     canvas.hidden = false;
@@ -220,7 +252,9 @@ export function createShowcasePreview() {
     split.refresh();
     runBtn.disabled = Number(split.inp.value) > 0;
     if (runBtn.disabled) machineRun = false;
-    autoBtn.hidden = hint.hidden = activeMode === "park";
+    autoBtn.hidden = false;
+    hint.hidden = activeMode === "park" || activeMode === "crew";
+    crewBar.hidden = activeMode !== "crew";
     if (activeMode === "operate")
       autoBtn.textContent = autoPlay ? "Stop orbit" : "Orbit";
     else autoBtn.textContent = autoPlay ? "Stop tour" : "Start tour";
@@ -235,11 +269,47 @@ export function createShowcasePreview() {
       ? "Auto-playing · Drag or click to pause & inspect"
       : "Drag to orbit · Select an item to inspect";
   };
+  const speakWith = (person, topic = "") => {
+    if (!person) return;
+    pauseAuto();
+    activeSpeaker = person;
+    speakerTimer = 4.2;
+    selectedRole = person.roleKey || selectedRole;
+    for (const p of state.people) {
+      const hit = p === person;
+      p.group.userData.talking = hit;
+      if (p.ringMat) p.ringMat.opacity = hit ? 0.85 : 0;
+    }
+    for (const b of crewRoleBtns)
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.crewRole === selectedRole),
+      );
+    const meta = person.group.userData.demoMeta;
+    const text = (topic && meta?.replies?.[topic]) || meta?.note || "";
+    showReply(`${meta?.label || "Crew"}: ${text}`);
+  };
+  for (const b of crewRoleBtns) {
+    b.onclick = () => {
+      const p = state.people.find(
+        (item) => item.roleKey === b.dataset.crewRole,
+      );
+      if (p) speakWith(p, "safety");
+    };
+  }
+  for (const b of crewTopics) {
+    b.onclick = () => {
+      const p =
+        state.people.find((item) => item.roleKey === selectedRole) ||
+        state.people[0];
+      if (p) speakWith(p, b.dataset.crewTopic);
+    };
+  }
   const showReply = (text) => {
     reply.textContent = text;
     reply.hidden = false;
     clearTimeout(replyTimer);
-    replyTimer = setTimeout(() => (reply.hidden = true), 3600);
+    replyTimer = setTimeout(() => (reply.hidden = true), 4800);
   };
   const pauseAuto = () => {
     if (!autoPlay) return;
@@ -300,16 +370,32 @@ export function createShowcasePreview() {
           showReply(
             `${campus.name} — ${campus.floors.length} floors in the live map.`,
           ),
+        onAutoChange: (next) => {
+          autoPlay = next;
+          syncButtons();
+        },
       });
       if (liveMap.element.parentNode !== stage) stage.append(liveMap.element);
+      liveMap.setAuto(autoPlay);
+      liveMap.setVisible(visible);
+      liveMap.setActive(true);
       return;
     }
+    liveMap?.setActive(false);
     liveMap?.element.remove();
     canvas.hidden = true;
     stage.dataset.loading = next === "crew" ? "true" : "false";
     floorMat.map = next === "park" ? clusterTex : floorTex;
     floorMat.needsUpdate = true;
     curbN.visible = curbL.visible = curbR.visible = next !== "park";
+    activeSpeaker = null;
+    speakerTimer = 0;
+    selectedRole = "supervisor";
+    for (const b of crewRoleBtns)
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.crewRole === selectedRole),
+      );
     state = populateScene(next, content);
     setCameraPose(next);
     syncButtons();
@@ -319,7 +405,8 @@ export function createShowcasePreview() {
 
   autoBtn.onclick = () => {
     autoPlay = !autoPlay;
-    if (activeMode !== "operate") machineRun = autoPlay;
+    if (activeMode === "park") liveMap?.setAuto(autoPlay);
+    else if (activeMode !== "operate") machineRun = autoPlay;
     syncButtons();
   };
   runBtn.onclick = () => {
@@ -389,6 +476,10 @@ export function createShowcasePreview() {
         showReply(`${meta.label} — ${meta.note}`);
         return;
       }
+      if (meta?.kind === "person" && meta.person) {
+        speakWith(meta.person, "safety");
+        return;
+      }
       if (meta) return showReply(`${meta.label}: ${meta.note}`);
     }
     const fh = raycaster.intersectObject(floorMesh, false)[0];
@@ -431,6 +522,17 @@ export function createShowcasePreview() {
       state.builtMachines.forEach((m) => {
         if (m.active !== false) m.step(dt * 0.28 * Math.PI * 2);
       });
+    // Always step GLTF character mixers so crew breathe and idle naturally
+    // instead of freezing in stiff bind pose.
+    for (const p of state.people) p.setMotion?.(0, 0, false, dt);
+    if (speakerTimer > 0) {
+      speakerTimer -= dt;
+      if (speakerTimer <= 0 && activeSpeaker) {
+        activeSpeaker.group.userData.talking = false;
+        if (activeSpeaker.ringMat) activeSpeaker.ringMat.opacity = 0;
+        activeSpeaker = null;
+      }
+    }
     if (autoPlay) {
       modeClock += dt;
       const angle =
@@ -473,7 +575,10 @@ export function createShowcasePreview() {
         state.people.forEach(
           (p, i) =>
             (p.group.rotation.y =
-              p.baseTurn + Math.sin(modeClock * 0.9 + i * 1.6) * 0.14),
+              p.baseTurn +
+              (p === activeSpeaker
+                ? 0
+                : Math.sin(modeClock * 0.7 + i * 1.6) * 0.08)),
         );
       }
     }
@@ -484,7 +589,10 @@ export function createShowcasePreview() {
   const io =
     "IntersectionObserver" in window
       ? new IntersectionObserver(
-          ([e]) => (visible = Boolean(e?.isIntersecting)),
+          ([e]) => {
+            visible = Boolean(e?.isIntersecting);
+            liveMap?.setVisible(visible);
+          },
           { rootMargin: "120px" },
         )
       : null;

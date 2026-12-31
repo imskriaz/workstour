@@ -6,6 +6,7 @@ import {
   defaultArticle,
   renderArticleBlocks,
 } from "./library-dossier.js";
+import { openAuthModal } from "./auth-modal.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -33,6 +34,7 @@ export function renderMaterialsTab({
   code,
   posts,
   access,
+  extraPages = [],
   onPosted,
 }) {
   const wrap = el("section", "lib-mat-wrap");
@@ -73,10 +75,9 @@ export function renderMaterialsTab({
   const editBtn = el(
     "button",
     "lib-btn quiet lib-mat-edit-btn",
-    "Edit content",
+    signedIn ? "Edit content" : "Log in to edit",
   );
   editBtn.type = "button";
-  editBtn.hidden = !signedIn;
   toolbar.append(meta, editBtn);
 
   const articleCard = el("article", "lib-mat-article");
@@ -109,6 +110,10 @@ export function renderMaterialsTab({
   form.append(area, foot, msg);
 
   editBtn.onclick = () => {
+    if (!signedIn) {
+      openAuthModal({ mode: "login", onSignedIn: onPosted });
+      return;
+    }
     const opening = form.hidden;
     form.hidden = !opening;
     articleCard.hidden = opening;
@@ -160,5 +165,33 @@ export function renderMaterialsTab({
   };
 
   wrap.append(toolbar, articleCard, form, buildDossier(type, item));
+  const stops = [];
+  if (extraPages.length) {
+    const folds = el("div", "lib-ov-folds wt-folds");
+    extraPages.forEach((p, idx) => {
+      const det = el("details", "lib-ov-fold wt-fold");
+      det.append(el("summary", "lib-ov-fold-head wt-fold-head", p.title));
+      const body = el("div", "lib-ov-fold-body wt-fold-body info-body");
+      let loaded = false;
+      const mount = () => {
+        if (loaded) return;
+        loaded = true;
+        const nodes = p.draw();
+        for (const n of nodes) if (n?.stop) stops.push(n.stop);
+        body.append(...nodes);
+      };
+      det.addEventListener("toggle", () => {
+        if (det.open) mount();
+      });
+      if (idx === 0 && extraPages.length === 1) {
+        det.open = true;
+        mount();
+      }
+      det.append(body);
+      folds.append(det);
+    });
+    wrap.append(folds);
+  }
+  wrap.stops = stops;
   return wrap;
 }

@@ -63,7 +63,9 @@ export function makeTreeBranch({
     e.stopPropagation();
     setOpen(kids.hidden);
   };
+  // Plus/minus only toggles; clicking the item link expands AND opens it.
   if (!href) main.onclick = () => setOpen(kids.hidden);
+  else main.onclick = () => setOpen(true);
   row.append(twist, main);
   wrap.append(row, kids);
   wrap.setOpen = setOpen;
@@ -225,26 +227,16 @@ export function renderTree({
       className: "t-root",
     });
 
-    clusterBranch.kids.append(
-      makeTreeLeaf({
-        code: "HOME",
-        codeKind: "muted",
-        label: "Library overview",
-        href: "/library",
-        active: currentRoute?.type === "home",
-      }),
-    );
-
-    const teachingActive = ["curriculum", "lesson", "formula"].includes(
-      currentRoute?.type,
-    );
-    const procActive = currentRoute?.type === "process";
-    const campusRouteActive = [
-      "campus",
-      "building",
-      "floor",
-      "object",
-    ].includes(currentRoute?.type);
+    const hash = location.hash;
+    const teachingActive =
+      ["curriculum", "lesson", "formula"].includes(currentRoute?.type) ||
+      (currentRoute?.type === "home" && hash === "#curriculum");
+    const procActive =
+      currentRoute?.type === "process" ||
+      (currentRoute?.type === "home" && hash === "#processes");
+    const campusRouteActive =
+      ["campus", "building", "floor", "object"].includes(currentRoute?.type) ||
+      (currentRoute?.type === "home" && hash === "#campus-scope-note");
 
     if (!showProcOnly) {
       const teachingBranch = buildTeachingTreeBranch({
@@ -284,6 +276,7 @@ export function renderTree({
         code: "CAMP",
         codeKind: "campus",
         label: "Campuses",
+        href: "/library#campus-scope-note",
         countText: String(indexData.clusters.length),
         open: Boolean(q || campusRouteActive),
         className: "t-group",

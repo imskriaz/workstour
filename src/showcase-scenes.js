@@ -35,8 +35,8 @@ export const POSES = {
     [0, 0.25, 0],
   ],
   crew: [
-    [0.28, 1.52, 3.65],
-    [0, 0.94, 0.2],
+    [0, 1.44, 4.9],
+    [0, 0.88, -0.05],
   ],
 };
 
@@ -181,35 +181,79 @@ export function populateScene(next, content) {
     return b;
   };
   const addPerson = (x, z, turn, job = "operator", variant = 0) => {
+    const isGuard = job === "guard";
     const body = makeBody(content, {
       variant,
       helmet: false,
       cover: "none",
-      uniform: job === "guard" ? 1 : 0,
-      postUniforms: job === "guard",
-      card:
-        CARDS[job === "guard" ? "security" : job]?.colour ??
-        CARDS.operator.colour,
+      uniform: isGuard ? 1 : 0,
+      postUniforms: isGuard,
+      card: CARDS[isGuard ? "security" : job]?.colour ?? CARDS.operator.colour,
       task: null,
     });
     body.group.position.set(x, 0, z);
     body.group.rotation.y = turn;
     body.baseTurn = turn;
+    body.roleKey = job;
+    const roleMeta = {
+      operator: {
+        label: "Sewing operator",
+        note: "Holding stitch tension at 4,200 RPM with needle guard closed.",
+        replies: {
+          safety:
+            "I check the needle guard, belt cover and stop pedal before every batch.",
+          entry:
+            "Visitors walk the marked green aisle — stay clear behind my pedal zone.",
+          output:
+            "This lockstitch station holds 45–55 pieces per hour depending on seam length.",
+        },
+      },
+      supervisor: {
+        label: "Line supervisor",
+        note: "Tracking hourly seam targets and bottleneck balance across the floor.",
+        replies: {
+          safety:
+            "Every interlock, emergency exit and extinguisher sign is logged every shift.",
+          entry:
+            "Sign in at reception, collect your RFID pass, then tap the floor reader.",
+          output:
+            "We balance operator count, WIP bundles and inline QC to prevent pile-ups.",
+        },
+      },
+      guard: {
+        label: "Floor guard",
+        note: "Checking visitor passes at the door and keeping aisles and exits clear.",
+        replies: {
+          safety:
+            "Both fire doors stay unlocked outward and the yellow escape path is clear.",
+          entry:
+            "Show your visitor pass at the gate reader — sample floors open for everyone.",
+          output:
+            "I log entry counts, delivery handoffs and emergency muster headcounts.",
+        },
+      },
+    };
     body.group.userData.demoMeta = {
       kind: "person",
-      label:
-        job === "guard"
-          ? "Floor guard"
-          : job === "supervisor"
-            ? "Line supervisor"
-            : "Sewing operator",
-      note:
-        job === "guard"
-          ? "Pass checks keep every floor exit and aisle clear."
-          : job === "supervisor"
-            ? "Tracking hourly seam targets across this line."
-            : "Holding stitch tension steady at the needle plate.",
+      roleKey: job,
+      person: body,
+      ...roleMeta[job],
     };
+    // Subtle ground highlight ring under the selected speaking crew member.
+    const ringGeo = new T.RingGeometry(0.32, 0.39, 32);
+    const ringMat = new T.MeshBasicMaterial({
+      color:
+        job === "supervisor" ? 0xf2b24a : job === "guard" ? 0x44d08c : 0x48b8d0,
+      transparent: true,
+      opacity: 0,
+      side: T.DoubleSide,
+    });
+    const ring = new T.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.015, z);
+    body.ringMat = ringMat;
+    content.add(ring);
+    extraDisposables.push(ringGeo, ringMat);
     people.push(body);
     interactive.push(body.group);
   };
@@ -329,10 +373,10 @@ export function populateScene(next, content) {
       interactive.push(grp);
     }
   } else {
-    addMachine(lockModel, 0, -1.25, "x", { label: "Station · Lockstitch" });
-    addPerson(-0.82, 0.25, Math.PI + 0.26, "operator", 1);
-    addPerson(0, 0.38, Math.PI, "supervisor", 0);
-    addPerson(0.82, 0.25, Math.PI - 0.26, "guard", 2);
+    addMachine(lockModel, -2.15, -0.95, "x", { label: "Station · Lockstitch" });
+    addPerson(-1.05, 0.16, Math.PI + 0.18, "operator", 1);
+    addPerson(0, 0.02, Math.PI, "supervisor", 0);
+    addPerson(1.05, 0.16, Math.PI - 0.18, "guard", 2);
   }
 
   return {

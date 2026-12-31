@@ -328,33 +328,70 @@ export function createParkDrawing() {
       );
       // The pin stays over its campus; a name near the edge slides inward
       // so that none is cut off by the side of the map.
-      const half = (indexWidth * metres) / 2,
+      const wBox = indexWidth * metres,
+        hBox = 15 * metres,
         inset = LABEL.inset * metres,
         left = view[0] + inset,
         right = view[0] + view[2] - inset,
-        shift =
-          x - half < left
-            ? left - (x - half)
-            : x + half > right
-              ? right - (x + half)
-              : 0;
-      node.name.setAttribute("x", shift / metres);
+        top = view[1] + inset,
+        bottom = view[1] + view[3] - inset;
+      const clampX = (cx) => Math.max(left, Math.min(cx, right - wBox));
+      const candidates = [
+        // Below (preferred)
+        {
+          box: [clampX(x - wBox / 2), y + 12 * metres, wBox, hBox],
+          tx: clampX(x - wBox / 2) + wBox / 2 - x,
+          ty: 23,
+          anchor: "middle",
+        },
+        // Above
+        {
+          box: [clampX(x - wBox / 2), y - 26 * metres, wBox, hBox],
+          tx: clampX(x - wBox / 2) + wBox / 2 - x,
+          ty: -15,
+          anchor: "middle",
+        },
+        // Right
+        {
+          box: [x + 13 * metres, y - 7 * metres, wBox, hBox],
+          tx: 14 * metres,
+          ty: 4,
+          anchor: "start",
+        },
+        // Left
+        {
+          box: [x - 13 * metres - wBox, y - 7 * metres, wBox, hBox],
+          tx: -14 * metres,
+          ty: 4,
+          anchor: "end",
+        },
+      ].filter(
+        (c) =>
+          c.box[0] >= left &&
+          c.box[0] + c.box[2] <= right &&
+          c.box[1] >= top &&
+          c.box[1] + c.box[3] <= bottom,
+      );
       occupied.push([
-        x - 11 * metres,
-        y - 11 * metres,
-        22 * metres,
-        22 * metres,
+        x - 10.5 * metres,
+        y - 10.5 * metres,
+        21 * metres,
+        21 * metres,
       ]);
-      named.push([
-        node,
-        [x + shift - half, y + 13 * metres, indexWidth * metres, 16 * metres],
-      ]);
+      named.push([node, candidates]);
     }
-    // Pins are placed first so that no name covers another campus's pin.
-    for (const [node, inkBox] of named) {
-      const crowded = occupied.some((b) => intersects(b, inkBox));
-      node.name.style.display = crowded ? "none" : "";
-      if (!crowded) occupied.push(inkBox);
+    // Pins are reserved first; each label picks the first collision-free side.
+    for (const [node, candidates] of named) {
+      const hit = candidates.find(
+        (c) => !occupied.some((b) => intersects(b, c.box)),
+      );
+      node.name.style.display = hit ? "" : "none";
+      if (hit) {
+        node.name.setAttribute("x", hit.tx / metres);
+        node.name.setAttribute("y", hit.ty);
+        node.name.setAttribute("text-anchor", hit.anchor);
+        occupied.push(hit.box);
+      }
     }
     if (cutaway) cutaway.dataset.mode = mode;
   }

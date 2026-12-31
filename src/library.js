@@ -249,12 +249,9 @@ function renderEntity(payload) {
       (a, b) => INLINE_ORDER.indexOf(a.title) - INLINE_ORDER.indexOf(b.title),
     );
   const extraPages = sharedPages.filter((p) => !INLINE_TITLES.has(p.title));
-  const pageByKey = new Map(extraPages.map((p, i) => [`info-${i}`, p]));
-
   const tabs = [
     ["overview", "Overview"],
     ["content", "Content"],
-    ...extraPages.map((p, i) => [`info-${i}`, p.title]),
     ["history", `History (${changelogs.length || posts.length})`],
   ];
 
@@ -304,26 +301,20 @@ function renderEntity(payload) {
     discussionHost.hidden = tab === "history";
     tabHost.replaceChildren(makeWikiTabs(tabs, tab, drawTab));
     bodyHost.replaceChildren();
-    const shared = pageByKey.get(tab);
-    if (shared) {
-      const content = shared.draw();
-      pageStops = content.map((n) => n.stop).filter(Boolean);
-      const wrap = el("div", "info-body lib-shared-page");
-      wrap.append(...content);
-      return bodyHost.append(wrap);
+    if (tab === "content") {
+      const mat = renderMaterialsTab({
+        type,
+        id,
+        item,
+        code: tagText,
+        posts,
+        access,
+        extraPages,
+        onPosted: reload,
+      });
+      pageStops = mat.stops ?? [];
+      return bodyHost.append(mat);
     }
-    if (tab === "content")
-      return bodyHost.append(
-        renderMaterialsTab({
-          type,
-          id,
-          item,
-          code: tagText,
-          posts,
-          access,
-          onPosted: reload,
-        }),
-      );
     if (tab !== "overview")
       return bodyHost.append(
         renderCommunityTab({
@@ -620,9 +611,11 @@ async function loadRoute(pathname) {
     renderLibraryHome(indexData, drawCrumbs, main, $("#lib-infobox"));
     const hash = location.hash.slice(1);
     if (hash)
-      requestAnimationFrame(() =>
-        document.getElementById(hash)?.scrollIntoView({ block: "start" }),
-      );
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash);
+        if (target?.tagName === "DETAILS") target.open = true;
+        target?.scrollIntoView({ block: "start" });
+      });
     return;
   }
   main.replaceChildren(el("p", "lib-loading", "Loading entry…"));

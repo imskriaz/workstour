@@ -123,7 +123,13 @@ test("the status board publishes the expected target for every floor security en
       }
       assert.equal(
         entries.filter(({ review }) => review).length,
-        floor.code === "C23F1" ? 6 : floor.code === "C23F3" ? 12 : 0,
+        floor.code === "C23F1"
+          ? 6
+          : floor.code === "C23F3"
+            ? 12
+            : floor.code === "C1F1"
+              ? 12
+              : 0,
       );
       if (floor.code === "C23F3") {
         const detector = siteOf("visitor-centre")

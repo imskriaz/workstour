@@ -89,6 +89,38 @@ const receivingGroups = [
 const receivingReviewIds = receivingGroups.map(
   ([suffix]) => "C1F1-bale-receiving-" + suffix,
 );
+const c1f1PostReviewIds = [
+  "C1F1-floor-security-machine-door-access-card-reader",
+  "C1F1-floor-security-machine-two-way-radio-handset",
+  "C1F1-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+  "C1F1-floor-security-equipment-floor-entry-register",
+  "C1F1-floor-security-equipment-hand-held-metal-detector-floor",
+  "C1F1-floor-security-equipment-torch-and-whistle",
+  "C1F1-floor-security-equipment-emergency-exit-key-box",
+  "C1F1-floor-security-role-floor-security-guard",
+  "C1F1-floor-security-record-floor-entry-and-exit-log",
+  "C1F1-floor-security-record-material-movement-gate-pass-floor-copy",
+  "C1F1-floor-security-record-exit-and-aisle-check-sheet",
+  "C1F1-floor-security-record-incident-note",
+];
+
+const gateReviewIds = [
+  "commons-main-gate-equipment-torch",
+  "commons-main-gate-equipment-fire-extinguisher-dry-powder",
+  "commons-main-gate-equipment-key-cabinet",
+  "commons-main-gate-role-security-supervisor",
+  "commons-main-gate-role-security-guard-gate",
+  "commons-main-gate-role-security-guard-perimeter",
+  "commons-main-gate-role-visitor-reception-clerk",
+  "commons-main-gate-role-vehicle-search-officer",
+  "commons-main-gate-record-visitor-register",
+  "commons-main-gate-record-gate-pass",
+  "commons-main-gate-record-vehicle-entry-and-exit-log",
+  "commons-main-gate-record-cctv-retention-log",
+  "commons-main-gate-record-security-patrol-register",
+  "commons-main-gate-record-incident-report",
+];
+
 const reviewIds = [
   "C23F1-floor-security-equipment-floor-entry-register",
   "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
@@ -149,6 +181,8 @@ const reviewIds = [
   "C1F1-bale-receiving-role-bale-checker",
   "C1F1-bale-receiving-role-weighing-helper",
   ...receivingReviewIds,
+  ...gateReviewIds,
+  ...c1f1PostReviewIds,
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -198,6 +232,8 @@ const fixtureReviewIds = new Set([
   "C1F1-bale-receiving-role-bale-checker",
   "C1F1-bale-receiving-role-weighing-helper",
   ...receivingReviewIds,
+  ...gateReviewIds,
+  ...c1f1PostReviewIds,
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -375,8 +411,14 @@ test("missing evidence and anchors withdraw reviews and change the inventory rev
     reviewIds.filter(
       (id) =>
         fixtureReviewIds.has(id) &&
-        !id.endsWith("two-way-radio-handset") &&
-        !id.endsWith("guard-desk-and-stool-at-the-floor-entrance") &&
+        !id.startsWith("C23F1-floor-security-machine-two-way-radio-handset") &&
+        !id.startsWith(
+          "C23F1-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+        ) &&
+        !id.startsWith("C23F3-floor-security-machine-two-way-radio-handset") &&
+        !id.startsWith(
+          "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
+        ) &&
         id !== "C23F3-floor-security-equipment-floor-entry-register" &&
         id !==
           "C23F3-floor-security-equipment-hand-held-metal-detector-floor" &&
@@ -463,6 +505,8 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[56],
       reviewIds[57],
       ...receivingReviewIds,
+      ...gateReviewIds,
+      ...c1f1PostReviewIds,
     ],
   );
   register.sections.push(post);
@@ -515,6 +559,9 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[56],
       reviewIds[57],
       ...receivingReviewIds,
+      ...gateReviewIds,
+
+      ...c1f1PostReviewIds,
     ],
   );
   await rm(path);
@@ -562,6 +609,9 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[56],
       reviewIds[57],
       ...receivingReviewIds,
+      ...gateReviewIds,
+
+      ...c1f1PostReviewIds,
     ],
   );
 });

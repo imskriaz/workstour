@@ -16,21 +16,21 @@ export function selectable(attribute, value, name) {
 }
 export function road(group, d, width, regional = false) {
   group.append(
-    line(d, regional ? "#2b434b" : "#3a565e", width + 3.2, {
+    line(d, regional ? "#1e3741" : "#345059", width + 2.6, {
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       class: "map-road-edge",
     }),
-    line(d, regional ? "#1d2c32" : "#25373e", width, {
+    line(d, regional ? "#14242a" : "#22343b", width, {
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       class: "map-road-surface",
     }),
   );
   group.append(
-    line(d, "#f2b24a", regional ? 0.9 : 0.32, {
-      "stroke-dasharray": regional ? "6 9" : "3 5",
-      opacity: regional ? 0.62 : 0.45,
+    line(d, "#f2b24a", regional ? 0.75 : 0.3, {
+      "stroke-dasharray": regional ? "6 10" : "3 5",
+      opacity: regional ? 0.42 : 0.38,
       class: "map-lane-marking",
     }),
   );
@@ -41,17 +41,17 @@ export function riverArt() {
   const river = group({ class: "map-river", "aria-hidden": "true" }),
     d = "M" + parkRiver.centre.map(([x, z]) => x + " " + z).join("L");
   river.append(
-    line(d, "#1a3b44", parkRiver.width + parkRiver.bank * 2.4, {
+    line(d, "#112a33", parkRiver.width + parkRiver.bank * 2.2, {
       "stroke-linejoin": "round",
       class: "map-river-bank",
     }),
-    line(d, "#0f5368", parkRiver.width, {
+    line(d, "#0e4b61", parkRiver.width, {
       "stroke-linejoin": "round",
       class: "map-river-water",
     }),
-    line(d, "#2f8ca5", parkRiver.width * 0.28, {
+    line(d, "#2f8aa8", parkRiver.width * 0.24, {
       "stroke-linejoin": "round",
-      opacity: 0.42,
+      opacity: 0.34,
       class: "map-river-channel",
     }),
   );
@@ -80,9 +80,9 @@ export function siteArt(c, detailed, compact) {
       class: "map-campus-art",
     });
   base.append(
-    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#1c3239", {
-      stroke: "#48818d",
-      "stroke-width": 1.4,
+    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#14272f", {
+      stroke: "#3c717e",
+      "stroke-width": 1.3,
       class: "map-site-ground",
     }),
   );

@@ -124,13 +124,15 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   width: 100%;
 }
 .wt-fb-compose {
-  align-items: flex-end;
+  align-items: center;
   background: #061318;
   border: 1px solid rgba(75, 184, 204, 0.36);
-  border-radius: 24px;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
+  border-radius: 4px;
+  display: grid;
+  gap: 2px 6px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-rows: minmax(52px, auto) 36px;
+  padding: 6px;
 }
 .wt-fb-compose:focus-within {
   border-color: #f2b24a;
@@ -141,19 +143,29 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   border: 0;
   box-shadow: none;
   color: #eef6f7;
-  flex: 1 1 auto;
   font:
-    0.88rem/1.38 "Segoe UI",
+    0.88rem/1.42 "Segoe UI",
     system-ui,
     sans-serif;
+  grid-column: 1 / -1;
+  grid-row: 1;
   margin: 0;
-  max-height: 120px;
-  min-height: 36px;
+  max-height: 180px;
+  min-height: 52px;
   min-width: 0;
   outline: none;
   overflow-y: auto;
-  padding: 8px 6px;
-  resize: none;
+  padding: 4px 6px;
+  resize: vertical;
+  width: 100%;
+}
+.wt-fb-compose .wt-fb-clip {
+  grid-column: 1;
+  grid-row: 2;
+}
+.wt-fb-compose .wt-fb-send {
+  grid-column: 3;
+  grid-row: 2;
 }
 .wt-fb-compose textarea:focus-visible,
 #desk .wt-fb-compose textarea:focus-visible {
@@ -257,8 +269,8 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   .wt-fb-form select,
   .wt-fb-icon,
   .wt-fb-compose textarea {
-    min-height: 44px;
-    padding-block: 12px;
+    min-height: 76px;
+    padding-block: 8px;
   }
   .wt-fb-icon {
     height: 44px;

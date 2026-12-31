@@ -12,20 +12,20 @@ import { riverSurfaces } from "./river-art.js";
 import { Batch } from "./render-kit.js";
 
 // Plot spacing and planting are scenery design values in model metres.
-const FIELD = { width: 133, depth: 96, border: 1100 };
-// Refined coastal-slate & deep botanical palette matching the command map.
+const FIELD = { width: 148, depth: 108, border: 1200 };
+// Deep architectural marine-slate masterplan palette (no muddy camo contrast).
 const crops = [
-  "#26403d",
-  "#223a38",
-  "#2b4742",
-  "#1e3433",
-  "#2f4b44",
-  "#243d3b",
-  "#28433f",
-  "#203736",
-  "#2d4943",
+  "#0c1e25",
+  "#0e222a",
+  "#0b1c22",
+  "#10262e",
+  "#0d2027",
+  "#0f242c",
+  "#0c1f26",
+  "#0e232b",
+  "#112831",
 ];
-const leaves = ["#18332c", "#1e3e34", "#24473a", "#2b5241"];
+const leaves = ["#112c27", "#15362f", "#183e36", "#0f2622"];
 const { roadWidth, verge } = regionalDesign;
 
 function hash(x, z) {
@@ -59,11 +59,10 @@ function furrows() {
   const image = context.createImageData(canvas.width, canvas.height);
   for (let y = 0; y < canvas.height; y++)
     for (let x = 0; x < canvas.width; x++) {
-      // Soft architectural soil & woven micro-grain without harsh speckle noise.
-      const ridge = Math.sin((x * 2 * Math.PI) / 16) * 2.5;
-      const cross = Math.cos((y * 2 * Math.PI) / 32) * 1.4;
-      const fine = (hash(x * 0.5, y * 0.5) - 0.5) * 4.5;
-      const grey = Math.max(210, Math.min(250, 236 + ridge + cross + fine));
+      // Quiet matte survey texture without speckled checkerboard noise.
+      const edge = x < 2 || y < 2 ? -10 : 0;
+      const ridge = Math.sin((x * 2 * Math.PI) / 32) * 1.4;
+      const grey = Math.max(222, Math.min(252, 244 + ridge + edge));
       image.data.set([grey, grey, grey, 255], (y * canvas.width + x) * 4);
     }
   context.putImageData(image, 0, 0);
@@ -94,7 +93,7 @@ export function regionalGround(root, lots) {
     (maxX - minX) * 4,
     0.25,
     (maxZ - minZ) * 4,
-    "#989c72",
+    "#0a1c24",
     "foliage",
   );
 
@@ -175,11 +174,11 @@ export function regionalGround(root, lots) {
       const z = points.reduce((total, p) => total + p[1], 0) / points.length;
       const seed = hash(col + 9, row - 18);
       const water = seed > 0.967 && free(x, z, FIELD.depth * 0.35);
-      color.set(water ? "#719190" : crops[Math.floor(seed * crops.length)]);
+      color.set(water ? "#123c4a" : crops[Math.floor(seed * crops.length)]);
       const direction = hash(col - 6, row + 13) * Math.PI;
       for (const i of [0, 2, 1, 0, 3, 2]) {
         const [px, pz] = points[i];
-        const inset = water ? 0.2 : 0.017;
+        const inset = water ? 0.2 : 0.008;
         positions.push(mix(px, x, inset), -0.31, mix(pz, z, inset));
         tint.push(color.r, color.g, color.b);
         uv.push(
@@ -296,12 +295,12 @@ export function regionalGround(root, lots) {
   }
   belt.flush();
   riverSurfaces(root, surface, roadside);
-  if (bank.length) surface(root, bank, { color: "#737957" });
-  if (water.length) surface(root, water, { color: "#627e72" });
+  if (bank.length) surface(root, bank, { color: "#122b33" });
+  if (water.length) surface(root, water, { color: "#124252" });
 
   for (const { width, height, color } of [
-    { width: roadWidth + verge * 2, height: -0.19, color: "#aaa58a" },
-    { width: roadWidth, height: -0.135, color: "#656d68" },
+    { width: roadWidth + verge * 2, height: -0.19, color: "#1e3740" },
+    { width: roadWidth, height: -0.135, color: "#324f5a" },
   ]) {
     const road = [];
     for (const { x, z, dx, dz, length } of roadside) {

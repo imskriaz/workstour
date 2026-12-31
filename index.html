@@ -305,39 +305,46 @@
 
       <section class="hero landing-rail" id="top" tabindex="-1">
         <div class="hero-text">
-          <p class="eyebrow">
-            <i aria-hidden="true"></i>SYS // Multi-campus industrial clusters
-          </p>
-          <h1>Walk a working textile factory campus in your browser.</h1>
-          <p class="lead">
-            Multiple working campuses grouped together into industry clusters —
-            starting live with <strong>Textile &amp; Garment</strong> (21
-            campuses, 489 floors).
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="cta" data-join hidden></button>
-            <button type="button" class="cta" id="hero-enter">
-              Visit park
-            </button>
-            <a class="cta quiet" href="/library">Library</a>
-            <a class="cta quiet" href="/status" data-feature="status" hidden
-              >Status</a
-            >
+          <div class="hero-top">
+            <p class="eyebrow">
+              <i aria-hidden="true"></i>SYS // Multi-campus industrial clusters
+            </p>
+            <h1>Walk a working textile factory campus in your browser.</h1>
+            <p class="lead">
+              Connected factory campuses grouped by industry cluster — starting
+              live with <strong>Textile &amp; Garment</strong>.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="cta" data-join hidden></button>
+              <button type="button" class="cta" id="hero-enter">
+                Visit park
+              </button>
+              <a class="cta quiet" href="/library">Library</a>
+              <a class="cta quiet" href="/status" data-feature="status" hidden
+                >Status</a
+              >
+            </div>
           </div>
-          <dl class="hero-facts">
-            <div>
-              <dt>Campuses</dt>
-              <dd id="public-campus-count" data-fact="campuses"></dd>
-            </div>
-            <div>
-              <dt>Floors</dt>
-              <dd data-fact="floors"></dd>
-            </div>
-            <div data-fact-price hidden>
-              <dt>Passes from</dt>
-              <dd data-fact="price"></dd>
-            </div>
-          </dl>
+          <div class="hero-bottom">
+            <dl class="hero-facts">
+              <div>
+                <dt>Campuses</dt>
+                <dd id="public-campus-count" data-fact="campuses"></dd>
+              </div>
+              <div>
+                <dt>Floors</dt>
+                <dd data-fact="floors"></dd>
+              </div>
+              <div data-fact-price hidden>
+                <dt>Passes from</dt>
+                <dd data-fact="price"></dd>
+              </div>
+            </dl>
+            <p class="hero-meta-note">
+              Free grounds &amp; sample floor · Live 3D &amp; Layout · Public
+              wiki
+            </p>
+          </div>
         </div>
         <div class="hero-map-frame">
           <div class="map-monitor-bar">
@@ -348,13 +355,20 @@
             <span>3D · LAYOUT</span>
           </div>
           <div id="home-map"></div>
-          <p class="map-caption">
-            <span class="map-cap-desk"
-              >Drag to pan · Scroll to zoom · Click any campus pin to
-              inspect</span
-            >
-            <span class="map-cap-mob">Drag · Pinch · Tap a pin</span>
-          </p>
+          <div class="map-monitor-foot">
+            <ul class="map-stage-key" aria-label="Campus stages">
+              <li><i data-dot="fibre"></i>Fibre</li>
+              <li><i data-dot="fabric"></i>Fabric</li>
+              <li><i data-dot="garment"></i>Garment</li>
+              <li><i data-dot="service"></i>Service</li>
+            </ul>
+            <p class="map-caption">
+              <span class="map-cap-desk"
+                >Drag to pan · Scroll to zoom · Click a pin</span
+              >
+              <span class="map-cap-mob">Drag · Pinch · Tap pin</span>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -848,13 +862,6 @@
                 online.</span
               >
             </div>
-            <div class="meta-tile">
-              <strong>WIKI CONTRIBUTIONS</strong>
-              <span
-                >Submit object photos, edits and notes directly on any
-                <a href="/library">Library</a> page.</span
-              >
-            </div>
           </div>
           <form
             class="contact-form wt-fb-form"
@@ -1040,6 +1047,7 @@
           <span class="foot-ver" data-release-version
             >Works Tour v{{releaseVersion}}</span
           >
+          <a class="foot-status" href="/status">Status</a>
         </div>
       </footer>
     </main>

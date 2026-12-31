@@ -161,6 +161,7 @@ function floorGroups(
     installed.push({
       id: "floor-security",
       section: standard.get("floor-security"),
+      reviews: doorPostReviews,
     });
   }
   return installed.flatMap(({ id, section, reviews }) => {
@@ -234,7 +235,10 @@ export async function statusInventory(root, milestones = []) {
         local = registers.get(floor.registerSlug),
         ambiguous = ambiguousRegisters.has(floor.registerSlug);
       const doorPostReviews =
-        !ambiguous && (building.code === "D01" || floor.code === "C23F3")
+        !ambiguous &&
+        (building.code === "D01" ||
+          floor.code === "C23F3" ||
+          floor.code === "C1F1")
           ? reviews
           : undefined;
       const targetFor =

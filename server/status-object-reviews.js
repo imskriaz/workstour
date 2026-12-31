@@ -1,3 +1,6 @@
+import { c1f1PostReviews } from "./c1f1-post-reviews.js";
+import { gateReviews } from "./gate-software-reviews.js";
+
 const VISITOR_ROUTE = "docs/evidence/real-world/campus-visitor-centre-route.md";
 const SPINNING_ROUTE = "docs/evidence/real-world/campus-spinning-route.md";
 const OFFICE_POST = "docs/evidence/office-guard-post.md";
@@ -777,6 +780,8 @@ const OBJECT_REVIEWS = new Map([
         "Observe the site's entry and departure records and how staff confirm the visitor, purpose and badge.",
     },
   ],
+  ...gateReviews,
+  ...c1f1PostReviews,
 ]);
 
 export const statusSlug = (value) =>

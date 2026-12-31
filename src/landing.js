@@ -66,35 +66,12 @@ export function createLanding({ buy, selling }) {
     0,
   ).toLocaleString("en");
 
-  // The masthead lifts once the page moves, and sections rise into view as
-  // they are reached. Without motion, or without an observer, all is shown.
+  // The masthead lifts once the page moves.
   addEventListener(
     "scroll",
     () => mast.toggleAttribute("data-scrolled", scrollY > 4),
     { passive: true },
   );
-  if (
-    "IntersectionObserver" in window &&
-    matchMedia("(prefers-reduced-motion: no-preference)").matches
-  ) {
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-shown");
-            reveal.unobserve(entry.target);
-          }
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    for (const part of document.querySelectorAll(
-      "#desk .band .landing-rail > :not(#landing-terms)",
-    )) {
-      part.dataset.reveal = "";
-      reveal.observe(part);
-    }
-    $("#desk").classList.add("reveal-on");
-  }
 
   // Interactive capability specimen tabs (arrow keys, Home/End, instant panel swap)
   // backed by one lazy-loaded, bounded single-floor 3D preview across all 5 tabs.

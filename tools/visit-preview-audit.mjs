@@ -25,7 +25,7 @@ await audit("visit-preview", async ({ page, mark }) => {
           .waitFor();
         assert.equal(await tab.getAttribute("aria-selected"), "true");
         const auto = panel.locator(".cap-3d-top-right button").first();
-        assert.equal(await auto.isVisible(), mode !== "park");
+        assert.equal(await auto.isVisible(), true);
         assert.equal(
           await panel.locator(".cap-3d-controls").isVisible(),
           mode === "operate",

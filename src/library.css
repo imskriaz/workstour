@@ -724,8 +724,30 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.lib-kpi-strip:not(.lib-home-stats) {
+  background: var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+.lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell {
+  align-items: baseline;
+  background: var(--panel);
+  border: 0;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: row;
+  gap: 5px;
+  justify-content: center;
+  padding: 5px 8px;
+}
 .lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell b {
-  font-size: 0.96rem;
+  flex: none;
+  font-size: 0.94rem;
+}
+.lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell span {
+  flex: none;
+  overflow: visible;
 }
 .lib-kpi-cell span {
   color: var(--muted);
@@ -755,18 +777,8 @@ textarea {
   }
 }
 @media (max-width: 560px) {
-  .lib-kpi-strip:not(.lib-home-stats) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell {
-    border-bottom: 1px solid var(--line);
-  }
-  .lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell:nth-child(2n + 1) {
-    border-inline-start: 0;
-  }
-  .lib-kpi-strip:not(.lib-home-stats) .lib-kpi-cell:nth-last-child(-n + 2) {
-    border-bottom: 0;
+    flex: 1 0 42%;
   }
 }
 /* ---- Full-Width Cluster Banner & Balanced Grids ---- */
@@ -1777,13 +1789,15 @@ a.lib-rel-tag:hover {
   margin-inline-start: auto;
 }
 .lib-compose-row {
-  align-items: flex-end;
+  align-items: center;
   background: #08151b;
   border: 1px solid var(--line-strong);
-  border-radius: 24px;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
+  border-radius: 4px;
+  display: grid;
+  gap: 2px 6px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-rows: minmax(52px, auto) 36px;
+  padding: 6px;
   transition:
     border-color 0.14s ease,
     box-shadow 0.14s ease;
@@ -1797,14 +1811,24 @@ a.lib-rel-tag:hover {
   border: 0 !important;
   border-radius: 0 !important;
   color: var(--ink);
-  flex: 1 1 auto;
   font-size: 0.9rem;
-  line-height: 1.38;
-  max-height: 120px;
-  min-height: 36px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  line-height: 1.42;
+  max-height: 180px;
+  min-height: 52px;
   outline: none;
-  padding: 7px 6px;
-  resize: none;
+  padding: 4px 6px;
+  resize: vertical;
+  width: 100%;
+}
+.lib-compose-row .lib-attach-icon {
+  grid-column: 1;
+  grid-row: 2;
+}
+.lib-compose-row .lib-compose-send {
+  grid-column: 3;
+  grid-row: 2;
 }
 .lib-icon-btn {
   align-items: center;
@@ -1879,8 +1903,8 @@ a.lib-rel-tag:hover {
     width: 44px;
   }
   .lib-compose-row textarea {
-    min-height: 44px;
-    padding-top: 11px;
+    min-height: 76px;
+    padding-top: 8px;
   }
 }
 
@@ -2239,7 +2263,16 @@ a.lib-rel-tag:hover {
   font-size: 0.75rem;
   gap: 6px 14px;
   justify-content: space-between;
-  padding: 8px 136px max(10px, env(safe-area-inset-bottom, 0px)) 14px;
+  padding: 8px 14px max(10px, env(safe-area-inset-bottom, 0px));
+}
+.lib-foot-status {
+  color: var(--cyan);
+  text-decoration: none;
+}
+.lib-foot-status:hover {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .lib-side-close {
   display: none;
@@ -2466,9 +2499,6 @@ a.lib-rel-tag:hover {
   .lib-main {
     padding: 8px 10px 56px;
   }
-  .lib-footer {
-    padding-inline-end: 68px;
-  }
   .lib-hero {
     margin-bottom: 8px;
     padding: 8px 10px;
@@ -2553,62 +2583,152 @@ a.lib-rel-tag:hover {
   display: grid;
   gap: 6px;
   grid-template-columns: 1fr;
-  margin: 8px 0;
+  margin: 0 0 8px;
+}
+.lib-proc-flow.is-pipeline {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 25, 32, 0.92),
+    rgba(7, 17, 21, 0.96)
+  );
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  gap: 0;
+  overflow: hidden;
 }
 .lib-proc-flow.is-horizontal {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 .lib-proc-flow.is-horizontal .lib-proc-arrow {
+  background: rgba(8, 21, 27, 0.72);
+  border-inline: 1px solid var(--line);
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   justify-content: center;
+  padding: 6px 8px;
   text-align: center;
+}
+.lib-proc-node {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  min-width: 0;
+  padding: 7px 10px 7px 11px;
+  position: relative;
+  text-decoration: none;
+  transition: background-color 0.14s ease;
+}
+.lib-proc-node.is-from {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.lib-proc-node.is-to {
+  box-shadow: inset 3px 0 0 var(--cyan);
+}
+a.lib-proc-node {
+  padding-inline-end: 24px;
+}
+a.lib-proc-node::after {
+  border-bottom: 1.5px solid var(--muted);
+  border-right: 1.5px solid var(--muted);
+  content: "";
+  height: 6px;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+  transition: border-color 0.14s ease;
+  width: 6px;
+}
+a.lib-proc-node:hover {
+  background: var(--panel-hi);
+}
+a.lib-proc-node:hover::after {
+  border-color: var(--amber);
+}
+.lib-proc-node-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  min-width: 0;
+}
+.lib-proc-node-meta .lib-code-tag {
+  flex: none;
+  padding: 0 5px;
+}
+.lib-proc-loc {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-proc-node-title {
+  color: var(--ink);
+  display: -webkit-box;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.24;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.lib-proc-role {
+  color: var(--amber);
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.lib-proc-node.is-to .lib-proc-role {
+  color: var(--cyan);
+}
+.lib-proc-arrow {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+.lib-proc-arrow-glyph {
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.lib-proc-kind {
+  font-size: 0.75rem;
+  padding: 0 6px;
 }
 @media (max-width: 640px) {
   .lib-proc-flow.is-horizontal {
     grid-template-columns: 1fr;
   }
+  .lib-proc-flow.is-horizontal .lib-proc-arrow {
+    border-block: 1px solid var(--line);
+    border-inline: 0;
+    flex-direction: row;
+    gap: 6px;
+    padding: 4px 10px;
+  }
+  .lib-proc-arrow-glyph {
+    transform: rotate(90deg);
+  }
+  .lib-proc-node {
+    min-height: 48px;
+    padding: 8px 26px 8px 12px;
+  }
 }
-.lib-proc-node {
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 12px;
-  text-decoration: none;
+.lib-ov-fold.is-empty-fold {
+  opacity: 0.72;
 }
-.lib-proc-node:hover {
-  border-color: var(--amber);
-}
-.lib-proc-role {
-  color: var(--amber);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-}
-.lib-proc-node span {
-  font-size: 0.78rem;
-}
-.lib-proc-arrow {
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-start;
-  padding: 0 4px;
-}
-.lib-proc-arrow strong {
-  color: var(--cyan);
-  font-size: 1.05rem;
-  line-height: 1;
-}
-.lib-proc-arrow small {
-  color: var(--ink-soft);
-  font-size: 0.82rem;
+.lib-ov-fold.is-empty-fold:hover,
+.lib-ov-fold.is-empty-fold[open] {
+  opacity: 1;
 }
 .lib-proc-block {
   margin-top: 14px;
@@ -2682,12 +2802,21 @@ a.lib-rel-tag:hover {
   border-radius: var(--radius-sm);
   color: var(--ink);
   display: inline-flex;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   gap: 6px;
   max-width: 100%;
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: 29px;
+  padding: 3px 7px;
   text-decoration: none;
+}
+@media (pointer: coarse) {
+  .lib-proc-chip {
+    min-height: 40px;
+    padding: 5px 10px;
+  }
+  .lib-ov-fold-head {
+    min-height: 42px;
+  }
 }
 .lib-proc-chip:hover {
   border-color: var(--cyan);
@@ -2712,9 +2841,17 @@ a.lib-rel-tag:hover {
 
 /* ---- Entity Schematic Stage & Interactive Process Trees ---- */
 .lib-viewer-box.is-entity-stage {
-  height: clamp(300px, 44dvh, 380px);
-  margin-bottom: 12px;
-  min-height: 290px;
+  height: clamp(280px, 40dvh, 360px);
+  margin-bottom: 10px;
+  min-height: 260px;
+}
+.lib-viewer-box.is-entity-stage:has(.viewer-empty) {
+  height: auto;
+  min-height: 150px;
+}
+.lib-viewer-box.is-entity-stage .viewer-empty {
+  gap: 6px;
+  padding: 22px 16px;
 }
 .lib-ptree-section {
   margin-top: 20px;

@@ -72,3 +72,7 @@ An in-scene slip, its creation and reconciliation remain unverified. An anonymiz
 Status and Library resolve `C1F1-bale-receiving-record-truck-challan-received` to the distinct Truck challan received record in Bale receiving and weighing. The register lists cotton and staple bales arriving by truck. The Library entry links to C1F1 and the register-order process to C1F2 Incoming fibre inspection and quarantine. [Spinning register](../../campus-register/01-spinning.json) · [Truck challan in Library](/library/object/C1F1-bale-receiving-record-truck-challan-received) · [Register section order](/library/process/P0492)
 
 An in-scene challan and its receipt workflow remain unverified. An anonymized Bangladesh mill challan and an observed delivery are needed to verify who receives it, the supplier, vehicle and consignment fields, discrepancy handling and record retention.
+
+## C1F1 floor-security fixtures and reader targets, 31 December 2026
+
+The C1F1 floor-security inventory resolves all twelve registered groups to the shared receiving-door scene. The reader exercises refused and granted card taps, the guard target stays at the door post, and the remaining fixtures resolve to their exact C1F1E901 through C1F1E912 pieces. This is software evidence only. Measured installation, staffing and factory acceptance remain open until a named Bangladesh reference and measured record are attached.

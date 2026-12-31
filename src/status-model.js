@@ -16,6 +16,7 @@ import { createGenericInspector } from "./generic-inspector.js";
 import { lineHall } from "./line-hall.js";
 import { createLineFloor } from "./line-floor.js";
 import { WORLD } from "../core/world.js";
+import { cardReader } from "./card-reader.js";
 
 // Hierarchy floor records used to fall through to the small schematic block
 // in registry-entity-specimen.js. The real campus renderer already has the
@@ -40,6 +41,11 @@ function drawFloorScene(root, specimen) {
 }
 
 function draw(root, model, frames, people, disposePeople) {
+  if (model.doorReader) {
+    const reader = cardReader(root, 0, 0, 0);
+    disposePeople.push(reader.userData.dispose);
+    return null;
+  }
   if (model.floorScene) {
     if (drawFloorScene(root, model.floorScene)) return null;
     return null;
@@ -173,7 +179,7 @@ export function showModel(canvas, model) {
     const radius = Math.max(
       bounds.getBoundingSphere(new T.Sphere()).radius,
       modelRadius,
-      0.4,
+      model.doorReader ? 0 : 0.4,
     );
     if (!Number.isFinite(radius) || radius <= 0)
       throw Error("No model geometry");

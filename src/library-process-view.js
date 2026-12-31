@@ -3,30 +3,37 @@
 import { el, kpiStrip } from "./library-home.js";
 import { renderProcessFlowTree } from "./library-process-tree.js";
 
-function floorCard(roleLabel, ref, fallbackId) {
+function floorCard(roleLabel, ref, fallbackId, kind) {
   const href = ref?.code ? `/library/floor/${ref.code}` : "";
-  const card = href ? el("a", "lib-proc-node") : el("div", "lib-proc-node");
+  const card = href
+    ? el("a", `lib-proc-node is-${kind}`)
+    : el("div", `lib-proc-node is-${kind}`);
   if (href) card.href = href;
-  card.append(
+  const meta = el("div", "lib-proc-node-meta");
+  meta.append(
     el("small", "lib-proc-role", roleLabel),
+    el("span", "lib-code-tag is-floor", ref?.code ?? `F${fallbackId}`),
+  );
+  if (href)
+    card.title = `${roleLabel}: ${ref.code} · ${ref.title} (${ref.clusterCode} · ${ref.buildingCode ?? "Park"})`;
+  card.append(
+    meta,
     el(
       "strong",
-      "",
-      ref ? `${ref.code} · ${ref.title}` : `Floor ${fallbackId}`,
+      "lib-proc-node-title",
+      ref ? ref.title : `Floor ${fallbackId}`,
     ),
     el(
       "span",
-      "lib-muted",
-      ref
-        ? `${ref.clusterCode} · ${ref.buildingCode ?? "Park"}`
-        : "Unlinked floor code",
+      "lib-proc-loc lib-muted",
+      ref ? `${ref.clusterCode} · ${ref.buildingCode ?? "Park"}` : "Unlinked",
     ),
   );
   return card;
 }
 
 function objectFold(title, objects, total, floorRef) {
-  const det = el("details", "lib-ov-fold");
+  const det = el("details", `lib-ov-fold${!total ? " is-empty-fold" : ""}`);
   det.append(el("summary", "lib-ov-fold-head", `${title} (${total})`));
   const body = el("div", "lib-ov-fold-body");
   if (!objects.length) {
@@ -85,25 +92,29 @@ function renderRefsList(refs = []) {
 }
 
 export function drawProcessOverview(item, split, infoCol, viewCol) {
-  const flow = el("div", "lib-proc-flow is-horizontal");
+  const flow = el("div", "lib-proc-flow is-horizontal is-pipeline");
   const arrow = el("div", "lib-proc-arrow");
-  arrow.append(el("strong", "", "→"), el("span", "lib-status-tag", item.type));
+  arrow.append(
+    el("span", "lib-proc-arrow-glyph", "→"),
+    el("span", "lib-status-tag lib-proc-kind", item.type),
+  );
   flow.append(
-    floorCard("From", item.fromFloor, item.from),
+    floorCard("From", item.fromFloor, item.from, "from"),
     arrow,
-    floorCard("To", item.toFloor, item.to),
+    floorCard("To", item.toFloor, item.to, "to"),
   );
 
   infoCol.append(
+    flow,
     kpiStrip([
       [item.type, "Kind"],
-      [item.fromFloor?.code ?? item.from, "From"],
-      [item.toFloor?.code ?? item.to, "To"],
-      [item.academicLessons?.length ?? 0, "Lessons"],
+      [item.fromObjectTotal ?? 0, "Origin"],
+      [item.toObjectTotal ?? 0, "Dest"],
+      [item.relatedProcesses?.length ?? 0, "Flows"],
     ]),
-    el("p", "lib-summary-copy", item.description),
-    flow,
   );
+  if (!item.content?.lesson && item.description)
+    infoCol.append(el("p", "lib-summary-copy", item.description));
 
   const folds = el("div", "lib-ov-folds");
   if (item.content) {

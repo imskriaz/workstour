@@ -254,3 +254,7 @@ This is software evidence only. Printer model, pass stock, photo and time fields
 The main-gate CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. The twelve-camera count, model and lens, mounting height, field of view, overlap, lighting, retention, privacy signage, access control, blind spots and Bangladesh gate comparison remain open until measured evidence is recorded.
+
+## Main gate register entries and scene targets, 31 December 2026
+
+Status and Library preserve the exact fourteen Commons gate groups with their names, counts, roles, records and comparison notes. These are software and inventory checks only. Commons does not yet have measured installation geometry or a verified person model for these entries, so the viewer must keep the measured 3D and factory acceptance gates open.
