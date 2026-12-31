@@ -207,6 +207,12 @@ The main-gate Under-vehicle inspection mirror was selected through its exact Obj
 
 This is software evidence only. Mirror dimensions, two-unit count, handle reach, vehicle-lane clearance, inspection lighting, guard sightline, safe handling and Bangladesh gate comparison remain open until measured evidence is recorded.
 
+## 21 January 2027 - main gate hand-held metal detector software review
+
+The main-gate Hand-held metal detector was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Detector count, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate comparison remain open until measured evidence is recorded.
+
 ## 21 January 2027 - main gate boom barrier software review
 
 The main-gate Boom barrier was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.

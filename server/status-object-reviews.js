@@ -6,6 +6,19 @@ const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
   [
+    "commons-main-gate-equipment-hand-held-metal-detector",
+    {
+      title: "Hand-held metal detector",
+      source: VISITOR_ROUTE,
+      heading:
+        "21 January 2027 - main gate hand-held metal detector software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Hand-held metal detector inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the two registered detectors, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate placement against a measured security-gate schedule.",
+    },
+  ],
+  [
     "commons-main-gate-machine-boom-barrier",
     {
       title: "Boom barrier",
