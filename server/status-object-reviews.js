@@ -46,6 +46,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-role-godown-supervisor",
+    {
+      title: "Godown supervisor",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving godown supervisor software review",
+      software:
+        "The exact C1F1 Godown supervisor role is present in Status and Library with one registered post in Bale receiving and weighing. The role text preserves its assignment of bale lots to the godown and its responsibility for signing the bale ticket, with the role linked to the C1F1 receiving floor and process references.",
+      comparison:
+        "Confirm the assigned supervisor, shift headcount, receiving-to-godown handoff, bale-ticket sign-off, radio or record procedure, sightline and access, relief coverage and Bangladesh mill staffing against a measured receiving schedule or observed shift.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",

@@ -332,7 +332,7 @@ export function renderSnapshot(next) {
     milestoneTitles = new Map(
       next.milestones.map(({ id, title }) => [id, title]),
     );
-    planTasks = next.milestones
+    const milestoneTasks = next.milestones
       .flatMap(({ id, tasks }) =>
         (tasks ?? []).map((task) => ({
           ...task,
@@ -345,6 +345,23 @@ export function renderSnapshot(next) {
           (a.sequence ?? Number.MAX_SAFE_INTEGER) -
           (b.sequence ?? Number.MAX_SAFE_INTEGER),
       );
+    const queuedTasks = milestoneTasks.filter(
+      ({ status }) => status === "queued",
+    );
+    planTasks = queuedTasks.length
+      ? queuedTasks
+      : (next.planOutline ?? []).flatMap((section, sectionIndex) =>
+          (section.entries ?? []).map((title, entryIndex) => ({
+            id: `roadmap-${sectionIndex + 1}-${entryIndex + 1}`,
+            kind: "plan",
+            title,
+            description: `Roadmap section: ${section.title}`,
+            status: "queued",
+            milestone: section.title,
+            sequence: sectionIndex * 100 + entryIndex + 1,
+            source: { path: "server/status-data.js", line: 1 },
+          })),
+        );
   }
   if (tasksChanged || milestonesChanged) renderTasks();
   if (next.sourceState === "current")

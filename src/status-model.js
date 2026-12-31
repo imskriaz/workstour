@@ -223,6 +223,9 @@ export function showModel(canvas, model) {
     orbit = new OrbitControls(camera, canvas);
     orbit.minDistance = radius * 0.4;
     orbit.maxDistance = radius * 16;
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.08;
+    orbit.zoomSpeed = 0.7;
     orbit.enablePan = true;
     orbit.screenSpacePanning = true;
     orbit.autoRotate = false;
@@ -248,6 +251,20 @@ export function showModel(canvas, model) {
       orbit.update();
       render();
     }
+    function zoomBy(factor) {
+      if (!Number.isFinite(factor) || factor <= 0) return;
+      const offset = camera.position.clone().sub(orbit.target);
+      const currentDistance = offset.length();
+      if (!currentDistance) return;
+      const nextDistance = T.MathUtils.clamp(
+        currentDistance * factor,
+        orbit.minDistance,
+        orbit.maxDistance,
+      );
+      camera.position.copy(orbit.target).add(offset.setLength(nextDistance));
+      orbit.update();
+      render();
+    }
     function fit() {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
@@ -267,6 +284,10 @@ export function showModel(canvas, model) {
             vertical +
           bh;
       }
+      // Keep wheel and pinch zoom inside the fitted subject envelope. The
+      // radius-only ceiling allowed a large scene to drift into an empty grid.
+      orbit.minDistance = Math.max(radius * 0.18, distance * 0.22);
+      orbit.maxDistance = Math.max(distance * 2.5, radius * 2.2);
       reset();
     }
     resize = new ResizeObserver(fit);
@@ -282,7 +303,7 @@ export function showModel(canvas, model) {
       last = now;
       if (stepFn) stepFn(dt);
       const genericMoved = generic?.step(dt) ?? false;
-      if (autoOrbit) orbit.update();
+      if (autoOrbit || orbit.enableDamping) orbit.update();
       const state = activeInspector?.state();
       if (
         people.length ||
@@ -306,11 +327,7 @@ export function showModel(canvas, model) {
       isSchematic: Boolean(model.specimen),
       reset,
       zoom(factor) {
-        camera.position
-          .sub(orbit.target)
-          .multiplyScalar(factor)
-          .add(orbit.target);
-        orbit.update();
+        zoomBy(factor);
       },
       setAutoOrbit(on) {
         autoOrbit = Boolean(on);

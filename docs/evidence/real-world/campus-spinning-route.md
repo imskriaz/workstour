@@ -25,6 +25,12 @@ The exact Status object group `C1F1-bale-receiving-equipment-clamp-truck` is rec
 
 This is software evidence only. Truck model, clamp capacity, mast and attachment dimensions, turning clearance, bale handling, operator sightline, charging or refuelling, traffic segregation, receiving supervision and Bangladesh mill placement remain open until a measured bale-receiving schedule or site observation is recorded. No factory acceptance is claimed.
 
+## 31 December 2026 - C1F1 bale receiving godown supervisor software review
+
+The exact Status object group `C1F1-bale-receiving-role-godown-supervisor` is recorded for the one registered Godown supervisor role. Status and Library preserve the receiving section, assign bale lots to the godown and describe the supervisor's bale-ticket sign-off responsibility.
+
+This is software evidence only. The assigned person, shift headcount, receiving-to-godown handoff, sign-off, communications, sightline, access, relief coverage and Bangladesh mill staffing remain open until a measured receiving schedule or observed shift is recorded. No factory acceptance is claimed.
+
 ## 31 December 2026 - C1F1 bale receiving bale tag and ticket book software review
 
 The exact Status object group `C1F1-bale-receiving-equipment-bale-tag-and-ticket-book` is recorded for the forty registered Bale tag and ticket books. Status and Library preserve the C1F1 receiving section, register basis and bale-ticket workflow. The viewer reports measured 3D pending because no individual book installation is registered, avoiding an invented model.
