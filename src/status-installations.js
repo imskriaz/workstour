@@ -15,10 +15,7 @@ const examples = new Map([
   ["commons-main-gate-machine-cctv-camera", ["cctv-camera", "AXIS M3067-P"]],
 ]);
 export function viewerModels(object, entry) {
-  const installed = installations(object, entry);
-  if (installed.length || object.acceptance) return installed;
-  const example = examples.get(object.id);
-  const referenceModels = () => {
+  const referenceModels = (includeBase = true) => {
     const base = designReference(object);
     const rendered = (object.variants ?? [])
       .filter((variant) => variant.renderKind)
@@ -38,8 +35,12 @@ export function viewerModels(object, entry) {
           : null;
       })
       .filter(Boolean);
-    return rendered.length ? rendered : base;
+    return rendered.length || !includeBase ? rendered : base;
   };
+  const installed = installations(object, entry);
+  if (installed.length || object.acceptance)
+    return [...installed, ...referenceModels(false)];
+  const example = examples.get(object.id);
   if (!example || entry || !object.review?.reference) return referenceModels();
   const [id, code] = example;
   const kind = objectKinds.get(id);
