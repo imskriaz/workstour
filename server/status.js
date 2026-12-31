@@ -4,7 +4,6 @@ import {
   STATUS_AUDITS,
   STATUS_CHECKS,
   STATUS_MILESTONES,
-  STATUS_PLAN_OUTLINE,
   STATUS_TASKS,
 } from "./status-data.js";
 import { statusInventory } from "./status-inventory.js";
@@ -25,33 +24,46 @@ function records() {
     milestones.map((milestone) => [milestone.id, milestone]),
   );
   const tasks = STATUS_TASKS.map(
-    ([id, title, milestoneId, status, detail], index) => {
+    ([id, title, milestoneId, status, detail, kind = "request"], index) => {
       const milestone = byId.get(milestoneId);
       const task = {
         id: "status-" + id,
-        kind: "request",
+        kind,
         request: index + 1,
         label: "S" + String(index + 1).padStart(2, "0"),
-        date: "30 December 2026",
+        date: kind === "plan" ? "31 December 2026" : "30 December 2026",
         title,
         detail,
         status,
         milestoneId,
         milestone: milestone?.title ?? milestoneId,
-        source: { path: "server/status-data.js", line: index + 1 },
+        source: { path: "server/status-data.js" },
         reference: "PT-" + String(index + 1).padStart(3, "0"),
         sequence: index + 1,
       };
       milestone?.tasks.push(task);
-      if (milestone && status !== "built") milestone.status = status;
       return task;
     },
   );
+  for (const milestone of milestones) {
+    milestone.status =
+      ["in-progress", "partly", "queued", "recorded"].find((status) =>
+        milestone.tasks.some((task) => task.status === status),
+      ) ?? "built";
+  }
   return { milestones, tasks };
 }
 
 export async function statusSnapshot(root = projectRoot) {
   const { milestones, tasks } = records();
+  const planOutline = milestones
+    .map(({ title, tasks }) => ({
+      title,
+      entries: tasks
+        .filter(({ status }) => status === "queued")
+        .map(({ title }) => title),
+    }))
+    .filter(({ entries }) => entries.length);
   const {
     inventory,
     revision: inventoryRevision,
@@ -66,7 +78,14 @@ export async function statusSnapshot(root = projectRoot) {
   };
   for (const task of tasks) byStatus[task.status]++;
   const revision = createHash("sha256")
-    .update(JSON.stringify({ STATUS_CHECKS, STATUS_TASKS, inventoryRevision }))
+    .update(
+      JSON.stringify({
+        STATUS_CHECKS,
+        STATUS_TASKS,
+        STATUS_MILESTONES,
+        inventoryRevision,
+      }),
+    )
     .digest("hex")
     .slice(0, 16);
   const now = new Date().toISOString();
@@ -78,16 +97,16 @@ export async function statusSnapshot(root = projectRoot) {
     errors,
     summary: {
       tasks: tasks.length,
-      current: tasks.length,
-      archived: 0,
+      current: tasks.filter(({ kind }) => kind === "request").length,
+      archived: tasks.filter(({ kind }) => kind === "archive").length,
       milestones: milestones.length,
-      planTasks: tasks.length,
+      planTasks: tasks.filter(({ kind }) => kind !== "archive").length,
       byStatus,
     },
     sources: [{ path: "server/status-data.js", modifiedAt: now }],
     milestones,
     tasks,
-    planOutline: STATUS_PLAN_OUTLINE,
+    planOutline,
     checks: STATUS_CHECKS,
     testCatalog: STATUS_AUDITS.map(([name, command, covers]) => ({
       name,

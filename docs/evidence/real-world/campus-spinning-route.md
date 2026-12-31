@@ -49,3 +49,26 @@ The exact Status object group `C1F1-bale-receiving-equipment-bale-tag-and-ticket
 
 This is software evidence only. Page and cover dimensions, bale identifier and weight fields, issue sequence, duplicate control, retention, receiving-clerk handoff, storage location, supervision and Bangladesh mill placement remain open until a measured bale-receiving schedule or site observation is recorded. No factory acceptance is claimed.
 
+## 31 December 2026 - C1F1 bale receiving cleaner software review
+
+Status and Library resolve `C1F1-bale-receiving-role-cleaner` to the Cleaner role in Bale receiving and weighing. The register lists one post that sweeps the scale pit and receiving apron. Atlas exposes the role in the section register, and the Library entry links to C1F1 and the register-order process to C1F2 Incoming fibre inspection and quarantine. [Spinning register](../../campus-register/01-spinning.json) · [Cleaner in Library](/library/object/C1F1-bale-receiving-role-cleaner) · [Register section order](/library/process/P0492)
+
+A selectable cleaner and cleaning activity remain unverified in the scene. An observed Bangladesh mill shift or housekeeping plan is needed to establish staffing and relief, access to the scale pit, apron cleaning timing, tools, waste handling and separation from bale and truck traffic.
+
+## 31 December 2026 - C1F1 bale receiving bale ticket software review
+
+Status and Library resolve `C1F1-bale-receiving-record-bale-ticket-bale-number-origin-weight` as its own record. Its register title lists bale number, origin and weight. The receiving register links the ticket to weighed bales sent to the godown or quarantine bay and assigns sign-off to the Godown supervisor. The Library entry links to C1F1 and the register-order process to C1F2. [Spinning register](../../campus-register/01-spinning.json) · [Bale ticket in Library](/library/object/C1F1-bale-receiving-record-bale-ticket-bale-number-origin-weight) · [Register section order](/library/process/P0492)
+
+Ticket issuance, sign-off and a readable in-scene ticket remain unverified. An anonymized Bangladesh mill ticket and an observed shift are needed to verify how staff enter weight, approve the ticket, and reconcile it at the godown or quarantine handoff.
+
+## 31 December 2026 - C1F1 bale receiving weighment slip software review
+
+Status and Library resolve `C1F1-bale-receiving-record-weighment-slip` to the distinct Weighment slip record in Bale receiving and weighing. The Library entry links to C1F1 and the register-order process to C1F2 Incoming fibre inspection and quarantine. [Spinning register](../../campus-register/01-spinning.json) · [Weighment slip in Library](/library/object/C1F1-bale-receiving-record-weighment-slip) · [Register section order](/library/process/P0492)
+
+An in-scene slip, its creation and reconciliation remain unverified. An anonymized Bangladesh mill example and an observed shift are needed to verify weight fields, scale identification, issue timing, staff checks, reconciliation with bale tickets and retention.
+
+## 31 December 2026 - C1F1 bale receiving truck challan software review
+
+Status and Library resolve `C1F1-bale-receiving-record-truck-challan-received` to the distinct Truck challan received record in Bale receiving and weighing. The register lists cotton and staple bales arriving by truck. The Library entry links to C1F1 and the register-order process to C1F2 Incoming fibre inspection and quarantine. [Spinning register](../../campus-register/01-spinning.json) · [Truck challan in Library](/library/object/C1F1-bale-receiving-record-truck-challan-received) · [Register section order](/library/process/P0492)
+
+An in-scene challan and its receipt workflow remain unverified. An anonymized Bangladesh mill challan and an observed delivery are needed to verify who receives it, the supplier, vehicle and consignment fields, discrepancy handling and record retention.

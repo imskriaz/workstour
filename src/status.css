@@ -936,14 +936,13 @@ h2 {
 }
 
 #task-board .compact-card {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  white-space: nowrap;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 6px;
+  min-height: 44px;
 }
 
 #task-board .card-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -966,13 +965,6 @@ h2 {
   font-size: 0.75rem;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.card-sequence {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1.1;
 }
 
 .card-date {

@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { buildLibraryCache } from "../server/library-cache.js";
+import { buildLibraryItemPayload } from "../server/library-item.js";
 import { statusInventory } from "../server/status-inventory.js";
 import { statusSnapshot } from "../server/status.js";
 import { isSnapshot } from "../src/status-schema.js";
@@ -75,6 +77,18 @@ const visitorEvidence =
 const radioEvidence = "docs/evidence/office-guard-post.md";
 const roomEvidence = "docs/evidence/d03-room-access.md";
 const spinningEvidence = "docs/evidence/real-world/campus-spinning-route.md";
+const receivingGroups = [
+  ["role-cleaner", "Cleaner", "Sweeps the scale pit and the receiving apron"],
+  [
+    "record-bale-ticket-bale-number-origin-weight",
+    "Bale ticket (bale number, origin, weight)",
+  ],
+  ["record-weighment-slip", "Weighment slip"],
+  ["record-truck-challan-received", "Truck challan received"],
+];
+const receivingReviewIds = receivingGroups.map(
+  ([suffix]) => "C1F1-bale-receiving-" + suffix,
+);
 const reviewIds = [
   "C23F1-floor-security-equipment-floor-entry-register",
   "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
@@ -134,6 +148,7 @@ const reviewIds = [
   "C1F1-bale-receiving-role-godown-supervisor",
   "C1F1-bale-receiving-role-bale-checker",
   "C1F1-bale-receiving-role-weighing-helper",
+  ...receivingReviewIds,
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -182,6 +197,7 @@ const fixtureReviewIds = new Set([
   "C1F1-bale-receiving-role-godown-supervisor",
   "C1F1-bale-receiving-role-bale-checker",
   "C1F1-bale-receiving-role-weighing-helper",
+  ...receivingReviewIds,
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -282,6 +298,64 @@ test("audited object groups carry software evidence and outstanding comparisons"
   );
   assert.match(reviewed[3].review.software, /simulated reply/);
   assert.match(reviewed[4].review.software, /automatic practice row/);
+});
+
+test("C1F1 cleaner and receiving records carry their own review and Library route", async () => {
+  const snapshot = await statusSnapshot(project);
+  const lib = buildLibraryCache(snapshot);
+  const floor = snapshot.inventory.campuses
+    .find(({ slug }) => slug === "spinning")
+    .floors.find(({ code }) => code === "C1F1");
+  const libraryItem = (type, id) =>
+    buildLibraryItemPayload({
+      type,
+      id,
+      lib,
+      posts: [],
+      freeFloors: [],
+      isAdmin: false,
+    });
+  const libraryFloor = libraryItem("floor", floor.code).item;
+  const evidence = new Set();
+
+  for (const [index, [suffix, title, detail]] of receivingGroups.entries()) {
+    const id = receivingReviewIds[index];
+    const object = floor.objects.find((group) => group.id === id);
+    assert.equal(object.title, title);
+    assert.equal(object.category, suffix.split("-")[0]);
+    assert.equal(object.count, 1);
+    assert.equal(object.basis, "register");
+    assert.equal(object.section, "Bale receiving and weighing");
+    assert.equal(object.target, "register");
+    assert.equal(object.acceptance, undefined);
+    if (detail) assert.equal(object.detail, detail);
+    evidence.add(object.review.evidence);
+    assert.deepEqual(objectProgress(object), {
+      lane: "software",
+      status: "Software checked",
+    });
+
+    const { item, breadcrumbs } = libraryItem("object", id);
+    assert.deepEqual(item.object, object);
+    assert.deepEqual(item.status, { lane: "software", status: "Checked" });
+    assert.ok(
+      libraryFloor.objects.some((entry) => entry.id === id),
+      id,
+    );
+    assert.equal(breadcrumbs.at(-2).href, "/library/floor/C1F1");
+    const link = item.processes.find(
+      ({ type, fromCode, toCode }) =>
+        type === "register" && fromCode === "C1F1" && toCode === "C1F2",
+    );
+    assert.ok(link, id);
+    const process = libraryItem("process", link.id).item;
+    assert.equal(
+      process.toFloor.title,
+      "Incoming fibre inspection and quarantine",
+    );
+    assert.equal(process.fromFloor.code, floor.code);
+  }
+  assert.equal(evidence.size, receivingGroups.length);
 });
 
 test("missing evidence and anchors withdraw reviews and change the inventory revision", async (t) => {
@@ -388,6 +462,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[55],
       reviewIds[56],
       reviewIds[57],
+      ...receivingReviewIds,
     ],
   );
   register.sections.push(post);
@@ -439,6 +514,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[55],
       reviewIds[56],
       reviewIds[57],
+      ...receivingReviewIds,
     ],
   );
   await rm(path);
@@ -485,6 +561,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[55],
       reviewIds[56],
       reviewIds[57],
+      ...receivingReviewIds,
     ],
   );
 });

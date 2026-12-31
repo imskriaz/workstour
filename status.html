@@ -427,7 +427,7 @@
           <div class="filter-group">
             <span class="filter-label">Board view</span>
             <div class="filter-pills" data-bind-select="task-type">
-              <button type="button" data-value="plan" aria-pressed="true">
+              <button type="button" data-value="plan" aria-pressed="false">
                 Project tasks
               </button>
               <button type="button" data-value="current" aria-pressed="false">
@@ -439,16 +439,16 @@
               <button type="button" data-value="requests" aria-pressed="false">
                 All requests
               </button>
-              <button type="button" data-value="all" aria-pressed="false">
+              <button type="button" data-value="all" aria-pressed="true">
                 All work
               </button>
             </div>
             <select id="task-type" class="sr-only" tabindex="-1">
-              <option value="plan" selected>Project tasks</option>
+              <option value="plan">Project tasks</option>
               <option value="current">Current owner requests</option>
               <option value="archive">Archived owner requests</option>
               <option value="requests">All owner requests</option>
-              <option value="all">All work</option>
+              <option value="all" selected>All work</option>
             </select>
           </div>
           <div class="filter-group">
@@ -476,7 +476,7 @@
           </div>
         </div>
         <div class="sr-only">
-          <h2 id="task-heading">Project tasks</h2>
+          <h2 id="task-heading">All work</h2>
           <span class="result-count" id="task-count" role="status"></span>
         </div>
         <div class="kanban" id="task-board">

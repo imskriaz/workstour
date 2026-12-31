@@ -73,8 +73,14 @@ export function createShowcasePreview() {
     const w = el("label", "cap-3d-slider");
     const inp = document.createElement("input");
     Object.assign(inp, { type: "range", min: "0", max, value: "0" });
-    w.append(el("span", "", label), inp);
-    return { w, inp };
+    const caption = el("span", "", label + " 0%");
+    inp.setAttribute("aria-label", label);
+    const refresh = () => {
+      caption.textContent = label + " " + inp.value + "%";
+    };
+    inp.addEventListener("input", refresh);
+    w.append(caption, inp);
+    return { w, inp, refresh };
   };
   const xray = mkSlider("X-ray", "90");
   const split = mkSlider("Split", "100");
@@ -210,13 +216,24 @@ export function createShowcasePreview() {
   };
 
   const syncButtons = () => {
-    autoBtn.textContent = autoPlay ? "Pause" : "Auto-play";
+    xray.refresh();
+    split.refresh();
+    runBtn.disabled = Number(split.inp.value) > 0;
+    if (runBtn.disabled) machineRun = false;
+    autoBtn.hidden = hint.hidden = activeMode === "park";
+    if (activeMode === "operate")
+      autoBtn.textContent = autoPlay ? "Stop orbit" : "Orbit";
+    else autoBtn.textContent = autoPlay ? "Stop tour" : "Start tour";
     autoBtn.setAttribute("aria-pressed", String(autoPlay));
-    runBtn.textContent = machineRun ? "Pause" : "Run";
+    runBtn.textContent = runBtn.disabled
+      ? "Rejoin first"
+      : machineRun
+        ? "Stop machine"
+        : "Run machine";
     runBtn.setAttribute("aria-pressed", String(machineRun));
     hint.textContent = autoPlay
       ? "Auto-playing · Drag or click to pause & inspect"
-      : "Paused · Drag to orbit, click items, or hit Auto-play";
+      : "Drag to orbit · Select an item to inspect";
   };
   const showReply = (text) => {
     reply.textContent = text;
@@ -250,6 +267,10 @@ export function createShowcasePreview() {
     const [pos, tgt] = POSES[mode] || POSES.watch;
     basePos.set(...pos);
     baseTarget.set(...tgt);
+    orbit.cursor.copy(baseTarget);
+    orbit.enableDamping = false;
+    orbit.update();
+    orbit.enableDamping = true;
     camera.position.copy(basePos);
     orbit.target.copy(baseTarget);
     clampTarget();
@@ -259,14 +280,16 @@ export function createShowcasePreview() {
     const next = MODES.has(mode) ? mode : "watch";
     if (activeMode === next) return;
     activeMode = next;
+    downAt = null;
     clearContent();
     modeClock = 0;
-    autoPlay = true;
-    machineRun = true;
+    autoPlay = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    machineRun = autoPlay;
     xray.inp.value = "0";
     split.inp.value = "0";
     badge.textContent = BADGES[next];
     controls.hidden = next !== "operate";
+    syncButtons();
     if (next === "park") {
       controls.hidden = true;
       canvas.hidden = true;
@@ -296,12 +319,12 @@ export function createShowcasePreview() {
 
   autoBtn.onclick = () => {
     autoPlay = !autoPlay;
-    if (autoPlay) machineRun = true;
+    if (activeMode !== "operate") machineRun = autoPlay;
     syncButtons();
   };
   runBtn.onclick = () => {
     machineRun = !machineRun;
-    if (!machineRun) autoPlay = false;
+
     syncButtons();
   };
   xray.inp.oninput = () => {
@@ -311,6 +334,7 @@ export function createShowcasePreview() {
   };
   split.inp.oninput = () => {
     pauseAuto();
+    syncButtons();
     if (state.heroBuilt) state.heroBuilt.spread(Number(split.inp.value) / 100);
   };
   resetBtn.onclick = () => {
@@ -319,22 +343,34 @@ export function createShowcasePreview() {
       showReply("Live map reset to all 21 campuses.");
       return;
     }
+    pauseAuto();
     setCameraPose(activeMode);
     if (activeMode === "operate" && state.heroBuilt) {
       xray.inp.value = "0";
       split.inp.value = "0";
       applyCoverOpacity(state.heroBuilt, 0);
       state.heroBuilt.spread(0);
+      syncButtons();
     }
   };
 
   canvas.addEventListener("pointerdown", (e) => {
-    downAt = { x: e.clientX, y: e.clientY };
+    downAt =
+      e.isPrimary && e.button === 0
+        ? { x: e.clientX, y: e.clientY, id: e.pointerId }
+        : null;
     pauseAuto();
   });
   canvas.addEventListener("wheel", pauseAuto, { passive: true });
+  canvas.addEventListener("pointercancel", () => {
+    downAt = null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5)
+      downAt = null;
+  });
   canvas.addEventListener("pointerup", (e) => {
-    if (!downAt) return;
+    if (downAt?.id !== e.pointerId) return;
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
     downAt = null;
     if (moved > 5) return;
@@ -370,6 +406,14 @@ export function createShowcasePreview() {
       h = stage.clientHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
+    orbit.maxTargetRadius =
+      orbit.minDistance *
+      Math.sin(
+        Math.atan(
+          Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect),
+        ),
+      ) *
+      0.8;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   };
@@ -379,7 +423,8 @@ export function createShowcasePreview() {
   const loop = (now) => {
     if (disposed) return;
     raf = requestAnimationFrame(loop);
-    if (!visible || document.hidden) return void (last = now);
+    if (!visible || document.hidden || activeMode === "park")
+      return void (last = now);
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (machineRun)
@@ -406,23 +451,7 @@ export function createShowcasePreview() {
         baseTarget.z + Math.cos(baseA + angle) * rad,
       );
       orbit.target.copy(baseTarget);
-      if (activeMode === "operate" && state.heroBuilt) {
-        const p = (modeClock % 10) / 10;
-        const x =
-          p < 0.22 ? (p / 0.22) * 82 : p < 0.72 ? 82 : ((1 - p) / 0.28) * 82;
-        const s =
-          p < 0.22
-            ? 0
-            : p < 0.5
-              ? ((p - 0.22) / 0.28) * 76
-              : p < 0.72
-                ? 76
-                : ((1 - p) / 0.28) * 76;
-        xray.inp.value = String(Math.round(x));
-        split.inp.value = String(Math.round(s));
-        applyCoverOpacity(state.heroBuilt, x);
-        state.heroBuilt.spread(s / 100);
-      } else if (activeMode === "trace") {
+      if (activeMode === "trace") {
         for (const b of state.flowBatches) {
           const t = (modeClock * 0.22 + b.offset) % 1;
           b.mesh.position.set(
@@ -467,7 +496,7 @@ export function createShowcasePreview() {
     mountInto(host, mode) {
       if (!host) return;
       fallbackImage = host.querySelector("img");
-      if (fallbackImage) fallbackImage.hidden = false;
+      if (fallbackImage) fallbackImage.hidden = activeMode === mode;
       host.classList.add("has-3d");
       if (stage.parentNode !== host) host.append(stage);
       buildMode(mode);

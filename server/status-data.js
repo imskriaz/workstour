@@ -54,10 +54,10 @@ export const STATUS_TASKS = Object.freeze([
   ],
   [
     "viewer",
-    "Provide shared object controls and compact touch targets",
+    "Keep objects in view and show only controls that work",
     "interaction",
-    "built",
-    "Shared viewer controls pass the compact target audit.",
+    "in-progress",
+    "Check zoom, panning, reset and installation changes in Status and Library. Show camera rotation separately from machine playback only where a mechanism moves.",
   ],
   [
     "instruction",
@@ -78,7 +78,7 @@ export const STATUS_TASKS = Object.freeze([
     "Complete measured 3D and factory acceptance checks",
     "3d",
     "in-progress",
-    "3D fidelity and physical acceptance remain open by request.",
+    "Compare each installation with measured drawings and observed factory work before acceptance.",
   ],
   [
     "all-systems",
@@ -87,9 +87,63 @@ export const STATUS_TASKS = Object.freeze([
     "in-progress",
     "Goal: implement the attached Textile & Garment Engineering LMS master directory end to end. Every registered process and academic lesson must have complete content, valid references and working links; every campus, floor and object must be represented by the shared inventory; and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale or duplicate UI.",
   ],
+  [
+    "visit-preview",
+    "Check all five previews in The visit on the home page",
+    "interaction",
+    "in-progress",
+    "Verify tab switching, camera limits, machine controls, material flow, map selection and crew interaction on desktop and mobile. Compare each preview with the corresponding factory scene.",
+  ],
+  [
+    "curriculum-reference-review",
+    "Check curriculum coverage and references against the master directory",
+    "content",
+    "queued",
+    "Check each registered lesson and process for complete coverage, valid academic references and working links to related records and objects.",
+    "plan",
+  ],
+  [
+    "viewer-interaction-review",
+    "Verify object controls and visitor interactions with mouse, touch and keyboard",
+    "interaction",
+    "queued",
+    "Exercise off-center clicks, direct taps, view dragging and keyboard movement. Check that doors, lifts, machines and people respond consistently on both elevations and in both travel directions where applicable.",
+    "plan",
+  ],
+  [
+    "measured-placement",
+    "Verify measured equipment placement and factory clearances",
+    "3d",
+    "queued",
+    "Check dimensions, counts, spacing, operator reach, service clearance, handling lanes and escape paths against named Bangladesh factory references and installation drawings.",
+    "plan",
+  ],
+  [
+    "staffing-and-handoffs",
+    "Verify staffing, supervision and material handoffs on each floor",
+    "review",
+    "queued",
+    "Compare working headcounts, supervision, process handoffs, reception and floor security with named factory references in process order.",
+    "plan",
+  ],
+  [
+    "factory-visual-checks",
+    "Compare factory visuals and motion across quality tiers",
+    "3d",
+    "queued",
+    "Compare calibrated equipment, materials and lighting with named references. Check still views, slow pans, approach and retreat, and detail transitions at desktop, portrait and landscape sizes.",
+    "plan",
+  ],
 ]);
 
 export const STATUS_CHECKS = Object.freeze([
+  {
+    check: "Shared object viewer",
+    date: "31 December 2026",
+    result:
+      "The C1F1 floor entry register stayed visible during zoom and pan in Status and Library. The C23F3 teaching overlock passed separate playback and camera checks in Library.",
+    report: "tools/viewer-bounds-audit.mjs",
+  },
   {
     check: "Status source",
     date: "30 December 2026",
@@ -121,6 +175,16 @@ export const STATUS_CHECKS = Object.freeze([
 
 export const STATUS_AUDITS = Object.freeze([
   [
+    "viewer-bounds",
+    "node tools/run-audits.mjs viewer-bounds",
+    "Register visibility in Status and Library",
+  ],
+  [
+    "viewer-controls",
+    "node tools/run-audits.mjs viewer-controls",
+    "Machine controls and camera interaction",
+  ],
+  [
     "library-academy",
     "node tools/run-audits.mjs library-academy",
     "Library lesson and process routes",
@@ -135,19 +199,4 @@ export const STATUS_AUDITS = Object.freeze([
     "node tools/run-audits.mjs object-library",
     "Object Library interaction",
   ],
-]);
-
-export const STATUS_PLAN_OUTLINE = Object.freeze([
-  {
-    title: "Current delivery",
-    entries: [
-      "Library, lessons, process routes, Status board, shared viewer and the all-surfaces completion goal",
-    ],
-  },
-  {
-    title: "Open acceptance",
-    entries: [
-      "Measured dimensions, calibrated assets, placement, staffing and physical factory comparison",
-    ],
-  },
 ]);

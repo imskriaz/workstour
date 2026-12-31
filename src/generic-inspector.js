@@ -3,6 +3,17 @@
 import * as T from "three";
 
 export function createGenericInspector(root, radius, renderNow) {
+  let interactive = false;
+  root.traverse(({ userData }) => {
+    if (
+      userData.spin ||
+      userData.cover ||
+      userData.explodeDir ||
+      typeof userData.flowOffset === "number"
+    )
+      interactive = true;
+  });
+  if (!interactive) return null;
   const parts = [];
   const meshes = [];
   const spinners = [];
@@ -56,13 +67,13 @@ export function createGenericInspector(root, radius, renderNow) {
     }
   });
 
-  let running = movers.length > 0 || spinners.length > 0;
+  const hasMotion = movers.length > 0 || spinners.length > 0;
+  let running = false;
   let speed = 1;
   let transparency = 0;
   let apartPct = 0;
   let phase = 0;
   let refresh = null;
-  const turnBase = root.rotation.y;
 
   function ensureEdge(entry) {
     if (entry.edge || !entry.mesh.geometry) return;
@@ -113,8 +124,6 @@ export function createGenericInspector(root, radius, renderNow) {
     if (spinners.length) {
       for (const s of spinners)
         s.obj.rotation[s.axis] = s.baseRot + phase * 2.4;
-    } else if (!movers.length) {
-      root.rotation.y = turnBase + phase * 0.45;
     }
     if (movers.length) {
       for (const m of movers) {
@@ -125,60 +134,69 @@ export function createGenericInspector(root, radius, renderNow) {
     return true;
   }
 
-  const controls = () => [
-    {
-      id: "run",
-      title: running ? "Pause" : "Run",
-      range: {
-        label: "Speed",
-        min: 0.25,
-        max: 2.5,
-        step: 0.25,
-        value: speed,
-        unit: "×",
+  const controls = () =>
+    [
+      {
+        id: "run",
+        title: running ? "Pause" : "Run",
+        range: {
+          label: "Speed",
+          min: 0.25,
+          max: 2.5,
+          step: 0.25,
+          value: speed,
+          unit: "×",
+        },
+        pressed: running,
+        disabled: false,
+        tip: running ? "Pause animation" : "Run animated preview",
       },
-      pressed: running,
-      disabled: false,
-      tip: running ? "Pause animation" : "Run animated preview",
-    },
-    {
-      id: "xray",
-      title: "X-ray",
-      range: {
-        label: "X-ray",
-        min: 0,
-        max: 100,
-        step: 1,
-        value: transparency,
-        unit: "%",
+      {
+        id: "xray",
+        title: "X-ray",
+        range: {
+          label: "X-ray",
+          min: 0,
+          max: 100,
+          step: 1,
+          value: transparency,
+          unit: "%",
+        },
+        pressed: transparency > 0,
+        disabled: false,
+        tip:
+          transparency > 0
+            ? "Restore solid shells"
+            : "Look through outer shells",
       },
-      pressed: transparency > 0,
-      disabled: false,
-      tip:
-        transparency > 0 ? "Restore solid shells" : "Look through outer shells",
-    },
-    {
-      id: "apart",
-      title: apartPct > 0 ? "Join" : "Tear",
-      range: {
-        label: "Tear",
-        min: 0,
-        max: 100,
-        step: 1,
-        value: apartPct,
-        unit: "%",
+      {
+        id: "apart",
+        title: apartPct > 0 ? "Join" : "Tear",
+        range: {
+          label: "Tear",
+          min: 0,
+          max: 100,
+          step: 1,
+          value: apartPct,
+          unit: "%",
+        },
+        pressed: apartPct > 0,
+        disabled: parts.length <= 1,
+        tip:
+          parts.length <= 1
+            ? "Single solid mesh"
+            : apartPct > 0
+              ? "Reassemble parts"
+              : "Separate parts for inspection",
       },
-      pressed: apartPct > 0,
-      disabled: parts.length <= 1,
-      tip:
-        parts.length <= 1
-          ? "Single solid mesh"
-          : apartPct > 0
-            ? "Reassemble parts"
-            : "Separate parts for inspection",
-    },
-  ];
-
+    ].filter(({ id }) =>
+      id === "run"
+        ? hasMotion
+        : id === "xray"
+          ? hasCovers
+          : parts.length > 1 &&
+            parts.some(({ node }) => node.userData.explodeDir),
+    );
   return {
     simplified: true,
     onProgress(fn) {
@@ -186,7 +204,7 @@ export function createGenericInspector(root, radius, renderNow) {
     },
     controls,
     use(id) {
-      if (id === "run") running = !running;
+      if (id === "run" && hasMotion) running = !running;
       else if (id === "xray") {
         transparency = transparency > 0 ? 0 : 78;
         applyXray();

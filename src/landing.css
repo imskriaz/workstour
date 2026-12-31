@@ -910,6 +910,7 @@
   top: 8px;
 }
 .cap-3d-top-right {
+  z-index: 1;
   align-items: center;
   display: flex;
   gap: 5px;
@@ -937,6 +938,7 @@
   color: var(--amber);
 }
 .cap-3d-reply {
+  z-index: 1;
   background: rgba(8, 22, 28, 0.92);
   border: 1px solid rgba(242, 178, 74, 0.45);
   border-radius: 5px;
@@ -951,7 +953,7 @@
   position: absolute;
 }
 .cap-3d-stage:has(.cap-3d-controls:not([hidden])) .cap-3d-reply {
-  bottom: 50px;
+  bottom: 88px;
 }
 .cap-3d-hint {
   background: rgba(6, 16, 20, 0.72);
@@ -995,10 +997,11 @@
   padding: 0 10px;
 }
 .cap-3d-slider {
-  align-items: center;
+  flex-direction: column;
   color: var(--ink-soft);
   display: inline-flex;
-  flex: 1 1 100px;
+  flex: 1 1 60px;
+  min-width: 0;
   font-family: var(--mono);
   font-size: 12px;
   gap: 6px;
@@ -1006,9 +1009,28 @@
 .cap-3d-slider input {
   accent-color: var(--amber);
   flex: 1;
-  min-width: 60px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.cap-3d-stage [hidden] {
+  display: none;
+}
+.cap-3d-toggle:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.cap-3d-stage {
+  container-type: inline-size;
+}
+@container (max-width: 430px) {
+  .cap-3d-badge,
+  .cap-3d-hint {
+    display: none;
+  }
 }
 @media (pointer: coarse) {
+  .cap-3d-slider input,
   .cap-3d-reset,
   .cap-3d-toggle {
     min-height: 44px;

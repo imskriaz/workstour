@@ -353,7 +353,7 @@ workType.addEventListener("change", renderTasks);
 filterClear?.addEventListener("click", () => {
   search.value = "";
   queries.tasks = "";
-  workType.value = "plan";
+  workType.value = "all";
   filter.value = "all";
   syncPillsForSelect("task-type");
   syncPillsForSelect("task-filter");

@@ -136,7 +136,9 @@ export function showModel(canvas, model) {
     autoOrbit = false;
   const people = [],
     disposePeople = [];
+  const events = new AbortController();
   function dispose() {
+    events.abort();
     cancelAnimationFrame(frame);
     resize?.disconnect();
     orbit?.dispose();
@@ -161,6 +163,7 @@ export function showModel(canvas, model) {
       disposePeople,
     );
     const bounds = new T.Box3().setFromObject(root);
+    if (bounds.isEmpty()) throw Error("No model geometry");
     const modelRadius =
       model.pieces?.reduce(
         (largest, piece) =>
@@ -243,9 +246,14 @@ export function showModel(canvas, model) {
       direction
         .set(0.14, 2.9, 1)
         .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
-    let distance;
+    let distance, zoomGoal;
     const render = () => renderer.render(scene, camera);
     function reset() {
+      zoomGoal = undefined;
+      // Flush drag inertia before restoring the fitted camera.
+      orbit.enableDamping = false;
+      orbit.update();
+      orbit.enableDamping = true;
       orbit.target.set(0, 0, 0);
       camera.position.copy(direction).setLength(distance).add(orbit.target);
       orbit.update();
@@ -253,18 +261,37 @@ export function showModel(canvas, model) {
     }
     function zoomBy(factor) {
       if (!Number.isFinite(factor) || factor <= 0) return;
-      const offset = camera.position.clone().sub(orbit.target);
-      const currentDistance = offset.length();
-      if (!currentDistance) return;
-      const nextDistance = T.MathUtils.clamp(
-        currentDistance * factor,
+      zoomGoal = T.MathUtils.clamp(
+        (zoomGoal ?? orbit.getDistance()) * factor,
         orbit.minDistance,
         orbit.maxDistance,
       );
-      camera.position.copy(orbit.target).add(offset.setLength(nextDistance));
-      orbit.update();
-      render();
     }
+    // Wheel deltas may be pixels, lines or pages. Consume them before the
+    // native OrbitControls handler so each input changes distance only once.
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        if (!event.deltaY) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const unit =
+          event.deltaMode === 2
+            ? canvas.clientHeight
+            : event.deltaMode === 1
+              ? 16
+              : 1;
+        zoomBy(
+          Math.exp(T.MathUtils.clamp(event.deltaY * unit * 0.0018, -1, 1)),
+        );
+      },
+      { capture: true, passive: false, signal: events.signal },
+    );
+    orbit.addEventListener("start", () => {
+      zoomGoal = undefined;
+    });
+    orbit.listenToKeyEvents(canvas);
+    canvas.tabIndex = 0;
     function fit() {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
@@ -286,14 +313,22 @@ export function showModel(canvas, model) {
       }
       // Keep wheel and pinch zoom inside the fitted subject envelope. The
       // radius-only ceiling allowed a large scene to drift into an empty grid.
-      orbit.minDistance = Math.max(radius * 0.18, distance * 0.22);
+      const extent = bounds.getBoundingSphere(new T.Sphere()).radius;
+      orbit.minDistance = Math.max(extent + camera.near * 2, distance * 0.22);
+      // Bound the target even while damping or pinching. A sphere inside
+      // the narrower field of view keeps the centred subject in frame through
+      // any subsequent orbit, including a zoom straight to the near limit.
+      orbit.maxTargetRadius = orbit.minDistance * Math.sin(half) * 0.8;
       orbit.maxDistance = Math.max(distance * 2.5, radius * 2.2);
       reset();
     }
     resize = new ResizeObserver(fit);
     resize.observe(canvas);
     fit();
-    orbit.addEventListener("change", render);
+    let cameraChanged = true;
+    orbit.addEventListener("change", () => {
+      cameraChanged = true;
+    });
     if (!inspection) generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 
@@ -303,18 +338,28 @@ export function showModel(canvas, model) {
       last = now;
       if (stepFn) stepFn(dt);
       const genericMoved = generic?.step(dt) ?? false;
-      if (autoOrbit || orbit.enableDamping) orbit.update();
+      if (zoomGoal !== undefined) {
+        const from = orbit.getDistance();
+        const next = T.MathUtils.damp(from, zoomGoal, 18, dt);
+        const settled = Math.abs(next - zoomGoal) < zoomGoal * 0.0001;
+        camera.position
+          .sub(orbit.target)
+          .setLength(settled ? zoomGoal : next)
+          .add(orbit.target);
+        if (settled) zoomGoal = undefined;
+      }
+      orbit.update(dt);
       const state = activeInspector?.state();
       if (
         people.length ||
         genericMoved ||
-        autoOrbit ||
-        !previous ||
-        state?.turn !== previous.turn ||
-        state?.apart !== previous.apart ||
-        state?.transparency !== previous.transparency
+        cameraChanged ||
+        state?.turn !== previous?.turn ||
+        state?.apart !== previous?.apart ||
+        state?.transparency !== previous?.transparency
       )
         render();
+      cameraChanged = false;
       previous = state;
       frame = requestAnimationFrame(animate);
     }

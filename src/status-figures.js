@@ -77,13 +77,23 @@ export function computeOverviewStats(snapshot) {
   });
   const totalTasks =
     taskCounts.plan + taskCounts.running + taskCounts.completed;
+  const requestCounts = {};
+  for (const { kind, status } of snapshot.tasks) {
+    if (kind === "request" || kind === "archive")
+      requestCounts[status] = (requestCounts[status] ?? 0) + 1;
+  }
+  const currentRequests = snapshot.summary?.current ?? 0;
+  const archivedRequests = snapshot.summary?.archived ?? 0;
 
   const campuses = snapshot.inventory?.campuses ?? [];
   let buildings = 0;
   let floors = 0;
-  let groups = 0;
-  let software = 0;
-  let accepted = 0;
+  const commons = (snapshot.inventory?.commons ?? []).flatMap(
+    (section) => section.objects ?? [],
+  );
+  let groups = commons.length;
+  let software = commons.filter((item) => item.review).length;
+  let accepted = commons.filter((item) => item.acceptance).length;
   let activeCampuses = 0;
   let completedCampuses = 0;
   let activeCampus = null;
@@ -140,10 +150,10 @@ export function computeOverviewStats(snapshot) {
     },
     milestones,
     requests: {
-      current: snapshot.summary?.current ?? 0,
-      archived: snapshot.summary?.archived ?? 0,
-      total: snapshot.summary?.tasks ?? 0,
-      byStatus: snapshot.summary?.byStatus ?? {},
+      current: currentRequests,
+      archived: archivedRequests,
+      total: currentRequests + archivedRequests,
+      byStatus: requestCounts,
     },
   };
 }

@@ -25,7 +25,6 @@ let noticeTimer;
 let snapshot;
 let latestCheck;
 let milestoneTitles = new Map();
-let planTasks = [];
 
 export const getSnapshot = () => snapshot;
 
@@ -34,7 +33,7 @@ const isText = (value) => typeof value === "string";
 const taskLabel = (task) =>
   task.reference ??
   task.label ??
-  (task.kind === "plan" ? task.id : "#" + task.request);
+  (task.kind === "plan" ? (task.milestone ?? "Plan") : "#" + task.request);
 function plain(value) {
   return String(value ?? "")
     .replace(/!?\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
@@ -91,26 +90,20 @@ function taskCard(task) {
     element("span", "card-title", title),
   );
   if (task.reference) card.dataset.taskReference = task.reference;
-  if (Number.isSafeInteger(task.sequence)) {
-    card.dataset.taskSequence = task.sequence;
-    card.append(
-      element("span", "card-date card-sequence", "Order " + task.sequence),
-    );
-  }
   card.addEventListener("click", () => {
-    const description = plain(task.description ?? task.statusText);
+    const description = plain(
+      task.detail ?? task.description ?? task.statusText,
+    );
     openStatusDetail({
       kind: "task",
       title,
       rows: [
         ["Reference", taskLabel(task)],
-        ["Order", task.sequence],
         ["Status", lanes.get(laneByStatus.get(task.status))],
         [
           "Milestone",
           plain(milestoneTitles.get(task.milestoneId) ?? task.milestone),
         ],
-        ["Roadmap key", task.kind === "plan" ? task.id : undefined],
         ["Date", task.date],
         ["Source", sourceLabel(task.source)],
       ],
@@ -138,23 +131,23 @@ export function renderTasks() {
     requests: "All owner requests",
     all: "All work",
   };
-  const tasksByType = {
-    requests: () => snapshot.tasks,
-    current: () => snapshot.tasks.filter(({ kind }) => kind !== "archive"),
-    archive: () => snapshot.tasks.filter(({ kind }) => kind === "archive"),
-    plan: () => planTasks,
-    all: () => [...planTasks, ...snapshot.tasks],
+  const includesTask = {
+    requests: ({ kind }) => kind === "request" || kind === "archive",
+    current: ({ kind }) => kind === "request",
+    archive: ({ kind }) => kind === "archive",
+    plan: ({ kind, milestoneId }) =>
+      kind !== "archive" && milestoneTitles.has(milestoneId),
+    all: () => true,
   };
   const taskHeading = byId("task-heading");
   const heading = headings[type];
-  const tasksBySelectedType = tasksByType[type]().filter(({ status }) =>
-    laneByStatus.has(status),
+  const tasksBySelectedType = snapshot.tasks.filter(
+    (task) => includesTask[type](task) && laneByStatus.has(task.status),
   );
   if (taskHeading.textContent !== heading) taskHeading.textContent = heading;
   const query = search.value.trim().toLowerCase();
-  const orderQuery = query.match(/^(?:order\s+)?(\d+)$/);
   const selected = filter.value;
-  const activeFilters = Number(type !== "plan") + Number(selected !== "all");
+  const activeFilters = Number(type !== "all") + Number(selected !== "all");
   setFilterBadge("filter-toggle", activeFilters);
   const focused = document.activeElement;
   const focusedTask = board.contains(focused)
@@ -173,23 +166,21 @@ export function renderTasks() {
       taskLabel(task),
       task.kind === "plan" ? task.id : "",
       task.title,
+      task.detail,
       task.description,
       task.statusText,
       title,
     ]
       .join(" ")
       .toLowerCase();
-    const matchesQuery =
-      orderQuery && task.kind === "plan"
-        ? task.sequence === Number(orderQuery[1])
-        : keywords.includes(query);
-    if (!matchesQuery) continue;
+    if (!keywords.includes(query)) continue;
     groups.get(key).push(task);
     matches += 1;
   }
   const count = byId("task-count");
   const countText = matches + " of " + tasksBySelectedType.length + " tasks";
   if (count.textContent !== countText) count.textContent = countText;
+  board.classList.toggle("is-filtered", selected !== "all");
   if (!matches) {
     board.replaceChildren(
       empty(
@@ -210,7 +201,6 @@ export function renderTasks() {
     ]),
   );
   let replacement;
-  board.classList.toggle("is-filtered", selected !== "all");
   for (const [key, label] of lanes) {
     if (selected !== "all" && selected !== key) continue;
     const tasks = groups.get(key);
@@ -332,36 +322,6 @@ export function renderSnapshot(next) {
     milestoneTitles = new Map(
       next.milestones.map(({ id, title }) => [id, title]),
     );
-    const milestoneTasks = next.milestones
-      .flatMap(({ id, tasks }) =>
-        (tasks ?? []).map((task) => ({
-          ...task,
-          kind: "plan",
-          milestoneId: id,
-        })),
-      )
-      .sort(
-        (a, b) =>
-          (a.sequence ?? Number.MAX_SAFE_INTEGER) -
-          (b.sequence ?? Number.MAX_SAFE_INTEGER),
-      );
-    const queuedTasks = milestoneTasks.filter(
-      ({ status }) => status === "queued",
-    );
-    planTasks = queuedTasks.length
-      ? queuedTasks
-      : (next.planOutline ?? []).flatMap((section, sectionIndex) =>
-          (section.entries ?? []).map((title, entryIndex) => ({
-            id: `roadmap-${sectionIndex + 1}-${entryIndex + 1}`,
-            kind: "plan",
-            title,
-            description: `Roadmap section: ${section.title}`,
-            status: "queued",
-            milestone: section.title,
-            sequence: sectionIndex * 100 + entryIndex + 1,
-            source: { path: "server/status-data.js", line: 140 },
-          })),
-        );
   }
   if (tasksChanged || milestonesChanged) renderTasks();
   if (next.sourceState === "current")

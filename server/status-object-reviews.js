@@ -85,6 +85,57 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-role-cleaner",
+    {
+      title: "Cleaner",
+      source: SPINNING_ROUTE,
+      heading: "31 December 2026 - C1F1 bale receiving cleaner software review",
+      software:
+        "Status and Library identify one registered Cleaner in Bale receiving and weighing, responsible for sweeping the scale pit and receiving apron. The Library entry links to C1F1 and to the register-order route to C1F2 Incoming fibre inspection and quarantine. The role is available in Atlas as a register entry.",
+      comparison:
+        "Confirm the receiving cleaner's shift coverage, scale-pit access procedure, apron cleaning schedule, tools, waste handling and separation from bale and truck traffic against an observed Bangladesh spinning-mill shift or housekeeping plan. A selectable cleaner and cleaning activity on C1F1 remain unverified.",
+    },
+  ],
+  [
+    "C1F1-bale-receiving-record-bale-ticket-bale-number-origin-weight",
+    {
+      title: "Bale ticket (bale number, origin, weight)",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving bale ticket software review",
+      software:
+        "Status and Library list the Bale ticket as its own C1F1 record and retain bale number, origin and weight in the title. The receiving register associates the ticket with weighed bales sent to the godown or quarantine bay and assigns sign-off to the Godown supervisor. The Library links to C1F1 and to the register-order route to C1F2.",
+      comparison:
+        "Compare an anonymized Bangladesh mill bale ticket and observe how staff issue it, enter weight, sign it and reconcile it at the godown or quarantine handoff. An in-scene ticket and its issuance and sign-off flow remain unverified.",
+    },
+  ],
+  [
+    "C1F1-bale-receiving-record-weighment-slip",
+    {
+      title: "Weighment slip",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving weighment slip software review",
+      software:
+        "Status and Library list Weighment slip as a distinct C1F1 register record. The Library links to the receiving floor and to the register-order route to C1F2 Incoming fibre inspection and quarantine.",
+      comparison:
+        "Check an anonymized Bangladesh mill weighment slip for its weight fields, scale identification, checking and retention. Observe when staff issue it and how they reconcile it with bale tickets. An in-scene slip and its creation or reconciliation remain unverified.",
+    },
+  ],
+  [
+    "C1F1-bale-receiving-record-truck-challan-received",
+    {
+      title: "Truck challan received",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving truck challan software review",
+      software:
+        "Status and Library list Truck challan received as a distinct C1F1 register record. The receiving register lists cotton and staple bales arriving by truck. The Library links the challan entry to C1F1 and to the register-order route to C1F2 Incoming fibre inspection and quarantine.",
+      comparison:
+        "Check an anonymized Bangladesh mill truck challan and observe who receives it, which supplier, vehicle and consignment details staff check, and how they handle discrepancies and retain the record. An in-scene challan and its receipt workflow remain unverified.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",

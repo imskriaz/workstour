@@ -14,15 +14,18 @@ function button(label, text, run, className = "detail-button") {
 function adjustments(inspection, onSyncRun) {
   const strip = node("div", undefined, "viewer-adjustments");
   const slots = inspection.controls().map(({ id, range }) => {
-    const caption = button(
-      "",
-      "",
-      () => {
-        inspection.use(id);
-        update();
-      },
-      "viewer-slider-label",
-    );
+    const caption =
+      id === "run"
+        ? node("span", undefined, "viewer-slider-label")
+        : button(
+            "",
+            "",
+            () => {
+              inspection.use(id);
+              update();
+            },
+            "viewer-slider-label",
+          );
     caption.dataset.control = id;
     const value = node("strong");
     const input = node("input");
@@ -47,16 +50,19 @@ function adjustments(inspection, onSyncRun) {
         const { caption, value, input } = slots[i];
         const shortLabel =
           id === "run"
-            ? range.label || "Speed"
+            ? "Speed"
             : id === "xray"
               ? "X-ray"
               : id === "apart"
-                ? "Tear"
+                ? title === "Join"
+                  ? "Join"
+                  : "Separate"
                 : title;
         caption.title = tip;
         caption.setAttribute("aria-label", shortLabel);
-        caption.setAttribute("aria-pressed", String(pressed));
+        if (id !== "run") caption.setAttribute("aria-pressed", String(pressed));
         caption.disabled = !!disabled;
+        input.disabled = !!disabled;
         caption.replaceChildren(node("span", shortLabel), value);
         value.textContent =
           (range.step && range.step < 1
@@ -182,7 +188,7 @@ export function mountObjectViewer(
   container.classList.remove("is-viewer-pending");
 
   function startViewer() {
-    message(status, "Loading 3D view…", true);
+    message("Loading 3D view…", "", true);
     import("./status-model.js")
       .then(({ showModel }) => {
         if (disposed) return;
@@ -268,20 +274,19 @@ export function mountObjectViewer(
           try {
             current = showModel(canvas, model);
             current.setAutoOrbit?.(autoOrbit);
-            if (current.inspection) {
-              if (
-                autoOrbit &&
-                !current.inspection.controls().find((c) => c.id === "run")
-                  ?.pressed
-              ) {
-                current.inspection.use("run");
-              }
+            const controls = current.inspection?.controls() ?? [];
+            runBtn.remove();
+            if (controls.some(({ id }) => id === "run"))
+              actions.prepend(runBtn);
+            if (controls.length) {
               const deck = adjustments(
                 current.inspection,
                 (running, disabled) => {
                   runBtn.textContent = running ? "❚❚" : "▶";
                   runBtn.setAttribute("aria-pressed", String(running));
                   runBtn.disabled = Boolean(disabled);
+                  runBtn.title = running ? "Pause mechanism" : "Run mechanism";
+                  runBtn.setAttribute("aria-label", runBtn.title);
                 },
               );
               refreshDeck = deck.update;
@@ -294,7 +299,10 @@ export function mountObjectViewer(
           } catch {
             current?.dispose();
             current = null;
-            message(status, "3D view unavailable on this device");
+            message(
+              "3D view unavailable",
+              "This model could not be displayed.",
+            );
           }
         }
 
@@ -307,7 +315,7 @@ export function mountObjectViewer(
   }
 
   function checkAccess() {
-    message(status, "Checking 3D access…", true);
+    message("Checking 3D access…", "", true);
     Promise.all([
       fetch("/api/me/access", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))

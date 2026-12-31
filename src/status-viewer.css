@@ -264,7 +264,8 @@ dialog.status-detail.is-expanded .object-stage {
   display: grid;
   flex: none;
   gap: 3px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 3px 5px;
 }
 
@@ -299,6 +300,10 @@ dialog.status-detail.is-expanded .object-stage {
   text-transform: uppercase;
   white-space: nowrap;
   width: 100%;
+}
+
+span.viewer-slider-label {
+  cursor: default;
 }
 
 .viewer-slider-label span {
@@ -640,15 +645,8 @@ dialog.status-detail.is-expanded .object-stage {
     height: 32px;
     min-height: 32px;
   }
-  .viewer-camera .detail-button {
-    height: 28px;
-    min-height: 28px;
-    min-width: 30px;
-    width: 30px;
-  }
-  .viewer-camera .detail-button::after {
-    content: "";
-    inset: -8px -2px;
-    position: absolute;
+  .viewer-camera .detail-button,
+  .viewer-camera select {
+    min-height: 44px;
   }
 }
