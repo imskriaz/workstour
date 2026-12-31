@@ -31,6 +31,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "commons-main-gate-machine-visitor-pass-printer",
+    {
+      title: "Visitor pass printer",
+      source: VISITOR_ROUTE,
+      heading:
+        "21 January 2027 - main gate visitor pass printer software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Visitor pass printer inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage and Bangladesh gate placement against a measured visitor-reception schedule.",
+    },
+  ],
+  [
     "C23F3-floor-security-machine-door-access-card-reader",
     {
       title: "Door access card reader",
