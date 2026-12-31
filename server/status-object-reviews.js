@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-role-chemistry-lab-technician",
+    {
+      title: "Chemistry lab technician",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "13 January 2027 - C23F3 chemistry technician software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 chemistry-lab-technician inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the technician role, preparation and clean-down duties, staff-card scope, equipment handoff, incident response and assigned chemistry-lab position against a measured staffing and process schedule.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-role-chemistry-instructor",
     {
       title: "Chemistry instructor",

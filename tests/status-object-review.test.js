@@ -97,6 +97,7 @@ const reviewIds = [
   "C23F3-chemistry-lab-machine-ph-meter-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
   "C23F3-chemistry-lab-role-chemistry-instructor",
+  "C23F3-chemistry-lab-role-chemistry-lab-technician",
   "C23F3-floor-security-equipment-emergency-exit-key-box",
   "C23F3-floor-security-equipment-floor-entry-register",
   "C23F3-floor-security-equipment-guard-desk-and-stool-at-the-floor-entrance",
@@ -133,6 +134,7 @@ const fixtureReviewIds = new Set([
   "C23F3-chemistry-lab-machine-ph-meter-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
   "C23F3-chemistry-lab-role-chemistry-instructor",
+  "C23F3-chemistry-lab-role-chemistry-lab-technician",
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -312,6 +314,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[19],
       reviewIds[20],
       reviewIds[21],
+      reviewIds[22],
     ],
   );
   register.sections.push(post);
@@ -339,6 +342,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[19],
       reviewIds[20],
       reviewIds[21],
+      reviewIds[22],
     ],
   );
   await rm(path);
@@ -361,6 +365,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[19],
       reviewIds[20],
       reviewIds[21],
+      reviewIds[22],
     ],
   );
 });
