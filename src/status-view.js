@@ -359,7 +359,7 @@ export function renderSnapshot(next) {
             status: "queued",
             milestone: section.title,
             sequence: sectionIndex * 100 + entryIndex + 1,
-            source: { path: "server/status-data.js", line: 1 },
+            source: { path: "server/status-data.js", line: 140 },
           })),
         );
   }

@@ -59,6 +59,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-role-bale-checker",
+    {
+      title: "Bale checker",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving bale checker software review",
+      software:
+        "The exact C1F1 Bale checker role is present in Status and Library with two registered posts in Bale receiving and weighing. The role text preserves the check of bale marks, weight and the supplier fibre label, with the role linked to the C1F1 receiving floor and process references.",
+      comparison:
+        "Confirm the two assigned checkers, shift headcount, mark and label inspection, weight-record handoff, bale-ticket exception procedure, sightline and access, relief coverage and Bangladesh mill staffing against a measured receiving schedule or observed shift.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",
