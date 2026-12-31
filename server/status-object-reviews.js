@@ -44,6 +44,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "commons-main-gate-machine-cctv-camera",
+    {
+      title: "CCTV camera",
+      source: VISITOR_ROUTE,
+      heading: "21 January 2027 - main gate CCTV camera software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate CCTV camera inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the twelve installed cameras, model and lens envelope, mounting height, field of view, coverage overlap, lighting, recording retention, privacy signage, access control, blind spots and Bangladesh gate placement against a measured security-installation schedule.",
+    },
+  ],
+  [
     "C23F3-floor-security-machine-door-access-card-reader",
     {
       title: "Door access card reader",

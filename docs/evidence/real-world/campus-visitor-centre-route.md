@@ -218,3 +218,9 @@ This is software evidence only. Detector lane count, aperture dimensions, bag-sc
 The main-gate Visitor pass printer was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage and Bangladesh gate comparison remain open until measured evidence is recorded.
+
+## 21 January 2027 - main gate CCTV camera software review
+
+The main-gate CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The twelve-camera count, model and lens, mounting height, field of view, overlap, lighting, retention, privacy signage, access control, blind spots and Bangladesh gate comparison remain open until measured evidence is recorded.
