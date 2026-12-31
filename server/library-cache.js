@@ -27,7 +27,12 @@ export function summarizeObjects(objects = []) {
   const byCategory = { machine: 0, equipment: 0, role: 0, record: 0 };
   for (const obj of objects) {
     if (obj.acceptance) accepted++;
-    else if (obj.review && obj.review.level !== "reference") software++;
+    else if (
+      obj.review &&
+      obj.review.state !== "reset" &&
+      obj.review.level !== "reference"
+    )
+      software++;
     if (obj.category in byCategory) byCategory[obj.category]++;
   }
   return {
@@ -41,6 +46,8 @@ export function summarizeObjects(objects = []) {
 
 export function objectStatusOf(obj) {
   if (obj.acceptance) return { lane: "completed", status: "Accepted" };
+  if (obj.review?.state === "reset")
+    return { lane: "unverified", status: "Unverified · Rebaseline required" };
   if (obj.review?.level === "reference")
     return { lane: "unverified", status: "Reference checked" };
   if (obj.review) return { lane: "software", status: "Software checked" };
@@ -301,7 +308,11 @@ export function buildLibraryCache(snapshot) {
   };
   for (const item of objectById.values()) {
     if (item.object.acceptance) totals.accepted++;
-    else if (item.object.review && item.object.review.level !== "reference")
+    else if (
+      item.object.review &&
+      item.object.review.state !== "reset" &&
+      item.object.review.level !== "reference"
+    )
       totals.checked++;
   }
   return {

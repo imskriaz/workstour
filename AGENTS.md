@@ -115,3 +115,4 @@ Enforce strict layer boundaries:
 - A responsive pass requires screenshots at 1152x720, 390x844 and 844x390 with no overlap, readable source/model labels and touch targets at least 44px high.
 - A factory pass requires Bangladesh-first evidence for presence, count, dimensions, placement, clearances, staffing, handoff and process order. Missing evidence keeps the object unverified even when every software and render check passes.
 - Record every known model or configuration variant in the Library. Mark one as closest match, mark the rest as alternatives, and expose a render option only when a corresponding model exists. Never label an unmeasured alternative as installed.
+- When the fidelity standard changes, reset prior object review states before rerunning them. Preserve source material for comparison, but show every reset object as Unverified until the new gates pass.

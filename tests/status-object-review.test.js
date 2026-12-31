@@ -487,6 +487,7 @@ test("audited object groups carry software evidence and outstanding comparisons"
       "evidence",
       "reference",
       "software",
+      "state",
     ]);
     assert.equal(new URL(review.reference.url).protocol, "https:");
     assert.ok(review.reference.name.trim() && review.reference.scope.trim());
@@ -582,15 +583,15 @@ test("C1F1 cleaner and receiving records carry their own review and Library rout
     if (detail) assert.equal(object.detail, detail);
     evidence.add(object.review.evidence);
     assert.deepEqual(objectProgress(object), {
-      lane: "software",
-      status: "Software checked",
+      lane: "unverified",
+      status: "Unverified · Rebaseline required",
     });
 
     const { item, breadcrumbs } = libraryItem("object", id);
     assert.deepEqual(item.object, object);
     assert.deepEqual(item.status, {
-      lane: "software",
-      status: "Software checked",
+      lane: "unverified",
+      status: "Unverified · Rebaseline required",
     });
     assert.ok(
       libraryFloor.objects.some((entry) => entry.id === id),

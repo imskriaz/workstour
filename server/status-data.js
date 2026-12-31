@@ -1,3 +1,8 @@
+// Object reviews are being rebaselined against the stricter fidelity gates.
+// Source links and model references remain available, but no prior review is
+// allowed to present itself as checked until the new gates are rerun.
+export const OBJECT_REVIEW_REBASELINE = true;
+
 export const STATUS_MILESTONES = Object.freeze([
   ["delivery", "Release and live status"],
   ["library", "Library and curriculum"],
@@ -71,7 +76,7 @@ export const STATUS_TASKS = Object.freeze([
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "Check every new and previous review against named online sources. Inspect the 3D view in Status and Library. Keep the group at software level until the actual installation, placement, workflow and staffing are verified. 104 named groups currently have software reviews with HTTPS references.",
+    "Check every new and previous review against named online sources. Inspect the 3D view in Status and Library. Keep the group at software level until the actual installation, placement, workflow and staffing are verified. 104 named groups currently have software reviews with HTTPS references. Compare the 1,103 line crew groups with their floor rosters. The Orion Versa Star and Datacolor Spectro 1050 are laboratory references. Neither these examples nor the roster establishes site acceptance.",
   ],
   [
     "fidelity",

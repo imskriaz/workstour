@@ -66,12 +66,17 @@ export function changelogsFor(lib, type, meta, posts) {
         kind: "software",
         author: "Registry",
         title:
-          obj.review.level === "reference"
-            ? "Reference check"
-            : "Software check",
+          obj.review.state === "reset"
+            ? "Review reset"
+            : obj.review.level === "reference"
+              ? "Reference check"
+              : "Software check",
         body: obj.review.software,
         date: obj.review.date || "",
-        status: obj.review.level === "reference" ? "recorded" : "verified",
+        status:
+          obj.review.state === "reset" || obj.review.level === "reference"
+            ? "recorded"
+            : "verified",
         diff: null,
         note: "",
       });

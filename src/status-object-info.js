@@ -207,9 +207,11 @@ export function objectPages(object, location, locations, models = []) {
       ...(review
         ? [
             heading(
-              review.level === "reference"
-                ? "Reference check"
-                : "Software check",
+              review.state === "reset"
+                ? "Review reset · rebaseline required"
+                : review.level === "reference"
+                  ? "Reference check"
+                  : "Software check",
             ),
             node("p", review.software),
           ]

@@ -93,7 +93,10 @@ export function computeOverviewStats(snapshot) {
   );
   let groups = commons.length;
   let software = commons.filter(
-    (item) => item.review && item.review.level !== "reference",
+    (item) =>
+      item.review &&
+      item.review.state !== "reset" &&
+      item.review.level !== "reference",
   ).length;
   let accepted = commons.filter((item) => item.acceptance).length;
   let activeCampuses = 0;
@@ -125,7 +128,12 @@ export function computeOverviewStats(snapshot) {
     for (const floor of campus.floors ?? []) {
       for (const item of floor.objects ?? []) {
         groups++;
-        if (item.review && item.review.level !== "reference") software++;
+        if (
+          item.review &&
+          item.review.state !== "reset" &&
+          item.review.level !== "reference"
+        )
+          software++;
         if (item.acceptance) accepted++;
       }
     }

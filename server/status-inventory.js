@@ -14,6 +14,7 @@ import {
 } from "./status-object-reviews.js";
 import { inventoryCategories, readStatusTargets } from "./status-targets.js";
 import { variantsForObject } from "./status-object-variants.js";
+import { OBJECT_REVIEW_REBASELINE } from "./status-data.js";
 function groupsFor(
   section,
   scope,
@@ -81,7 +82,9 @@ function groupsFor(
         reviewForInventoryGroup(group) ??
         contextualReviewForInventoryGroup(group);
       if (candidate?.title === title) {
-        group.review = candidate.review;
+        group.review = OBJECT_REVIEW_REBASELINE
+          ? { ...candidate.review, state: "reset" }
+          : candidate.review;
         const variants = variantsForObject(title, candidate.review?.reference);
         if (variants.length) group.variants = variants;
         const subject =
