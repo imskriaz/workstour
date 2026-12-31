@@ -24,3 +24,9 @@ This is software evidence only. The store-door dimensions, reader position, hold
 ## Open comparison
 
 Two doors per room, 2.15 m opening, 2.35 m header, 1.32 m reader centre, sliding leaves, 0.8 s travel and 4 s hold are design values. Obtain a measured local schedule, observe access and stock issue, check staff supervision, entrance and escape routes, shelf clearance and both lab approaches on site. Training behavior establishes no physical safety or factory acceptance.
+
+## 31 December 2026 - C23F3 analytical balance software review
+
+The C23F3 chemistry-lab group Analytical balance, teaching was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. The balance model, weighing capacity, calibration, bench clearance, utilities and Bangladesh laboratory comparison remain open until a measured laboratory schedule or site observation is recorded.

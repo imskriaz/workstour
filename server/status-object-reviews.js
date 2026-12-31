@@ -197,6 +197,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-machine-analytical-balance-teaching",
+    {
+      title: "Analytical balance, teaching",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "31 December 2026 - C23F3 analytical balance software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 analytical-balance inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the installed balance model, weighing capacity, calibration routine, bench clearance, utilities and placement against a measured chemistry-lab schedule.",
+    },
+  ],
+  [
     "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
     {
       title: "Guard desk and wooden chair at the floor entrance",

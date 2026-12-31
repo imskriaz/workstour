@@ -83,6 +83,7 @@ const reviewIds = [
   "C23F1-floor-security-role-floor-security-guard",
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-machine-analytical-balance-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
   "C23F3-floor-security-equipment-emergency-exit-key-box",
   "C23F3-floor-security-equipment-floor-entry-register",
@@ -106,6 +107,7 @@ const fixtureReviewIds = new Set([
   "C23F1-floor-security-role-floor-security-guard",
   "C23F3-block-store-equipment-sliding-room-door-with-staff-card-reader",
   "C23F3-chemistry-lab-equipment-sliding-room-door-with-staff-card-reader",
+  "C23F3-chemistry-lab-machine-analytical-balance-teaching",
   "C23F3-chemistry-lab-machine-ultra-pure-water-purification-unit",
 ]);
 
@@ -273,6 +275,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[6],
       reviewIds[7],
       reviewIds[8],
+      reviewIds[9],
     ],
   );
   register.sections.push(post);
@@ -283,11 +286,11 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
   );
   assert.deepEqual(
     reviewedObjects(duplicate).map(({ id }) => id),
-    [reviewIds[6], reviewIds[7], reviewIds[8]],
+    [reviewIds[6], reviewIds[7], reviewIds[8], reviewIds[9]],
   );
   await rm(path);
   assert.deepEqual(
     reviewedObjects(await statusInventory(root)).map(({ id }) => id),
-    [reviewIds[6], reviewIds[7], reviewIds[8]],
+    [reviewIds[6], reviewIds[7], reviewIds[8], reviewIds[9]],
   );
 });
