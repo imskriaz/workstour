@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildLibraryCache } from "../server/library-cache.js";
+import {
+  buildLibraryCache,
+  objectStatusOf,
+  summarizeObjects,
+} from "../server/library-cache.js";
+import { changelogsFor } from "../server/library-changelogs.js";
 import { buildLibraryItemPayload } from "../server/library-item.js";
 import { statusInventory } from "../server/status-inventory.js";
 import { statusSnapshot } from "../server/status.js";
@@ -79,6 +84,35 @@ test("reference-context reviews stay visibly unverified", () => {
     lane: "unverified",
     status: "Reference checked",
   });
+  assert.deepEqual(objectStatusOf(group), {
+    lane: "unverified",
+    status: "Reference checked",
+  });
+  assert.deepEqual(summarizeObjects([group]), {
+    total: 1,
+    software: 0,
+    accepted: 0,
+    unverified: 1,
+    byCategory: { machine: 0, equipment: 0, role: 0, record: 0 },
+  });
+  const [entry] = changelogsFor(
+    { checks: [] },
+    "object",
+    {
+      object: {
+        ...group,
+        title: "Test object",
+        category: "equipment",
+        count: 1,
+        basis: "design",
+        section: "Test",
+      },
+      location: "Test floor",
+    },
+    [],
+  );
+  assert.equal(entry.title, "Reference check");
+  assert.equal(entry.status, "recorded");
 });
 
 test("the board rejects broken review details and accepts groups without evidence", async () => {

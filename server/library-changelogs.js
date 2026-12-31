@@ -65,10 +65,13 @@ export function changelogsFor(lib, type, meta, posts) {
       entries.push({
         kind: "software",
         author: "Registry",
-        title: "Software check",
+        title:
+          obj.review.level === "reference"
+            ? "Reference check"
+            : "Software check",
         body: obj.review.software,
         date: obj.review.date || "",
-        status: "verified",
+        status: obj.review.level === "reference" ? "recorded" : "verified",
         diff: null,
         note: "",
       });
