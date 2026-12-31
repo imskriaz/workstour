@@ -158,4 +158,30 @@ export const gateReceptionCounterReviews = [
         "Confirm the log fields, visitor and kit identifiers, issue and return timestamps, clean and used status, missing or damaged-item escalation, replenishment handoff, privacy and retention, receptionist and escort responsibilities and Bangladesh visitor-centre practice against an observed intake and departure schedule.",
     },
   ],
+  [
+    "commons-gate-reception-record-courier-and-parcel-register",
+    {
+      title: "Courier and parcel register",
+      source,
+      heading:
+        "Gate reception courier and parcel register software check, 31 December 2026",
+      software:
+        "The exact Gate reception Courier and parcel register is present in the shared Commons inventory with one registered record and its own visitor-centre detail. Its Object Library route remains separate from visitor intake and security registers. The reception workflow records incoming parcels, recipient handoff and collection status without granting a visitor or courier production-floor access.",
+      comparison:
+        "Confirm the register fields, parcel identity and seal condition, courier and recipient details, arrival and collection timestamps, storage location, chain-of-custody handoff, uncollected or damaged parcel escalation, privacy and retention, receptionist and security responsibilities and Bangladesh visitor-centre practice against an observed reception schedule.",
+    },
+  ],
+  [
+    "commons-gate-reception-record-induction-sign-off",
+    {
+      title: "Induction sign-off",
+      source,
+      heading:
+        "Gate reception induction sign-off software check, 31 December 2026",
+      software:
+        "The exact Gate reception Induction sign-off record is present in the shared Commons inventory with one registered record and its own visitor-intake detail. Its Object Library route remains separate from the safety induction board and safety kit issue log. The reception sequence keeps the sign-off after the briefing and before pass release, and links the visitor and escort to the approved route.",
+      comparison:
+        "Confirm the sign-off fields, visitor and escort identity, briefing version, PPE and emergency acknowledgements, date and time, language or accessibility support, correction and retention controls, receptionist handoff, refusal or incomplete-briefing escalation and Bangladesh visitor-centre practice against an observed intake schedule.",
+    },
+  ],
 ];

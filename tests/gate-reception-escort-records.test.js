@@ -34,6 +34,20 @@ const cases = [
     1,
     /gate-reception-safety-kit-issue-and-return-log-software-check-31-december-2026/,
   ],
+  [
+    "commons-gate-reception-record-courier-and-parcel-register",
+    "Courier and parcel register",
+    "record",
+    1,
+    /gate-reception-courier-and-parcel-register-software-check-31-december-2026/,
+  ],
+  [
+    "commons-gate-reception-record-induction-sign-off",
+    "Induction sign-off",
+    "record",
+    1,
+    /gate-reception-induction-sign-off-software-check-31-december-2026/,
+  ],
 ];
 
 for (const [id, title, category, count, evidence] of cases) {

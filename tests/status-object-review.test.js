@@ -148,6 +148,8 @@ const gateReceptionRecordReviewIds = [
   "commons-gate-reception-record-visitor-register",
   "commons-gate-reception-record-visitor-pass",
   "commons-gate-reception-record-safety-kit-issue-and-return-log",
+  "commons-gate-reception-record-courier-and-parcel-register",
+  "commons-gate-reception-record-induction-sign-off",
 ];
 
 const gateReceptionReviewIds = [
