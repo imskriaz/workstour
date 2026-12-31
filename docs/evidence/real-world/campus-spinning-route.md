@@ -19,3 +19,9 @@ The exact Status object group `C1F1-bale-receiving-machine-bale-weighing-platfor
 
 This is software evidence only. Platform deck and indicator dimensions, capacity, calibration, ticket handoff, operator reach, bale traffic clearance, receiving supervision and Bangladesh mill placement remain open until a measured bale-receiving schedule or site observation is recorded. No factory acceptance is claimed.
 
+## 31 December 2026 - C1F1 bale receiving clamp truck software review
+
+The exact Status object group `C1F1-bale-receiving-equipment-clamp-truck` is recorded for the two registered Clamp trucks. Status and Library preserve the C1F1 receiving section, register basis and bale-handling purpose. No unmeasured truck mesh is presented as a verified installation because this standard floor has no registered truck geometry.
+
+This is software evidence only. Truck model, clamp capacity, mast and attachment dimensions, turning clearance, bale handling, operator sightline, charging or refuelling, traffic segregation, receiving supervision and Bangladesh mill placement remain open until a measured bale-receiving schedule or site observation is recorded. No factory acceptance is claimed.
+

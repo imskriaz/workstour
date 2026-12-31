@@ -20,6 +20,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-equipment-clamp-truck",
+    {
+      title: "Clamp truck",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving clamp truck software review",
+      software:
+        "The exact C1F1 Clamp truck group is present in Status and Library with its registered count of two, receiving section and bale-handling purpose. The inventory page preserves its register basis and links the group to the C1F1 receiving floor, while the shared floor view avoids inventing a measured truck model when no installed truck geometry is registered.",
+      comparison:
+        "Confirm the two truck models, clamp capacity and envelope, mast and attachment dimensions, turning clearance, bale grip and release procedure, operator sightline, charging or refuelling, traffic segregation, receiving supervision and Bangladesh mill placement against a measured bale-receiving schedule or site observation.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",

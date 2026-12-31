@@ -129,6 +129,7 @@ const reviewIds = [
   "commons-main-gate-machine-visitor-pass-printer",
   "commons-main-gate-machine-walk-through-metal-detector",
   "C1F1-bale-receiving-machine-bale-weighing-platform",
+  "C1F1-bale-receiving-equipment-clamp-truck",
 ];
 const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-gate-pass-book",
@@ -172,6 +173,7 @@ const fixtureReviewIds = new Set([
   "commons-main-gate-equipment-visitor-register-book",
   "commons-main-gate-equipment-under-vehicle-inspection-mirror",
   "C1F1-bale-receiving-machine-bale-weighing-platform",
+  "C1F1-bale-receiving-equipment-clamp-truck",
 ]);
 
 function reviewedObjects({ inventory }) {
@@ -373,6 +375,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[50],
       reviewIds[51],
       reviewIds[52],
+      reviewIds[53],
     ],
   );
   register.sections.push(post);
@@ -419,6 +422,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[50],
       reviewIds[51],
       reviewIds[52],
+      reviewIds[53],
     ],
   );
   await rm(path);
@@ -460,6 +464,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[50],
       reviewIds[51],
       reviewIds[52],
+      reviewIds[53],
     ],
   );
 });
