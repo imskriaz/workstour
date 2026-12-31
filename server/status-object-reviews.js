@@ -836,6 +836,20 @@ const INVENTORY_REVIEW_CONTEXT = Object.freeze({
   },
 });
 
+// Use a named Bangladesh supplier when it describes the registered machine
+// itself.  The citation still cannot establish the local C5F3 installation.
+const INVENTORY_REFERENCE_OVERRIDES = new Map([
+  [
+    "dye liquor pump",
+    {
+      name: "Sellco Bangladesh TD241E high-temperature dyeing machine",
+      url: "https://www.sellcobd.com/product/high-temperature-high-pressure-dyeing-machine-td241e",
+      scope:
+        "Sellco Bangladesh describes a balanced circulation pump with reversible dye-liquor flow, stainless wetted parts and inverter-controlled circulation. It does not identify the C5F3 pump model, count, dimensions or placement.",
+    },
+  ],
+]);
+
 // Many register groups use a shared object kind even when the installation has
 // no hand-written review yet. This keeps the software review honest: the
 // registered group and its linked model are checked, while count, placement,
@@ -870,7 +884,9 @@ export function reviewForInventoryGroup(group) {
 }
 
 export function contextualReviewForInventoryGroup(group) {
-  const reference = INVENTORY_REVIEW_CONTEXT[group.category];
+  const reference =
+    INVENTORY_REFERENCE_OVERRIDES.get(group.title.toLowerCase()) ??
+    INVENTORY_REVIEW_CONTEXT[group.category];
   if (!reference) return null;
   return {
     title: group.title,

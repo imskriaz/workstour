@@ -16,6 +16,7 @@ import { statusSnapshot } from "../server/status.js";
 import { isSnapshot } from "../src/status-schema.js";
 import { groupSignoff } from "../server/status-acceptance.js";
 import { objectProgress, reviewRows } from "../src/status-object.js";
+import { contextualReviewForInventoryGroup } from "../server/status-object-reviews.js";
 
 test("a sign-off covers a single installed group only after every comparison passes", () => {
   const group = {
@@ -113,6 +114,19 @@ test("reference-context reviews stay visibly unverified", () => {
   );
   assert.equal(entry.title, "Reference check");
   assert.equal(entry.status, "recorded");
+});
+
+test("the dye-liquor pump review uses a Bangladesh pump reference", () => {
+  const review = contextualReviewForInventoryGroup({
+    title: "Dye liquor pump",
+    category: "machine",
+    section: "Yarn dye house: package dyeing",
+    count: 4,
+  }).review;
+  assert.equal(review.level, "reference");
+  assert.match(review.reference.name, /Sellco Bangladesh/);
+  assert.match(review.reference.url, /sellcobd\.com/);
+  assert.match(review.reference.scope, /does not identify the C5F3 pump model/);
 });
 
 test("the board rejects broken review details and accepts groups without evidence", async () => {

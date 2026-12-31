@@ -22,6 +22,11 @@ const machines = new Map([
   ["Boom barrier", "barrier"],
   ["Vehicle boom barrier", "barrier"],
   ["Bale weighing platform", "platform"],
+  // Bangladesh dye-house suppliers describe a stainless, reversible main
+  // circulation pump as part of the dye-liquor loop.  This is an online
+  // reference envelope only until the installed pump and its drawing are
+  // supplied for the floor.
+  ["Dye liquor pump", "dye-liquor-pump"],
 ]);
 const fixtures = new Set([
   "Visitor pass printer",
@@ -67,7 +72,9 @@ const forms = new Map([
   ["Chemical incident record", "Date|Chemical|Event|Follow-up"],
   ["Fume hood check record", "Hood ID|Date|Reading|Checked by"],
 ]);
-export function designReference({ title, category, review }) {
+
+export function designReference(object) {
+  const { title, category, review } = object;
   const reference = review?.reference ? "online" : true;
   const view = (data, reference = "design") => [
     {

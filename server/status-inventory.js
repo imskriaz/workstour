@@ -50,7 +50,10 @@ function groupsFor(
       let id = `${scope}-${category}-${slug(title)}`;
       const earlier = used.get(id);
       if (earlier) {
-        delete earlier.review;
+        // Keep a generated reference review on the first register occurrence.
+        // Duplicate records still receive a suffixed entry, while both entries
+        // remain visibly covered by the same contextual source.
+        if (earlier.review?.level !== "reference") delete earlier.review;
         delete earlier.acceptance;
         delete earlier.target;
         delete earlier.objectCode;

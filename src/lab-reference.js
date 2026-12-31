@@ -534,6 +534,58 @@ function slidingDoor(root) {
   root.addEventListener("removed", reader.userData.dispose);
 }
 
+// Reference envelope for a dye-liquor circulation pump.  Sellco Bangladesh's
+// TD241E listing describes a balanced circulation pump, reversible liquor
+// flow, stainless wetted parts and inverter control.  It gives no installed
+// pump dimensions, so these proportions are deliberately a reference model
+// and must never be treated as C5F3 acceptance evidence.
+// https://www.sellcobd.com/product/high-temperature-high-pressure-dyeing-machine-td241e
+function dyeLiquorPump(root) {
+  const base = 0x344a54,
+    steel = 0xb7c7ca,
+    dark = 0x172b33,
+    blue = 0x2d9cc2,
+    red = 0xc84c3c;
+  solid(root, "rounded", 0, 0.035, 0, 0.96, 0.07, 0.46, base);
+  for (const x of [-0.37, 0.37])
+    for (const z of [-0.16, 0.16])
+      solid(root, "cyl", x, 0.08, z, 0.045, 0.05, 0.045, dark);
+
+  // Horizontal motor and coupling.
+  const motor = solid(root, "cyl", 0.24, 0.31, 0, 0.27, 0.36, 0.27, steel);
+  motor.rotation.z = Math.PI / 2;
+  solid(root, "cyl", 0.07, 0.31, 0, 0.18, 0.4, 0.18, dark).rotation.z =
+    Math.PI / 2;
+  solid(root, "cyl", -0.035, 0.31, 0, 0.12, 0.44, 0.12, steel).rotation.z =
+    Math.PI / 2;
+
+  // Volute/casing, with a visible inspection cover and inlet/outlet flanges.
+  solid(root, "rounded", -0.27, 0.34, 0, 0.4, 0.45, 0.4, steel);
+  solid(root, "cyl", -0.27, 0.34, 0.205, 0.16, 0.07, 0.16, blue).rotation.x =
+    Math.PI / 2;
+  solid(root, "cyl", -0.27, 0.34, -0.205, 0.16, 0.07, 0.16, blue).rotation.x =
+    Math.PI / 2;
+  solid(root, "cyl", -0.44, 0.34, 0, 0.13, 0.18, 0.13, steel).rotation.z =
+    Math.PI / 2;
+  solid(root, "cyl", -0.27, 0.61, 0, 0.11, 0.09, 0.11, red);
+  solid(root, "box", -0.27, 0.67, 0, 0.13, 0.025, 0.13, dark);
+
+  // Short piping conveys the circulation path without implying a measured
+  // C5F3 installation route.
+  tube(root, steel, 0.035, [
+    [-0.44, 0.34, 0],
+    [-0.55, 0.34, 0],
+    [-0.62, 0.23, 0],
+    [-0.62, 0.14, 0],
+  ]);
+  tube(root, steel, 0.035, [
+    [-0.27, 0.61, 0],
+    [-0.27, 0.74, 0],
+    [-0.14, 0.82, 0],
+    [0.02, 0.82, 0],
+  ]);
+}
+
 const examples = new Map([
   ["glassware", glassware],
   ["burette", burette],
@@ -542,6 +594,7 @@ const examples = new Map([
   ["apron", apron],
   ["shower", shower],
   ["sliding-door", slidingDoor],
+  ["dye-liquor-pump", dyeLiquorPump],
 ]);
 
 export function drawLab(root, kind) {
