@@ -6,7 +6,6 @@ export const SITE_BRAND = "Works Tour";
 export const SITE_NAV = Object.freeze([
   Object.freeze({ key: "community", label: "Community", href: "/feed" }),
   Object.freeze({ key: "library", label: "Library", href: "/library" }),
-  Object.freeze({ key: "status", label: "Status", href: "/status" }),
 ]);
 
 export function mountSharedHeaderNav(

@@ -1337,9 +1337,26 @@
 /* ---- Contact & Feedback Form ---- */
 #desk .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(14px, 2.4vw, 28px);
-  align-items: start;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(16px, 2.6vw, 32px);
+  align-items: center;
+}
+#desk .contact-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#desk #contact-submit {
+  align-items: center;
+  display: inline-flex;
+  font-family: var(--display);
+  font-size: 12.5px;
+  font-weight: 700;
+  gap: 6px;
+  letter-spacing: 0.04em;
+  padding: 0 12px;
+  text-transform: uppercase;
+  width: auto;
 }
 #desk .contact-form {
   background: var(--panel);
@@ -1495,6 +1512,12 @@
 }
 #desk .foot-ver {
   color: var(--ink-soft);
+}
+#desk .foot-links {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 #desk .foot-status {
   color: var(--cyan);
