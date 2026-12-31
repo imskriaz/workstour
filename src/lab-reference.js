@@ -612,6 +612,37 @@ function dyeLiquorPump(root) {
   ]);
 }
 
+// Bangladesh auto-dosing reference envelope. The source describes colour,
+// chemical, salt and soda distribution through a controlled dosing system.
+// Tanks, manifold, pumps and cabinet are reference geometry only.
+function dyeDosingUnit(root) {
+  const steel = 0xb7c7ca,
+    dark = 0x172b33,
+    blue = 0x2d9cc2,
+    amber = 0xd49a35;
+  solid(root, "rounded", 0, 0.035, 0, 1.65, 0.07, 0.62, dark);
+  for (const x of [-0.55, 0, 0.55]) {
+    solid(root, "cyl", x, 0.72, 0, 0.24, 1.1, 0.24, steel);
+    solid(root, "cyl", x, 1.29, 0, 0.2, 0.08, 0.2, steel);
+    solid(root, "cyl", x, 1.37, 0, 0.06, 0.12, 0.06, dark);
+    solid(root, "cyl", x, 0.16, 0, 0.12, 0.12, 0.12, blue);
+    tube(root, steel, 0.025, [
+      [x, 0.12, 0],
+      [x, 0.12, 0.23],
+      [0.55, 0.12, 0.23],
+    ]);
+  }
+  solid(root, "rounded", 0.92, 0.55, 0, 0.3, 0.92, 0.22, steel);
+  solid(root, "box", 0.92, 0.78, 0.12, 0.2, 0.2, 0.012, dark);
+  for (const x of [0.85, 0.92, 0.99])
+    solid(root, "cyl", x, 1.02, 0.12, 0.018, 0.018, 0.018, amber);
+  tube(root, blue, 0.035, [
+    [0.55, 0.23, 0],
+    [0.78, 0.23, 0],
+    [0.78, 0.5, 0],
+  ]);
+}
+
 const examples = new Map([
   ["glassware", glassware],
   ["burette", burette],
@@ -621,6 +652,8 @@ const examples = new Map([
   ["shower", shower],
   ["sliding-door", slidingDoor],
   ["dye-liquor-pump", dyeLiquorPump],
+  ["package-dyeing-machine", dyeLiquorPump],
+  ["dye-dosing-unit", dyeDosingUnit],
 ]);
 
 export function drawLab(root, kind) {

@@ -105,3 +105,13 @@ Enforce strict layer boundaries:
 - Use `threejs-interaction` for picking, touch, drag, orbit, zoom and camera limits. Use `threejs-scene-doctor` for runtime renderer, scene, animation and GPU diagnostics.
 - Use `site-check` and `frame-capture` for responsive browser evidence at desktop, portrait and landscape sizes. Inspect the resulting screenshots or contact sheets before reporting visual quality.
 - Use `exploded-view`, `motion-assets`, `render-reel`, `web3d-model-viewer`, and related installed skills when their specific workflow matches the requested object or evidence. Skills supplement the repository audits and never replace Bangladesh-first real-world verification.
+
+## 10. Object pass criteria
+
+- A browser audit pass covers only the tested interaction or layout. It never passes model fidelity, source matching or factory acceptance by itself.
+- A reference-model pass requires a named source image or manual, a visible source link, a stated closest-match choice, and a comparison of silhouette, major components, materials, flow path, controls and proportions.
+- A render pass requires the selected model to load in both Status and Library, remain inside camera bounds, and show every supported control with working run, isolate, X-ray and separate/join behavior. Unsupported controls must be absent.
+- A motion pass requires the real mechanism or material path to move in the documented process order, with stop, reset and safety interlock behavior verified by mouse, touch and keyboard.
+- A responsive pass requires screenshots at 1152x720, 390x844 and 844x390 with no overlap, readable source/model labels and touch targets at least 44px high.
+- A factory pass requires Bangladesh-first evidence for presence, count, dimensions, placement, clearances, staffing, handoff and process order. Missing evidence keeps the object unverified even when every software and render check passes.
+- Record every known model or configuration variant in the Library. Mark one as closest match, mark the rest as alternatives, and expose a render option only when a corresponding model exists. Never label an unmeasured alternative as installed.

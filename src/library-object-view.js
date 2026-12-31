@@ -54,6 +54,7 @@ export function drawObjectOverview({
           models,
           specimen,
           floorId: item.floorId ?? null,
+          modelKey: new URLSearchParams(window.location.search).get("model"),
         },
         { enforceAccess: false },
       ),

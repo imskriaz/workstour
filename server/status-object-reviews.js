@@ -848,6 +848,15 @@ const INVENTORY_REFERENCE_OVERRIDES = new Map([
         "Sellco Bangladesh describes a balanced circulation pump with reversible dye-liquor flow, stainless wetted parts and inverter-controlled circulation. It does not identify the C5F3 pump model, count, dimensions or placement.",
     },
   ],
+  [
+    "dye dosing unit",
+    {
+      name: "Tropical Knitex Enmos automatic dosing, Bangladesh",
+      url: "https://www.textiletoday.com.bd/embracing-dyeing-automation-at-tropical-knitex-ltd-drives-itself-towards-precision-and-sustainability",
+      scope:
+        "The Bangladesh report documents Enmos automatic dosing and Profix distribution for colour, chemicals, salt and soda to 22 dyeing machines. It does not identify the C5F3 unit's model, count, dimensions or placement.",
+    },
+  ],
 ]);
 
 // Many register groups use a shared object kind even when the installation has

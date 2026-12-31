@@ -18,8 +18,29 @@ export function viewerModels(object, entry) {
   const installed = installations(object, entry);
   if (installed.length || object.acceptance) return installed;
   const example = examples.get(object.id);
-  if (!example || entry || !object.review?.reference)
-    return designReference(object);
+  const referenceModels = () => {
+    const base = designReference(object);
+    const rendered = (object.variants ?? [])
+      .filter((variant) => variant.renderKind)
+      .map((variant) => {
+        const model = base.find(
+          (candidate) => candidate.kind === variant.renderKind,
+        );
+        return model
+          ? {
+              ...model,
+              code: variant.name,
+              modelId: variant.id,
+              label: variant.name,
+              variant: variant.name,
+              reference: "online",
+            }
+          : null;
+      })
+      .filter(Boolean);
+    return rendered.length ? rendered : base;
+  };
+  if (!example || entry || !object.review?.reference) return referenceModels();
   const [id, code] = example;
   const kind = objectKinds.get(id);
   if (
@@ -36,6 +57,56 @@ export function viewerModels(object, entry) {
     },
   ];
 }
+function crewModels(object, entry, floor) {
+  const guard =
+    object.id === `${floor.code}-floor-security-role-floor-security-guard` &&
+    object.title === "Floor security guard" &&
+    object.count === 1 &&
+    object.target === (floor.doorPost ? "crew" : "door-guard");
+  const { crewIndices, crewCard } = object;
+  if (!guard) {
+    const registered = entry.objects?.find((row) => row.id === object.id);
+    if (
+      object.target !== "crew" ||
+      registered?.target !== "crew" ||
+      registered.title !== object.title ||
+      registered.section !== object.section ||
+      registered.count !== object.count ||
+      registered.crewCard !== crewCard ||
+      !["desk", "operator", "helper", "guard"].includes(crewCard) ||
+      !Array.isArray(crewIndices) ||
+      crewIndices.length !== object.count ||
+      new Set(crewIndices).size !== object.count ||
+      !crewIndices.every(
+        (index, i) =>
+          Number.isSafeInteger(index) &&
+          index >= 0 &&
+          index === registered.crewIndices?.[i],
+      )
+    )
+      return [];
+  }
+  // Use the installation picker so large teams stay legible on a phone.
+  return (guard ? [null] : crewIndices).map((crewIndex, i) => ({
+    code: guard
+      ? `${floor.code}-GUARD`
+      : `${floor.code} · ${i + 1}/${object.count} (design)`,
+    pieces: [
+      {
+        form: "person",
+        job: guard ? "guard" : crewCard,
+        name: object.title,
+        registeredAs: object.title,
+        basis: "design",
+        size: [0.52, 1.8, 0.4],
+        x: 0,
+        y: 0,
+        z: 0,
+        ...(guard ? { variant: 0 } : { floorId: floor.id, crewIndex }),
+      },
+    ],
+  }));
+}
 // Match the selected installation, never a similar name in another room.
 export function installations(object, entry) {
   if (!entry || !object.target) return [];
@@ -51,29 +122,7 @@ export function installations(object, entry) {
     object.target === (floor.doorPost ? "reader" : "door-reader")
   )
     return [{ doorReader: true, code: `${floor.code} · Reader (design)` }];
-  if (
-    object.category === "role" &&
-    ["crew", "door-guard"].includes(object.target) &&
-    (object.title === "Floor security guard" ||
-      floor.programme === "line" ||
-      floor.fitOut) &&
-    Number.isInteger(object.count) &&
-    object.count > 0
-  ) {
-    const pieces = Array.from({ length: object.count }, (_, index) => ({
-      form: "person",
-      name: object.title,
-      registeredAs: object.title,
-      basis: "design",
-      size: [0.52, 1.8, 0.4],
-      x: (index - (object.count - 1) / 2) * 0.72,
-      y: 0,
-      z: 0,
-      variant: index % 3,
-    }));
-    const guard = object.title === "Floor security guard";
-    return [{ pieces, code: `${floor.code}-${guard ? "GUARD" : "CREW"}` }];
-  }
+  if (object.category === "role") return crewModels(object, entry, floor);
   const { post, work } = floorObjectsOf(floor, building);
   const matches = (section) =>
     object.id.startsWith(`${floor.code}-${section}-${object.category}-`);

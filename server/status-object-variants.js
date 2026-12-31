@@ -10,6 +10,7 @@ const VARIANTS = new Map([
         url: "https://www.sellcobd.com/product/high-temperature-high-pressure-dyeing-machine-td241e",
         note: "Integrated pump and reversing heat-exchanger arrangement for package dyeing.",
         match: "closest",
+        renderKind: "dye-liquor-pump",
       },
       {
         name: "Turbo pump, axial-flow liquor circulation",
@@ -43,6 +44,7 @@ const VARIANTS = new Map([
         url: "https://www.sellcobd.com/product/high-temperature-high-pressure-dyeing-machine-td241e",
         note: "Vertical pressure vessel, auxiliary tank, lower pump and control cabinet.",
         match: "closest",
+        renderKind: "package-dyeing-machine",
       },
       {
         name: "ALLWIN Plus high-temperature package dyeing machine",
@@ -60,6 +62,34 @@ const VARIANTS = new Map([
       },
     ],
   ],
+  [
+    "dye dosing unit",
+    [
+      {
+        name: "Enmos automatic dosing and Profix distribution",
+        source: "Tropical Knitex, Bangladesh",
+        url: "https://www.textiletoday.com.bd/embracing-dyeing-automation-at-tropical-knitex-ltd-drives-itself-towards-precision-and-sustainability",
+        note: "Bangladesh installation reference for colour, chemical, salt and soda dosing to dyeing machines.",
+        match: "closest",
+        renderKind: "dye-dosing-unit",
+      },
+      {
+        name: "Three-tank automatic chemical dosing system",
+        source: "Envirotech Solutions Bangladesh",
+        url: "https://envirotechsolutionsbd.com/product/chemical-dosing-system/",
+        note: "Mixing, ageing and storage tanks with liquid injection and control.",
+        match: "alternative",
+        renderKind: "dye-dosing-unit",
+      },
+      {
+        name: "TecnoDos textile dosing system",
+        source: "EAS Escarré",
+        url: "https://escarre.com/en/tecnodos/",
+        note: "Metered pump, flow meter and collector distribution reference.",
+        match: "alternative",
+      },
+    ],
+  ],
 ]);
 
 export function variantsForObject(title, fallback) {
@@ -68,9 +98,20 @@ export function variantsForObject(title, fallback) {
       .trim()
       .toLowerCase(),
   );
-  if (rows) return rows.map((row) => ({ ...row, level: "reference" }));
+  const withIds = (items) =>
+    items.map((row) => ({
+      ...row,
+      id:
+        row.id ||
+        String(row.name)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, ""),
+      level: "reference",
+    }));
+  if (rows) return withIds(rows);
   if (fallback?.url)
-    return [
+    return withIds([
       {
         name: fallback.name || `${title} reference configuration`,
         source: fallback.name || "Registered source",
@@ -81,6 +122,6 @@ export function variantsForObject(title, fallback) {
         match: "closest-reference",
         level: "reference",
       },
-    ];
+    ]);
   return [];
 }

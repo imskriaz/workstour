@@ -103,6 +103,7 @@ export function mountObjectViewer(
     models = [],
     specimen = null,
     floorId = null,
+    modelKey = null,
   },
   { onExpand, enforceAccess = true } = {},
 ) {
@@ -201,7 +202,20 @@ export function mountObjectViewer(
         const selector = node("select");
         selector.setAttribute("aria-label", "Installation");
         for (const model of effectiveModels)
-          selector.add(new Option(model.code, model.code));
+          selector.add(
+            new Option(model.label || model.code, model.modelId || model.code),
+          );
+        const requestedModel =
+          modelKey || new URLSearchParams(window.location.search).get("model");
+        if (requestedModel) {
+          const requestedIndex = effectiveModels.findIndex(
+            (model) =>
+              model.modelId === requestedModel ||
+              model.code === requestedModel ||
+              model.label === requestedModel,
+          );
+          if (requestedIndex >= 0) selector.selectedIndex = requestedIndex;
+        }
 
         const runBtn = button("Play / Pause", "▶", () => {
           current?.inspection?.use("run");
@@ -275,7 +289,9 @@ export function mountObjectViewer(
         hint.setAttribute("aria-hidden", "true");
         let refreshDeck = null;
 
+        const originalHint = hint.textContent;
         function load() {
+          hint.textContent = originalHint;
           current?.dispose();
           current = null;
           const model =
@@ -289,6 +305,35 @@ export function mountObjectViewer(
           shell.replaceChildren(stage);
           container.replaceChildren(shell);
           try {
+            canvas.addEventListener(
+              "figureloading",
+              () => {
+                hint.textContent = "Loading uniform model...";
+                canvas.style.visibility = "hidden";
+              },
+              { once: true },
+            );
+            canvas.addEventListener(
+              "figureready",
+              () => {
+                hint.textContent = originalHint;
+                canvas.style.visibility = "";
+              },
+              { once: true },
+            );
+            canvas.addEventListener(
+              "figureerror",
+              () => {
+                if (disposed || !stage.contains(canvas)) return;
+                current?.dispose();
+                current = null;
+                message(
+                  "3D view unavailable",
+                  "The uniform model could not load. Reopen this entry to retry.",
+                );
+              },
+              { once: true },
+            );
             current = showModel(canvas, model);
             current.setAutoOrbit?.(autoOrbit);
             schematicBadge?.remove();
@@ -339,7 +384,14 @@ export function mountObjectViewer(
           }
         }
 
-        selector.onchange = load;
+        selector.onchange = () => {
+          const selected =
+            effectiveModels[selector.selectedIndex] ?? effectiveModels[0];
+          const url = new URL(window.location.href);
+          url.searchParams.set("model", selected.modelId || selected.code);
+          window.history.replaceState({}, "", url);
+          load();
+        };
         load();
       })
       .catch(() => {

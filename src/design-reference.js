@@ -27,6 +27,8 @@ const machines = new Map([
   // reference envelope only until the installed pump and its drawing are
   // supplied for the floor.
   ["Dye liquor pump", "dye-liquor-pump"],
+  ["Package dyeing machine (Fong's or Thies type)", "package-dyeing-machine"],
+  ["Dye dosing unit", "dye-dosing-unit"],
 ]);
 const fixtures = new Set([
   "Visitor pass printer",

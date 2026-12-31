@@ -18,6 +18,7 @@ import { groupSignoff } from "../server/status-acceptance.js";
 import { objectProgress, reviewRows } from "../src/status-object.js";
 import { contextualReviewForInventoryGroup } from "../server/status-object-reviews.js";
 import { variantsForObject } from "../server/status-object-variants.js";
+import { viewerModels } from "../src/status-installations.js";
 
 test("a sign-off covers a single installed group only after every comparison passes", () => {
   const group = {
@@ -145,6 +146,33 @@ test("dyeing objects expose sourced replacement variants", () => {
     scope: "Context only",
   });
   assert.equal(fallback[0].match, "closest-reference");
+  const models = viewerModels(
+    {
+      id: "C5F3-yarn-dyeing-machine-dye-liquor-pump",
+      title: "Dye liquor pump",
+      category: "machine",
+      review: {
+        reference: { name: "Sellco Bangladesh", url: "https://sellcobd.com" },
+      },
+      variants,
+    },
+    null,
+  );
+  assert.equal(models[0].code, variants[0].name);
+  assert.equal(models[0].modelId, variants[0].id);
+  assert.equal(models[0].reference, "online");
+});
+
+test("dye dosing unit uses Bangladesh automation evidence", () => {
+  const review = contextualReviewForInventoryGroup({
+    title: "Dye dosing unit",
+    category: "machine",
+    section: "Yarn dye house: package dyeing",
+    count: 1,
+  }).review;
+  assert.match(review.reference.name, /Tropical Knitex/);
+  assert.match(review.reference.url, /textiletoday\.com\.bd/);
+  assert.equal(variantsForObject("Dye dosing unit")[0].match, "closest");
 });
 
 test("the board rejects broken review details and accepts groups without evidence", async () => {
