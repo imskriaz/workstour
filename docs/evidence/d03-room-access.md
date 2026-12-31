@@ -132,3 +132,9 @@ This is software evidence only. Receipt and issue fields, quantity reconciliatio
 The C23F3 chemistry-lab group Chemical incident record was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Incident fields, immediate isolation and escalation, eyewash or shower response, witness and supervisor signatures, corrective-action handoff, privacy, retention, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.
+
+## 18 January 2027 - C23F3 fume hood check software review
+
+The C23F3 chemistry-lab group Fume hood check record was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Face-velocity and sash readings, alarm status, inspection frequency, service sign-off, defect isolation, chemical-work traceability, placement and Bangladesh laboratory comparison remain open until measured evidence is recorded.

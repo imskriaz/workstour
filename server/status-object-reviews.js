@@ -210,6 +210,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-chemistry-lab-record-fume-hood-check-record",
+    {
+      title: "Fume hood check record",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "18 January 2027 - C23F3 fume hood check software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 fume-hood-check-record inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm face-velocity and sash readings, alarm status, inspection frequency, service sign-off, defect isolation, chemical-work traceability and record placement against a measured fume-hood inspection procedure.",
+    },
+  ],
+  [
     "C23F3-chemistry-lab-record-reagent-register",
     {
       title: "Reagent register",
