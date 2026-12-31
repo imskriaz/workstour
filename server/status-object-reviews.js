@@ -210,6 +210,18 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C23F3-block-gate-and-security-machine-access-card-reader",
+    {
+      title: "Access card reader",
+      source: "docs/evidence/d03-room-access.md",
+      heading: "20 January 2027 - C23F3 gate card reader software review",
+      software:
+        "The all-object visitor-page audit selected the exact C23F3 block-gate access-card-reader inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm reader height, approach, card technology, permission scope, denial feedback, emergency release, weather protection, wiring and gate placement against a measured Bangladesh access-control schedule.",
+    },
+  ],
+  [
     "C23F3-block-gate-and-security-machine-cctv-camera",
     {
       title: "CCTV camera",

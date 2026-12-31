@@ -144,3 +144,9 @@ This is software evidence only. Face-velocity and sash readings, alarm status, i
 The C23F3 block-gate group CCTV camera was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
 
 This is software evidence only. Field of view, mounting height, coverage overlap, lighting, retention policy, privacy signage, access control, blind spots, placement and Bangladesh security-installation comparison remain open until measured evidence is recorded.
+
+## 20 January 2027 - C23F3 gate card reader software review
+
+The C23F3 block-gate group Access-card reader was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Reader height, approach, card technology, permission scope, denial feedback, emergency release, weather protection, wiring, placement and Bangladesh access-control comparison remain open until measured evidence is recorded.
