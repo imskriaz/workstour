@@ -457,10 +457,27 @@ export function mountCommunityHubRoutes(
     const groupFilter = url.searchParams.get("group") || "";
     const kindFilter = url.searchParams.get("kind") || "";
     const mod = isModReq(req, session);
+    const viewer = session?.username || "";
+    const cleanVis = (v) => (v === "members" || v === "private" ? v : "public");
+    const canViewScoped = (itemVis, acctVis, author) => {
+      if (mod || (viewer && viewer === author)) return true;
+      const rank = { public: 0, members: 1, private: 2 };
+      const effective =
+        (rank[itemVis] ?? 0) >= (rank[acctVis] ?? 0)
+          ? itemVis || "public"
+          : acctVis || "public";
+      if (effective === "private") return false;
+      if (effective === "members") return Boolean(viewer);
+      return true;
+    };
     const events = [];
 
     for (const p of social.listPosts()) {
       if (groupFilter && p.groupSlug !== groupFilter) continue;
+      const acctVis =
+        social.getProfile(p.author)?.privacy?.activity || "public";
+      const vis = cleanVis(p.visibility);
+      if (!canViewScoped(vis, acctVis, p.author)) continue;
       events.push({
         id: p.id,
         eventType: "post",
@@ -473,6 +490,7 @@ export function mountCommunityHubRoutes(
         tags: p.tags ?? [],
         likes: p.likes ?? [],
         comments: p.comments ?? [],
+        visibility: vis,
         status: p.status || "published",
         at: p.at,
       });
@@ -480,8 +498,11 @@ export function mountCommunityHubRoutes(
 
     if (!groupFilter) {
       for (const a of social.listArticles()) {
-        if (a.status !== "published" && !mod && a.author !== session?.username)
-          continue;
+        if (a.status !== "published" && !mod && a.author !== viewer) continue;
+        const acctVis =
+          social.getProfile(a.author)?.privacy?.articles || "public";
+        const vis = cleanVis(a.visibility);
+        if (!canViewScoped(vis, acctVis, a.author)) continue;
         events.push({
           id: `ART-${a.slug}`,
           eventType: "article",
@@ -495,6 +516,7 @@ export function mountCommunityHubRoutes(
           tags: a.tags ?? [],
           likes: a.likes ?? [],
           comments: a.comments ?? [],
+          visibility: vis,
           status: a.status,
           href: `/articles/${a.slug}`,
           at: a.updatedAt ?? a.at,
@@ -568,15 +590,16 @@ export function mountCommunityHubRoutes(
 
     const readEng = (eventId) => {
       const row = settingsTable.get(`SOC_ENG:${eventId}`);
-      if (!row?.value) return { reactions: {}, comments: [] };
+      if (!row?.value) return { reactions: {}, comments: [], flags: [] };
       try {
         const parsed = JSON.parse(row.value);
         return {
           reactions: parsed?.reactions ?? {},
           comments: Array.isArray(parsed?.comments) ? parsed.comments : [],
+          flags: Array.isArray(parsed?.flags) ? parsed.flags : [],
         };
       } catch {
-        return { reactions: {}, comments: [] };
+        return { reactions: {}, comments: [], flags: [] };
       }
     };
     const filtered = events
@@ -595,6 +618,7 @@ export function mountCommunityHubRoutes(
           ...e,
           reactions: eng.reactions,
           comments: mergedComments,
+          flags: eng.flags,
         };
       });
     return { json: { entries: filtered, total: filtered.length } };
@@ -664,6 +688,50 @@ export function mountCommunityHubRoutes(
             actor: me,
           }),
         };
+      } else if (action === "delete-comment") {
+        const cid = String(body?.commentId ?? "");
+        const target = cur.comments.find((c) => c.id === cid);
+        if (!target) throw fail(404, "Comment not found.");
+        if (target.author !== me && !isModReq(req, session))
+          throw fail(
+            403,
+            "Only the comment author or a moderator can delete it.",
+          );
+        cur = {
+          ...cur,
+          comments: cur.comments.filter(
+            (c) => c.id !== cid && c.parentId !== cid,
+          ),
+        };
+      } else if (action === "flag-comment") {
+        const cid = String(body?.commentId ?? "");
+        const reason = cleanText(body?.reason, 240) || "Reported for review";
+        const idx = cur.comments.findIndex((c) => c.id === cid);
+        if (idx < 0) throw fail(404, "Comment not found.");
+        const next = cur.comments.slice();
+        const prevFlags = Array.isArray(next[idx].flags)
+          ? next[idx].flags.filter((f) => f.by !== me)
+          : [];
+        next[idx] = {
+          ...next[idx],
+          flags: [
+            ...prevFlags,
+            { by: me, reason, at: new Date().toISOString() },
+          ],
+        };
+        cur = { ...cur, comments: next };
+      } else if (action === "flag") {
+        const reason = cleanText(body?.reason, 240) || "Reported for review";
+        const prevFlags = Array.isArray(cur.flags)
+          ? cur.flags.filter((f) => f.by !== me)
+          : [];
+        cur = {
+          ...cur,
+          flags: [
+            ...prevFlags,
+            { by: me, reason, at: new Date().toISOString() },
+          ],
+        };
       } else {
         throw fail(400, "Unknown engagement action.");
       }
@@ -692,6 +760,10 @@ export function mountCommunityHubRoutes(
         imageData,
         imageCaption: cleanText(body?.imageCaption, 140),
         tags: cleanTags(body?.tags),
+        visibility:
+          body?.visibility === "members" || body?.visibility === "private"
+            ? body.visibility
+            : "public",
         likes: [],
         comments: [],
         status: "published",
@@ -744,14 +816,78 @@ export function mountCommunityHubRoutes(
         const saved = await social.savePost({ ...post, comments });
         return { json: { ok: true, post: saved } };
       }
+      if (action === "delete-comment") {
+        const cid = String(body?.commentId ?? "");
+        const target = (post.comments ?? []).find((c) => c.id === cid);
+        if (!target) throw fail(404, "Comment not found.");
+        if (target.author !== me && !mod)
+          throw fail(
+            403,
+            "Only the comment author or a moderator can delete it.",
+          );
+        const comments = (post.comments ?? []).filter(
+          (c) => c.id !== cid && c.parentId !== cid,
+        );
+        return {
+          json: {
+            ok: true,
+            post: await social.savePost({ ...post, comments }),
+          },
+        };
+      }
+      if (action === "flag-comment") {
+        const cid = String(body?.commentId ?? "");
+        const reason = cleanText(body?.reason, 240) || "Reported for review";
+        const prev = post.comments ?? [];
+        const idx = prev.findIndex((c) => c.id === cid);
+        if (idx < 0) throw fail(404, "Comment not found.");
+        const next = prev.slice();
+        const prevFlags = Array.isArray(next[idx].flags)
+          ? next[idx].flags.filter((f) => f.by !== me)
+          : [];
+        next[idx] = {
+          ...next[idx],
+          flags: [
+            ...prevFlags,
+            { by: me, reason, at: new Date().toISOString() },
+          ],
+        };
+        return {
+          json: {
+            ok: true,
+            post: await social.savePost({ ...post, comments: next }),
+          },
+        };
+      }
+      if (action === "privacy") {
+        if (post.author !== me && !mod)
+          throw fail(403, "Only the author or a moderator can change privacy.");
+        const visibility =
+          body?.visibility === "members" || body?.visibility === "private"
+            ? body.visibility
+            : "public";
+        const saved = await social.savePost({
+          ...post,
+          visibility,
+          updatedAt: new Date().toISOString(),
+        });
+        return { json: { ok: true, post: saved } };
+      }
       if (action === "edit") {
         if (post.author !== me && !mod)
           throw fail(403, "Only the author or a moderator can edit this post.");
         const text = cleanText(body?.text, 2400);
         if (text.length < 2) throw fail(400, "Post text is too short.");
+        const visibility =
+          body?.visibility === "members" ||
+          body?.visibility === "private" ||
+          body?.visibility === "public"
+            ? body.visibility
+            : post.visibility || "public";
         const saved = await social.savePost({
           ...post,
           text,
+          visibility,
           updatedAt: new Date().toISOString(),
         });
         return { json: { ok: true, post: saved } };
@@ -891,23 +1027,37 @@ export function mountCommunityHubRoutes(
   );
 
   // ---- Journal Articles ----
-  router.get("/api/social/articles", ({ req, session }) => {
+  const canReadArticle = (a, req, session) => {
     const mod = isModReq(req, session);
+    const viewer = session?.username || "";
+    if (mod || (viewer && viewer === a.author)) return true;
+    if (a.status !== "published") return false;
+    const rank = { public: 0, members: 1, private: 2 };
+    const itemVis = a.visibility || "public";
+    const acctVis = social.getProfile(a.author)?.privacy?.articles || "public";
+    const eff =
+      (rank[itemVis] ?? 0) >= (rank[acctVis] ?? 0) ? itemVis : acctVis;
+    if (eff === "private") return false;
+    if (eff === "members") return Boolean(viewer);
+    return true;
+  };
+  router.get("/api/social/articles", ({ req, session }) => {
     const list = social
       .listArticles()
-      .filter(
-        (a) =>
-          a.status === "published" || mod || a.author === session?.username,
-      );
+      .filter((a) => canReadArticle(a, req, session));
     return { json: { articles: list } };
   });
 
   router.get("/api/social/articles/:slug", ({ req, session, params }) => {
     const a = social.getArticle(params.slug);
     if (!a) throw fail(404, "Article not found.");
-    const mod = isModReq(req, session);
-    if (a.status !== "published" && !mod && a.author !== session?.username)
-      throw fail(403, "This article is awaiting moderation.");
+    if (!canReadArticle(a, req, session))
+      throw fail(
+        403,
+        a.status !== "published"
+          ? "This article is awaiting moderation."
+          : "This article is restricted by privacy settings.",
+      );
     return { json: { article: a } };
   });
 
@@ -950,6 +1100,10 @@ export function mountCommunityHubRoutes(
         author: existing?.author || me,
         groupSlug: slugify(body?.groupSlug, ""),
         tags: cleanTags(body?.tags),
+        visibility:
+          body?.visibility === "members" || body?.visibility === "private"
+            ? body.visibility
+            : existing?.visibility || "public",
         coverData,
         status,
         moderatorNote: existing?.moderatorNote || "",

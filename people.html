@@ -23,18 +23,24 @@
         type="button"
         class="lib-tree-toggle"
         id="ppl-side-toggle"
-        aria-label="Toggle navigation sidebar"
+        aria-label="Toggle community hierarchy tree"
+        title="Hierarchy tree"
         aria-expanded="false"
         aria-controls="ppl-sidebar"
       >
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path
-            d="M3 5h14M3 10h14M3 15h10"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+          <path d="M4.75 7v8.25h3.5M4.75 10.5h3.5" />
+          <rect x="8.5" y="8.25" width="8.5" height="4.25" rx="1" />
+          <rect x="8.5" y="13.25" width="6.5" height="4.25" rx="1" />
         </svg>
       </button>
       <a class="lib-brand" href="/" aria-label="Works Tour home">
@@ -149,6 +155,7 @@
           <p class="lib-muted">Loading hierarchy…</p>
         </nav>
       </aside>
+      <div class="lib-tree-backdrop" id="ppl-side-backdrop" hidden></div>
       <main class="ppl-main" id="ppl-main" tabindex="-1">
         <p class="lib-loading">Loading…</p>
       </main>

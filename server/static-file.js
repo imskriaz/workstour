@@ -19,6 +19,7 @@ export async function serveStaticFile({
       ? "/library.html"
       : !isAsset &&
           (path.startsWith("/people/") ||
+            path.startsWith("/feed/") ||
             path.startsWith("/groups/") ||
             path.startsWith("/articles/") ||
             path.startsWith("/journal/") ||

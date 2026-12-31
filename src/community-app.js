@@ -442,17 +442,32 @@ async function boot() {
 
   // Sidebar drawer toggle (matches /library mobile behavior)
   const sidebar = document.querySelector("#ppl-sidebar");
+  const sideBackdrop = document.querySelector("#ppl-side-backdrop");
   const sideToggle = document.querySelector("#ppl-side-toggle");
   const sideClose = document.querySelector("#ppl-side-close");
+  let sharedNav = null;
   const setSide = (open) => {
     if (!sidebar) return;
+    if (open) sharedNav?.closeMenu();
     sidebar.classList.toggle("is-open", open);
+    if (sideBackdrop) sideBackdrop.hidden = !open;
     sideToggle?.setAttribute("aria-expanded", String(open));
+    if (open) sideClose?.focus({ preventScroll: true });
   };
   sideToggle?.addEventListener("click", () =>
     setSide(!sidebar?.classList.contains("is-open")),
   );
-  sideClose?.addEventListener("click", () => setSide(false));
+  sideClose?.addEventListener("click", () => {
+    setSide(false);
+    sideToggle?.focus({ preventScroll: true });
+  });
+  sideBackdrop?.addEventListener("click", () => setSide(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar?.classList.contains("is-open")) {
+      setSide(false);
+      sideToggle?.focus({ preventScroll: true });
+    }
+  });
   sidebar?.addEventListener("click", (e) => {
     if (e.target.closest("a")) setSide(false);
   });
@@ -463,7 +478,10 @@ async function boot() {
     .filter(Boolean);
   const root = parts[0] || "people";
   const sub = decodeURIComponent(parts.slice(1).join("/"));
-  mountSharedHeaderNav(navEl, "community", { brandEl: brandText });
+  sharedNav = mountSharedHeaderNav(navEl, "community", {
+    brandEl: brandText,
+    onBeforeOpenMenu: () => setSide(false),
+  });
   document.body.dataset.route = root;
   if (brandText) brandText.textContent = SITE_BRAND;
 
@@ -503,7 +521,7 @@ async function boot() {
 
   if (root === "profile") return renderSelfProfileView(main, access);
   if (root === "certificate" && sub) return renderCertificateView(main, sub);
-  if (root === "feed") return renderFeedView(main, access);
+  if (root === "feed") return renderFeedView(main, access, "", sub);
   if (root === "groups") return renderGroupsView(main, access, sub);
   if (root === "articles" || root === "journal")
     return renderJournalView(main, access, sub);

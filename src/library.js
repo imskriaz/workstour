@@ -25,9 +25,14 @@ import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindAuthLinks } from "./auth-modal.js";
 import { mountSharedHeaderNav } from "./site-nav.js";
 
-mountSharedHeaderNav(document.querySelector(".lib-nav-primary"), "library", {
-  brandEl: document.querySelector(".lib-brand-text"),
-});
+const sharedNav = mountSharedHeaderNav(
+  document.querySelector(".lib-nav-primary"),
+  "library",
+  {
+    brandEl: document.querySelector(".lib-brand-text"),
+    onBeforeOpenMenu: () => setTreeDrawer(false),
+  },
+);
 
 const $ = (s) => document.querySelector(s);
 let indexData = null,
@@ -77,6 +82,7 @@ function parseRoute(pathname) {
 }
 
 function setTreeDrawer(open) {
+  if (open) sharedNav?.closeMenu();
   const sidebar = $("#lib-sidebar");
   const backdrop = $("#lib-tree-backdrop");
   const toggle = $("#lib-tree-toggle");

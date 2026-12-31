@@ -303,11 +303,17 @@ body:has(#atlas:not([hidden])) .wt-support:not(.is-open-inline) {
   }
 }
 @media (max-width: 520px) {
+  .wt-support {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+  }
   .wt-support-label {
     display: none;
   }
   .wt-support-fab {
+    height: 38px;
+    opacity: 0.92;
     padding: 0;
-    width: 40px;
+    width: 38px;
   }
 }

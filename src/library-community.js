@@ -100,6 +100,7 @@ function postCard(post, { onReply, isReply = false, access, onDone } = {}) {
     comment: { reactions: post.reactions || {} },
     index: 0,
     access,
+    compact: true,
     onRequireLogin: () =>
       openAuthModal({ mode: "login", onSignedIn: () => location.reload() }),
     onReact: async ({ emoji }) => {

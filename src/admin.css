@@ -1071,7 +1071,7 @@ label.fp-heading-only {
 }
 @media (max-width: 560px) {
   .fp-filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (pointer: coarse) {
@@ -1090,7 +1090,7 @@ label.fp-heading-only {
 }
 @media (max-width: 640px) {
   #stab-modules .panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 #stab-modules .switch-row {

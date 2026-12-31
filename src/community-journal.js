@@ -157,7 +157,13 @@ function openJournalEditor(
   grpSel.add(new Option("General articles (no group)", ""));
   for (const g of groups) grpSel.add(new Option(`Group: ${g.name}`, g.slug));
   if (initial?.groupSlug) grpSel.value = initial.groupSlug;
-  metaRow.append(tagsIn, grpSel);
+  const visSel = el("select");
+  visSel.setAttribute("aria-label", "Article privacy");
+  visSel.add(new Option("Public", "public"));
+  visSel.add(new Option("Members only", "members"));
+  visSel.add(new Option("Private", "private"));
+  visSel.value = initial?.visibility || "public";
+  metaRow.append(tagsIn, grpSel, visSel);
 
   let coverData = initial?.coverData || null;
   const coverRow = el("div", "jrn-cover-row");
@@ -293,6 +299,7 @@ function openJournalEditor(
         summary: sumIn.value.trim(),
         tags: tagsIn.value,
         groupSlug: grpSel.value,
+        visibility: visSel.value,
         coverData,
         body: area.value.trim(),
         status,
@@ -578,6 +585,7 @@ export async function renderJournalView(main, access, slug = "") {
           comment: c,
           index: idx,
           access,
+          compact: true,
           onRequireLogin: () =>
             openAuthModal({
               mode: "login",

@@ -5,10 +5,25 @@ import { createShareBar, makeFramedImage } from "./share-bar.js";
 import { openAuthModal } from "./auth-modal.js";
 import {
   buildReactionBar,
+  buildReactionSummary,
   createMoreMenu,
   openCommunityModal,
   openTextPromptModal,
 } from "./community-modal.js";
+
+const PRIVACY_ICON_SVG = {
+  public:
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  members:
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19a6.5 6.5 0 0 1 13 0M16 11a3 3 0 1 0-1-5.8M18.5 19a5 5 0 0 0-3-4.6"/></svg>',
+  private:
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+};
+const PRIVACY_LABEL = {
+  public: "Public",
+  members: "Members only",
+  private: "Private",
+};
 
 const fmtDate = (iso) => {
   if (!iso) return "";
@@ -50,39 +65,66 @@ const apiJson = async (url, body) => {
   return json;
 };
 
-export async function renderFeedView(main, access, groupFilter = "") {
-  document.title = groupFilter
-    ? `Group Feed — Works Tour`
-    : "Activity Feed — Works Tour";
-  const hero = el("section", "ppl-hero");
+export async function renderFeedView(
+  main,
+  access,
+  groupFilter = "",
+  entryId = "",
+) {
+  document.title = entryId
+    ? "Activity — Works Tour"
+    : groupFilter
+      ? `Group Feed — Works Tour`
+      : "Activity Feed — Works Tour";
+  const hero = el("section", "ppl-hero ppl-feed-hero");
   const row = el("div", "ppl-hero-row");
-  const left = el("div");
-  left.append(
-    el("span", "lib-kicker", groupFilter ? "GROUP WORKSPACE" : "LIVE STREAM"),
-    el(
-      "h1",
-      "",
-      groupFilter ? `Group Feed · ${groupFilter}` : "Activity & Social Feed",
-    ),
-    el(
-      "p",
-      "",
-      "System checks, Library edits, articles, groups and member posts.",
-    ),
-  );
+  const left = el("div", "ppl-feed-head-line");
+  if (entryId) {
+    const back = el("a", "lib-wiki-link", "← Feed");
+    back.href = "/feed";
+    left.append(back, el("h1", "", "Activity"));
+  } else {
+    left.append(
+      el("h1", "", groupFilter ? `Group · ${groupFilter}` : "Feed"),
+      el("span", "lib-muted ppl-feed-sub", "Checks, edits, articles & posts"),
+    );
+  }
   const newPostBtn = el(
     "button",
-    "lib-btn",
-    access.signedIn ? "+ Post update" : "Log in to post",
+    "lib-btn ppl-btn-sm",
+    access.signedIn ? "+ Post" : "Log in to post",
   );
   newPostBtn.type = "button";
   const heroActs = el("div", "ppl-row-actions");
   heroActs.append(
     createShareBar({ url: location.href, title: "Works Tour Community Feed" }),
-    newPostBtn,
   );
   row.append(left, heroActs);
   hero.append(row);
+
+  // LinkedIn-style compact start-a-post bar
+  const startBar = el("div", "ppl-start-post");
+  const startAv = el(
+    "span",
+    "ppl-avatar-sm is-post ppl-start-av",
+    String(access.username || "W")
+      .charAt(0)
+      .toUpperCase(),
+  );
+  const startInput = el(
+    "button",
+    "ppl-start-input",
+    access.signedIn
+      ? "Share a factory note, finding or update…"
+      : "Log in to share an update…",
+  );
+  startInput.type = "button";
+  const writeArtLink = el("a", "lib-btn quiet ppl-btn-sm", "Article ↗");
+  writeArtLink.href = groupFilter
+    ? `/articles/new?group=${encodeURIComponent(groupFilter)}`
+    : "/articles/new";
+  writeArtLink.title = "Write a full-page engineering article";
+  startBar.append(startAv, startInput, writeArtLink);
 
   let activeKind = "";
   const filterBar = el("div", "ppl-feed-bar");
@@ -137,6 +179,11 @@ export async function renderFeedView(main, access, groupFilter = "") {
 
         const composer = el("form", "ppl-composer");
         const who = el("div", "ppl-composer-who");
+        const visSel = el("select", "ppl-composer-vis");
+        visSel.setAttribute("aria-label", "Post privacy");
+        visSel.add(new Option("Public", "public"));
+        visSel.add(new Option("Members", "members"));
+        visSel.add(new Option("Private", "private"));
         who.append(
           el(
             "span",
@@ -146,12 +193,10 @@ export async function renderFeedView(main, access, groupFilter = "") {
               .toUpperCase(),
           ),
           el("strong", "", access.username || "Member"),
-          el(
-            "span",
-            "lib-code-tag",
-            groupFilter ? `GROUP · ${groupFilter}` : "PUBLIC FEED",
-          ),
+          visSel,
         );
+        if (groupFilter)
+          who.append(el("span", "lib-code-tag", `GROUP · ${groupFilter}`));
         const charCount = el("small", "ppl-feed-time", "0 / 2400");
         who.append(charCount);
 
@@ -248,6 +293,7 @@ export async function renderFeedView(main, access, groupFilter = "") {
             await apiJson("/api/social/posts", {
               text: textIn.value,
               tags: tagsIn.value,
+              visibility: visSel.value,
               groupSlug: groupFilter,
               imageData,
               imageCaption: imgIn.files?.[0]?.name || "",
@@ -265,10 +311,16 @@ export async function renderFeedView(main, access, groupFilter = "") {
     });
   };
   newPostBtn.onclick = openPostModal;
+  startInput.onclick = openPostModal;
 
   const list = el("div", "ppl-feed-list");
+  const moreWrap = el("div", "ppl-feed-more");
   const rail = el("aside", "ppl-feed-rail");
+  const FEED_BATCH = 10;
   let cachedEntries = [];
+  let filteredEntries = [];
+  let shownCount = 0;
+  let feedObserver = null;
   const paintRail = (entries) => {
     const counts = { post: 0, article: 0, wiki: 0, status: 0, group: 0 };
     for (const e of entries)
@@ -305,255 +357,545 @@ export async function renderFeedView(main, access, groupFilter = "") {
     }
     rail.replaceChildren(pulse, links);
   };
-  const paintList = () => {
-    const q = searchIn.value.trim().toLowerCase();
-    const entries = cachedEntries.filter(
-      (e) =>
-        !q ||
-        `${e.eventType} ${e.author} ${e.title || ""} ${e.body || ""} ${(e.tags || []).join(" ")}`
-          .toLowerCase()
-          .includes(q),
+  const renderCard = (e) => {
+    const permUrl = `/feed/${encodeURIComponent(e.id)}`;
+    const engageUrl = `/api/social/feed/${encodeURIComponent(e.id)}/engage`;
+    const needLogin = () =>
+      openAuthModal({
+        mode: "login",
+        onSignedIn: () => location.reload(),
+      });
+    const card = el("article", `ppl-card ppl-feed-card is-${e.eventType}`);
+    const meta = el("div", "ppl-post-meta");
+    const av = el(
+      "span",
+      `ppl-avatar-sm is-${e.eventType}`,
+      String(e.author || "S")
+        .charAt(0)
+        .toUpperCase(),
     );
-    countEl.textContent = `${entries.length}`;
-    list.replaceChildren();
-    if (!entries.length)
-      return list.append(
-        el("p", "lib-muted ppl-empty-card", "No matching feed activity yet."),
-      );
-    for (const e of entries) {
-      const card = el("article", `ppl-card ppl-feed-card is-${e.eventType}`);
-      const meta = el("div", "ppl-post-meta");
-      const av = el(
-        "span",
-        `ppl-avatar-sm is-${e.eventType}`,
-        String(e.author || "S")
-          .charAt(0)
-          .toUpperCase(),
-      );
-      const authEl = e.system
-        ? el("span", "ppl-author-sys", e.author)
-        : Object.assign(el("a", "lib-wiki-link", e.author), {
-            href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
-          });
-      meta.append(
-        av,
-        authEl,
-        el("span", "lib-code-tag", e.eventType.toUpperCase()),
-        el("span", "ppl-feed-time", fmtDate(e.at)),
-      );
-      if (e.status && e.status !== "published" && e.status !== "approved")
-        meta.append(el("span", "lib-status-tag", e.status));
-      card.append(meta);
-      if (e.title) {
-        const h = e.href
-          ? el("a", "ppl-feed-title", e.title)
-          : el("h3", "ppl-feed-title", e.title);
-        if (e.href) h.href = e.href;
-        card.append(h);
-      }
-      if (e.body) card.append(el("p", "ppl-feed-body", e.body));
-      if (e.imageData)
-        card.append(
-          makeFramedImage(e.imageData, e.imageCaption || e.title || ""),
-        );
-      if (e.tags?.length) {
-        const tags = el("div", "ppl-tags");
-        e.tags.forEach((t) => tags.append(el("span", "ppl-tag", `#${t}`)));
-        card.append(tags);
-      }
-      const foot = el("div", "ppl-feed-foot");
-      const actions = el("div", "lib-inline-mod");
-      const engageUrl = `/api/social/feed/${encodeURIComponent(e.id)}/engage`;
-      const needLogin = () =>
-        openAuthModal({
-          mode: "login",
-          onSignedIn: () => location.reload(),
+    const authEl = e.system
+      ? el("span", "ppl-author-sys", e.author)
+      : Object.assign(el("a", "lib-wiki-link", e.author), {
+          href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
         });
-      // Universal item reaction bar on EVERY feed activity type
-      actions.append(
-        buildReactionBar({
-          comment: { reactions: e.reactions || {} },
-          index: 0,
-          access,
-          onRequireLogin: needLogin,
-          onReact: async ({ emoji }) => {
-            await apiJson(engageUrl, { action: "react", emoji });
-            load();
-          },
-        }),
-      );
-      const cmtBtn = el("button", "", `Comment (${e.comments?.length ?? 0})`);
-      cmtBtn.type = "button";
-      cmtBtn.onclick = () => {
-        if (!access.signedIn) return needLogin();
-        openTextPromptModal({
-          title: e.title ? `Comment on ${e.title}` : "Add a comment",
-          label: "Write your comment…",
-          submitLabel: "Post comment",
-          onSubmit: async (txt) => {
-            await apiJson(engageUrl, { action: "comment", text: txt });
-            load();
-          },
-        });
-      };
-      actions.append(cmtBtn);
-      if (e.eventType === "post") {
-        if (
-          access.isAdmin ||
-          access.canModerate ||
-          e.author === access.username
-        ) {
-          const editBtn = el("button", "", "Edit");
-          editBtn.type = "button";
-          editBtn.onclick = () =>
-            openTextPromptModal({
-              title: "Edit post",
-              label: "Update your post…",
-              initial: e.body || "",
-              submitLabel: "Save changes",
-              onSubmit: async (nextText) => {
-                await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                  action: "edit",
-                  text: nextText,
-                });
-                load();
-              },
-            });
-          const del = el("button", "is-delete", "Delete");
-          del.type = "button";
-          del.onclick = async () => {
-            if (!window.confirm("Delete this post?")) return;
-            try {
+    const whoStack = el("div", "ppl-feed-who");
+    const whoTop = el("div", "ppl-feed-who-top");
+    whoTop.append(
+      authEl,
+      el("span", "lib-code-tag", e.eventType.toUpperCase()),
+    );
+    if (e.status && e.status !== "published" && e.status !== "approved")
+      whoTop.append(el("span", "lib-status-tag", e.status));
+    const itemFlags = Array.isArray(e.flags) ? e.flags : [];
+    const itemFlaggedByMe = itemFlags.some((f) => f.by === access.username);
+    if (
+      itemFlags.length > 0 &&
+      (access.isAdmin || access.canModerate || itemFlaggedByMe)
+    ) {
+      const flg = el("span", "lib-status-tag ppl-flag-chip", "FLAGGED");
+      flg.title = itemFlags.map((f) => `${f.by}: ${f.reason}`).join(" · ");
+      whoTop.append(flg);
+    }
+    const timeMeta = el("div", "ppl-feed-time-row");
+    const timeLink = el("a", "ppl-feed-time", fmtDate(e.at));
+    timeLink.href = permUrl;
+    timeLink.title = "Open activity permalink";
+    timeMeta.append(timeLink);
+    if (e.eventType === "post" || e.eventType === "article") {
+      const vis =
+        e.visibility === "members" || e.visibility === "private"
+          ? e.visibility
+          : "public";
+      const vIco = el("span", `ppl-vis-ico is-${vis}`);
+      vIco.innerHTML = PRIVACY_ICON_SVG[vis];
+      vIco.title = PRIVACY_LABEL[vis];
+      vIco.setAttribute("aria-label", PRIVACY_LABEL[vis]);
+      timeMeta.append(el("span", "ppl-comment-dot", "·"), vIco);
+    }
+    whoStack.append(whoTop);
+    if (!e.title) whoStack.append(timeMeta);
+    meta.append(av, whoStack);
+    // LinkedIn-style top-right 3-dot overflow menu for Edit / Delete
+    const menuItems = [];
+    if (
+      e.eventType === "post" &&
+      (access.isAdmin || access.canModerate || e.author === access.username)
+    ) {
+      menuItems.push({
+        label: "Edit post",
+        onClick: () =>
+          openTextPromptModal({
+            title: "Edit post",
+            label: "Update your post…",
+            initial: e.body || "",
+            submitLabel: "Save changes",
+            onSubmit: async (nextText) => {
               await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
-                action: "delete",
+                action: "edit",
+                text: nextText,
               });
               load();
-            } catch (err) {
-              window.alert(err.message);
-            }
-          };
-          actions.append(editBtn, del);
-        }
+            },
+          }),
+      });
+      for (const [v, lbl] of [
+        ["public", "Make Public"],
+        ["members", "Members only"],
+        ["private", "Make Private"],
+      ]) {
+        if ((e.visibility || "public") === v) continue;
+        menuItems.push({
+          label: lbl,
+          onClick: async () => {
+            await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+              action: "privacy",
+              visibility: v,
+            });
+            load();
+          },
+        });
       }
-      if (
-        e.eventType === "wiki" &&
-        e.wikiId &&
-        (access.isAdmin || access.canModerate) &&
-        e.status !== "approved"
-      ) {
-        const app = el("button", "is-approve", "Approve");
-        app.type = "button";
-        app.onclick = async () => {
+      menuItems.push({
+        label: "Delete post",
+        danger: true,
+        onClick: async () => {
+          if (!window.confirm("Delete this post?")) return;
+          try {
+            await apiJson(`/api/social/posts/${encodeURIComponent(e.id)}`, {
+              action: "delete",
+            });
+            load();
+          } catch (err) {
+            window.alert(err.message);
+          }
+        },
+      });
+    }
+    if (
+      e.eventType === "wiki" &&
+      e.wikiId &&
+      (access.isAdmin || access.canModerate) &&
+      e.status !== "approved"
+    ) {
+      menuItems.push({
+        label: "Approve Library edit",
+        onClick: async () => {
           await apiJson(
             `/api/library/moderate/${encodeURIComponent(e.wikiId)}`,
             { action: "approve" },
           );
           load();
-        };
-        actions.append(app);
-      }
-      if (
-        e.eventType === "article" &&
-        e.slug &&
-        (access.isAdmin || access.canModerate) &&
-        e.status !== "published"
-      ) {
-        const app = el("button", "is-approve", "Publish");
-        app.type = "button";
-        app.onclick = async () => {
+        },
+      });
+    }
+    if (
+      e.eventType === "article" &&
+      e.slug &&
+      (access.isAdmin || access.canModerate) &&
+      e.status !== "published"
+    ) {
+      menuItems.push({
+        label: "Publish article",
+        onClick: async () => {
           await apiJson(
             `/api/social/articles/${encodeURIComponent(e.slug)}/action`,
             { action: "approve" },
           );
           load();
-        };
-        actions.append(app);
-      }
-      foot.append(
-        actions,
-        createShareBar({
-          url: e.href || `/feed`,
-          title: e.title || e.body.slice(0, 60),
-        }),
+        },
+      });
+    }
+    if (!e.system) {
+      menuItems.push({
+        label: itemFlaggedByMe ? "Update report" : "Report / Flag",
+        onClick: () =>
+          access.signedIn
+            ? openTextPromptModal({
+                title: "Report activity",
+                label: "Why are you flagging this item?…",
+                submitLabel: "Submit report",
+                onSubmit: async (reason) => {
+                  await apiJson(engageUrl, { action: "flag", reason });
+                  load();
+                },
+              })
+            : needLogin(),
+      });
+    }
+    menuItems.push({
+      label: "Copy link",
+      onClick: () => {
+        navigator.clipboard
+          ?.writeText(new URL(permUrl, location.origin).href)
+          .catch(() => {});
+      },
+    });
+    if (menuItems.length) {
+      const more = createMoreMenu(menuItems, "Post actions");
+      more.classList.add("ppl-feed-more-menu");
+      meta.append(more);
+    }
+    card.append(meta);
+    if (e.title) {
+      const titleWrap = el("div", "ppl-feed-title-wrap");
+      const h = e.href
+        ? el("a", "ppl-feed-title", e.title)
+        : el("h3", "ppl-feed-title", e.title);
+      if (e.href) h.href = e.href;
+      titleWrap.append(h, timeMeta);
+      card.append(titleWrap);
+    }
+    if (e.body) card.append(el("p", "ppl-feed-body", e.body));
+    if (e.imageData)
+      card.append(
+        makeFramedImage(e.imageData, e.imageCaption || e.title || ""),
       );
-      card.append(foot);
-      if (e.comments?.length) {
-        const cm = el("div", "ppl-comments");
-        const all = e.comments;
-        const roots = all.filter((c) => !c.parentId);
-        const byParent = new Map();
-        for (const c of all) {
-          if (!c.parentId) continue;
-          const bucket = byParent.get(c.parentId) ?? [];
-          bucket.push(c);
-          byParent.set(c.parentId, bucket);
+    if (e.tags?.length) {
+      const tags = el("div", "ppl-tags");
+      e.tags.forEach((t) => tags.append(el("span", "ppl-tag", `#${t}`)));
+      card.append(tags);
+    }
+    const cmWrap = el("div", "ppl-comments");
+    const allComments = e.comments || [];
+    const sumNode = buildReactionSummary(e.reactions || {});
+    if (sumNode || allComments.length) {
+      const statsRow = el("div", "ppl-feed-stats");
+      statsRow.append(sumNode || el("span"));
+      if (allComments.length) {
+        const cntBtn = el(
+          "button",
+          "ppl-stats-link",
+          `${allComments.length} ${allComments.length === 1 ? "comment" : "comments"}`,
+        );
+        cntBtn.type = "button";
+        cntBtn.onclick = () => {
+          cmWrap.hidden = false;
+          cmWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        statsRow.append(cntBtn);
+      }
+      card.append(statsRow);
+    }
+    const foot = el("div", "ppl-feed-foot");
+    const actions = el("div", "ppl-li-actions");
+    actions.append(
+      buildReactionBar({
+        comment: { reactions: e.reactions || {} },
+        index: 0,
+        access,
+        showSummary: false,
+        onRequireLogin: needLogin,
+        onReact: async ({ emoji }) => {
+          await apiJson(engageUrl, { action: "react", emoji });
+          load();
+        },
+      }),
+    );
+    const makeInlineComposer = ({ placeholder, submitLabel, onSubmit }) => {
+      const form = el("form", "ppl-inline-cmt");
+      const avSm = el(
+        "span",
+        "ppl-comment-av is-reply",
+        String(access.username || "?")
+          .charAt(0)
+          .toUpperCase(),
+      );
+      const inp = el("input", "ppl-inline-cmt-in");
+      inp.type = "text";
+      inp.placeholder = placeholder;
+      inp.maxLength = 1000;
+      inp.required = true;
+      const send = el("button", "lib-btn ppl-btn-sm", submitLabel);
+      send.type = "submit";
+      const errEl = el("small", "lib-muted ppl-inline-cmt-err");
+      errEl.hidden = true;
+      form.append(avSm, inp, send, errEl);
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const txt = inp.value.trim();
+        if (!txt) return;
+        send.disabled = true;
+        errEl.hidden = true;
+        try {
+          await onSubmit(txt);
+          load();
+        } catch (err) {
+          send.disabled = false;
+          errEl.textContent = err.message;
+          errEl.hidden = false;
         }
-        const renderCommentNode = (c, isReply = false) => {
-          const line = el("div", `ppl-comment${isReply ? " is-reply" : ""}`);
-          const bodyLine = el("div", "ppl-comment-text");
-          bodyLine.append(
-            el("strong", "", `${c.author}: `),
-            document.createTextNode(c.text),
-          );
-          const cFoot = el("div", "ppl-comment-foot");
-          cFoot.append(
-            buildReactionBar({
-              comment: c,
-              index: all.indexOf(c),
-              access,
-              onRequireLogin: needLogin,
-              onReact: async ({ commentId, index, emoji }) => {
-                const targetUrl =
-                  e.eventType === "post" && !String(commentId).startsWith("CM-")
-                    ? `/api/social/posts/${encodeURIComponent(e.id)}`
-                    : engageUrl;
-                const action =
-                  targetUrl === engageUrl ? "react-comment" : "react";
+      };
+      return { form, inp };
+    };
+
+    const cmBoxHost = el("div", "ppl-inline-cmt-host");
+    cmBoxHost.hidden = true;
+    const cmtBtn = el("button", "ppl-li-btn");
+    cmtBtn.type = "button";
+    cmtBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Comment</span>';
+    cmtBtn.onclick = () => {
+      if (!access.signedIn) return needLogin();
+      if (!cmBoxHost.childElementCount) {
+        const { form, inp } = makeInlineComposer({
+          placeholder: e.title ? `Comment on ${e.title}…` : "Write a comment…",
+          submitLabel: "Post",
+          onSubmit: (txt) =>
+            apiJson(engageUrl, { action: "comment", text: txt }),
+        });
+        cmBoxHost.append(form);
+        cmBoxHost.hidden = false;
+        inp.focus();
+      } else {
+        cmBoxHost.hidden = !cmBoxHost.hidden;
+        if (!cmBoxHost.hidden) cmBoxHost.querySelector("input")?.focus();
+      }
+    };
+    actions.append(
+      cmtBtn,
+      createShareBar({
+        url: permUrl,
+        title: e.title || e.body?.slice(0, 60) || "Works Tour activity",
+        popover: true,
+      }),
+    );
+    foot.append(actions);
+    if (entryId && e.href && e.href !== permUrl) {
+      const orig = el("a", "lib-wiki-link ppl-orig-link", "Open source →");
+      orig.href = e.href;
+      foot.append(orig);
+    }
+    card.append(foot, cmBoxHost);
+    if (allComments.length) {
+      const roots = allComments.filter((c) => !c.parentId);
+      const byParent = new Map();
+      for (const c of allComments) {
+        if (!c.parentId) continue;
+        const bucket = byParent.get(c.parentId) ?? [];
+        bucket.push(c);
+        byParent.set(c.parentId, bucket);
+      }
+      const renderCommentNode = (c, isReply = false) => {
+        const line = el("div", `ppl-comment${isReply ? " is-reply" : ""}`);
+        const cRow = el("div", "ppl-comment-row");
+        const cAv = el(
+          "span",
+          `ppl-comment-av${isReply ? " is-reply" : ""}`,
+          String(c.author || "?")
+            .charAt(0)
+            .toUpperCase(),
+        );
+        const cCol = el("div", "ppl-comment-col");
+        const bubble = el("div", "ppl-comment-bubble");
+        const cHead = el("div", "ppl-comment-head");
+        const cAuthor = el("a", "ppl-comment-author", c.author);
+        cAuthor.href = `/people/${encodeURIComponent(String(c.author || "").toLowerCase())}`;
+        cHead.append(cAuthor);
+        if (c.at) cHead.append(el("span", "ppl-comment-time", fmtDate(c.at)));
+        const hasFlags = Array.isArray(c.flags) && c.flags.length > 0;
+        const flaggedByMe =
+          hasFlags && c.flags.some((f) => f.by === access.username);
+        if (hasFlags && (access.isAdmin || access.canModerate || flaggedByMe)) {
+          const flg = el("span", "lib-status-tag ppl-flag-chip", "FLAGGED");
+          flg.title = c.flags.map((f) => `${f.by}: ${f.reason}`).join(" · ");
+          cHead.append(flg);
+        }
+        if (c.id) {
+          const targetUrl =
+            e.eventType === "post" && !String(c.id).startsWith("CM-")
+              ? `/api/social/posts/${encodeURIComponent(e.id)}`
+              : engageUrl;
+          const cItems = [];
+          if (access.signedIn) {
+            cItems.push({
+              label: flaggedByMe ? "Update report" : "Report / Flag",
+              onClick: () =>
+                openTextPromptModal({
+                  title: "Report comment",
+                  label: "Why are you flagging this comment?…",
+                  submitLabel: "Submit report",
+                  onSubmit: async (reason) => {
+                    await apiJson(targetUrl, {
+                      action: "flag-comment",
+                      commentId: c.id,
+                      reason,
+                    });
+                    load();
+                  },
+                }),
+            });
+          } else {
+            cItems.push({ label: "Report / Flag", onClick: needLogin });
+          }
+          if (
+            access.isAdmin ||
+            access.canModerate ||
+            (access.username && c.author === access.username)
+          ) {
+            cItems.push({
+              label: "Delete comment",
+              danger: true,
+              onClick: async () => {
+                if (!window.confirm("Delete this comment?")) return;
                 await apiJson(targetUrl, {
-                  action,
-                  commentId,
-                  index,
-                  emoji,
+                  action: "delete-comment",
+                  commentId: c.id,
                 });
                 load();
               },
-            }),
-          );
-          if (!isReply && c.id) {
-            const replyBtn = el("button", "ppl-reply-link", "Reply");
-            replyBtn.type = "button";
-            replyBtn.onclick = () => {
-              if (!access.signedIn) return needLogin();
-              openTextPromptModal({
-                title: `Reply to ${c.author}`,
-                label: "Write a reply…",
-                submitLabel: "Post reply",
-                onSubmit: async (txt) => {
-                  await apiJson(engageUrl, {
+            });
+          }
+          const cMore = createMoreMenu(cItems, "Comment actions");
+          cMore.classList.add("ppl-comment-more");
+          cHead.append(cMore);
+        }
+        bubble.append(cHead, el("div", "ppl-comment-text", c.text));
+        const cFoot = el("div", "ppl-comment-foot");
+        const replyHost = el("div", "ppl-inline-cmt-host is-reply");
+        replyHost.hidden = true;
+        cFoot.append(
+          buildReactionBar({
+            comment: c,
+            index: allComments.indexOf(c),
+            access,
+            compact: true,
+            onRequireLogin: needLogin,
+            onReact: async ({ commentId, index, emoji }) => {
+              const targetUrl =
+                e.eventType === "post" && !String(commentId).startsWith("CM-")
+                  ? `/api/social/posts/${encodeURIComponent(e.id)}`
+                  : engageUrl;
+              const action =
+                targetUrl === engageUrl ? "react-comment" : "react";
+              await apiJson(targetUrl, {
+                action,
+                commentId,
+                index,
+                emoji,
+              });
+              load();
+            },
+          }),
+        );
+        if (!isReply && c.id) {
+          cFoot.append(el("span", "ppl-comment-dot", "·"));
+          const replyBtn = el("button", "ppl-reply-link", "Reply");
+          replyBtn.type = "button";
+          replyBtn.onclick = () => {
+            if (!access.signedIn) return needLogin();
+            if (!replyHost.childElementCount) {
+              const { form, inp } = makeInlineComposer({
+                placeholder: `Reply to ${c.author}…`,
+                submitLabel: "Reply",
+                onSubmit: (txt) =>
+                  apiJson(engageUrl, {
                     action: "reply",
                     parentId: c.id,
                     text: txt,
-                  });
-                  load();
-                },
+                  }),
               });
-            };
-            cFoot.append(replyBtn);
-          }
-          line.append(bodyLine, cFoot);
-          const kids = c.id ? byParent.get(c.id) || [] : [];
-          if (kids.length) {
-            const nest = el("div", "ppl-comment-replies");
-            kids.forEach((k) => nest.append(renderCommentNode(k, true)));
-            line.append(nest);
-          }
-          return line;
-        };
-        roots.slice(-10).forEach((c) => cm.append(renderCommentNode(c, false)));
-        card.append(cm);
-      }
-      list.append(card);
+              replyHost.append(form);
+              replyHost.hidden = false;
+              inp.focus();
+            } else {
+              replyHost.hidden = !replyHost.hidden;
+              if (!replyHost.hidden) replyHost.querySelector("input")?.focus();
+            }
+          };
+          cFoot.append(replyBtn);
+        }
+        cCol.append(bubble, cFoot, replyHost);
+        cRow.append(cAv, cCol);
+        line.append(cRow);
+        const kids = c.id ? byParent.get(c.id) || [] : [];
+        if (kids.length) {
+          const nest = el("div", "ppl-comment-replies");
+          kids.forEach((k) => nest.append(renderCommentNode(k, true)));
+          line.append(nest);
+        }
+        return line;
+      };
+      const paintComments = (showAll) => {
+        cmWrap.replaceChildren();
+        const slice = showAll ? roots : roots.slice(-2);
+        if (!showAll && roots.length > 2) {
+          const more = el(
+            "button",
+            "ppl-more-comments",
+            `View ${roots.length - 2} earlier ${roots.length - 2 === 1 ? "comment" : "comments"}`,
+          );
+          more.type = "button";
+          more.onclick = () => paintComments(true);
+          cmWrap.append(more);
+        }
+        slice.forEach((c) => cmWrap.append(renderCommentNode(c, false)));
+      };
+      paintComments(Boolean(entryId));
+      card.append(cmWrap);
     }
+    return card;
+  };
+
+  const appendNextBatch = () => {
+    const slice = filteredEntries.slice(shownCount, shownCount + FEED_BATCH);
+    if (!slice.length) return;
+    slice.forEach((e) => list.append(renderCard(e)));
+    shownCount += slice.length;
+    updateMoreSentinel();
+  };
+
+  const updateMoreSentinel = () => {
+    feedObserver?.disconnect();
+    moreWrap.replaceChildren();
+    const remaining = filteredEntries.length - shownCount;
+    if (remaining <= 0) return;
+    const btn = el(
+      "button",
+      "lib-btn quiet ppl-btn-sm",
+      `Load more (${remaining} left)`,
+    );
+    btn.type = "button";
+    btn.onclick = appendNextBatch;
+    moreWrap.append(btn);
+    if (typeof IntersectionObserver === "function") {
+      feedObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((x) => x.isIntersecting)) appendNextBatch();
+        },
+        { rootMargin: "220px" },
+      );
+      feedObserver.observe(moreWrap);
+    }
+  };
+
+  const paintList = () => {
+    const q = searchIn.value.trim().toLowerCase();
+    filteredEntries = entryId
+      ? cachedEntries.filter((e) => String(e.id) === entryId)
+      : cachedEntries.filter(
+          (e) =>
+            !q ||
+            `${e.eventType} ${e.author} ${e.title || ""} ${e.body || ""} ${(e.tags || []).join(" ")}`
+              .toLowerCase()
+              .includes(q),
+        );
+    countEl.textContent = `${filteredEntries.length}`;
+    shownCount = 0;
+    list.replaceChildren();
+    moreWrap.replaceChildren();
+    feedObserver?.disconnect();
+    if (!filteredEntries.length)
+      return list.append(
+        el(
+          "p",
+          "lib-muted ppl-empty-card",
+          entryId ? "Activity not found." : "No matching feed activity yet.",
+        ),
+      );
+    if (entryId && filteredEntries[0]?.title)
+      document.title = `${filteredEntries[0].title} — Works Tour`;
+    appendNextBatch();
   };
   const load = async () => {
     list.replaceChildren(el("p", "lib-muted", "Loading feed…"));
@@ -570,11 +912,16 @@ export async function renderFeedView(main, access, groupFilter = "") {
     }
   };
   searchIn.oninput = paintList;
-  const layout = el("div", groupFilter ? "ppl-feed-main" : "ppl-feed-layout");
+  const layout = el(
+    "div",
+    groupFilter || entryId ? "ppl-feed-main" : "ppl-feed-layout",
+  );
   const mainCol = el("div", "ppl-feed-main");
-  mainCol.append(filterBar, list);
+  if (!groupFilter && !entryId) mainCol.append(startBar);
+  if (!entryId) mainCol.append(filterBar);
+  mainCol.append(list, moreWrap);
   layout.append(mainCol);
-  if (!groupFilter) layout.append(rail);
+  if (!groupFilter && !entryId) layout.append(rail);
   if (groupFilter) main.replaceChildren(layout);
   else main.replaceChildren(hero, layout);
   await load();

@@ -64,6 +64,7 @@ export function createShareBar({
   url = location.href,
   title = document.title,
   text = "",
+  popover = false,
 } = {}) {
   const wrap = makeEl("div", "lib-share-row is-icons");
   wrap.setAttribute("role", "group");
@@ -142,7 +143,39 @@ export function createShareBar({
       navigator.share({ title, text: msg, url: fullUrl }).catch(() => {});
     wrap.append(nativeBtn);
   }
-  return wrap;
+  if (!popover) return wrap;
+
+  const pop = makeEl("div", "wt-share-wrap");
+  const trigger = makeEl("button", "wt-share-trigger");
+  trigger.type = "button";
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-label", "Share activity");
+  trigger.title = `Share ${fullUrl}`;
+  const lbl = makeEl("span", "", "Share");
+  const chev = makeEl("span", "wt-share-chev", "▾");
+  trigger.append(ICONS.share(), lbl, chev);
+
+  const tray = makeEl("div", "wt-share-tray");
+  tray.append(wrap);
+
+  const close = () => {
+    pop.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
+  };
+  trigger.onclick = (e) => {
+    e.stopPropagation();
+    const open = !pop.classList.contains("is-open");
+    pop.classList.toggle("is-open", open);
+    trigger.setAttribute("aria-expanded", String(open));
+  };
+  document.addEventListener("click", (e) => {
+    if (!pop.contains(e.target)) close();
+  });
+  pop.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  pop.append(trigger, tray);
+  return pop;
 }
 
 export function openImageLightbox(src, caption = "Image preview") {
