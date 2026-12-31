@@ -1024,6 +1024,15 @@
   border-color: var(--amber);
   color: var(--amber);
 }
+.cap-3d-icon-btn {
+  align-items: center;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0;
+  width: 28px;
+}
 .cap-3d-reply {
   z-index: 1;
   background: rgba(8, 22, 28, 0.92);

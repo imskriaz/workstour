@@ -4,6 +4,7 @@ import { objectKinds, basisText } from "../core/object-kinds.js";
 import { recordPageFor, PRACTICE_MARK } from "../core/record-pages.js";
 import { noteFor } from "../core/notes/index.js";
 import { cleanMasterText } from "../core/teaching-map.js";
+import { makeFramedImage } from "./share-bar.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -25,18 +26,6 @@ function extLink(href, label) {
   a.target = "_blank";
   a.rel = "noopener noreferrer";
   return a;
-}
-
-function appendRefList(listEl, refs = []) {
-  for (const ref of refs) {
-    const li = el("li");
-    if (typeof ref === "object" && ref?.url && /^https?:\/\//i.test(ref.url))
-      li.append(extLink(ref.url, ref.title || ref.url));
-    else if (typeof ref === "string" && /^https?:\/\//i.test(ref))
-      li.append(extLink(ref, ref));
-    else li.append(document.createTextNode(fmtRefLine(ref)));
-    listEl.append(li);
-  }
 }
 
 export function defaultArticle(type, item, code = "") {
@@ -114,24 +103,37 @@ export function defaultArticle(type, item, code = "") {
       item.description ||
         `${item.type} flow connecting floor ${item.from} to floor ${item.to}.`,
       "",
-      ...(item.content?.lesson ? [item.content.lesson, ""] : []),
-      "## Route & Academic Scope",
-      `- Kind: ${item.type}`,
-      `- From floor: ${item.fromFloor ? `${item.fromFloor.code} · ${item.fromFloor.title}` : item.from}`,
-      `- To floor: ${item.toFloor ? `${item.toFloor.code} · ${item.toFloor.title}` : item.to}`,
-      `- Inputs: ${item.content?.inputs ?? "Registered input state"}`,
-      `- Outputs: ${item.content?.outputs ?? "Registered output state"}`,
+      ...(item.content?.lesson
+        ? [`:::callout info Academic guide`, item.content.lesson, `:::`, ""]
+        : []),
+      ":::kpis",
+      `${item.type} | Flow kind`,
+      `${item.fromFloor?.code ?? `F${item.from}`} | Origin floor`,
+      `${item.toFloor?.code ?? `F${item.to}`} | Destination floor`,
+      `${item.content?.checks?.length ?? 3} | Release checks`,
+      ":::",
       "",
-      "## Sequence",
-      ...(item.content?.steps ?? []).map((step) => `- ${step}`),
-      "",
-      "## Checks",
-      `- ${item.content?.checks?.join(" · ") ?? "identity · quantity · release"}`,
+      `- **Inputs:** ${item.content?.inputs ?? "Registered input state"}`,
+      `- **Outputs:** ${item.content?.outputs ?? "Registered output state"}`,
+      ...(item.content?.steps?.length
+        ? ["", "## Working sequence", ":::steps", ...item.content.steps, ":::"]
+        : []),
+      ...(item.content?.checks?.length
+        ? [
+            "",
+            "## Checks & release controls",
+            ...item.content.checks.map((c) => `- [ ] ${c}`),
+          ]
+        : []),
       ...(item.content?.references?.length
         ? [
             "",
             "## References",
-            ...item.content.references.map((r) => `- ${fmtRefLine(r)}`),
+            ...item.content.references.map((r) =>
+              typeof r === "object" && r?.url
+                ? `- [${r.title || r.url}](${r.url})`
+                : `- ${fmtRefLine(r)}`,
+            ),
           ]
         : []),
     ].join("\n");
@@ -140,28 +142,40 @@ export function defaultArticle(type, item, code = "") {
       `# ${item.code ?? item.id} · ${item.title}`,
       item.lesson || "Registered academic lesson.",
       "",
-      "## Scope",
-      `- Category: ${item.category || "Academic"}`,
-      `- Inputs: ${item.inputs || "—"}`,
-      `- Outputs: ${item.outputs || "—"}`,
-      `- Checks: ${(item.checks ?? []).join(" · ") || "—"}`,
+      ":::kpis",
+      `${item.category || "Academic"} | Category`,
+      `${item.steps?.length ?? 0} | Steps`,
+      `${item.checks?.length ?? 0} | Checks`,
+      `${item.formulas?.length ?? 0} | Formulas`,
+      ":::",
       "",
-      "## Steps",
-      ...(item.steps ?? []).map((step) => `- ${step}`),
+      `- **Inputs:** ${item.inputs || "—"}`,
+      `- **Outputs:** ${item.outputs || "—"}`,
+      ...(item.steps?.length
+        ? ["", "## Steps", ":::steps", ...item.steps, ":::"]
+        : []),
+      ...(item.checks?.length
+        ? ["", "## Checks", ...item.checks.map((c) => `- [ ] ${c}`)]
+        : []),
       ...(item.formulas?.length
         ? [
             "",
             "## Formulas",
             ...item.formulas.map(
-              (f) => `- ${f.name}: ${f.expression} (${f.units})`,
+              (f) =>
+                `:::formula ${f.name} | ${f.expression} | ${f.units || ""}`,
             ),
           ]
         : []),
       ...(item.references?.length
         ? [
             "",
-            "## References",
-            ...item.references.map((r) => `- ${fmtRefLine(r)}`),
+            "## Sources & references",
+            ...item.references.map((r) =>
+              typeof r === "object" && r?.url
+                ? `- [${r.title || r.url}](${r.url})`
+                : `- ${fmtRefLine(r)}`,
+            ),
           ]
         : []),
     ].join("\n");
@@ -222,6 +236,27 @@ function appendInline(parent, text) {
       if (colon > 0) {
         const kind = target.slice(0, colon).trim().toLowerCase();
         const id = target.slice(colon + 1).trim();
+        if (kind === "badge") {
+          const tone = ["good", "warn", "bad", "info"].includes(
+            label.toLowerCase(),
+          )
+            ? ` is-${label.toLowerCase()}`
+            : "";
+          parent.append(el("span", `lib-wiki-badge${tone}`, id));
+          last = idx + m[0].length;
+          continue;
+        }
+        if (kind === "user" && id) {
+          const a = el(
+            "a",
+            "lib-wiki-link",
+            label === target ? `@${id}` : label,
+          );
+          a.href = `/people/${encodeURIComponent(id.toLowerCase())}`;
+          parent.append(a);
+          last = idx + m[0].length;
+          continue;
+        }
         if (WIKI_TYPES.has(kind) && id)
           href = `/library/${kind}/${encodeURIComponent(id)}`;
       }
@@ -288,6 +323,130 @@ export function renderArticleBlocks(host, text) {
     const raw = lines[i];
     const line = raw.trim();
 
+    if (line.startsWith(":::formula ")) {
+      flushAll();
+      const parts = line
+        .slice(":::formula ".length)
+        .split("|")
+        .map((s) => s.trim());
+      const card = el("div", "lib-wiki-formula");
+      card.append(
+        el("strong", "", parts[0] || "Formula"),
+        el("code", "", parts[1] || ""),
+      );
+      if (parts[2]) card.append(el("small", "lib-muted", parts[2]));
+      host.append(card);
+      continue;
+    }
+    if (line.startsWith(":::image ")) {
+      flushAll();
+      const [srcRaw, cap = ""] = line
+        .slice(":::image ".length)
+        .split("|")
+        .map((s) => s.trim());
+      const safe =
+        safeWikiHref(srcRaw) ||
+        (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(srcRaw)
+          ? srcRaw
+          : "");
+      if (safe) host.append(makeFramedImage(safe, cap));
+      continue;
+    }
+    if (line.startsWith(":::")) {
+      flushAll();
+      const spec = line.slice(3).trim();
+      const kind = spec.split(/\s+/)[0].toLowerCase();
+      const rest = spec.slice(kind.length).trim();
+      const buf = [];
+      for (i += 1; i < lines.length && lines[i].trim() !== ":::"; i++)
+        buf.push(lines[i]);
+      if (kind === "callout") {
+        const [toneRaw, ...titleParts] = rest.split(/\s+/);
+        const tone = ["info", "warn", "tip", "danger"].includes(toneRaw)
+          ? toneRaw
+          : "info";
+        const title = ["info", "warn", "tip", "danger"].includes(toneRaw)
+          ? titleParts.join(" ")
+          : rest;
+        const box = el("aside", `lib-callout is-${tone}`);
+        if (title) box.append(el("strong", "lib-callout-title", title));
+        const body = el("div");
+        renderArticleBlocks(body, buf.join("\n"));
+        box.append(body);
+        host.append(box);
+      } else if (kind === "kpis" || kind === "kpi") {
+        const grid = el("div", "lib-wiki-kpis");
+        for (const row of buf) {
+          const t = row.trim();
+          if (!t) continue;
+          const [val, lbl = ""] = t.split("|").map((s) => s.trim());
+          const cell = el("div", "lib-wiki-kpi");
+          cell.append(el("b", "", val), el("span", "", lbl));
+          grid.append(cell);
+        }
+        host.append(grid);
+      } else if (kind === "steps") {
+        const ol = el("ol", "lib-wiki-steps");
+        for (const row of buf) {
+          const t = row.trim().replace(/^([-*]|\d+\.)\s+/, "");
+          if (!t) continue;
+          const li = el("li");
+          const span = el("span");
+          appendInline(span, t);
+          li.append(span);
+          ol.append(li);
+        }
+        host.append(ol);
+      } else if (kind === "details") {
+        const det = el("details", "lib-wiki-details");
+        det.append(el("summary", "", rest || "Details"));
+        const body = el("div", "lib-wiki-details-body");
+        renderArticleBlocks(body, buf.join("\n"));
+        det.append(body);
+        host.append(det);
+      } else if (kind === "tabs") {
+        const panes = [];
+        let cur = null;
+        for (const row of buf) {
+          const m = row.trim().match(/^===\s+(.+)$/);
+          if (m) {
+            cur = { label: m[1].trim(), lines: [] };
+            panes.push(cur);
+          } else if (cur) cur.lines.push(row);
+        }
+        if (panes.length) {
+          const wrap = el("div", "lib-wiki-tabs");
+          const bar = el("div", "lib-wiki-tab-bar");
+          bar.setAttribute("role", "tablist");
+          const panel = el("div", "lib-wiki-tab-panel");
+          const btns = panes.map((p, idx) => {
+            const b = el("button", "lib-wiki-tab-btn", p.label);
+            b.type = "button";
+            b.setAttribute("role", "tab");
+            b.onclick = () => {
+              btns.forEach((btn, j) =>
+                btn.setAttribute("aria-selected", String(j === idx)),
+              );
+              renderArticleBlocks(panel, p.lines.join("\n"));
+            };
+            bar.append(b);
+            return b;
+          });
+          btns[0].setAttribute("aria-selected", "true");
+          btns
+            .slice(1)
+            .forEach((b) => b.setAttribute("aria-selected", "false"));
+          renderArticleBlocks(panel, panes[0].lines.join("\n"));
+          wrap.append(bar, panel);
+          host.append(wrap);
+        }
+      } else if (buf.length) {
+        const body = el("div");
+        renderArticleBlocks(body, buf.join("\n"));
+        host.append(body);
+      }
+      continue;
+    }
     if (line.startsWith("```")) {
       flushAll();
       const buf = [];
@@ -362,6 +521,19 @@ export function renderArticleBlocks(host, text) {
       const p = el("p");
       appendInline(p, line.slice(2));
       quoteEl.append(p);
+    } else if (/^[-*]\s+\[([ xX])\]\s+/.test(line)) {
+      flushQuote();
+      if (!listEl || listTag !== "checklist") {
+        flushList();
+        listEl = el("ul", "lib-wiki-checklist");
+        listTag = "checklist";
+      }
+      const done = /^[-*]\s+\[[xX]\]/.test(line);
+      const li = el("li", done ? "is-done" : "");
+      const span = el("span");
+      appendInline(span, line.replace(/^[-*]\s+\[[ xX]\]\s+/, ""));
+      li.append(span);
+      listEl.append(li);
     } else if (/^[-*]\s+/.test(line)) {
       flushQuote();
       if (!listEl || listTag !== "ul") {
@@ -402,11 +574,8 @@ export function buildDossier(type, item) {
   };
 
   if (type === "process") {
-    const content = item.content;
-    if (content?.lesson)
-      addCard("Academic guide & context", [
-        el("p", "lib-mat-p", content.lesson),
-      ]);
+    // Guide, sequence, checks and references already live inside the editable
+    // wiki article above; keep only structured cross-links here (no duplicates).
     if (item.academicLessons?.length) {
       const chips = el("div", "lib-proc-chips");
       for (const l of item.academicLessons) {
@@ -431,59 +600,32 @@ export function buildDossier(type, item) {
       }
       addCard("Formula references", [list]);
     }
-    if (content?.steps?.length) {
-      const list = el("ol", "lib-mat-list");
-      content.steps.forEach((step) => list.append(el("li", "", step)));
-      addCard("Working sequence", [list]);
-    }
-    if (content?.checks?.length) {
-      const list = el("ul", "lib-mat-list");
-      content.checks.forEach((c) => list.append(el("li", "", c)));
-      addCard("Checks & release controls", [list]);
-    }
-    if (content?.references?.length) {
-      const list = el("ul", "lib-ref-list");
-      appendRefList(list, content.references);
-      addCard("Academic & standards references", [list]);
-    }
     return box;
   }
 
   if (type === "lesson") {
-    if (item.steps?.length) {
-      const list = el("ol", "lib-mat-list");
-      item.steps.forEach((s) => list.append(el("li", "", s)));
-      addCard("Steps", [list]);
+    // Steps, checks, formulas and citations are authored directly inside the
+    // editable wiki article above — show only cross-links here to avoid duplication.
+    const chips = el("div", "lib-proc-chips");
+    for (const fl of item.linkedFloors ?? []) {
+      const a = el("a", "lib-proc-chip");
+      a.href = `/library/floor/${encodeURIComponent(fl.code)}`;
+      a.append(
+        el("span", "lib-code-tag is-floor", fl.code),
+        el("span", "lib-proc-chip-name", fl.title),
+      );
+      chips.append(a);
     }
-    if (item.checks?.length) {
-      const list = el("ul", "lib-mat-list");
-      item.checks.forEach((c) => list.append(el("li", "", c)));
-      addCard("Checks", [list]);
+    for (const pr of item.processes ?? []) {
+      const a = el("a", "lib-proc-chip");
+      a.href = `/library/process/${encodeURIComponent(pr.id)}`;
+      a.append(
+        el("span", "lib-code-tag is-process", pr.shortId ?? pr.id),
+        el("span", "lib-proc-chip-name", pr.title),
+      );
+      chips.append(a);
     }
-    if (item.formulas?.length) {
-      const list = el("ul", "lib-mat-list");
-      for (const f of item.formulas) {
-        const li = el("li");
-        if (f.id) {
-          const a = el("a", "lib-ref-link", `${f.code ?? "F"} · ${f.name}`);
-          a.href = `/library/formula/${encodeURIComponent(f.id)}`;
-          li.append(a, el("code", "", ` — ${f.expression} (${f.units})`));
-        } else {
-          li.append(
-            el("strong", "", `${f.name}: `),
-            el("code", "", `${f.expression} (${f.units})`),
-          );
-        }
-        if (f.example) li.append(el("span", "lib-muted", ` · ${f.example}`));
-        list.append(li);
-      }
-      addCard("Formula references", [list]);
-    }
-    if (item.references?.length) {
-      const list = el("ul", "lib-ref-list");
-      appendRefList(list, item.references);
-      addCard("Sources & references", [list]);
-    }
+    if (chips.childElementCount) addCard("Linked floors & processes", [chips]);
     return box;
   }
 

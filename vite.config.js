@@ -25,6 +25,7 @@ export default defineConfig({
         admin: "admin.html",
         status: "status.html",
         library: "library.html",
+        people: "people.html",
       },
       output: {
         manualChunks(id) {

@@ -1,16 +1,23 @@
 // Balanced 3-column Curriculum module cards & Formula tiles for /library home.
 import { el } from "./library-home.js";
 
-export function renderCurriculumDirectory(curriculum = []) {
+export function renderCurriculumDirectory(curriculum = [], withHeading = true) {
   const section = el("section", "lib-curriculum");
   section.id = "curriculum";
-  section.append(
-    el(
-      "h2",
-      "lib-section-title",
-      `Teaching · Curriculum (${curriculum.length} modules)`,
-    ),
-  );
+  if (withHeading) {
+    const headRow = el("div", "lib-sec-head-row");
+    headRow.append(
+      el(
+        "h2",
+        "lib-section-title",
+        `Teaching · Curriculum (${curriculum.length} modules)`,
+      ),
+      Object.assign(el("a", "lib-show-all-link", "Show all →"), {
+        href: "/library/modules",
+      }),
+    );
+    section.append(headRow);
+  }
   const grid = el("div", "lib-grid lib-three-grid");
   for (const item of curriculum) {
     const card = el("a", "lib-card lib-curriculum-card");

@@ -2,10 +2,13 @@
 // Public visitors must enter Name + Email (kept private on the server).
 import {
   LOG_LABELS,
+  authorNode,
+  buildModBar,
   fmtShortDate,
   renderHistoryTab,
   visibleDiffEntries,
 } from "./library-history.js";
+import { makeFramedImage } from "./share-bar.js";
 import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
 
 function el(tag, className, text) {
@@ -34,7 +37,7 @@ function initialsOf(name) {
   return ((parts[0]?.[0] || "V") + (parts[1]?.[0] || "")).toUpperCase();
 }
 
-function postCard(post, { onReply, isReply = false } = {}) {
+function postCard(post, { onReply, isReply = false, access, onDone } = {}) {
   const card = el(
     "article",
     isReply ? "lib-post-card is-reply" : "lib-post-card",
@@ -45,7 +48,7 @@ function postCard(post, { onReply, isReply = false } = {}) {
   const col = el("div", "lib-post-main");
   const meta = el("div", "lib-post-meta");
   meta.append(
-    el("strong", "", post.author),
+    authorNode(post.author),
     el(
       "span",
       `lib-kind-chip kind-${post.kind}`,
@@ -67,11 +70,7 @@ function postCard(post, { onReply, isReply = false } = {}) {
   col.append(el("p", "lib-post-body", post.body));
   if (post.mediaData) {
     if (post.mediaData.startsWith("data:image/")) {
-      const img = document.createElement("img");
-      img.src = post.mediaData;
-      img.alt = post.mediaCaption || post.title || "Attachment";
-      img.loading = "lazy";
-      col.append(img);
+      col.append(makeFramedImage(post.mediaData, post.mediaCaption || ""));
     } else {
       const dl = el(
         "a",
@@ -95,6 +94,8 @@ function postCard(post, { onReply, isReply = false } = {}) {
   }
   if (post.moderatorNote)
     col.append(el("small", "lib-muted", `Moderator: ${post.moderatorNote}`));
+  const modBar = buildModBar(post, access, onDone);
+  if (modBar) col.append(modBar);
   row.append(col);
   card.append(row);
   return card;
@@ -109,7 +110,8 @@ export function renderCommunityTab({
   access,
   onPosted,
 }) {
-  if (kind === "history") return renderHistoryTab(posts, changelogs);
+  if (kind === "history")
+    return renderHistoryTab(posts, changelogs, access, onPosted);
 
   const wrap = el("div", "lib-community-wrap");
   const signedIn = access.signedIn || access.isAdmin;
@@ -259,14 +261,18 @@ export function renderCommunityTab({
   } else {
     for (const root of roots) {
       const thread = el("div", "lib-thread");
-      thread.append(postCard(root, { onReply: startReply }));
+      thread.append(
+        postCard(root, { onReply: startReply, access, onDone: onPosted }),
+      );
       const kids = (repliesByParent.get(root.id) ?? []).sort((a, b) =>
         a.at.localeCompare(b.at),
       );
       if (kids.length) {
         const repList = el("div", "lib-reply-list");
         for (const kid of kids)
-          repList.append(postCard(kid, { isReply: true }));
+          repList.append(
+            postCard(kid, { isReply: true, access, onDone: onPosted }),
+          );
         thread.append(repList);
       }
       listHost.append(thread);

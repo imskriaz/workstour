@@ -25,22 +25,60 @@ function bindAccordion(det, groupSelector, host, disabled = false) {
   });
 }
 
-export function renderProcessTree({ processes = [], title = "Process flows" }) {
+export function renderProcessTree({
+  processes = [],
+  title = "Process flows",
+  showHeader = true,
+  flatCompact = false,
+}) {
   const wrap = el("section", "lib-ptree-section");
   wrap.id = "process-tree";
   const head = el("div", "lib-ptree-head");
-  const h = el("h2", "lib-section-title", `${title} (${processes.length})`);
+  if (showHeader) {
+    head.append(
+      el("h2", "lib-section-title", `${title} (${processes.length})`),
+    );
+  }
   const filter = el("input", "lib-ptree-filter");
   filter.type = "search";
   filter.placeholder = "Filter process tree…";
   filter.setAttribute("aria-label", "Filter process tree");
-  head.append(h, filter);
+  head.append(filter);
   const treeHost = el("div", "lib-ptree");
   wrap.append(head, treeHost);
 
   function draw(q = "") {
     treeHost.replaceChildren();
     const needle = q.trim().toLowerCase();
+    if (flatCompact) {
+      const matched = processes.filter((p) => {
+        if (!needle) return true;
+        return `${p.shortId ?? p.id} ${p.id} ${p.title} ${p.type} ${p.fromCode ?? p.from} ${p.toCode ?? p.to} ${p.campusCode ?? ""} ${p.campusTitle ?? ""}`
+          .toLowerCase()
+          .includes(needle);
+      });
+      if (!matched.length) {
+        treeHost.append(el("p", "lib-muted", "No matching processes."));
+        return;
+      }
+      const listBox = el("div", "lib-proc-flat-list");
+      for (const p of matched.slice(0, 200)) listBox.append(procRow(p));
+      treeHost.append(listBox);
+      if (matched.length > 200) {
+        const more = el(
+          "button",
+          "lib-btn quiet lib-load-more-row",
+          `Show all ${matched.length} rows`,
+        );
+        more.type = "button";
+        more.onclick = () => {
+          listBox.replaceChildren(...matched.map((p) => procRow(p)));
+          more.remove();
+        };
+        treeHost.append(more);
+      }
+      return;
+    }
     const byType = new Map();
     let shown = 0;
     for (const p of processes) {

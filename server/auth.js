@@ -9,7 +9,14 @@ import {
 import { promisify } from "node:util";
 import { readFileSync } from "node:fs";
 import { FLOORS } from "../shared/campus.js";
-import { CARDS, DEFAULT_PACKAGE, cardOf } from "../core/identity.js";
+import {
+  CARDS,
+  DEFAULT_PACKAGE,
+  canModerate,
+  cardOf,
+  cleanRole,
+  roleOf as roleFromAccount,
+} from "../core/identity.js";
 import { floorIdOfGrant } from "../core/floor-grants.js";
 import { ADDON_IDS, addonList } from "../shared/addons.js";
 import { contactFrom } from "../shared/contact.js";
@@ -110,7 +117,13 @@ export function auth(
     kept = memoryRecords(),
   } = {},
 ) {
-  const { accounts: signups, sessions } = kept;
+  const { accounts: signups, sessions, settings: roleStore } = kept;
+  const roleKey = (name) => `USER_ROLE:${String(name ?? "").toLowerCase()}`;
+  const getRole = (a) => {
+    if (!a) return "visitor";
+    const row = roleStore?.get?.(roleKey(a.username));
+    return roleFromAccount(row ? row.value : a);
+  };
   const maxAge = sessionHours * 3600 * 1000;
   // What a visitor's conversation holds while they are here, by session.
   const privateStates = new Map(),
@@ -171,7 +184,8 @@ export function auth(
   ];
   const info = (a) => {
     const { package: pack, ...card } = cardOf(a, cards),
-      free = inFreeTime(a);
+      free = inFreeTime(a),
+      role = getRole(a);
     return {
       username: a.username,
       grants: free ? FLOORS.map((floor) => floor.id) : ownFloors(a),
@@ -179,6 +193,8 @@ export function auth(
       ...(addonsOf ? { addons: addonsOf(a) } : {}),
       demo,
       package: pack,
+      role,
+      canModerate: canModerate(role),
       card,
     };
   };
@@ -191,6 +207,7 @@ export function auth(
     username: a.username,
     ...contact(a),
     package: a.package ?? DEFAULT_PACKAGE,
+    role: getRole(a),
     grants: a.grants,
     addons: a.addons ?? [],
     floors: a.grants.length,
@@ -247,15 +264,18 @@ export function auth(
         ...credential,
         grants: raw.grants ?? [],
         package: raw.package ?? DEFAULT_PACKAGE,
+        role: cleanRole(raw.role),
         // Add-ons the park puts on this account without payment.
         addons: addonList((raw.addons ?? []).join(",")),
         made: new Date().toISOString(),
       };
       cardOf(account, cards);
       if (!(await signups.add(account))) throw Error("That username is taken.");
+      if (raw.role !== undefined && roleStore)
+        await roleStore.put({ name: roleKey(username), value: account.role });
     },
-    // The administrator changes any account: its floors, its package or its
-    // password. A change to one of the park's own is kept beside it.
+    // The administrator changes any account: its floors, its package, its
+    // role or its password. A change to one of the park's own is kept beside it.
     async change(username, raw) {
       if (!find(username)) throw Error(`There is no account "${username}".`);
       let credential;
@@ -270,13 +290,39 @@ export function auth(
       };
       if (raw.grants) next.grants = raw.grants;
       if (raw.package) next.package = raw.package;
+      if (raw.role !== undefined && raw.role !== "")
+        next.role = cleanRole(raw.role);
       if (raw.addons) next.addons = addonList(raw.addons.join(","));
       cardOf(next, cards);
       await signups.put(next);
+      if (raw.role !== undefined && raw.role !== "" && roleStore)
+        await roleStore.put({ name: roleKey(username), value: next.role });
       // Whoever is signed in carries on as the changed account, unless the
       // password is new: then only those who know it may be in.
       if (credential) await endAll(username);
     },
+    async setRole(username, role) {
+      const target = String(username ?? "").toLowerCase();
+      if (!find(target)) throw Error(`There is no account "${target}".`);
+      const nextRole = cleanRole(role);
+      if (roleStore)
+        await roleStore.put({ name: roleKey(target), value: nextRole });
+      return nextRole;
+    },
+    roleOf: (username) => getRole(find(String(username ?? "").toLowerCase())),
+    publicAccounts: () =>
+      [
+        ...records.filter((a) => !signups.get(a.username)),
+        ...signups.all().filter((a) => !a.removed),
+      ].map((a) => ({
+        username: a.username,
+        name: a.name ?? null,
+        role: getRole(a),
+        package: a.package ?? DEFAULT_PACKAGE,
+        card: cardOf(a, cards),
+        floors: ownFloors(a).length,
+        made: a.made ?? null,
+      })),
     // Removed, an account cannot sign in. One of the park's own is marked as
     // removed, since the park would otherwise bring it back at the next start.
     async remove(username) {

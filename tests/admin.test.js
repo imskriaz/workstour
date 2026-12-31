@@ -136,6 +136,7 @@ test("only the administrator reaches the admin routes, and a coupon's price is t
       "/api/admin/presence",
       "/api/admin/presence/messages",
       "/api/admin/presence/reports",
+      "/api/admin/roles/:username",
       "/api/admin/settings",
       "/api/admin/state",
       "/api/admin/support",

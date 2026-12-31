@@ -211,13 +211,22 @@ export function mountObjectViewer(
         runBtn.classList.add("viewer-tool-toggle");
         runBtn.setAttribute("aria-pressed", "false");
 
-        const orbitBtn = button("Auto-orbit camera", "⟳", () => {
-          autoOrbit = !autoOrbit;
+        const syncOrbitIcon = () => {
+          orbitBtn.innerHTML = autoOrbit
+            ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/></svg>'
+            : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8Z" fill="currentColor"/></svg>';
+          const tip = autoOrbit ? "Pause auto-orbit" : "Play auto-orbit";
+          orbitBtn.title = tip;
+          orbitBtn.setAttribute("aria-label", tip);
           orbitBtn.setAttribute("aria-pressed", String(autoOrbit));
+        };
+        const orbitBtn = button("Play auto-orbit", "", () => {
+          autoOrbit = !autoOrbit;
+          syncOrbitIcon();
           current?.setAutoOrbit?.(autoOrbit);
         });
         orbitBtn.classList.add("viewer-tool-toggle");
-        orbitBtn.setAttribute("aria-pressed", String(autoOrbit));
+        syncOrbitIcon();
 
         const expandBtn = onExpand
           ? button(

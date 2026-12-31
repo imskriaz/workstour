@@ -1,10 +1,6 @@
 // Polished, ultra-compact Library home dashboard & shared DOM helpers.
 import { renderProcessTree } from "./library-process-tree.js";
-import { renderAcademyCatalogue } from "./library-academy.js";
-import {
-  renderCurriculumDirectory,
-  renderFormulaStrip,
-} from "./library-curriculum.js";
+import { renderCurriculumDirectory } from "./library-curriculum.js";
 import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 import { PLANNED_CLUSTERS } from "./cluster-picker.js";
 
@@ -298,75 +294,195 @@ export function renderClusterHome(
     grid.append(card);
   }
 
-  main.replaceChildren(hero, stats, Object.assign(el("div", "lib-sec-head")));
-  const campHead = main.lastChild;
-  campHead.append(
-    el("h2", "lib-section-title", `Campuses · ${sc.code} ${sc.title}`),
-    Object.assign(el("span", "lib-muted lib-sec-note", CAMPUS_SCOPE_NOTE), {
-      id: "campus-scope-note",
-    }),
+  const secHeadRow = (title, href, label = "Show all →") => {
+    const row = el("div", "lib-sec-head-row");
+    row.append(el("h2", "lib-section-title", title));
+    if (href) {
+      const a = el("a", "lib-show-all-link", label);
+      a.href = href;
+      row.append(a);
+    }
+    return row;
+  };
+
+  const horizontalStrip = (
+    items,
+    renderCard,
+    allHref,
+    totalCount,
+    step = 10,
+  ) => {
+    const strip = el("div", "lib-hstrip");
+    let shown = Math.min(step, items.length);
+    const draw = () => {
+      strip.replaceChildren(...items.slice(0, shown).map(renderCard));
+      if (shown < items.length) {
+        const more = el("button", "lib-hstrip-more");
+        more.type = "button";
+        const remain = items.length - shown;
+        more.append(
+          el("span", "", `Load more +${Math.min(step, remain)}`),
+          el("small", "", `${shown} / ${totalCount}`),
+        );
+        more.onclick = () => {
+          shown = Math.min(items.length, shown + step);
+          draw();
+        };
+        strip.append(more);
+      } else if (allHref && totalCount > shown) {
+        const all = el("a", "lib-hstrip-more");
+        all.href = allHref;
+        all.append(
+          el("span", "", "Show all →"),
+          el("small", "", `${totalCount} total`),
+        );
+        strip.append(all);
+      }
+    };
+    draw();
+    return strip;
+  };
+
+  main.replaceChildren(
+    hero,
+    stats,
+    secHeadRow(
+      `Campuses · ${sc.code} ${sc.title} (${clusters.length})`,
+      "/library/campuses",
+    ),
   );
-  main.append(grid);
+  const scopeNote = el("p", "lib-muted lib-sec-note", CAMPUS_SCOPE_NOTE);
+  scopeNote.id = "campus-scope-note";
+  main.append(scopeNote, grid);
 
   if (curriculum.length) main.append(renderCurriculumDirectory(curriculum));
-  if (formulas.length) main.append(renderFormulaStrip(formulas));
+  if (formulas.length) {
+    const fSec = el("section", "lib-formulas-sec");
+    fSec.id = "formulas";
+    fSec.append(
+      secHeadRow(`Formulas (${formulas.length})`, "/library/formulas"),
+      horizontalStrip(
+        formulas,
+        (f) => {
+          const card = el("a", "lib-card lib-formula-card");
+          card.href = `/library/formula/${encodeURIComponent(f.id)}`;
+          card.title = `${f.code ?? f.id} · ${f.name}: ${f.expression}`;
+          const head = el("div", "lib-card-head");
+          head.append(
+            el("span", "lib-code-tag is-formula", f.code || "F"),
+            el("span", "lib-status-tag", f.units || "—"),
+          );
+          card.append(
+            head,
+            el("h3", "", f.name),
+            el("code", "lib-formula-expr", f.expression),
+          );
+          return card;
+        },
+        "/library/formulas",
+        formulas.length,
+        8,
+      ),
+    );
+    main.append(fSec);
+  }
 
   const folds = el("div", "lib-ov-folds lib-home-folds");
   if (academy.length) {
-    const det = el("details", "lib-ov-fold");
-    det.id = "academy";
-    det.append(
-      el(
-        "summary",
-        "lib-ov-fold-head",
-        `Lessons catalogue (${academy.length})`,
+    const sec = el("section", "lib-academy-sec");
+    sec.id = "academy";
+    sec.append(
+      secHeadRow(`Lessons (${academy.length})`, "/library/lessons"),
+      horizontalStrip(
+        academy,
+        (l) => {
+          const card = el("a", "lib-card lib-academy-card");
+          card.href = `/library/lesson/${encodeURIComponent(l.id)}`;
+          card.title = `${l.code ?? l.id} · ${l.title}`;
+          const head = el("div", "lib-card-head");
+          head.append(
+            el("span", "lib-code-tag is-lesson", l.code ?? l.id),
+            el("span", "lib-status-tag", l.category || "Lesson"),
+          );
+          card.append(
+            head,
+            el("h3", "", l.title),
+            el(
+              "small",
+              "",
+              `${l.stepCount ?? 0} steps · ${l.floorCount ?? 0} floors`,
+            ),
+          );
+          return card;
+        },
+        "/library/lessons",
+        academy.length,
+        8,
       ),
     );
-    const body = el("div", "lib-ov-fold-body");
-    body.append(renderAcademyCatalogue(academy, false));
-    det.append(body);
-    folds.append(det);
+    main.append(sec);
   }
   if (processes.length) {
+    const pHead = secHeadRow(
+      `Process flows (${processes.length})`,
+      "/library/processes",
+    );
     const det = el("details", "lib-ov-fold");
     det.id = "processes";
     det.append(
       el(
         "summary",
         "lib-ov-fold-head",
-        `Process tree (${processes.length} flows)`,
+        `Process tree · ${processes.length} flows (compact 1-row)`,
       ),
     );
     const body = el("div", "lib-ov-fold-body");
-    body.append(renderProcessTree({ processes, title: "Process tree" }));
+    body.append(
+      renderProcessTree({
+        processes,
+        showHeader: false,
+        flatCompact: true,
+      }),
+    );
     det.append(body);
     folds.append(det);
+    main.append(pHead, folds);
   }
   if (commons?.[0]?.objects?.length) {
-    const det = el("details", "lib-ov-fold");
-    det.append(
-      el(
-        "summary",
-        "lib-ov-fold-head",
-        `Global Commons Standards (${commons[0].objects.length})`,
+    const allCommon = commons[0].objects;
+    const cSec = el("section", "lib-commons-sec");
+    cSec.id = "commons";
+    cSec.append(
+      secHeadRow(
+        `Global Commons Standards (${allCommon.length})`,
+        "/library/commons",
+      ),
+      horizontalStrip(
+        allCommon,
+        (obj) => {
+          const card = el("a", "lib-card lib-common-card");
+          card.href = `/library/object/${encodeURIComponent(obj.id)}`;
+          card.title = `${obj.title} — ${obj.section}`;
+          const head = el("div", "lib-card-head");
+          const stShort = String(obj.status || "")
+            .replace(/software checked/i, "Checked")
+            .slice(0, 12);
+          head.append(
+            el("span", "lib-code-tag", obj.category.slice(0, 4).toUpperCase()),
+            el("span", "lib-status-tag", stShort),
+          );
+          card.append(
+            head,
+            el("h3", "", obj.title),
+            el("small", "", obj.section),
+          );
+          return card;
+        },
+        "/library/commons",
+        allCommon.length,
+        12,
       ),
     );
-    const body = el("div", "lib-ov-fold-body");
-    const cg = el("div", "lib-grid");
-    for (const obj of commons[0].objects.slice(0, 12)) {
-      const card = el("a", "lib-card");
-      card.href = `/library/object/${encodeURIComponent(obj.id)}`;
-      const head = el("div", "lib-card-head");
-      head.append(
-        el("span", "lib-code-tag", obj.category.toUpperCase()),
-        el("span", "lib-status-tag", obj.status),
-      );
-      card.append(head, el("h3", "", obj.title), el("small", "", obj.section));
-      cg.append(card);
-    }
-    body.append(cg);
-    det.append(body);
-    folds.append(det);
+    main.append(cSec);
   }
-  if (folds.children.length) main.append(folds);
 }

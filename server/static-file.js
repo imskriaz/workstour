@@ -12,12 +12,18 @@ export async function serveStaticFile({
   features,
   json,
 }) {
+  const isAsset = /\.(js|css|svg|png|jpg|ico|glb|lod|html)$/i.test(path);
   const mappedPath =
     pages[path] ??
-    (path.startsWith("/library/") &&
-    !/\.(js|css|svg|png|jpg|ico|glb|lod|html)$/i.test(path)
+    (!isAsset && path.startsWith("/library/")
       ? "/library.html"
-      : path);
+      : !isAsset &&
+          (path.startsWith("/people/") ||
+            path.startsWith("/groups/") ||
+            path.startsWith("/journal/") ||
+            path.startsWith("/certificate/"))
+        ? "/people.html"
+        : path);
   const file = resolve(root, "." + mappedPath);
   const rel = relative(root, file).toLowerCase();
   if (!features.status && rel === "status.html")

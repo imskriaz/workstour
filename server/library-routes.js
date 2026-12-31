@@ -39,13 +39,13 @@ const WIKI_KINDS = new Set([
   "media",
 ]);
 
-function postsFor(wiki, entityType, entityId, session, isAdmin) {
+function postsFor(wiki, entityType, entityId, session, canMod) {
   return wiki
     .all()
     .filter((p) => p.entityType === entityType && p.entityId === entityId)
     .filter(
       (p) =>
-        isAdmin ||
+        canMod ||
         p.status === "approved" ||
         (session && p.author === session.username),
     )
@@ -132,6 +132,7 @@ export function mountLibraryRoutes(
         throw fail(404, "Unknown library entry type.");
       const lib = await getLibrary();
       const isAdmin = Boolean(admin?.of?.(req));
+      const canMod = Boolean(isAdmin || session?.canModerate);
       const freeFloors = freeFloorsOf(settings.access());
       const public3d = Boolean(platform?.get?.().public3dEnabled);
       const posts = postsFor(
@@ -139,7 +140,7 @@ export function mountLibraryRoutes(
         type === "campus" ? "cluster" : type,
         id,
         session,
-        isAdmin,
+        canMod,
       );
       return {
         json: buildLibraryItemPayload({
@@ -172,6 +173,7 @@ export function mountLibraryRoutes(
         throw fail(404, "Formula not found.");
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));
+      const canMod = Boolean(isAdmin || session?.canModerate);
       if (kind !== "feedback" && !session && !isAdmin)
         throw fail(401, "Sign in to contribute to the library.");
       const text = cleanText(body.body, 3000);
@@ -216,7 +218,7 @@ export function mountLibraryRoutes(
         baseChanges._email = authorEmail;
       }
       const status =
-        isAdmin || kind === "discussion" || kind === "feedback"
+        canMod || kind === "discussion" || kind === "feedback"
           ? "approved"
           : "pending";
       const post = {

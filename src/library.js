@@ -7,6 +7,8 @@ import { globalRegister } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
 import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
+import { renderLibraryListing } from "./library-listings.js";
+import { createShareBar } from "./share-bar.js";
 import { createClusterPicker } from "./cluster-picker.js";
 import {
   bindLibrarySearch,
@@ -43,6 +45,17 @@ function parseRoute(pathname) {
   if (parts[0] !== "library") return { type: "home", id: "" };
   const type = parts[1];
   const id = decodeURIComponent(parts.slice(2).join("/"));
+  const LIST_TYPES = [
+    "campuses",
+    "modules",
+    "formulas",
+    "lessons",
+    "processes",
+    "commons",
+    "objects",
+  ];
+  if (LIST_TYPES.includes(type) && !id) return { type: `list:${type}`, id: "" };
+  if (type === "curriculum" && !id) return { type: "list:modules", id: "" };
   return [
     "cluster",
     "campus",
@@ -371,7 +384,12 @@ function renderEntity(payload) {
       : type === "building" || type === "formula"
         ? item.name
         : item.title;
-  hero.append(top, el("h1", "", heroTitle));
+  const heroRow = el("div", "lib-hero-row");
+  heroRow.append(
+    el("h1", "", heroTitle),
+    createShareBar({ url: location.href, title: titleText }),
+  );
+  hero.append(top, heroRow);
   $("#lib-main").replaceChildren(hero, tabHost, bodyHost, discussionHost);
   drawTab(tab);
 
@@ -615,6 +633,18 @@ async function loadRoute(pathname) {
     renderLibraryHome(indexData, drawCrumbs, main, $("#lib-infobox"));
     return;
   }
+  if (currentRoute.type.startsWith("list:")) {
+    if (!indexData) return;
+    stopViewer();
+    renderLibraryListing(
+      indexData,
+      currentRoute.type.slice(5),
+      drawCrumbs,
+      main,
+      $("#lib-infobox"),
+    );
+    return;
+  }
   if (currentRoute.type === "cluster") {
     if (!indexData) return;
     stopViewer();
@@ -676,11 +706,19 @@ if (catSelect) {
     activeCat = catSelect.value || "all";
     catSelect.toggleAttribute("data-filtered", activeCat !== "all");
     if (activeCat === "process" || activeCat === "teaching") {
-      const anchor = activeCat === "process" ? "processes" : "curriculum";
-      history.pushState(null, "", `/library/cluster/textile-garment#${anchor}`);
-      loadRoute("/library/cluster/textile-garment");
+      const target =
+        activeCat === "process" ? "/library/processes" : "/library/modules";
+      history.pushState(null, "", target);
+      loadRoute(target);
       return;
     }
+    renderTree({
+      indexData,
+      currentRoute,
+      treeEl: $("#lib-tree"),
+      sideCountEl: $("#lib-side-count"),
+      category: activeCat,
+    });
     if (currentRoute?.type === "floor") loadRoute(location.pathname);
     if (searchIn.value.trim()) searchIn.oninput();
   });
@@ -752,6 +790,11 @@ async function syncAccessUi() {
       const name = $("#lib-avatar-name");
       if (init) init.textContent = label.trim().charAt(0).toUpperCase();
       if (name) name.textContent = label;
+      const pubLink = $("#lib-menu-public");
+      if (pubLink)
+        pubLink.href = `/people/${encodeURIComponent(label.toLowerCase())}`;
+      const modLink = $("#lib-menu-mod");
+      if (modLink) modLink.hidden = !(acc.isAdmin || acc.canModerate);
     } else {
       closeAvatarMenu();
     }

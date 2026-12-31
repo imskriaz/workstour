@@ -33,6 +33,7 @@ function matchChecks(checks, { codes = [], exact = [], limit = 20 }) {
 
 export function changelogsFor(lib, type, meta, posts) {
   const entries = posts.map((p) => ({
+    id: p.id,
     kind: p.kind,
     author: p.author,
     title: p.title || "",

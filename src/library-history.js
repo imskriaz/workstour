@@ -1,5 +1,7 @@
-// Changelog timeline renderer extracted from library-community.js so each
-// module stays well under 400 lines.
+// Changelog timeline renderer with inline moderation (Approve/Reject/Delete),
+// author Edit/Delete until approved, profile links, and framed image previews.
+import { makeFramedImage } from "./share-bar.js";
+
 function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
@@ -18,6 +20,18 @@ export const LOG_LABELS = {
   edit: "EDIT",
   feedback: "FEEDBACK",
 };
+
+const SYSTEM_AUTHORS = new Set(["Registry", "Library", "Project log", "admin"]);
+
+export function authorNode(author) {
+  const name = String(author || "").trim();
+  if (!name) return el("span", "", "");
+  if (SYSTEM_AUTHORS.has(name) || /\s/.test(name) || name.length > 24)
+    return el("span", "", name);
+  const a = el("a", "lib-wiki-link", name);
+  a.href = `/people/${encodeURIComponent(name.toLowerCase())}`;
+  return a;
+}
 
 export const fmtShortDate = (iso) => {
   if (!iso) return "";
@@ -38,9 +52,98 @@ export function visibleDiffEntries(diff) {
   );
 }
 
-function logRow(entry) {
+export async function runModerationAction(id, payload, onDone, msgEl) {
+  try {
+    const endpoint =
+      payload.scope === "author"
+        ? `/api/library/post/${encodeURIComponent(id)}`
+        : `/api/library/moderate/${encodeURIComponent(id)}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Action failed.");
+    await onDone?.();
+  } catch (err) {
+    if (msgEl) {
+      msgEl.textContent = err.message;
+      msgEl.classList.add("err");
+    }
+  }
+}
+
+export function buildModBar(entry, access, onDone) {
+  if (!entry?.id || !String(entry.id).startsWith("WK-")) return null;
+  const canMod = Boolean(access?.isAdmin || access?.canModerate);
+  const isAuthor =
+    Boolean(access?.username) && entry.author === access.username;
+  const canAuthorEdit = isAuthor && entry.status !== "approved";
+  if (!canMod && !canAuthorEdit) return null;
+
+  const bar = el("div", "lib-inline-mod");
+  const statusMsg = el("span", "lib-muted");
+
+  const mkBtn = (label, cls, fn) => {
+    const b = el("button", cls, label);
+    b.type = "button";
+    b.onclick = fn;
+    return b;
+  };
+
+  if (canMod && entry.status !== "approved") {
+    bar.append(
+      mkBtn("Approve", "is-approve", () =>
+        runModerationAction(entry.id, { action: "approve" }, onDone, statusMsg),
+      ),
+    );
+  }
+  if (canMod && entry.status !== "rejected") {
+    bar.append(
+      mkBtn("Reject", "is-reject", () =>
+        runModerationAction(entry.id, { action: "reject" }, onDone, statusMsg),
+      ),
+    );
+  }
+  if (canAuthorEdit || canMod) {
+    bar.append(
+      mkBtn("Edit", "", async () => {
+        const nextBody = window.prompt("Update text:", entry.body || "");
+        if (nextBody === null || nextBody.trim().length < 3) return;
+        await runModerationAction(
+          entry.id,
+          { scope: "author", action: "edit", body: nextBody.trim() },
+          onDone,
+          statusMsg,
+        );
+      }),
+      mkBtn("Delete", "is-delete", () => {
+        if (!window.confirm("Delete this entry permanently?")) return;
+        runModerationAction(
+          entry.id,
+          canMod ? { action: "delete" } : { scope: "author", action: "delete" },
+          onDone,
+          statusMsg,
+        );
+      }),
+    );
+  }
+  bar.append(statusMsg);
+  return bar;
+}
+
+function logRow(entry, access, onDone) {
   const det = el("details", "lib-log-item");
   det.dataset.kind = entry.kind;
+  if (
+    entry.status === "pending" &&
+    (access?.isAdmin ||
+      access?.canModerate ||
+      (access?.username && entry.author === access.username))
+  ) {
+    det.open = true;
+  }
   const sum = el("summary", "lib-log-summary");
   const top = el("div", "lib-log-top");
   top.append(
@@ -57,7 +160,7 @@ function logRow(entry) {
   );
   const meta = el("div", "lib-log-meta");
   if (entry.date) meta.append(el("span", "", fmtShortDate(entry.date)));
-  if (entry.author) meta.append(el("span", "", entry.author));
+  if (entry.author) meta.append(authorNode(entry.author));
   if (entry.status && entry.status !== "active" && entry.status !== "recorded")
     meta.append(el("span", "lib-status-tag", entry.status));
   sum.append(top);
@@ -67,11 +170,7 @@ function logRow(entry) {
   if (entry.body) body.append(el("p", "lib-post-body", entry.body));
   if (entry.mediaData) {
     if (entry.mediaData.startsWith("data:image/")) {
-      const img = document.createElement("img");
-      img.src = entry.mediaData;
-      img.alt = entry.mediaCaption || "Attachment";
-      img.loading = "lazy";
-      body.append(img);
+      body.append(makeFramedImage(entry.mediaData, entry.mediaCaption || ""));
     } else {
       const dl = el(
         "a",
@@ -94,15 +193,18 @@ function logRow(entry) {
     body.append(dl);
   }
   if (entry.note) body.append(el("small", "lib-muted", entry.note));
+  const modBar = buildModBar(entry, access, onDone);
+  if (modBar) body.append(modBar);
   det.append(sum, body);
   return det;
 }
 
-export function renderHistoryTab(posts, changelogs = []) {
+export function renderHistoryTab(posts, changelogs = [], access = {}, onDone) {
   const wrap = el("div", "lib-community-wrap");
   const entries = changelogs.length
     ? changelogs
     : posts.map((p) => ({
+        id: p.id,
         kind: p.kind,
         author: p.author,
         title: p.title || "",
@@ -129,7 +231,7 @@ export function renderHistoryTab(posts, changelogs = []) {
     return wrap;
   }
   const list = el("div", "lib-log-list");
-  entries.forEach((entry) => list.append(logRow(entry)));
+  entries.forEach((entry) => list.append(logRow(entry, access, onDone)));
   wrap.append(list);
   return wrap;
 }

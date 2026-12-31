@@ -171,6 +171,7 @@ export function createTables({
       cell(user.username),
       contactCell(user),
       badge(own ? "Built in" : "Added", "park"),
+      cell(user.role || "visitor"),
       cell(user.package),
       figure(
         user.floors,

@@ -367,12 +367,12 @@ export function renderTree({
                     bBranch.kids,
                     ":scope > .t-floor",
                   );
-                loadFloorObjects(f.code, kids, currentRoute);
+                loadFloorObjects(f.code, kids, currentRoute, category);
               },
             });
             if (!q && isFloorActive) {
               fBranch.style.order = "-1";
-              loadFloorObjects(f.code, fBranch.kids, currentRoute);
+              loadFloorObjects(f.code, fBranch.kids, currentRoute, category);
             }
             bBranch.kids.append(fBranch);
           }

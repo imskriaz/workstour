@@ -26,6 +26,38 @@ export const PACKAGES = Object.freeze({
 });
 export const DEFAULT_PACKAGE = "visitor";
 
+// Platform permission roles: separate from the physical park ribbon/package.
+// Moderators can approve/reject community wiki entries inline without needing
+// the full administrator password.
+export const ROLES = Object.freeze(["visitor", "moderator", "admin"]);
+export const ROLE_LABELS = Object.freeze({
+  visitor: "Visitor",
+  moderator: "Moderator",
+  admin: "Admin",
+});
+export const DEFAULT_ROLE = "visitor";
+
+export function cleanRole(value) {
+  const role = String(value ?? DEFAULT_ROLE)
+    .trim()
+    .toLowerCase();
+  if (!ROLES.includes(role))
+    throw Error(`Unknown role "${value}". Known: ${ROLES.join(", ")}`);
+  return role;
+}
+
+export function roleOf(account) {
+  const raw =
+    typeof account === "string" ? account : (account?.role ?? DEFAULT_ROLE);
+  const role = String(raw).trim().toLowerCase();
+  return ROLES.includes(role) ? role : DEFAULT_ROLE;
+}
+
+export function canModerate(roleOrAccount) {
+  const role = roleOf(roleOrAccount);
+  return role === "moderator" || role === "admin";
+}
+
 // The card itself, in metres. The card is ISO/IEC 7810 ID-1, the size of a
 // bank card, worn upright. The holder, clip and 20 mm ribbon are design
 // values after the common pattern; the drawn thicknesses are thicker than

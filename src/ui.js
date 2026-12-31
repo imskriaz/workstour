@@ -182,7 +182,9 @@ export function createUI(cb, entrance, preview) {
   const account = createLandingAccount({
     session: cb.session,
     enter: (session) => cb.enterWorld(session),
-    profile: () => profile.open(),
+    profile: () => {
+      location.href = "/profile";
+    },
     logout: () => cb.logout(),
   });
   // The page opens on the landing page: show who is signed in, if anyone.

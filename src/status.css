@@ -1009,7 +1009,7 @@ h2 {
   grid-template-columns: 6px auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 29px;
   padding: 2px 7px;
   border-color: rgba(154, 210, 222, 0.1);
   border-radius: 3px;
@@ -1041,8 +1041,9 @@ h2 {
 }
 
 #task-board .card-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #task-board .card-date {
@@ -1661,7 +1662,7 @@ dialog.status-detail:modal {
 .status-info dd {
   border-top: 1px solid rgba(154, 210, 222, 0.1);
   margin: 0;
-  padding: 4px 0;
+  padding: 5px 10px;
   line-height: 1.32;
 }
 

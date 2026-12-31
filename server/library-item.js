@@ -20,9 +20,13 @@ export function buildLibraryItemPayload({
   isAdmin,
   public3d = false,
 }) {
+  const canMod = Boolean(isAdmin || session?.canModerate);
   const baseAccess = {
     signedIn: Boolean(session),
     isAdmin,
+    username: session?.username ?? null,
+    role: session?.role ?? (isAdmin ? "admin" : "visitor"),
+    canModerate: canMod,
     public3dEnabled: public3d,
     canView3d: public3d || Boolean(session) || isAdmin,
     accessReason: public3d

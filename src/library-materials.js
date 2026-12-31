@@ -7,6 +7,7 @@ import {
   renderArticleBlocks,
 } from "./library-dossier.js";
 import { openAuthModal } from "./auth-modal.js";
+import { buildModBar, fmtShortDate, authorNode } from "./library-history.js";
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -203,6 +204,44 @@ export function renderMaterialsTab({
   addTool("[[]]", "Related wiki link ([[campus:denim|Denim mill]])", () =>
     wrapSelection(area, "[[", "|Label]]", "campus:denim"),
   );
+  const blockPicker = el("select", "lib-ed-block-menu");
+  blockPicker.setAttribute("aria-label", "Insert rich wiki UI block");
+  blockPicker.add(new Option("+ Block", ""));
+  const BLOCK_SNIPPETS = {
+    callout: ":::callout tip Key takeaway\nWrite helpful guidance here.\n:::",
+    warn: ":::callout warn Safety / Quality Note\nImportant warning details.\n:::",
+    kpis: ":::kpis\n100 | Metric A\n24 h | Metric B\n:::",
+    steps: ":::steps\nFirst step\nSecond step\nThird step\n:::",
+    checklist: "- [x] Verified item\n- [ ] Pending check",
+    formula: ":::formula Formula name | Output = Input × Factor | units",
+    details: ":::details Expandable notes\nAdditional details live here.\n:::",
+    tabs: ":::tabs\n=== Overview\nFirst tab content.\n=== Checks\nSecond tab content.\n:::",
+    image: ":::image /link-image.png | Figure caption",
+    badge: "[[badge:Label|good]]",
+    user: "[[user:username]]",
+  };
+  for (const [k, label] of [
+    ["callout", "Callout (info/tip)"],
+    ["warn", "Callout (warning)"],
+    ["kpis", "KPI strip"],
+    ["steps", "Numbered steps"],
+    ["checklist", "Checklist"],
+    ["formula", "Formula card"],
+    ["details", "Collapsible details"],
+    ["tabs", "Interactive tabs"],
+    ["image", "Framed image"],
+    ["badge", "Inline badge"],
+    ["user", "User mention"],
+  ])
+    blockPicker.add(new Option(label, k));
+  blockPicker.onchange = () => {
+    const key = blockPicker.value;
+    blockPicker.value = "";
+    if (!key) return;
+    if (!previewCard.hidden) setMode("write");
+    insertBlock(area, BLOCK_SNIPPETS[key]);
+  };
+  toolsGroup.append(blockPicker);
 
   const modeTabs = el("div", "lib-ed-modes");
   modeTabs.setAttribute("role", "tablist");
@@ -243,7 +282,7 @@ export function renderMaterialsTab({
   const hint = el(
     "p",
     "lib-ed-hint",
-    "Markup: **bold** · *italic* · ~~strike~~ · ==highlight== · `code` · > quote · | tables | · [[type:id|Related]] · [label](url)",
+    "Syntax: **bold** · *italic* · ==hi== · `code` · - [x] task · :::callout · :::kpis · :::steps · :::formula · :::details · :::tabs · :::image · [[badge:Text|good]] · [[user:name]]",
   );
   const msg = el("p", "lib-msg");
   msg.setAttribute("role", "status");
@@ -339,6 +378,34 @@ export function renderMaterialsTab({
   };
 
   wrap.append(articleCard, form, dossierEl);
+  if (
+    pendingRevs.length &&
+    (access.isAdmin ||
+      access.canModerate ||
+      pendingRevs.some((p) => p.author === access.username))
+  ) {
+    const revBanner = el("div", "lib-dossier-card");
+    revBanner.append(
+      el(
+        "h3",
+        "lib-mat-h2",
+        `Pending content revisions (${pendingRevs.length})`,
+      ),
+    );
+    for (const p of pendingRevs) {
+      const row = el("div", "lib-ref-item");
+      row.append(
+        el("strong", "", p.title || "Revision"),
+        document.createTextNode(` · ${fmtShortDate(p.at)} · `),
+        authorNode(p.author),
+      );
+      if (p.body) row.append(el("p", "lib-mat-p lib-muted", p.body));
+      const modBar = buildModBar(p, access, onPosted);
+      if (modBar) row.append(modBar);
+      revBanner.append(row);
+    }
+    wrap.prepend(revBanner);
+  }
   wrap.toolbar = toolbar;
   const stops = [];
   if (extraPages.length) {

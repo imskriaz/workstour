@@ -19,6 +19,11 @@ const PACKAGES = [
   ["student", "Student"],
   ["teacher", "Teacher"],
 ];
+const ROLES = [
+  ["visitor", "Visitor"],
+  ["moderator", "Moderator"],
+  ["admin", "Admin"],
+];
 
 // `api` asks the server; `openModal` shows the dialog; `money` and `passOf`
 // word a price and a pass; `currency()` is the currency in force; `passes()`
@@ -118,12 +123,16 @@ export function createForms({
             choices: PACKAGES,
             value: user?.package ?? "visitor",
           }),
-          field("Phone", "phone", {
-            type: "tel",
-            value: user?.phone,
-            maxLength: 24,
+          field("Role", "role", {
+            choices: ROLES,
+            value: user?.role ?? "visitor",
           }),
         ),
+        field("Phone", "phone", {
+          type: "tel",
+          value: user?.phone,
+          maxLength: 24,
+        }),
         // Add-ons the park gives this account without payment. Add-ons that
         // are free, bought, or included with a pass are theirs anyway.
         checks(
@@ -138,6 +147,7 @@ export function createForms({
         password,
         floors,
         package: pack,
+        role,
         addons: given,
         ...contact
       }) =>
@@ -148,6 +158,7 @@ export function createForms({
                 password,
                 floors,
                 package: pack,
+                role,
                 addons: given,
                 ...contact,
               },
@@ -156,6 +167,7 @@ export function createForms({
               change: user.username,
               floors: floors || "none",
               package: pack,
+              role,
               password,
               addons: given,
               ...contact,

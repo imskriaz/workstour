@@ -34,6 +34,7 @@ export function createFeedbackFlyout({
   getContext = () => ({}),
   captureScreenshot = () => null,
   onTrigger,
+  onSupport,
 } = {}) {
   const isPublic = source !== "app";
   const dock = el(
@@ -49,10 +50,26 @@ export function createFeedbackFlyout({
 
   const head = el("div", "wt-fb-head");
   head.append(el("strong", "", "Quick Feedback"));
+  const headActs = el("div");
+  headActs.style.cssText = "display:inline-flex;align-items:center;gap:4px;";
+  if (onSupport) {
+    const supBtn = el("button", "wt-fb-close");
+    supBtn.type = "button";
+    supBtn.title = "Live support chat";
+    supBtn.setAttribute("aria-label", "Open live support chat");
+    supBtn.append(svg(TAB_SVG));
+    supBtn.onclick = () => {
+      flyout.hidden = true;
+      tab?.setAttribute("aria-expanded", "false");
+      onSupport();
+    };
+    headActs.append(supBtn);
+  }
   const close = el("button", "wt-fb-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "Close feedback");
-  head.append(close);
+  headActs.append(close);
+  head.append(headActs);
 
   const form = el("form", "wt-fb-form");
   const cat = el("select");

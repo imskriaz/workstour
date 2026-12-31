@@ -9,6 +9,7 @@ import { mountLibraryRoutes } from "./library-routes.js";
 import { mountAdminCommunityRoutes } from "./admin-community-routes.js";
 import { mountSupportChatRoute } from "./support-chat.js";
 import { mountSeoRoutes } from "./seo-routes.js";
+import { mountCommunityHubRoutes } from "./community-hub-routes.js";
 
 const MAX_DATA_URL_LEN = 2_200_000;
 const ALLOWED_IMAGE_RE =
@@ -157,6 +158,9 @@ export function communityRoutes(
     wiki,
     readStatus,
     settings,
+    settingsTable,
+    auth,
+    activity,
     admin,
     features = {},
     config,
@@ -176,16 +180,21 @@ export function communityRoutes(
     return cache;
   }
 
-  router.get("/api/me/access", ({ req, session }) => ({
-    json: {
-      signedIn: Boolean(session),
-      isAdmin: Boolean(admin?.of?.(req)),
-      username: session?.username ?? null,
-      grants: session?.grants ?? [],
-      freeFloors: freeFloorsOf(settings.access()),
-      public3dEnabled: Boolean(platform.get().public3dEnabled),
-    },
-  }));
+  router.get("/api/me/access", ({ req, session }) => {
+    const isAdmin = Boolean(admin?.of?.(req));
+    return {
+      json: {
+        signedIn: Boolean(session),
+        isAdmin,
+        role: session?.role ?? (isAdmin ? "admin" : "visitor"),
+        canModerate: Boolean(isAdmin || session?.canModerate),
+        username: session?.username ?? null,
+        grants: session?.grants ?? [],
+        freeFloors: freeFloorsOf(settings.access()),
+        public3dEnabled: Boolean(platform.get().public3dEnabled),
+      },
+    };
+  });
 
   const recentFeedback = new Map();
   const checkRate = (key) => {
@@ -268,6 +277,18 @@ export function communityRoutes(
   });
   mountSeoRoutes(router, { getLibrary });
   mountSupportChatRoute(router, { platform, checkRate, cleanText });
+  if (settingsTable) {
+    mountCommunityHubRoutes(router, {
+      auth,
+      activity,
+      wiki,
+      admin,
+      settingsTable,
+      cleanText,
+      cleanUpload,
+      checkRate,
+    });
+  }
   mountAdminCommunityRoutes(router, {
     platform,
     feedback,

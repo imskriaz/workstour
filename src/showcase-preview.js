@@ -52,11 +52,15 @@ export function createShowcasePreview() {
   canvas.setAttribute("aria-label", "Auto-playing limited 3D preview.");
   const badge = el("span", "cap-3d-badge", BADGES.watch);
   const topRight = el("div", "cap-3d-top-right");
-  const autoBtn = el("button", "cap-3d-reset", "Pause");
+  const autoBtn = el("button", "cap-3d-reset cap-3d-icon-btn");
   autoBtn.type = "button";
   autoBtn.setAttribute("aria-pressed", "true");
-  const resetBtn = el("button", "cap-3d-reset", "Reset");
+  const resetBtn = el("button", "cap-3d-reset cap-3d-icon-btn");
   resetBtn.type = "button";
+  resetBtn.title = "Reset view";
+  resetBtn.setAttribute("aria-label", "Reset view");
+  resetBtn.innerHTML =
+    '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 1 1.4 3.4M3.2 11.4V8h3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   topRight.append(autoBtn, resetBtn);
   const hint = el(
     "span",
@@ -255,9 +259,19 @@ export function createShowcasePreview() {
     autoBtn.hidden = false;
     hint.hidden = activeMode === "park" || activeMode === "crew";
     crewBar.hidden = activeMode !== "crew";
-    if (activeMode === "operate")
-      autoBtn.textContent = autoPlay ? "Stop orbit" : "Orbit";
-    else autoBtn.textContent = autoPlay ? "Stop tour" : "Start tour";
+    const autoLabel =
+      activeMode === "operate"
+        ? autoPlay
+          ? "Pause orbit"
+          : "Play orbit"
+        : autoPlay
+          ? "Pause tour"
+          : "Play tour";
+    autoBtn.innerHTML = autoPlay
+      ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8Z" fill="currentColor"/></svg>';
+    autoBtn.title = autoLabel;
+    autoBtn.setAttribute("aria-label", autoLabel);
     autoBtn.setAttribute("aria-pressed", String(autoPlay));
     runBtn.textContent = runBtn.disabled
       ? "Rejoin first"

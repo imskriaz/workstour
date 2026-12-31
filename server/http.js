@@ -209,6 +209,9 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     wiki: wikiStore,
     readStatus,
     settings,
+    settingsTable: park.settingsTable ?? kept.settings,
+    auth,
+    activity,
     admin,
     features: config.features,
     config,
@@ -387,6 +390,18 @@ const PAGES = {
   "/status/": "/status.html",
   "/library": "/library.html",
   "/library/": "/library.html",
+  "/profile": "/people.html",
+  "/profile/": "/people.html",
+  "/people": "/people.html",
+  "/people/": "/people.html",
+  "/feed": "/people.html",
+  "/feed/": "/people.html",
+  "/groups": "/people.html",
+  "/groups/": "/people.html",
+  "/journal": "/people.html",
+  "/journal/": "/people.html",
+  "/messages": "/people.html",
+  "/messages/": "/people.html",
 };
 
 export function app(auth, dir, config = DEFAULTS, park = {}) {

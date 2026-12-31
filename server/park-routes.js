@@ -300,6 +300,7 @@ export function parkRoutes(
             grants:
               body.floors === undefined ? undefined : grantsFrom(body.floors),
             package: body.package,
+            role: body.role,
             password: body.password,
             addons: body.addons,
             name: body.name,

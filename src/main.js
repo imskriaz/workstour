@@ -22,6 +22,7 @@ import { startVisitorCheckin } from "./visitor-checkin.js";
 import { createPracticePass } from "./practice-pass.js";
 import { createVisitLog } from "./visit-log.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
+import { mountSupportWidget } from "./support-widget.js";
 import { api } from "./park-api.js";
 let park = null,
   visitLog = null,
@@ -320,12 +321,17 @@ function leave() {
   feedbackFlyout.setInWorld(false);
   ui.showLogin();
 }
+const inAppSupport = mountSupportWidget({
+  platform: null,
+  onFeedback: () => feedbackFlyout.open(),
+});
 const feedbackFlyout = createFeedbackFlyout({
   getContext: () => ({
     cluster: site?.slug ?? "",
     location: park?.state?.()?.location ?? "",
   }),
   captureScreenshot: () => park?.captureScreenshot?.() ?? null,
+  onSupport: () => inAppSupport.open(),
 });
 let checkin = false,
   groundRun = false,
@@ -355,6 +361,7 @@ const configuration = api("config")
     ui.setCards(cards);
     ui.setFeatures(c.features, render);
     ui.setPlatform(c.platform);
+    inAppSupport.update(c.platform);
     feedbackFlyout.setEnabled(c.platform?.feedbackEnabled !== false);
     ui.setOffer(c.access);
   })
