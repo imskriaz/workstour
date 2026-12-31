@@ -28,4 +28,17 @@ export const gateReceptionCounterReviews = [
         "Confirm the two installed bench lengths, seat spacing, queue capacity, accessible approach, aisle and exit clearance, receptionist sightline, waiting privacy, staffing and Bangladesh reception placement against an observed visitor-intake schedule and measured gate layout.",
     },
   ],
+  [
+    "commons-gate-reception-equipment-visitor-register-book",
+    {
+      title: "Visitor register book",
+      source,
+      heading:
+        "Gate reception visitor register book software check, 31 December 2026",
+      software:
+        "The exact Gate reception Visitor register book group is present in the shared Commons inventory with count one, register basis and its own visitor-intake detail. Its Object Library route remains separate from the main-gate visitor register and the reception counter. The visitor-intake sequence records the visitor identity before the host response and keeps pass issue behind the receptionist decision.",
+      comparison:
+        "Confirm the installed book count, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, receptionist handoff, security escalation, staffing and Bangladesh reception placement against a measured visitor-intake schedule and gate layout.",
+    },
+  ],
 ];
