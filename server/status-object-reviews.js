@@ -33,6 +33,19 @@ const OBJECT_REVIEWS = new Map([
     },
   ],
   [
+    "C1F1-bale-receiving-equipment-bale-tag-and-ticket-book",
+    {
+      title: "Bale tag and ticket book",
+      source: SPINNING_ROUTE,
+      heading:
+        "31 December 2026 - C1F1 bale receiving bale tag and ticket book software review",
+      software:
+        "The exact C1F1 Bale tag and ticket book group is present in Status and Library with its registered count of forty, receiving section and bale-ticket workflow. The inventory page preserves its register basis and links the record to the C1F1 receiving floor, while the viewer reports measured 3D as pending because no individual book installation is registered.",
+      comparison:
+        "Confirm the forty registered books, page and cover dimensions, bale identifier and weight fields, issue sequence, duplicate-control and retention procedure, receiving clerk handoff, storage location, supervision and Bangladesh mill placement against a measured bale-receiving schedule or site observation.",
+    },
+  ],
+  [
     "commons-main-gate-equipment-gate-pass-book",
     {
       title: "Gate pass book",
