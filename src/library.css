@@ -2549,9 +2549,14 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
 .lib-cluster-grid {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 780px) {
+@media (max-width: 960px) {
+  .lib-cluster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
   .lib-cluster-grid {
     grid-template-columns: minmax(0, 1fr);
   }

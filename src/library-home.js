@@ -83,13 +83,13 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
 
   const stats = kpiStrip(
     [
-      [sectorClusters.length, "Live clusters"],
+      [sectorClusters.length, "Live"],
       [PLANNED_CLUSTERS.length, "Planned"],
       [totals.campuses ?? totals.clusters, "Campuses"],
       [totals.buildings, "Buildings"],
       [totals.floors, "Floors"],
       [totals.objects.toLocaleString("en"), "Objects"],
-      [totals.processes ?? processes.length, "Processes"],
+      [totals.processes ?? processes.length, "Flows"],
       [totals.curriculum ?? curriculum.length, "Modules"],
       [totals.lessons ?? academy.length, "Lessons"],
       [totals.formulas ?? formulas.length, "Formulas"],

@@ -219,14 +219,13 @@ export function renderTasks() {
     column.dataset.state = key;
     column.tabIndex = 0;
     if (focusedLane === key) replacement = column;
-    const doneCount = key === "completed" ? tasks.length : 0;
     const heading = makeCollapsibleHeading(
       column,
       `task:${key}`,
       label,
-      `${doneCount}/${tasks.length}`,
+      tasks.length,
       "status-lane-" + key,
-      `${doneCount} completed of ${tasks.length}`,
+      `${tasks.length} tasks in ${label}`,
     );
     const stack = element("div", "task-stack");
     if (!tasks.length) stack.append(element("p", "column-empty", "No tasks"));
