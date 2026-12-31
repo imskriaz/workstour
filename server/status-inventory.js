@@ -193,7 +193,7 @@ export async function statusInventory(root, milestones = []) {
       id: "commons",
       title: "Commons",
       objects: standardSections.flatMap((section) =>
-        groupsFor(section, `commons-${section.id}`, errors),
+        groupsFor(section, `commons-${section.id}`, errors, { reviews }),
       ),
     },
   ];

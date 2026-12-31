@@ -200,3 +200,9 @@ The desktop and emulated-touch arrival audits passed after the visitor-centre si
 ## Practice screening route check, 22 December 2026
 
 The visitor practice route now exposes the installed walk-through detector after arrival and records identity, visit purpose, bag-screening outcome and belongings handling before reception. The desktop and direct-touch audit asserts each of those fields after the detector action. This is software evidence only. The Bangladesh procedure comparison remains open until a measured gate/reception layout, staffing record, observed escorted visit and exit-screening procedure are recorded.
+
+## 21 January 2027 - main gate boom barrier software review
+
+The main-gate Boom barrier was selected through its exact Object Library page. The all-object visitor-page audit confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.
+
+This is software evidence only. Barrier dimensions, two-lane placement, vehicle clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate comparison remain open until measured evidence is recorded.

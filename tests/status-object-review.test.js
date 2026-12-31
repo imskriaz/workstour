@@ -118,8 +118,10 @@ const reviewIds = [
   "C23F3-floor-security-record-incident-note",
   "C23F3-floor-security-record-material-movement-gate-pass-floor-copy",
   "C23F3-floor-security-role-floor-security-guard",
+  "commons-main-gate-machine-boom-barrier",
 ];
 const fixtureReviewIds = new Set([
+  "commons-main-gate-machine-boom-barrier",
   "C23F1-floor-security-equipment-floor-entry-register",
   "C23F1-floor-security-equipment-guard-desk-and-wooden-chair-at-the-floor-entrance",
   "C23F1-floor-security-machine-door-access-card-reader",
@@ -339,6 +341,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[28],
       reviewIds[29],
       reviewIds[30],
+      reviewIds[43],
     ],
   );
   register.sections.push(post);
@@ -375,6 +378,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[28],
       reviewIds[29],
       reviewIds[30],
+      reviewIds[43],
     ],
   );
   await rm(path);
@@ -406,6 +410,7 @@ test("missing, renamed, resized and ambiguous register groups cannot inherit D01
       reviewIds[28],
       reviewIds[29],
       reviewIds[30],
+      reviewIds[43],
     ],
   );
 });

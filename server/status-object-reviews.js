@@ -6,6 +6,18 @@ const PASS_REVIEW = "D01 pass review, 21 December 2026";
 
 const OBJECT_REVIEWS = new Map([
   [
+    "commons-main-gate-machine-boom-barrier",
+    {
+      title: "Boom barrier",
+      source: VISITOR_ROUTE,
+      heading: "21 January 2027 - main gate boom barrier software review",
+      software:
+        "The all-object visitor-page audit selected the exact main-gate Boom barrier inventory page and confirmed its title, viewer shell and non-empty 3D render at desktop, portrait and landscape sizes.",
+      comparison:
+        "Confirm the two installed barriers, pivot and arm dimensions, vehicle-lane clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate placement against a measured security-gate schedule.",
+    },
+  ],
+  [
     "C23F3-floor-security-machine-door-access-card-reader",
     {
       title: "Door access card reader",
