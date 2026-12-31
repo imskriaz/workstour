@@ -13,9 +13,14 @@ import {
 await audit(
   "status-dialogs",
   async ({ page, mark }) => {
-    const feed = page.waitForResponse(origin + "/api/status");
     await page.goto(origin + "/status");
-    const snapshot = await (await feed).json();
+    // Read the source feed through Playwright's request context. Chromium can
+    // evict a large response body from the inspector cache while the scene
+    // renders, which makes response.json() fail even when the endpoint is
+    // healthy.
+    const snapshot = await (
+      await page.request.get(origin + "/api/status")
+    ).json();
     assert.equal(snapshot.sourceState, "current", snapshot.errors.join("\n"));
     await page
       .locator("#source-revision")
@@ -121,11 +126,10 @@ await audit(
       };
       const canvas = dialog.locator("canvas");
       const role = await open("Security supervisor");
-      assert.match(
-        await dialog.innerText(),
-        /3D view pending|REFERENCE ONLY|DESIGN PREVIEW|SCHEMATIC/i,
-      );
+      assert.match(await dialog.innerText(), /C23F1 . 1\/1 \(design\)/i);
       assert.equal(await dialog.locator(".object-stage").count(), 1);
+      await dialog.locator('canvas[data-figure="ready"]').waitFor();
+      await shot("security-supervisor", width);
       await role();
       const camera = await open("CCTV camera");
       await canvas.waitFor({ timeout: 12000 });
@@ -197,7 +201,7 @@ await audit(
       await finish();
       mark(
         width +
-          "px: E107 search, filters, missing role model, camera selector, desk zoom, lockstitch motion, X-ray, split and rejoin.",
+          "px: E107 search, filters, role preview, camera selector, desk zoom, lockstitch motion, X-ray, split and rejoin.",
       );
       for (const [kind, selector] of [
         ["campus", '[data-campus-select="spinning"]'],
