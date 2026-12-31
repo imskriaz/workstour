@@ -71,7 +71,7 @@ export const STATUS_TASKS = Object.freeze([
     "Complete named object software reviews one installation at a time",
     "objects",
     "in-progress",
-    "All 12 C23F3 floor-security entries now have software review records. Continue the remaining named object groups before the 3D gate.",
+    "C1F1 floor-security and main-gate groups now have software review records. Continue the remaining named object groups before the 3D gate.",
   ],
   [
     "fidelity",
@@ -168,7 +168,7 @@ export const STATUS_CHECKS = Object.freeze([
     check: "Object review",
     date: "30 December 2026",
     result:
-      "All 12 C23F3 floor-security entries have software coverage. Remaining named object groups, 3D fidelity and physical acceptance remain open.",
+      "C1F1 floor-security and main-gate groups have software coverage. Remaining named object groups, 3D fidelity and physical acceptance remain open.",
     report: "server/status-object-reviews.js",
   },
 ]);
