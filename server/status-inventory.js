@@ -7,7 +7,9 @@ import { WORLD } from "../core/world.js";
 import { FLOORS, PUBLIC_CAMPUSES, divisionOf } from "../shared/campus.js";
 import { readSignoffs } from "./status-acceptance.js";
 import {
+  contextualReviewForInventoryGroup,
   readObjectReviews,
+  reviewForInventoryGroup,
   statusSlug as slug,
 } from "./status-object-reviews.js";
 import { inventoryCategories, readStatusTargets } from "./status-targets.js";
@@ -52,6 +54,8 @@ function groupsFor(
         delete earlier.acceptance;
         delete earlier.target;
         delete earlier.objectCode;
+        delete earlier.crewCard;
+        delete earlier.crewIndices;
         id += `-${index + 1}`;
       }
       const group = {
@@ -68,7 +72,10 @@ function groupsFor(
         if (typeof target === "string") group.target = target;
         else Object.assign(group, target);
       }
-      const candidate = reviews?.get(id);
+      const candidate =
+        reviews?.get(id) ??
+        reviewForInventoryGroup(group) ??
+        contextualReviewForInventoryGroup(group);
       if (candidate?.title === title) {
         group.review = candidate.review;
         const subject =

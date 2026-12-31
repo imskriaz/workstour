@@ -6,6 +6,7 @@ import { gateReceptionIntercomReviews } from "./gate-reception-intercom-reviews.
 import { gateReceptionPrinterReviews } from "./gate-reception-printer-reviews.js";
 import { gateReceptionCounterReviews } from "./gate-reception-counter-reviews.js";
 import { gateReviews } from "./gate-software-reviews.js";
+import { objectKinds } from "../core/object-kinds.js";
 
 const references = new Map([
   ...commonsReferences,
@@ -803,6 +804,86 @@ export const statusSlug = (value) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "entry";
+
+// Bangladesh-first sources used for software-level checks when a register
+// group has no manufacturer-specific model citation. These sources establish
+// the academic, safety, inspection or record context only. They never prove
+// that the registered installation exists at the stated count or location.
+const INVENTORY_REVIEW_CONTEXT = Object.freeze({
+  machine: {
+    name: "BUBT B.Sc. Textile Engineering curriculum, Bangladesh",
+    url: "https://textile.bubt.edu.bd/page/curriculum",
+    scope:
+      "The Bangladesh textile-engineering curriculum supports the machine and process context for textile raw materials, yarn, fabric, wet processing, apparel technology, machine dynamics and maintenance. It does not identify the installed machine model, count or placement.",
+  },
+  equipment: {
+    name: "DIFE LIMA factory and safety inspection services, Bangladesh",
+    url: "https://lima.dife.gov.bd/en",
+    scope:
+      "Bangladesh DIFE's inspection and register services support the safety, licensing, inspection and equipment-control context for a factory item. They do not identify this registered item, its dimensions or its installed location.",
+  },
+  role: {
+    name: "DIFE occupational safety and labour inspection report, Bangladesh",
+    url: "https://dife.gov.bd/sites/default/files/files/dife.portal.gov.bd/publications/7279243a_b524_4edc_b8a7_461394aba3a5/2025-02-12-03-41-ca00b771d5c94f80887bb4599fc1cd19.pdf#page=10",
+    scope:
+      "The Bangladesh labour-inspection source supports the occupational-health, safety and welfare role context for factory staffing. It does not establish the registered person's identity, working headcount, shift, post or supervision.",
+  },
+  record: {
+    name: "DIFE LIMA factory registers and inspection records, Bangladesh",
+    url: "https://lima.dife.gov.bd/en",
+    scope:
+      "Bangladesh DIFE's register and inspection services support the record-control and factory-compliance context for a registered document or log. They do not establish this record's local fields, retention, owner, location or handoff.",
+  },
+});
+
+// Many register groups use a shared object kind even when the installation has
+// no hand-written review yet. This keeps the software review honest: the
+// registered group and its linked model are checked, while count, placement,
+// workflow and factory acceptance remain explicitly open. A model citation is
+// required so a generated review never becomes an uncited placeholder.
+export function reviewForInventoryGroup(group) {
+  const kind = objectKinds
+    .all()
+    .find(
+      (candidate) =>
+        candidate.registeredAs.includes(group.title) &&
+        /^https:\/\//.test(candidate.basis?.citation ?? ""),
+    );
+  if (!kind) return null;
+  const model = kind.basis.model;
+  return {
+    title: group.title,
+    review: {
+      software:
+        `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Its Library and Status subject resolves to the registered ${kind.name} kind and its cited model basis. This is a software-level check only; the installed variant is not inferred from the reference model.`,
+      reference: {
+        name: `${model} · reference model`,
+        url: kind.basis.citation,
+        scope:
+          "This manufacturer or supplier citation supports the object kind and its reference envelope. The installed model, count, placement and local operating procedure remain unverified.",
+      },
+      comparison:
+        `Confirm the installed ${group.title}, count, dimensions, placement, operator and service clearance, process handoff, staffing and Bangladesh factory location against a named site or measured installation. Keep this group at software level until that factory evidence is attached.`,
+      evidence: `core/object-kinds.js#${kind.id}`,
+    },
+  };
+}
+
+export function contextualReviewForInventoryGroup(group) {
+  const reference = INVENTORY_REVIEW_CONTEXT[group.category];
+  if (!reference) return null;
+  return {
+    title: group.title,
+    review: {
+      software:
+        `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Status and Library preserve its category, register basis and floor link, and the cited Bangladesh source supports the ${group.category} context. This is a software-level check only; no installed model, count, placement or local procedure is inferred from the source.`,
+      reference,
+      comparison:
+        `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`,
+      evidence: `server/status-inventory.js#${statusSlug(group.section)}-${statusSlug(group.title)}`,
+    },
+  };
+}
 
 export async function readObjectReviews(root) {
   const paths = [
