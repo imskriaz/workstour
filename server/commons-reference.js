@@ -39,10 +39,10 @@ export const commonsReferences = [
   [
     "commons-main-gate-machine-boom-barrier",
     {
-      name: "Nabiha Infotech, Bangladesh, ZKTeco PB4130",
-      url: "https://nabihainfotech.com/product/pb4130-zkteco-parking-barrier-automatic-folding-arm-90-degree-left-right",
+      name: "Tech Land BD, Bangladesh, ZKTeco PB4130",
+      url: "https://www.techlandbd.com/zkteco-pb4130-parking-barrier",
       scope:
-        "The supplier lists a folding arm for a 3 m parking lane. The gate arm type, lane widths and safety devices remain unverified.",
+        "The Bangladesh listing identifies a PB4130 folding-arm barrier with a 6 m lane, 6 s cycle, 328 × 286 × 934 mm housing, 120 W supply and powder-coated steel cabinet. It is a reference model only. The two gate lanes, installed model, foundation, safety devices and local placement remain unverified.",
     },
   ],
   [

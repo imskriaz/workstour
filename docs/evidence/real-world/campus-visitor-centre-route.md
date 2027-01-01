@@ -233,9 +233,9 @@ This is software evidence only. Detector count, model and scan envelope, battery
 
 ## 21 January 2027 - main gate boom barrier software review
 
-The main-gate Boom barrier was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
+The main-gate Boom barrier was selected through its exact Object Library page. The software review now records the Bangladesh ZKTeco PB4130 reference from [Tech Land BD](https://www.techlandbd.com/zkteco-pb4130-parking-barrier), with a 6 m lane, 6 s opening or closing, 328 x 286 x 934 mm housing and 120 W supply. The Library also lists the Bangladesh ZKTeco BG1045 and international FAAC B680H alternatives with their source links. These are reference models only. Earlier viewer checks do not establish a working installation model.
 
-This is software evidence only. Barrier dimensions, two-lane placement, vehicle clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate comparison remain open until measured evidence is recorded.
+This is software evidence only. Barrier dimensions, two-lane placement, vehicle clearance, guard sightline, loop or photocell safety, emergency release, stop-safe behavior, vehicle-search handoff, staffing and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate walk-through metal detector software review
 

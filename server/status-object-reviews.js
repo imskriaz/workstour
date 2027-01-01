@@ -182,9 +182,15 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate boom barrier software review",
       software:
-        "The main-gate Boom barrier inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Boom barrier inventory page resolves to its own Library entry with two registered lane installations. The review now links the Bangladesh PB4130 reference and records the barrier control, safety and placement checks that remain open for the installed gate.",
+      reference: {
+        name: "Tech Land BD, Bangladesh, ZKTeco PB4130",
+        url: "https://www.techlandbd.com/zkteco-pb4130-parking-barrier",
+        scope:
+          "The Bangladesh listing identifies a PB4130 folding-arm barrier with a 6 m lane, 6 s cycle, 328 × 286 × 934 mm housing, 120 W supply and powder-coated steel cabinet. It is a reference model only, not proof of either main-gate installation.",
+      },
       comparison:
-        "Confirm the two installed barriers, pivot and arm dimensions, vehicle-lane clearance, guard sightline, emergency release, stop-safe behavior and Bangladesh gate placement against a measured security-gate schedule.",
+        "Confirm the two installed barriers, lane-in and lane-out assignment, pivot and arm dimensions, vehicle-lane clearance, guard sightline, loop or photocell safety, emergency release, stop-safe behavior, vehicle-search handoff and Bangladesh gate placement against a measured security-gate schedule.",
     },
   ],
   [
@@ -844,6 +850,12 @@ const INVENTORY_REVIEW_CONTEXT = Object.freeze({
 
 // Use a named Bangladesh supplier when it describes the registered machine
 // itself.  The citation still cannot establish the local C5F3 installation.
+const BOOM_BARRIER_CONTEXT = Object.freeze({
+  name: "Tech Land BD, Bangladesh, ZKTeco PB4130",
+  url: "https://www.techlandbd.com/zkteco-pb4130-parking-barrier",
+  scope:
+    "The Bangladesh listing identifies a PB4130 folding-arm barrier with a 6 m lane, 6 s cycle, 328 × 286 × 934 mm housing, 120 W supply and powder-coated steel cabinet. It is a reference model only. The installed model, count, lane assignment, safety devices and placement remain unverified.",
+});
 const INVENTORY_REFERENCE_OVERRIDES = new Map([
   [
     "dye liquor pump",
@@ -863,6 +875,9 @@ const INVENTORY_REFERENCE_OVERRIDES = new Map([
         "The Bangladesh report documents Enmos automatic dosing and Profix distribution for colour, chemicals, salt and soda to 22 dyeing machines. It does not identify the C5F3 unit's model, count, dimensions or placement.",
     },
   ],
+  ["boom barrier, lane in", BOOM_BARRIER_CONTEXT],
+  ["boom barrier, lane out", BOOM_BARRIER_CONTEXT],
+  ["vehicle boom barrier", BOOM_BARRIER_CONTEXT],
 ]);
 
 // Many register groups use a shared object kind even when the installation has
@@ -903,13 +918,16 @@ export function contextualReviewForInventoryGroup(group) {
     INVENTORY_REFERENCE_OVERRIDES.get(group.title.toLowerCase()) ??
     INVENTORY_REVIEW_CONTEXT[group.category];
   if (!reference) return null;
+  const comparison = /boom barrier/i.test(group.title)
+    ? `Confirm the installed ${group.title}, registered count ${group.count}, lane assignment, boom and housing dimensions, vehicle clearance, guard sightline, loop or photocell safety, emergency release, stop-safe behavior, staffing and Bangladesh gate placement against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`
+    : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
   return {
     title: group.title,
     review: {
       software: `The shared inventory lists the exact ${group.title} group in ${group.section} with registered count ${group.count}. Status and Library preserve its category, register basis and floor link, and the cited Bangladesh source supports the ${group.category} context. This is a software-level check only; no installed model, count, placement or local procedure is inferred from the source.`,
       level: "reference",
       reference,
-      comparison: `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`,
+      comparison,
       evidence:
         "docs/evidence/campus-guide-and-process-library.md#inventory-software-review",
     },

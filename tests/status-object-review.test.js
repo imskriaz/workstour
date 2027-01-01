@@ -206,6 +206,42 @@ test("C23F3 floor detector uses a Bangladesh-first product reference", async () 
   assert.ok(variants.every((variant) => variant.id));
 });
 
+test("boom barrier installations share the Bangladesh-first product catalogue", async () => {
+  const snapshot = await statusSnapshot();
+  const groups = [
+    ...snapshot.inventory.commons.flatMap((section) => section.objects),
+    ...snapshot.inventory.campuses.flatMap((campus) =>
+      campus.floors.flatMap((floor) => floor.objects),
+    ),
+  ];
+  const titles = new Set([
+    "Boom barrier",
+    "Boom barrier, lane in",
+    "Boom barrier, lane out",
+    "Vehicle boom barrier",
+  ]);
+  const found = groups.filter((group) => titles.has(group.title));
+  assert.equal(found.length, 4);
+  for (const group of found) {
+    const variants = variantsForObject(group.title);
+    assert.equal(
+      variants[0].name,
+      "ZKTeco PB4130 automatic folding-arm barrier",
+    );
+    assert.equal(variants[0].match, "closest");
+    assert.match(variants[0].source, /Tech Land BD/);
+    assert.equal(variants.length, 3);
+    assert.ok(variants.every((variant) => /^https:\/\//.test(variant.url)));
+    if (group.title !== "Boom barrier") {
+      assert.equal(
+        group.review.reference.name,
+        "Tech Land BD, Bangladesh, ZKTeco PB4130",
+      );
+      assert.match(group.review.comparison, /loop or photocell safety/);
+    }
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

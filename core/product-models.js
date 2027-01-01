@@ -3,6 +3,30 @@ import { objectKinds } from "./object-kinds.js";
 
 // Named replacement and configuration references for registered objects.
 // These are candidate variants, never proof of the installed local model.
+const BOOM_BARRIER_VARIANTS = [
+  {
+    name: "ZKTeco PB4130 automatic folding-arm barrier",
+    source: "Tech Land BD",
+    url: "https://www.techlandbd.com/zkteco-pb4130-parking-barrier",
+    note: "Bangladesh product reference with a 6 m lane, 6 s opening or closing, 328 × 286 × 934 mm housing, 120 W, 110 or 220 V, powder-coated steel cabinet and aluminium boom. It is a reference model only.",
+    match: "closest",
+  },
+  {
+    name: "ZKTeco BG1045 parking barrier",
+    source: "Touch IT Bangladesh",
+    url: "https://touchit.com.bd/zkteco-bg1045-parking-barrier-gate",
+    note: "Bangladesh alternative with a 4.5 m telescopic straight arm, 2.5 s operation, 350 × 300 × 1020 mm housing, 24 V brushless motor, anti-smash protection and optional backup power.",
+    match: "alternative",
+  },
+  {
+    name: "FAAC B680H automatic barrier",
+    source: "FAAC manufacturer specification",
+    url: "https://www.faac.biz/hubfs/FAAC.BIZ/HubDB/Prodotti/B680H.pdf#page=1",
+    note: "International alternative with 2–8 m beam options, 1.5–6 s opening, 469 × 279 × 1100 mm dimensions, continuous use and IP56 protection. Confirm the installed configuration before using these dimensions.",
+    match: "alternative",
+  },
+];
+
 const VARIANTS = new Map([
   [
     "beam dyeing machine",
@@ -150,11 +174,17 @@ const VARIANTS = new Map([
       },
     ],
   ],
+  ["boom barrier", BOOM_BARRIER_VARIANTS],
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
 // Only named configurations may appear in the model list.
 const PRODUCT_VARIANTS = new Map([...VARIANTS, ...YARN_PRODUCTS]);
+const PRODUCT_ALIASES = new Map([
+  ["boom barrier, lane in", "boom barrier"],
+  ["boom barrier, lane out", "boom barrier"],
+  ["vehicle boom barrier", "boom barrier"],
+]);
 
 function citedObjectKindVariant(title) {
   const normalized = String(title ?? "")
@@ -188,7 +218,9 @@ export function variantsForObject(title) {
     .trim()
     .toLowerCase();
   const rows =
-    PRODUCT_VARIANTS.get(normalized) ?? citedObjectKindVariant(title);
+    PRODUCT_VARIANTS.get(normalized) ??
+    PRODUCT_VARIANTS.get(PRODUCT_ALIASES.get(normalized)) ??
+    citedObjectKindVariant(title);
   return (rows ?? []).map((row) => ({
     ...row,
     id:

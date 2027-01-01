@@ -4,6 +4,7 @@ import { audit, openPage, origin, results } from "./kit.mjs";
 
 const pump = "/library/object/C5F3-yarn-dyeing-machine-dye-liquor-pump";
 const beam = "/library/object/C5F15-dyeing-machine-beam-dyeing-machine";
+const barrier = "/library/object/commons-main-gate-machine-boom-barrier";
 const reference = "TD241E balanced reversible circulation pump";
 const referencePath = `${pump}?model=td241e-balanced-reversible-circulation-pump`;
 const context = "https://textile.bubt.edu.bd/page/curriculum";
@@ -21,6 +22,15 @@ const beamSources = [
     "Thies HT Fabric Beam Dyeing Machine",
     "https://www.thiestextilmaschinen.com/product-portfolio/fabric-dyeing/fabric-beam-dyeing-machine-and-winding-machine/beam-dyeing-machine/",
   ],
+];
+const barrierSources = [
+  [
+    "ZKTeco PB4130 automatic folding-arm barrier",
+    "www.techlandbd.com",
+    /closest match/i,
+  ],
+  ["ZKTeco BG1045 parking barrier", "touchit.com.bd", /alternative/i],
+  ["FAAC B680H automatic barrier", "www.faac.biz", /alternative/i],
 ];
 
 async function openProducts(page, press) {
@@ -152,6 +162,35 @@ async function checkProducts(page, { touch = false } = {}) {
       .waitFor();
   }
   await captureProducts(beamCard, "beam", viewport);
+  await page.goto(origin + barrier);
+  await viewer.getByText(/^3D view pending$/i).waitFor();
+  assert.equal(await viewer.locator("canvas").count(), 0);
+  const barrierLink = viewer.getByRole("link", { name: "Products & models" });
+  await press(barrierLink);
+  await page.locator("#products-models").waitFor();
+  const barrierCard = await openProducts(page, press);
+  assert.equal(
+    await barrierCard.getByRole("link", { name: /view .*3d/i }).count(),
+    0,
+  );
+  const barrierRows = barrierCard.locator(".lib-ref-item");
+  assert.equal(await barrierRows.count(), barrierSources.length);
+  for (const [label, hostname, match] of barrierSources) {
+    const row = barrierRows.filter({ hasText: label });
+    assert.equal(await row.count(), 1, label);
+    assert.deepEqual(
+      await row
+        .locator('a[href^="https://"]')
+        .evaluateAll((links) =>
+          links.map((link) => new URL(link.href).hostname),
+        ),
+      [hostname],
+      label,
+    );
+    await row.locator(".lib-product-match").getByText(match).waitFor();
+    await row.locator(".lib-product-id").waitFor();
+  }
+  await captureProducts(barrierCard, "barrier", viewport);
   if (!touch) {
     for (const path of [
       pump + "?model=turbo-pump-axial-flow-liquor-circulation",
@@ -215,6 +254,27 @@ async function checkStatus(page) {
     });
     await page.keyboard.press("Escape");
   }
+  await page
+    .locator('[data-common-select="commons"] .card-title')
+    .first()
+    .click();
+  const barrierButton = page.locator(
+    '[data-object-id="commons-main-gate-machine-boom-barrier"]',
+  );
+  await barrierButton.press("Enter");
+  const barrierDetail = page.locator("#status-detail");
+  await barrierDetail.getByText(/^3D view pending$/i).waitFor();
+  await barrierDetail.getByRole("tab", { name: "Notes" }).click();
+  await barrierDetail
+    .getByRole("heading", { name: "Products & models", exact: true })
+    .waitFor();
+  const barrierProducts = barrierDetail.locator("details.product-note");
+  assert.ok((await barrierProducts.count()) >= 3);
+  for (const label of barrierSources.map(([name]) => name)) {
+    await barrierProducts.filter({ hasText: label }).waitFor();
+  }
+  assert.equal(await barrierDetail.locator("canvas").count(), 0);
+  await page.keyboard.press("Escape");
 }
 
 async function checkRetry(page) {
