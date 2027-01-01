@@ -5410,7 +5410,9 @@ a.ppl-feed-time:hover {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 4px 8px;
+  justify-content: flex-start;
+  text-align: start;
 }
 .lib-tool-cascade-name {
   color: var(--amber);
@@ -5423,9 +5425,28 @@ a.ppl-feed-time:hover {
   .lib-tool-legend {
     display: none;
   }
+  .lib-tool-card {
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+  .lib-tool-card .lib-product-main {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .lib-tool-card .lib-product-row-meta {
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: normal;
+  }
   .lib-tool-expr {
     flex-basis: 100%;
     max-width: 100%;
+  }
+  .lib-tool-cascade-fold > summary .lib-product-sub {
+    flex-basis: 100%;
+  }
+  .lib-tool-cascade-fold > summary .lib-icon-badge {
+    margin-inline-start: 0;
   }
 }
 .lib-product-sibs {
