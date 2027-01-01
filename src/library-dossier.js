@@ -646,6 +646,7 @@ export function buildDossier(type, item) {
     const heading = el("div", "lib-product-heading");
     heading.append(
       el("strong", "", variant.name),
+      el("code", "lib-product-id", variant.id),
       el("span", "lib-product-match", match),
     );
     const links = el("div", "lib-product-links");

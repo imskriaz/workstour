@@ -127,6 +127,9 @@ test("textile tools have usable source links and resolve internal formula links"
   assert.ok(TEXTILE_TOOLS.length >= 8);
   assert.ok(TEXTILE_TOOLS.some((tool) => tool.id === "waste-cascade"));
   assert.ok(
+    TEXTILE_TOOLS.filter((tool) => tool.kind === "ai-assistant").length >= 2,
+  );
+  assert.ok(
     TEXTILE_TOOLS.every(
       (tool) => tool.id && tool.title && tool.description && tool.sourceUrl,
     ),

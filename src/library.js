@@ -863,6 +863,11 @@ async function boot() {
     platform: null,
     onFeedback: () => libFeedback.open(),
   });
+  document.addEventListener("library-ai-tool", () => {
+    // Open after the originating card click has finished bubbling so the
+    // support widget's outside-click handler does not immediately close it.
+    setTimeout(() => support.open(), 0);
+  });
   fetch("/api/config", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {

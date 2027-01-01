@@ -1,4 +1,5 @@
 import { YARN_PRODUCTS } from "./yarn-products.js";
+import { objectKinds } from "./object-kinds.js";
 
 // Named replacement and configuration references for registered objects.
 // These are candidate variants, never proof of the installed local model.
@@ -123,18 +124,71 @@ const VARIANTS = new Map([
       },
     ],
   ],
+  [
+    "hand-held metal detector, floor",
+    [
+      {
+        name: "ZKTeco ZK-D100S",
+        source: "ZKTeco Bangladesh",
+        url: "https://www.zkteco-bd.com/product/zk-d100s/78",
+        note: "Bangladesh distributor reference. The published envelope is 410 × 85 × 45 mm with 9 V battery power, audible or vibration and light alarms, IP31 protection and 22 kHz operation.",
+        match: "closest",
+      },
+      {
+        name: "Garrett Super Scanner V",
+        source: "Garrett manufacturer specification",
+        url: "https://garrett.com/sites/default/files/2020-04/Super-Scanner-V-spec-sheet-1555400_rev_F_0.pdf#page=2",
+        note: "International alternative with a 42 cm body and 8.3 cm scan width. Confirm the installed model before using this envelope.",
+        match: "alternative",
+      },
+      {
+        name: "Garrett Super Scanner V Bangladesh supply",
+        source: "Trimatrik Bangladesh",
+        url: "https://www.trimatrikbd.com/product/garrett-metal-detector",
+        note: "Bangladesh supplier listing for the Garrett hand-held detector. It supports local availability but does not prove the C23F3 installation.",
+        match: "alternative",
+      },
+    ],
+  ],
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
 // Only named configurations may appear in the model list.
 const PRODUCT_VARIANTS = new Map([...VARIANTS, ...YARN_PRODUCTS]);
 
+function citedObjectKindVariant(title) {
+  const normalized = String(title ?? "")
+    .trim()
+    .toLowerCase();
+  const kind = objectKinds
+    .all()
+    .find(
+      (candidate) =>
+        candidate.registeredAs?.some(
+          (registeredTitle) =>
+            registeredTitle.trim().toLowerCase() === normalized,
+        ) &&
+        typeof candidate.basis?.model === "string" &&
+        /^https:\/\//.test(candidate.basis?.citation ?? ""),
+    );
+  if (!kind) return [];
+  return [
+    {
+      name: kind.basis.model,
+      source: "Registered object-kind reference",
+      url: kind.basis.citation,
+      note: "The cited object-kind reference supports this registered subject. It is a reference model only and does not prove the installed model, count, placement or factory acceptance.",
+      match: "closest",
+    },
+  ];
+}
+
 export function variantsForObject(title) {
-  const rows = PRODUCT_VARIANTS.get(
-    String(title ?? "")
-      .trim()
-      .toLowerCase(),
-  );
+  const normalized = String(title ?? "")
+    .trim()
+    .toLowerCase();
+  const rows =
+    PRODUCT_VARIANTS.get(normalized) ?? citedObjectKindVariant(title);
   return (rows ?? []).map((row) => ({
     ...row,
     id:

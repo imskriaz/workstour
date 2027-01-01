@@ -188,11 +188,26 @@ export function renderLibraryListing(
           "lib-muted",
           tool.source || "External source",
         );
-        const link = el("a", "lib-btn quiet", "Open source");
-        link.href = tool.sourceUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.setAttribute("aria-label", `Open ${tool.title} source`);
+        const link =
+          tool.action === "open-ai-assistant"
+            ? el("button", "lib-btn quiet", "Ask AI assistant")
+            : el("a", "lib-btn quiet", "Open source");
+        if (tool.action === "open-ai-assistant") {
+          link.type = "button";
+          link.dataset.toolAction = tool.action;
+          link.onclick = () =>
+            document.dispatchEvent(new CustomEvent("library-ai-tool"));
+        } else {
+          link.href = tool.sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        link.setAttribute(
+          "aria-label",
+          tool.action === "open-ai-assistant"
+            ? `Ask AI assistant about ${tool.title}`
+            : `Open ${tool.title} source`,
+        );
         card.append(headRow, title, copy, source, link);
         grid.append(card);
       }

@@ -236,6 +236,8 @@ export function objectPages(object, location, locations, models = []) {
                   node(
                     "summary",
                     variant.name +
+                      " · " +
+                      variant.id +
                       (variant.match === "closest"
                         ? " · Closest match"
                         : " · Alternative"),

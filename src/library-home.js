@@ -398,8 +398,10 @@ export function renderClusterHome(
         (tool) => {
           const card = el("a", "lib-card lib-tool-card");
           card.href = tool.sourceUrl;
-          card.target = "_blank";
-          card.rel = "noopener noreferrer";
+          if (/^https?:\/\//.test(tool.sourceUrl)) {
+            card.target = "_blank";
+            card.rel = "noopener noreferrer";
+          }
           card.title = `${tool.title} · ${tool.source || "External source"}`;
           const head = el("div", "lib-card-head");
           head.append(

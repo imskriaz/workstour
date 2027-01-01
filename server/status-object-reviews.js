@@ -325,8 +325,14 @@ const OBJECT_REVIEWS = new Map([
         "30 December 2026 - C23F3 floor-security hand-held metal detector software review",
       software:
         "The C23F3 floor-post scene builds the registered hand-held metal detector at installation C23F3E216, keeps the desk-mounted target selectable and resolves it to its own C23F3 subject in the scene and status inventory tests.",
+      reference: {
+        name: "ZKTeco ZK-D100S, ZKTeco Bangladesh",
+        url: "https://www.zkteco-bd.com/product/zk-d100s/78",
+        scope:
+          "The Bangladesh distributor publishes a 410 × 85 × 45 mm envelope, standard 9 V battery, 22 kHz operation, IP31 protection and simultaneous sound or vibration and light alarms. This is a reference model, not proof of the C23F3 installation.",
+      },
       comparison:
-        "Confirm the installed detector model, 420 × 83 × 41.3 mm envelope, desk placement, guard reach, screening procedure and staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+        "Confirm whether the installed detector is the Bangladesh-referenced ZK-D100S or another recorded variant, then verify its measured envelope, desk placement, guard reach, screening procedure and staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
     },
   ],
   [
@@ -936,7 +942,7 @@ export async function readObjectReviews(root) {
         title: review.title,
         review: {
           software: review.software,
-          reference: references.get(id),
+          reference: review.reference ?? references.get(id),
           comparison: review.comparison,
           evidence: `${review.source}#${statusSlug(review.heading)}`,
         },

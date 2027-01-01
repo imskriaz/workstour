@@ -180,11 +180,30 @@ test("yarn dye-house groups expose named Bangladesh and international alternativ
       title,
     );
     for (const row of rows) {
+      assert.match(row.id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/, title);
       assert.match(row.url, /^https:\/\//, `${title}: ${row.name}`);
       assert.match(row.note, /\S/, `${title}: ${row.name}`);
       assert.equal(row.level, "reference");
     }
   }
+});
+
+test("C23F3 floor detector uses a Bangladesh-first product reference", async () => {
+  const snapshot = await statusSnapshot();
+  const floor = snapshot.inventory.campuses
+    .flatMap((campus) => campus.floors)
+    .find((candidate) => candidate.code === "C23F3");
+  const object = floor.objects.find(
+    (candidate) => candidate.title === "Hand-held metal detector, floor",
+  );
+  assert.equal(
+    object.review.reference.name,
+    "ZKTeco ZK-D100S, ZKTeco Bangladesh",
+  );
+  const variants = variantsForObject(object.title);
+  assert.equal(variants[0].match, "closest");
+  assert.match(variants[0].source, /Bangladesh/i);
+  assert.ok(variants.every((variant) => variant.id));
 });
 
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
@@ -295,6 +314,45 @@ test("every named product has one source and only matching renders reach the vie
     "Package dyeing machine (Fong's or Thies type)",
   ])
     assert.ok(seen.has(name), name);
+});
+
+test("cited object-kind references expose stable product ids", () => {
+  const rows = variantsForObject("CCTV camera");
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].id, /^axis-/);
+  assert.equal(rows[0].match, "closest");
+  assert.match(rows[0].url, /^https:\/\//);
+});
+
+test("every surfaced product variant has an id, source and match label", async () => {
+  const snapshot = await statusSnapshot();
+  const groups = [
+    ...snapshot.inventory.commons,
+    ...snapshot.inventory.campuses.flatMap((campus) =>
+      campus.floors.flatMap((floor) => floor.objects),
+    ),
+  ];
+  let count = 0;
+  for (const group of groups) {
+    const ids = new Set();
+    for (const variant of group.variants ?? []) {
+      count += 1;
+      assert.match(variant.id, /^[a-z0-9]+(?:-[a-z0-9]+)+$/, group.title);
+      assert.match(variant.url, /^https:\/\//, group.title);
+      assert.match(variant.name, /\S/, group.title);
+      assert.match(variant.note, /\S/, group.title);
+      assert.ok(
+        variant.match === "closest" || variant.match === "alternative",
+        `${group.title}: ${variant.id}`,
+      );
+      assert.ok(
+        !ids.has(variant.id),
+        `${group.title}: duplicate ${variant.id}`,
+      );
+      ids.add(variant.id);
+    }
+  }
+  assert.ok(count > 0);
 });
 
 test("catalog-only machines do not receive generic reference geometry", () => {

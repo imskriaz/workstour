@@ -91,6 +91,28 @@ export const TEXTILE_TOOLS = Object.freeze([
     source: "Works Tour formula sheet",
     sourceUrl: "/library/formula/oee",
   },
+  {
+    id: "ai-textile-tutor",
+    title: "AI textile tutor",
+    kind: "ai-assistant",
+    category: "AI-assisted",
+    description:
+      "Ask the Works Tour AI assistant to explain a formula, process, lesson or object using the Library context. Answers remain guidance and do not replace a manual, measurement or safety procedure.",
+    source: "Works Tour AI assistant",
+    sourceUrl: "/library/tools#ai-assistant",
+    action: "open-ai-assistant",
+  },
+  {
+    id: "ai-source-reviewer",
+    title: "AI source and model reviewer",
+    kind: "ai-assistant",
+    category: "AI-assisted",
+    description:
+      "Use the AI assistant to compare named sources, identify missing evidence and prepare a review checklist. Keep every conclusion at reference level until factory evidence is verified.",
+    source: "Works Tour AI assistant",
+    sourceUrl: "/library/tools#ai-assistant",
+    action: "open-ai-assistant",
+  },
 ]);
 
 export const textileTools = TEXTILE_TOOLS;

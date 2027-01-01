@@ -26,6 +26,11 @@ await audit("library-tools", async ({ page, mark }) => {
         "textileschool.com/machinery",
       ])
         await cards.locator(`a[href*="${source}"]`).waitFor();
+      const aiButton = cards.getByRole("button", { name: /Ask AI assistant/i });
+      assert.ok((await aiButton.count()) >= 2);
+      await aiButton.first().click();
+      await p.locator(".wt-support-card").waitFor({ state: "visible" });
+      await p.getByRole("button", { name: "Close live support" }).click();
       const catalog = main.locator(".lib-tool-catalog");
       assert.equal(await catalog.getAttribute("data-calculator-count"), "569");
       await catalog.locator("summary").click();
