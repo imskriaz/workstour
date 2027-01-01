@@ -64,7 +64,7 @@ export function createShareBar({
   url = location.href,
   title = document.title,
   text = "",
-  popover = false,
+  popover = true,
 } = {}) {
   const wrap = makeEl("div", "lib-share-row is-icons");
   wrap.setAttribute("role", "group");

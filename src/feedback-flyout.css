@@ -288,18 +288,43 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
 }
 @media (pointer: coarse) {
   .wt-fb-id-row input,
-  .wt-fb-form select,
-  .wt-fb-icon,
+  .wt-fb-form select {
+    height: 44px;
+    min-height: 44px;
+    padding-block: 0;
+  }
   .wt-fb-compose textarea {
-    min-height: 76px;
-    padding-block: 8px;
+    max-height: 140px;
+    min-height: 60px;
+    padding: 6px 8px;
   }
   .wt-fb-icon {
-    height: 44px;
-    width: 44px;
+    height: 36px;
+    min-height: 36px;
+    position: relative;
+    width: 36px;
+  }
+  .wt-fb-icon::after {
+    content: "";
+    inset: -4px;
+    position: absolute;
+  }
+  .wt-fb-send {
+    height: 34px;
+    min-height: 34px;
+    min-width: 74px;
+    padding: 0 11px;
+    width: auto;
   }
 }
 @media (max-width: 640px) {
+  .wt-fb-flyout {
+    padding: 10px;
+    width: min(320px, calc(100vw - 36px));
+  }
+  .wt-fb-compose {
+    grid-template-rows: minmax(52px, auto) auto;
+  }
   .wt-fb-tab {
     min-height: 44px;
     padding: 6px 3px;

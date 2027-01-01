@@ -335,6 +335,15 @@ function buildCommunityTree({
     }
 
     if (cat === "all" || cat === "feed") {
+      const CODE_MAP = {
+        post: "POST",
+        article: "ART",
+        group: "GRP",
+        wiki: "WIKI",
+        status: "STAT",
+        visit: "VIS",
+        log: "LOG",
+      };
       const shown = entries.filter((e) =>
         hit(`${e.eventType} ${e.title || ""} ${e.body || ""} ${e.author}`),
       );
@@ -349,14 +358,15 @@ function buildCommunityTree({
           active: root === "feed",
         });
         for (const e of shown.slice(0, 14)) {
+          const ev = String(e.eventType || "sys").toLowerCase();
           b.kids.append(
             makeTreeLeaf({
-              code: String(e.eventType || "SYS")
-                .slice(0, 4)
-                .toUpperCase(),
+              code: CODE_MAP[ev] || ev.slice(0, 4).toUpperCase(),
               codeKind: "proc",
               label: e.title || String(e.body || "").slice(0, 44),
-              href: e.href || "/feed",
+              href: e.id
+                ? `/feed/${encodeURIComponent(e.id)}`
+                : e.href || "/feed",
             }),
           );
         }

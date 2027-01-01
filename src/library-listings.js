@@ -4,6 +4,7 @@ import { el, kpiStrip, pctBar } from "./library-home.js";
 import { objectStatusLabel } from "./status-object.js";
 import { renderProcessTree } from "./library-process-tree.js";
 import { renderCurriculumDirectory } from "./library-curriculum.js";
+import { renderEngineeringToolkit } from "./library-toolkit.js";
 
 function head(title, kicker, desc, crumbs, drawCrumbs, infobox) {
   document.title = `${title} — Works Tour Library`;
@@ -150,91 +151,13 @@ export function renderLibraryListing(
   }
 
   if (listType === "tools") {
-    const hero = head(
-      `Tools & references (${tools.length})`,
-      "TEXTILE ENGINEERING TOOLKIT",
-      "External calculators, waste-cascade guidance and machinery references linked to the Works Tour curriculum.",
-      [{ label: "Tools & references", href: "/library/tools" }],
+    renderEngineeringToolkit({
+      tools,
+      calculatorCatalog,
       drawCrumbs,
+      main,
       infobox,
-    );
-    const bar = el("div", "lib-list-toolbar");
-    const qIn = el("input");
-    qIn.type = "search";
-    qIn.placeholder = "Filter tools and references…";
-    bar.append(qIn);
-    const grid = el("div", "lib-grid lib-three-grid");
-    const draw = () => {
-      const q = qIn.value.trim().toLowerCase();
-      grid.replaceChildren();
-      for (const tool of tools) {
-        if (
-          q &&
-          !`${tool.title} ${tool.category} ${tool.description} ${tool.source}`
-            .toLowerCase()
-            .includes(q)
-        )
-          continue;
-        const card = el("article", "lib-card lib-tool-card");
-        const headRow = el("div", "lib-card-head");
-        headRow.append(
-          el("span", "lib-code-tag is-formula", "TOOL"),
-          el("span", "lib-status-tag", tool.category || "Reference"),
-        );
-        const title = el("h3", "", tool.title);
-        const copy = el("p", "", tool.description);
-        const source = el(
-          "small",
-          "lib-muted",
-          tool.source || "External source",
-        );
-        const link =
-          tool.action === "open-ai-assistant"
-            ? el("button", "lib-btn quiet", "Ask AI assistant")
-            : el("a", "lib-btn quiet", "Open source");
-        if (tool.action === "open-ai-assistant") {
-          link.type = "button";
-          link.dataset.toolAction = tool.action;
-          link.onclick = () =>
-            document.dispatchEvent(new CustomEvent("library-ai-tool"));
-        } else {
-          link.href = tool.sourceUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        }
-        link.setAttribute(
-          "aria-label",
-          tool.action === "open-ai-assistant"
-            ? `Ask AI assistant about ${tool.title}`
-            : `Open ${tool.title} source`,
-        );
-        card.append(headRow, title, copy, source, link);
-        grid.append(card);
-      }
-      if (!grid.children.length)
-        grid.append(el("p", "lib-muted lib-tree-empty", "No matching tools."));
-    };
-    qIn.oninput = draw;
-    draw();
-    const catalog = el("details", "lib-tool-catalog");
-    catalog.dataset.calculatorCount = String(calculatorCatalog.length);
-    catalog.append(
-      el(
-        "summary",
-        "lib-section-title",
-        `TextileSchool calculator index (${calculatorCatalog.length})`,
-      ),
-    );
-    const catalogList = el("div", "lib-tool-index");
-    for (const calculator of calculatorCatalog) {
-      const link = el("a", "lib-tool-index-link", calculator.title);
-      link.href = calculator.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      catalogList.append(link);
-    }
-    catalog.append(catalogList);
-    main.replaceChildren(hero, bar, grid, catalog);
+    });
     return;
   }
 

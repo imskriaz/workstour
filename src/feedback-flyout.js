@@ -92,7 +92,7 @@ export function createFeedbackFlyout({
     maxLength: 60,
     required: isPublic,
     autocomplete: "name",
-    placeholder: "Your name *",
+    placeholder: "Name *",
     value: saved.name,
   });
   nameIn.setAttribute("aria-label", "Your name (required)");
@@ -103,7 +103,7 @@ export function createFeedbackFlyout({
     maxLength: 160,
     required: isPublic,
     autocomplete: "email",
-    placeholder: "Your email * (private)",
+    placeholder: "Email * (private)",
     value: saved.email,
   });
   emailIn.setAttribute("aria-label", "Your email (required, kept private)");

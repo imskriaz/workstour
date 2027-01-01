@@ -392,21 +392,21 @@ export function renderClusterHome(
     const toolsSec = el("section", "lib-tools-sec");
     toolsSec.id = "tools";
     toolsSec.append(
-      secHeadRow(`Tools & references (${tools.length})`, "/library/tools"),
+      secHeadRow(`Toolkit & calculators (${tools.length})`, "/library/tools"),
       horizontalStrip(
-        tools,
+        tools.filter((t) => !/^https?:\/\//.test(t.sourceUrl || "")),
         (tool) => {
           const card = el("a", "lib-card lib-tool-card");
-          card.href = tool.sourceUrl;
-          if (/^https?:\/\//.test(tool.sourceUrl)) {
-            card.target = "_blank";
-            card.rel = "noopener noreferrer";
-          }
-          card.title = `${tool.title} · ${tool.source || "External source"}`;
+          card.href =
+            tool.id === "waste-cascade" ||
+            String(tool.sourceUrl || "").startsWith("/library/")
+              ? `/library/tools#${encodeURIComponent(tool.id)}`
+              : "/library/tools";
+          card.title = tool.title;
           const head = el("div", "lib-card-head");
           head.append(
             el("span", "lib-code-tag is-formula", "TOOL"),
-            el("span", "lib-status-tag", tool.category || "Reference"),
+            el("span", "lib-status-tag", tool.category || "Built-in"),
           );
           card.append(
             head,
@@ -417,7 +417,7 @@ export function renderClusterHome(
         },
         "/library/tools",
         tools.length,
-        3,
+        4,
       ),
     );
     main.append(toolsSec);
