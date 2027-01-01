@@ -403,7 +403,7 @@ export function renderTree({
         code: "CAMP",
         codeKind: "campus",
         label: "Campuses",
-        href: "/library#campus-scope-note",
+        href: "/library/campuses",
         countText: String(indexData.clusters.length),
         open: Boolean(q || campusRouteActive),
         className: "t-group",

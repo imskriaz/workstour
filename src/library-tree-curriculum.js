@@ -31,7 +31,7 @@ export function buildTeachingTreeBranch({
     codeKind: "curriculum",
     label: "Teaching",
     countText: `${modules.length}M`,
-    href: "/library#curriculum",
+    href: "/library/modules",
     open: openDefault,
     className: "t-group",
   });
@@ -155,7 +155,7 @@ export function buildProcessTreeBranch({
     code: "PROC",
     codeKind: "process",
     label: "Process flows",
-    href: "/library#processes",
+    href: "/library/processes",
     countText: String(filtered.length),
     open: openDefault,
     className: "t-group",
@@ -204,7 +204,7 @@ export function buildProcessTreeBranch({
           code: "ALL",
           codeKind: "muted",
           label: `+${list.length - cap} more in Process tree`,
-          href: "/library#processes",
+          href: "/library/processes",
         }),
       );
     }

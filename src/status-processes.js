@@ -92,7 +92,7 @@ function draw() {
         kind: "process-type",
         code: TYPE_CODE[t] ?? t.slice(0, 3).toUpperCase(),
         title: `${t[0].toUpperCase()}${t.slice(1)} flows`,
-        href: "/library#processes",
+        href: "/library/processes",
         rows: [
           ["Flow type", t],
           ["Routes", byType.get(t).length],

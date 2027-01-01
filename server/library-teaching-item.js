@@ -42,7 +42,7 @@ export function buildTeachingOrProcessPayload({
       breadcrumbs: [
         libCrumb,
         sectorCrumb,
-        { label: "Teaching", href: "/library#curriculum" },
+        { label: "Modules", href: "/library/modules" },
         {
           label: `${mod.code} · ${mod.title}`,
           href: `/library/curriculum/${encodeURIComponent(mod.id)}`,
@@ -85,7 +85,8 @@ export function buildTeachingOrProcessPayload({
       breadcrumbs: [
         libCrumb,
         sectorCrumb,
-        { label: "Teaching", href: "/library#formulas" },
+        { label: "Toolkit", href: "/library/tools" },
+        { label: "Formulas", href: "/library/formulas" },
         {
           label: `${formula.code} · ${formula.name}`,
           href: `/library/formula/${encodeURIComponent(formula.id)}`,
@@ -154,7 +155,7 @@ export function buildTeachingOrProcessPayload({
       breadcrumbs: [
         libCrumb,
         sectorCrumb,
-        { label: "Processes", href: "/library#processes" },
+        { label: "Processes", href: "/library/processes" },
         {
           label: `${process.shortId ?? process.id} · ${process.title}`,
           href: `/library/process/${process.id}`,
@@ -200,7 +201,7 @@ export function buildTeachingOrProcessPayload({
               href: `/library/curriculum/${encodeURIComponent(mod.id)}`,
             },
           ]
-        : [{ label: "Teaching", href: "/library#academy" }]),
+        : [{ label: "Lessons", href: "/library/lessons" }]),
       {
         label: `L${lib.lessons.indexOf(lesson) + 1} · ${lesson.title}`,
         href: `/library/lesson/${encodeURIComponent(lesson.id)}`,

@@ -21,7 +21,7 @@ const FAQ = [
   {
     re: /\b(process|flow|p00\d\d|handoff|upstream|downstream|route)\b/i,
     reply:
-      "Open /library#processes to browse all 960 process flows linking origin and destination floors, campuses, objects and connected upstream/downstream steps.",
+      "Open /library/processes to browse all 960 process flows linking origin and destination floors, campuses, objects and connected upstream/downstream steps.",
   },
   {
     re: /\b(3d|login|log in|sign in|account|viewer|x-?ray|split|tear.?away)\b/i,

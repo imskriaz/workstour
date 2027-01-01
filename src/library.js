@@ -55,7 +55,42 @@ function parseRoute(pathname) {
   const clean = String(pathname || "")
     .split(/[?#]/, 1)[0]
     .replace(/\/+$/, "");
-  if (!clean || clean === "/library") return { type: "home", id: "" };
+  if (!clean || clean === "/library") {
+    const hashMap = {
+      "#formulas": { type: "list:formulas", id: "", path: "/library/formulas" },
+      "#tools": { type: "list:tools", id: "", path: "/library/tools" },
+      "#curriculum": {
+        type: "list:modules",
+        id: "",
+        path: "/library/modules",
+      },
+      "#academy": { type: "list:lessons", id: "", path: "/library/lessons" },
+      "#lessons": { type: "list:lessons", id: "", path: "/library/lessons" },
+      "#processes": {
+        type: "list:processes",
+        id: "",
+        path: "/library/processes",
+      },
+      "#campuses": {
+        type: "list:campuses",
+        id: "",
+        path: "/library/campuses",
+      },
+      "#campus-scope-note": {
+        type: "list:campuses",
+        id: "",
+        path: "/library/campuses",
+      },
+      "#products": { type: "products", id: "", path: "/products" },
+      "#docs": { type: "docs", id: "", path: "/docs" },
+    };
+    const mapped = hashMap[location.hash.toLowerCase()];
+    if (mapped) {
+      history.replaceState(history.state, "", mapped.path);
+      return { type: mapped.type, id: mapped.id };
+    }
+    return { type: "home", id: "" };
+  }
   const parts = clean.split("/").filter(Boolean);
   if (parts[0] === "products" && !parts[1]) return { type: "products", id: "" };
   if (parts[0] === "product")
@@ -469,8 +504,8 @@ function renderEntity(payload) {
       ],
       [
         { label: "Open live map", href: "/" },
-        { label: "Teaching modules", href: "/library#curriculum" },
-        { label: "Process tree", href: "/library#processes" },
+        { label: "Teaching modules", href: "/library/modules" },
+        { label: "Process tree", href: "/library/processes" },
       ],
     );
   } else if (type === "campus") {

@@ -112,7 +112,10 @@ export function renderLibraryListing(
       `Formulas (${formulas.length})`,
       "ENGINEERING REFERENCE",
       "",
-      [{ label: "Formulas", href: "/library/formulas" }],
+      [
+        { label: "Toolkit", href: "/library/tools" },
+        { label: "Formulas", href: "/library/formulas" },
+      ],
       drawCrumbs,
       infobox,
       { kind: "formula", text: "FRM" },
