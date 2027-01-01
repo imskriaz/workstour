@@ -364,6 +364,10 @@ Object.assign(CALC_DEFS, {
   },
 });
 
+export function hasFormulaCalculator(formulaId) {
+  return Boolean(CALC_DEFS[formulaId]);
+}
+
 export function renderFormulaCalculator(formulaId) {
   const spec = CALC_DEFS[formulaId];
   if (!spec) return null;

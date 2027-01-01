@@ -4,20 +4,24 @@ import { el, kpiStrip, pctBar } from "./library-home.js";
 import { objectStatusLabel } from "./status-object.js";
 import { renderProcessTree } from "./library-process-tree.js";
 import { renderCurriculumDirectory } from "./library-curriculum.js";
-import { renderEngineeringToolkit } from "./library-toolkit.js";
+import { calcIconBadge, renderEngineeringToolkit } from "./library-toolkit.js";
+import { hasFormulaCalculator } from "./library-formula-calc.js";
+import { createShareBar } from "./share-bar.js";
 
-function head(title, kicker, desc, crumbs, drawCrumbs, infobox) {
+function head(title, kicker, _desc, crumbs, drawCrumbs, infobox, code = "") {
   document.title = `${title} — Works Tour Library`;
   drawCrumbs([{ label: "Library", href: "/library" }, ...crumbs]);
   infobox.hidden = true;
-  const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
-    el("span", "lib-kicker", kicker),
+  const hero = el("section", "lib-hero");
+  const top = el("div", "lib-hero-top");
+  if (code) top.append(el("span", `lib-code-tag is-${code.kind}`, code.text));
+  top.append(el("span", "lib-kicker", kicker));
+  const row = el("div", "lib-hero-row");
+  row.append(
     el("h1", "", title),
-    el("p", "", desc),
+    createShareBar({ url: location.href, title }),
   );
-  hero.append(copy);
+  hero.append(top, row);
   return hero;
 }
 
@@ -107,21 +111,48 @@ export function renderLibraryListing(
     const hero = head(
       `Formulas (${formulas.length})`,
       "ENGINEERING REFERENCE",
-      "All textile and manufacturing equations with units, linked modules, lessons and interactive calculators.",
+      "",
       [{ label: "Formulas", href: "/library/formulas" }],
       drawCrumbs,
       infobox,
+      { kind: "formula", text: "FRM" },
     );
-    const bar = el("div", "lib-list-toolbar");
+    const bar = el("div", "lib-tool-bar");
+    const pills = el("div", "lib-tool-pills");
+    pills.setAttribute("role", "tablist");
+    pills.setAttribute("aria-label", "Formula filter");
+    const withCalcCount = formulas.filter((f) =>
+      hasFormulaCalculator(f.id),
+    ).length;
+    let onlyCalc = false;
+    const pillAll = el("button", "lib-tool-pill", `All (${formulas.length})`);
+    pillAll.type = "button";
+    const pillCalc = el(
+      "button",
+      "lib-tool-pill",
+      `With calculator (${withCalcCount})`,
+    );
+    pillCalc.type = "button";
+    pills.append(pillAll, pillCalc);
     const qIn = el("input");
     qIn.type = "search";
-    qIn.placeholder = "Filter formulas…";
-    bar.append(qIn);
-    const grid = el("div", "lib-grid lib-three-grid");
+    qIn.placeholder = "Filter formulas, units, code…";
+    qIn.setAttribute("aria-label", "Filter formulas");
+    const countBadge = el("span", "lib-code-tag", String(formulas.length));
+    bar.append(pills, qIn, countBadge);
+
+    const card = el("div", "lib-dossier-card");
+    const list = el("ul", "lib-ref-list");
+    card.append(list);
+
     const draw = () => {
+      pillAll.setAttribute("aria-pressed", String(!onlyCalc));
+      pillCalc.setAttribute("aria-pressed", String(onlyCalc));
       const q = qIn.value.trim().toLowerCase();
-      grid.replaceChildren();
+      list.replaceChildren();
+      let shown = 0;
       for (const f of formulas) {
+        if (onlyCalc && !hasFormulaCalculator(f.id)) continue;
         if (
           q &&
           !`${f.code} ${f.name} ${f.expression} ${f.units}`
@@ -129,29 +160,45 @@ export function renderLibraryListing(
             .includes(q)
         )
           continue;
-        const card = el("a", "lib-card lib-formula-card");
-        card.href = `/library/formula/${encodeURIComponent(f.id)}`;
-        const h = el("div", "lib-card-head");
-        h.append(
-          el("span", "lib-code-tag is-formula", f.code || "F"),
-          el("span", "lib-status-tag", f.units || "—"),
-        );
-        card.append(
-          h,
-          el("h3", "", f.name),
-          el("code", "lib-formula-expr", f.expression),
-        );
-        grid.append(card);
+        shown++;
+        const li = el("li", "lib-product-row lib-tool-card");
+        const left = el("div", "lib-product-main");
+        left.append(el("span", "lib-kind-tag is-formula", f.code || "F"));
+        const a = el("a", "lib-ref-link", f.name);
+        a.href = `/library/formula/${encodeURIComponent(f.id)}`;
+        left.append(a);
+        if (f.expression) {
+          const expr = el("code", "lib-tool-expr", f.expression);
+          expr.title = f.expression;
+          left.append(expr);
+        }
+        const meta = el("span", "lib-product-row-meta");
+        if (f.units && f.units !== "dimensionless")
+          meta.append(el("span", "lib-muted lib-product-cnt", f.units));
+        if (hasFormulaCalculator(f.id)) meta.append(calcIconBadge());
+        li.append(left, meta);
+        list.append(li);
       }
+      countBadge.textContent = String(shown);
+      if (!shown) list.append(el("li", "lib-muted", "No matching formulas."));
+    };
+    pillAll.onclick = () => {
+      onlyCalc = false;
+      draw();
+    };
+    pillCalc.onclick = () => {
+      onlyCalc = true;
+      draw();
     };
     qIn.oninput = draw;
     draw();
-    main.replaceChildren(hero, bar, grid);
+    main.replaceChildren(hero, bar, card);
     return;
   }
 
   if (listType === "tools") {
     renderEngineeringToolkit({
+      formulas,
       tools,
       calculatorCatalog,
       drawCrumbs,
@@ -165,27 +212,36 @@ export function renderLibraryListing(
     const hero = head(
       `Lessons (${academy.length})`,
       "TEACHING CATALOGUE",
-      "Every practical and theoretical factory lesson with steps, checks, formulas and source citations.",
+      "",
       [{ label: "Lessons", href: "/library/lessons" }],
       drawCrumbs,
       infobox,
+      { kind: "lesson", text: "LSN" },
     );
-    const bar = el("div", "lib-list-toolbar");
+    const bar = el("div", "lib-tool-bar");
     const qIn = el("input");
     qIn.type = "search";
     qIn.placeholder = "Filter lessons…";
-    const modSel = el("select");
+    qIn.setAttribute("aria-label", "Filter lessons");
+    const modSel = document.createElement("select");
+    modSel.className = "lib-filter-select";
+    modSel.setAttribute("aria-label", "Filter by module");
     modSel.add(new Option("All modules", ""));
     const mods = [
       ...new Set(academy.map((l) => l.curriculumId).filter(Boolean)),
     ].sort();
     for (const m of mods) modSel.add(new Option(`Module ${m}`, m));
-    bar.append(qIn, modSel);
-    const grid = el("div", "lib-grid lib-three-grid");
+    const countBadge = el("span", "lib-code-tag", String(academy.length));
+    bar.append(qIn, modSel, countBadge);
+
+    const card = el("div", "lib-dossier-card");
+    const list = el("ul", "lib-ref-list");
+    card.append(list);
     const draw = () => {
       const q = qIn.value.trim().toLowerCase();
       const m = modSel.value;
-      grid.replaceChildren();
+      list.replaceChildren();
+      let shown = 0;
       for (const l of academy) {
         if (m && l.curriculumId !== m) continue;
         if (
@@ -195,29 +251,32 @@ export function renderLibraryListing(
             .includes(q)
         )
           continue;
-        const card = el("a", "lib-card lib-academy-card");
-        card.href = `/library/lesson/${encodeURIComponent(l.id)}`;
-        const h = el("div", "lib-card-head");
-        h.append(
-          el("span", "lib-code-tag is-lesson", l.code ?? l.id),
-          el("span", "lib-status-tag", l.category || "Lesson"),
-        );
-        card.append(
-          h,
-          el("h3", "", l.title),
+        shown++;
+        const li = el("li", "lib-product-row");
+        const left = el("div", "lib-product-main");
+        left.append(el("span", "lib-kind-tag is-lesson", l.code ?? l.id));
+        const a = el("a", "lib-ref-link", l.title);
+        a.href = `/library/lesson/${encodeURIComponent(l.id)}`;
+        left.append(a);
+        if (l.category) left.append(el("span", "lib-product-sub", l.category));
+        const meta = el("span", "lib-product-row-meta");
+        meta.append(
           el(
-            "small",
-            "",
-            `${l.stepCount ?? 0} steps · ${l.floorCount ?? 0} floors · ${l.formulaIds?.length ?? 0} formulas`,
+            "span",
+            "lib-muted lib-product-cnt",
+            `${l.stepCount ?? 0}S · ${l.floorCount ?? 0}F · ${l.formulaIds?.length ?? 0}Eq`,
           ),
         );
-        grid.append(card);
+        li.append(left, meta);
+        list.append(li);
       }
+      countBadge.textContent = String(shown);
+      if (!shown) list.append(el("li", "lib-muted", "No matching lessons."));
     };
     qIn.oninput = draw;
     modSel.onchange = draw;
     draw();
-    main.replaceChildren(hero, bar, grid);
+    main.replaceChildren(hero, bar, card);
     return;
   }
 
@@ -252,11 +311,12 @@ export function renderLibraryListing(
       drawCrumbs,
       infobox,
     );
-    const bar = el("div", "lib-list-toolbar");
+    const bar = el("div", "lib-tool-bar");
     const qIn = el("input");
     qIn.type = "search";
     qIn.placeholder = "Filter standards…";
-    const catSel = el("select");
+    const catSel = document.createElement("select");
+    catSel.className = "lib-filter-select";
     for (const [val, lbl] of [
       ["", "All categories"],
       ["machine", "Machines"],
@@ -324,11 +384,12 @@ export function renderLibraryListing(
     drawCrumbs,
     infobox,
   );
-  const bar = el("div", "lib-list-toolbar");
+  const bar = el("div", "lib-tool-bar");
   const qIn = el("input");
   qIn.type = "search";
   qIn.placeholder = "Search machines, equipment, roles, records…";
-  const catSel = el("select");
+  const catSel = document.createElement("select");
+  catSel.className = "lib-filter-select";
   for (const [val, lbl] of [
     ["all", "All categories"],
     ["machine", "Machines"],

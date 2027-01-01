@@ -2,6 +2,46 @@
 // Each formula calculator opens its dedicated /library/formula/:id page;
 // multi-stage Spinning Waste Cascade opens inline when selected; zero external links.
 import { el } from "./library-home.js";
+import { hasFormulaCalculator } from "./library-formula-calc.js";
+import { createShareBar } from "./share-bar.js";
+
+function svgBadge(kind, title, pathMarkup) {
+  const badge = document.createElement("span");
+  badge.className = `lib-icon-badge is-${kind}`;
+  badge.setAttribute("role", "img");
+  badge.setAttribute("aria-label", title);
+  badge.title = title;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = pathMarkup;
+  badge.append(svg);
+  return badge;
+}
+
+export function calcIconBadge() {
+  return svgBadge(
+    "calc",
+    "Interactive calculator viewer",
+    '<rect x="2.5" y="1.75" width="11" height="12.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M5 4.5h6M5 7.5h1.5M9.5 7.5H11M5 10h1.5M9.5 10H11M5 12.2h6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>',
+  );
+}
+
+export function toolIconBadge() {
+  return svgBadge(
+    "tool",
+    "Interactive inline tool",
+    '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/><circle cx="6" cy="4.5" r="1.5" fill="currentColor"/><circle cx="10.5" cy="8" r="1.5" fill="currentColor"/><circle cx="5.5" cy="11.5" r="1.5" fill="currentColor"/>',
+  );
+}
+
+export function aiIconBadge() {
+  return svgBadge(
+    "ai",
+    "AI assistant",
+    '<path d="M8 2l1.4 4.1L13.5 7.5l-4.1 1.4L8 13l-1.4-4.1L2.5 7.5l4.1-1.4L8 2z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>',
+  );
+}
 
 const TOOL_SPECS = [
   {
@@ -310,7 +350,12 @@ const AI_CARDS = [
 
 export const TOOLKIT_COUNT = TOOL_SPECS.length + 1 + AI_CARDS.length;
 
-export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
+export function renderEngineeringToolkit({
+  formulas = [],
+  drawCrumbs,
+  main,
+  infobox,
+}) {
   document.title = "Engineering Toolkit — Works Tour Library";
   drawCrumbs([
     { label: "Library", href: "/library" },
@@ -318,18 +363,23 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   ]);
   infobox.hidden = true;
 
-  const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
-    el("span", "lib-kicker", "WORKS TOUR TOOLKIT"),
-    el("h1", "", "Engineering Toolkit"),
-    el(
-      "p",
-      "",
-      "Compact list of Works Tour calculators, interactive waste cascade and AI assistants. Open any formula to calculate.",
-    ),
+  const formulaById = new Map(formulas.map((f) => [f.id, f]));
+
+  const hero = el("section", "lib-hero");
+  const top = el("div", "lib-hero-top");
+  top.append(
+    el("span", "lib-code-tag is-formula", "TOOLS"),
+    el("span", "lib-kicker", "ENGINEERING TOOLKIT"),
   );
-  hero.append(copy);
+  const heroRow = el("div", "lib-hero-row");
+  heroRow.append(
+    el("h1", "", `Engineering Toolkit (${TOOLKIT_COUNT})`),
+    createShareBar({
+      url: location.href,
+      title: "Engineering Toolkit — Works Tour",
+    }),
+  );
+  hero.append(top, heroRow);
 
   const cats = [
     "All",
@@ -345,6 +395,13 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
     "Waste",
     "AI",
   ];
+  const catCounts = new Map([["All", TOOLKIT_COUNT]]);
+  for (const s of TOOL_SPECS)
+    catCounts.set(s.cat, (catCounts.get(s.cat) || 0) + 1);
+  catCounts.set("Waste", (catCounts.get("Waste") || 0) + 1);
+  catCounts.set("AI", AI_CARDS.length);
+
+  let activeKind = "all";
   let activeCat = "All";
 
   const bar = el("div", "lib-tool-bar");
@@ -353,12 +410,48 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   pills.setAttribute("aria-label", "Tool categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter tools…";
-  qIn.setAttribute("aria-label", "Filter tools");
-  const countBadge = el("span", "lib-code-tag", "0");
+  qIn.placeholder = "Filter tools, formulas, units…";
+  qIn.setAttribute("aria-label", "Filter tools and formulas");
+  const countBadge = el("span", "lib-code-tag", String(TOOLKIT_COUNT));
   bar.append(pills, qIn, countBadge);
 
+  const kindBar = el("div", "lib-filter-row");
+  const kindDefs = [
+    ["all", `All (${TOOLKIT_COUNT})`],
+    ["formula", `Formulas (${TOOL_SPECS.length})`],
+    ["tool", "Tools (1)"],
+    ["ai", `AI (${AI_CARDS.length})`],
+  ];
+  const kindButtons = [];
+  for (const [k, label] of kindDefs) {
+    const btn = el("button", "lib-filter-chip", label);
+    btn.type = "button";
+    btn.dataset.kind = k;
+    btn.setAttribute("aria-pressed", String(k === activeKind));
+    btn.onclick = () => {
+      activeKind = k;
+      paint();
+    };
+    kindButtons.push(btn);
+    kindBar.append(btn);
+  }
+  const legend = el(
+    "span",
+    "lib-tool-legend",
+    "Badges distinguish formulas, interactive tools and AI assistants.",
+  );
+  kindBar.append(legend);
+
   const cascadeFold = buildWasteCascadePanel();
+  const cascadeSummary = cascadeFold.querySelector("summary");
+  if (cascadeSummary) {
+    cascadeSummary.replaceChildren(
+      el("span", "lib-kind-tag is-tool", "TOOL"),
+      el("span", "lib-tool-cascade-name", "Spinning Waste Cascade"),
+      el("span", "lib-product-sub", "5-stage opening → winding loss & yield"),
+      toolIconBadge(),
+    );
+  }
   const listCard = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
   listCard.append(list);
@@ -367,11 +460,14 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
     const q = qIn.value.trim().toLowerCase();
     for (const p of pills.children)
       p.setAttribute("aria-pressed", String(p.dataset.cat === activeCat));
+    for (const b of kindButtons)
+      b.setAttribute("aria-pressed", String(b.dataset.kind === activeKind));
 
     const showCascade =
+      (activeKind === "all" || activeKind === "tool") &&
       (activeCat === "All" || activeCat === "Waste") &&
       (!q ||
-        "spinning waste cascade opening carding drawing combing winding".includes(
+        "spinning waste cascade opening carding drawing combing winding tool".includes(
           q,
         ));
     cascadeFold.hidden = !showCascade;
@@ -379,45 +475,61 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
     list.replaceChildren();
     let shown = showCascade ? 1 : 0;
 
-    if (activeCat !== "AI") {
+    if (
+      (activeKind === "all" || activeKind === "formula") &&
+      activeCat !== "AI"
+    ) {
       for (const spec of TOOL_SPECS) {
         if (activeCat !== "All" && spec.cat !== activeCat) continue;
-        if (
-          q &&
-          !`${spec.title} ${spec.cat} ${spec.id}`.toLowerCase().includes(q)
-        )
-          continue;
+        const f = formulaById.get(spec.id);
+        const hay =
+          `${spec.title} ${spec.cat} ${spec.id} ${f?.code || ""} ${f?.expression || ""} ${f?.units || ""}`.toLowerCase();
+        if (q && !hay.includes(q)) continue;
         const li = el("li", "lib-product-row lib-tool-card");
+        const left = el("div", "lib-product-main");
+        left.append(el("span", "lib-kind-tag is-formula", f?.code || "FRM"));
         const a = el("a", "lib-ref-link", spec.title);
         a.href = spec.href;
+        left.append(a);
+        if (f?.expression) {
+          const expr = el("code", "lib-tool-expr", f.expression);
+          expr.title = f.expression;
+          left.append(expr);
+        }
         const meta = el("span", "lib-product-row-meta");
-        meta.append(
-          el("span", "lib-code-tag is-formula", spec.cat),
-          el("span", "lib-muted", "Open calculator →"),
-        );
-        li.append(a, meta);
+        meta.append(el("span", "lib-cat-mini", spec.cat));
+        if (f?.units && f.units !== "dimensionless")
+          meta.append(el("span", "lib-muted lib-product-cnt", f.units));
+        if (hasFormulaCalculator(spec.id)) meta.append(calcIconBadge());
+        li.append(left, meta);
         list.append(li);
         shown++;
       }
     }
 
-    if (activeCat === "All" || activeCat === "AI") {
+    if (
+      (activeKind === "all" || activeKind === "ai") &&
+      (activeCat === "All" || activeCat === "AI")
+    ) {
       for (const ai of AI_CARDS) {
         if (q && !`${ai.title} ai assistant`.toLowerCase().includes(q))
           continue;
         const li = el("li", "lib-product-row lib-tool-card");
+        const left = el("div", "lib-product-main");
+        left.append(el("span", "lib-kind-tag is-ai", "AI"));
         const btn = el("button", "lib-ref-link lib-tool-link-btn", ai.title);
         btn.type = "button";
         btn.dataset.toolAction = "open-ai-assistant";
         btn.setAttribute("aria-label", `Ask AI assistant: ${ai.title}`);
         btn.onclick = () =>
           document.dispatchEvent(new CustomEvent("library-ai-tool"));
-        const meta = el("span", "lib-product-row-meta");
-        meta.append(
-          el("span", "lib-code-tag is-curriculum", "AI"),
-          el("span", "lib-muted", "Launch"),
+        left.append(
+          btn,
+          el("span", "lib-product-sub", "Interactive chat assistant"),
         );
-        li.append(btn, meta);
+        const meta = el("span", "lib-product-row-meta");
+        meta.append(el("span", "lib-cat-mini is-ai", "AI"), aiIconBadge());
+        li.append(left, meta);
         list.append(li);
         shown++;
       }
@@ -427,12 +539,13 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
     listCard.hidden = !list.children.length;
     if (!shown) {
       listCard.hidden = false;
-      list.append(el("li", "lib-muted", "No matching tools."));
+      list.append(el("li", "lib-muted", "No matching tools or formulas."));
     }
   };
 
   for (const cat of cats) {
-    const b = el("button", "lib-tool-pill", cat);
+    const cnt = catCounts.get(cat) || 0;
+    const b = el("button", "lib-tool-pill", `${cat} (${cnt})`);
     b.type = "button";
     b.dataset.cat = cat;
     b.setAttribute("aria-pressed", String(cat === activeCat));
@@ -445,5 +558,5 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   qIn.oninput = paint;
   paint();
 
-  main.replaceChildren(hero, bar, cascadeFold, listCard);
+  main.replaceChildren(hero, bar, kindBar, cascadeFold, listCard);
 }

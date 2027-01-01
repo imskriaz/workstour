@@ -294,7 +294,11 @@ export function drawFormulaOverview(formula, infoCol) {
     box.append(
       el("p", "lib-summary-copy lib-muted", `Example: ${formula.example}`),
     );
-  if (formula.sourceUrl) {
+  if (
+    formula.sourceUrl &&
+    !/textileschool\.com/i.test(formula.sourceUrl) &&
+    !/textileschool/i.test(formula.source || "")
+  ) {
     const source = el(
       "a",
       "lib-source-link",
