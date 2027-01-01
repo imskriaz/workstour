@@ -19,6 +19,17 @@ const REQUEST_TYPES = [
 
 let dialogEl = null;
 let dialogApi = null;
+let accessPromise = null;
+
+function fetchSignedIn() {
+  if (!accessPromise) {
+    accessPromise = fetch("/api/me/access", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => Boolean(d?.signedIn || d?.isAdmin))
+      .catch(() => false);
+  }
+  return accessPromise;
+}
 
 function ensureDialog() {
   if (dialogEl && dialogApi) return dialogApi;
@@ -132,6 +143,13 @@ function ensureDialog() {
     if (e.target === dialogEl) close();
   });
 
+  let signedIn = false;
+  const syncAuth = (on) => {
+    signedIn = Boolean(on);
+    idRow.hidden = signedIn;
+  };
+  void fetchSignedIn().then(syncAuth);
+
   form.onsubmit = async (e) => {
     e.preventDefault();
     const itemTitle = nameIn.value.trim();
@@ -151,8 +169,9 @@ function ensureDialog() {
         body: JSON.stringify({
           source: "library",
           category: "feature",
-          name: whoIn.value.trim(),
-          email: emailIn.value.trim(),
+          ...(signedIn
+            ? {}
+            : { name: whoIn.value.trim(), email: emailIn.value.trim() }),
           message: `[NEW ${typeSel.value.toUpperCase()} REQUEST] ${itemTitle}\n${itemDetail}`,
           context: {
             requestType: typeSel.value,
@@ -162,7 +181,7 @@ function ensureDialog() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not submit request.");
-      if (whoIn.value.trim() || emailIn.value.trim())
+      if (!signedIn && (whoIn.value.trim() || emailIn.value.trim()))
         saveCommenter(whoIn.value.trim(), emailIn.value.trim());
       status.textContent = `Submitted (${json.id}). Added to admin review queue.`;
       nameIn.value = "";
@@ -185,6 +204,7 @@ function ensureDialog() {
         : "object";
       status.textContent = "";
       status.classList.remove("is-err");
+      void fetchSignedIn().then(syncAuth);
       if (!dialogEl.open) dialogEl.showModal();
       nameIn.focus();
     },

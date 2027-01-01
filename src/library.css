@@ -5803,6 +5803,9 @@ a.ppl-feed-time:hover {
   gap: 8px;
   grid-template-columns: 1fr 1fr;
 }
+.lib-req-row[hidden] {
+  display: none;
+}
 .lib-req-input {
   background: #071318;
   border: 1px solid rgba(75, 184, 204, 0.32);

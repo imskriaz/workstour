@@ -36,7 +36,7 @@ export function createFeedbackFlyout({
   onTrigger,
   onSupport,
 } = {}) {
-  const isPublic = source !== "app";
+  let isPublic = source !== "app";
   const dock = el(
     "aside",
     className ? `wt-fb-dock ${className}` : "wt-fb-dock",
@@ -108,6 +108,18 @@ export function createFeedbackFlyout({
   });
   emailIn.setAttribute("aria-label", "Your email (required, kept private)");
   idRow.append(nameIn, emailIn);
+  if (isPublic) {
+    void fetch("/api/me/access", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.signedIn && !d?.isAdmin) return;
+        isPublic = false;
+        idRow.hidden = true;
+        nameIn.required = false;
+        emailIn.required = false;
+      })
+      .catch(() => {});
+  }
 
   const shotWrap = el("div", "wt-fb-shot");
   shotWrap.hidden = true;

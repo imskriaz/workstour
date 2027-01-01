@@ -63,7 +63,8 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   width: min(306px, calc(100vw - 44px));
   animation: wt-fb-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.wt-fb-flyout[hidden] {
+.wt-fb-flyout[hidden],
+.wt-fb-id-row[hidden] {
   display: none !important;
 }
 @keyframes wt-fb-in {

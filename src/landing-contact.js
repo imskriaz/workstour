@@ -12,11 +12,28 @@ export function bindWebsiteFeedbackForm() {
   if (!fbForm) return;
   const nameIn = fbForm.querySelector('input[name="name"]');
   const emailIn = fbForm.querySelector('input[name="email"]');
+  const idRow =
+    nameIn?.closest(".wt-fb-id-row") || emailIn?.closest(".wt-fb-id-row");
   const msgIn = fbForm.querySelector('textarea[name="message"]');
   const clipLbl = fbForm.querySelector(".wt-fb-clip");
   const saved = readSavedCommenter();
   if (nameIn && !nameIn.value) nameIn.value = saved.name;
   if (emailIn && !emailIn.value) emailIn.value = saved.email;
+  let signedIn = false;
+  void fetch("/api/me/access", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d?.signedIn && !d?.isAdmin) return;
+      signedIn = true;
+      if (idRow) idRow.hidden = true;
+      else {
+        if (nameIn) nameIn.hidden = true;
+        if (emailIn) emailIn.hidden = true;
+      }
+      if (nameIn) nameIn.required = false;
+      if (emailIn) emailIn.required = false;
+    })
+    .catch(() => {});
   let fbImageData = null;
 
   if (msgIn) {
@@ -101,8 +118,7 @@ export function bindWebsiteFeedbackForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "website",
-          name,
-          email,
+          ...(signedIn ? {} : { name, email }),
           category: String(data.get("category") || "general"),
           message,
           context: { page: location.pathname },

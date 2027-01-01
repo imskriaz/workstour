@@ -247,13 +247,19 @@ export function communityRoutes(
                 ]),
             )
           : {};
+      const isAdmin = Boolean(admin?.of?.(req));
       const entry = {
         id: "FB-" + randomUUID().slice(0, 8).toUpperCase(),
         source: FEEDBACK_SOURCES.has(body.source) ? body.source : "website",
+        username: session?.username ?? (isAdmin ? "admin" : null),
         category: FEEDBACK_CATEGORIES.has(body.category)
           ? body.category
           : "general",
-        name: cleanText(body.name, 80) || session?.username || "Anonymous",
+        name:
+          cleanText(body.name, 80) ||
+          session?.name ||
+          session?.username ||
+          (isAdmin ? "admin" : "Anonymous"),
         email: cleanText(body.email, 160),
         message,
         context,
