@@ -943,7 +943,7 @@ const FAULTS = [
     cause: "Tight thread tension, dull needle, or differential ply feeding.",
     action:
       "Lower tension, switch to ballpoint/SES fine needle, adjust feed-dog height.",
-    lesson: "sewing",
+    lesson: "sewing-line-engineering",
   },
   {
     dept: "Sewing",
@@ -952,7 +952,7 @@ const FAULTS = [
       "Needle deflection, incorrect looper/hook timing, or damaged needle tip.",
     action:
       "Reset hook-to-needle clearance (0.05 mm), verify thread path & replace needle.",
-    lesson: "sewing",
+    lesson: "sewing-line-engineering",
   },
   {
     dept: "Sewing",
@@ -961,7 +961,7 @@ const FAULTS = [
       "Sharp cutting needle point on jersey/interlock or dried yarn finish.",
     action:
       "Replace with light ballpoint (SES), keep fabric conditioned & reduce RPM if needed.",
-    lesson: "sewing",
+    lesson: "sewing-line-engineering",
   },
 ];
 

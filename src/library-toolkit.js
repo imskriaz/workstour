@@ -11,6 +11,15 @@ import {
   buildFabricAdvisor,
   buildFaultDiagnostics,
 } from "./library-workbenches.js";
+import {
+  buildAqlInspector,
+  buildCartonCbm,
+  buildSteamStenter,
+  buildThreadEstimator,
+  buildUnitConverter,
+  buildWarpingSizing,
+} from "./library-workbenches-std.js";
+import { createRequestButton } from "./library-request.js";
 
 function svgBadge(kind, title, pathMarkup) {
   const badge = document.createElement("span");
@@ -292,8 +301,8 @@ function buildWasteCascadePanel() {
   tableWrap.append(tbl);
 
   const summary = el("div", "lib-calc-head lib-cascade-sum");
-  const yieldEl = el("strong", "lib-calc-out", "â€”");
-  const costEl = el("span", "lib-muted", "â€”");
+  const yieldEl = el("strong", "lib-calc-out", "—");
+  const costEl = el("span", "lib-muted", "—");
   summary.append(yieldEl, costEl);
 
   const losses = Object.fromEntries(CASCADE_STAGES.map((s) => [s.key, s.loss]));
@@ -333,7 +342,7 @@ function buildWasteCascadePanel() {
     }
     const totalLoss = state.mass - cur;
     const yieldPct = state.mass > 0 ? (cur / state.mass) * 100 : 0;
-    yieldEl.textContent = `${yieldPct.toFixed(1)}% yield Â· ${cur.toFixed(1)} kg`;
+    yieldEl.textContent = `${yieldPct.toFixed(1)}% yield · ${cur.toFixed(1)} kg`;
     costEl.textContent = `Loss: ${totalLoss.toFixed(1)} kg ($${(totalLoss * state.rate).toFixed(0)})`;
   };
   paint();
@@ -368,7 +377,7 @@ const WORKBENCH_DEFS = [
     id: "waste-cascade",
     cat: "Waste",
     title: "Spinning Waste Cascade",
-    desc: "5-stage opening â†’ winding yield & cotton loss cost",
+    desc: "5-stage opening → winding yield & cotton loss cost",
     build: () => {
       const panel = buildWasteCascadePanel();
       panel.open = true;
@@ -389,8 +398,50 @@ const WORKBENCH_DEFS = [
     id: "fault-finder",
     cat: "Quality",
     title: "Textile Fault Diagnostics Finder",
-    desc: "15 factory defects across 5 departments â†’ root cause, fix & lesson link",
+    desc: "15 factory defects across 5 departments → root cause, fix & lesson link",
     build: buildFaultDiagnostics,
+  },
+  {
+    id: "unit-converter",
+    cat: "Yarn",
+    title: "Multi-Unit Yarn & Fabric Converter",
+    desc: "ISO 2060 / ASTM D3776 Ne, Nm, Tex, dtex, Denier, GSM, OSY & yield",
+    build: buildUnitConverter,
+  },
+  {
+    id: "aql-inspector",
+    cat: "Quality",
+    title: "ISO 2859-1 AQL Sampling Inspector",
+    desc: "General Levels I–III, Code Letters A–Q, Critical/Major/Minor verdict & CSV",
+    build: buildAqlInspector,
+  },
+  {
+    id: "warping-sizing",
+    cat: "Weaving",
+    title: "Warping & Sizing Calculator",
+    desc: "Ends, beam count, raw warp mass, dry add-on %, wet pick-up & liquor L",
+    build: buildWarpingSizing,
+  },
+  {
+    id: "thread-estimator",
+    cat: "Garment",
+    title: "Sewing Thread Consumption Estimator",
+    desc: "ISO 4915 stitch ratios (301–605), needle/looper split, cones & CSV",
+    build: buildThreadEstimator,
+  },
+  {
+    id: "carton-cbm",
+    cat: "Production",
+    title: "Carton CBM & Container Loader",
+    desc: "ISO 668 20' GP / 40' GP / 40' HC capacity, weight/volume limits & CSV",
+    build: buildCartonCbm,
+  },
+  {
+    id: "steam-stenter",
+    cat: "Waste",
+    title: "Boiler Steam & Stenter Energy Balance",
+    desc: "IAPWS-IF97 steam table, kWh/kg H₂O evaporated, fuel load & CO₂",
+    build: buildSteamStenter,
   },
 ];
 
@@ -422,7 +473,7 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
     main.replaceChildren(card);
     return;
   }
-  document.title = `${def.title} â€” Works Tour Toolkit`;
+  document.title = `${def.title} — Works Tour Toolkit`;
   drawCrumbs([
     { label: "Library", href: "/library" },
     { label: "Toolkit", href: "/library/tools" },
@@ -442,9 +493,10 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
   allBtn.href = "/library/tools";
   acts.append(
     allBtn,
+    createRequestButton({ defaultType: "tool", label: "Request" }),
     createShareBar({
       url: location.href,
-      title: `${def.title} â€” Works Tour`,
+      title: `${def.title} — Works Tour`,
     }),
   );
   heroRow.append(el("h1", "", def.title), acts);
@@ -480,7 +532,7 @@ export function renderEngineeringToolkit({
   main,
   infobox,
 }) {
-  document.title = "Engineering Toolkit â€” Works Tour Library";
+  document.title = "Engineering Toolkit — Works Tour Library";
   drawCrumbs([
     { label: "Library", href: "/library" },
     { label: "Toolkit", href: "/library/tools" },
@@ -496,12 +548,17 @@ export function renderEngineeringToolkit({
     el("span", "lib-kicker", "ENGINEERING TOOLKIT"),
   );
   const heroRow = el("div", "lib-hero-row");
-  heroRow.append(
-    el("h1", "", `Engineering Toolkit (${TOOLKIT_COUNT})`),
+  const heroActs = el("div", "lib-cta-row");
+  heroActs.append(
+    createRequestButton({ defaultType: "tool", label: "Request" }),
     createShareBar({
       url: location.href,
-      title: "Engineering Toolkit â€” Works Tour",
+      title: "Engineering Toolkit — Works Tour",
     }),
+  );
+  heroRow.append(
+    el("h1", "", `Engineering Toolkit (${TOOLKIT_COUNT})`),
+    heroActs,
   );
   hero.append(top, heroRow);
 
@@ -533,7 +590,7 @@ export function renderEngineeringToolkit({
   pills.setAttribute("aria-label", "Tool categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter tools, formulas, unitsâ€¦";
+  qIn.placeholder = "Filter tools, formulas, units…";
   qIn.setAttribute("aria-label", "Filter tools and formulas");
   const countBadge = el("span", "lib-code-tag", String(TOOLKIT_COUNT));
   bar.append(pills, qIn, countBadge);
@@ -561,7 +618,7 @@ export function renderEngineeringToolkit({
     el(
       "span",
       "lib-tool-legend",
-      "TOOL = dedicated workbench page Â· F# = formula calculator",
+      "TOOL = dedicated workbench page · F# = formula calculator",
     ),
   );
 

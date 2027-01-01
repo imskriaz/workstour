@@ -99,6 +99,154 @@ const FORMULA_LINKS = Object.freeze({
     modules: ["04", "06", "07", "08"],
     lessons: ["textile-quality-management", "finishing-inspection-packing"],
   },
+  "yarn-count-nm": {
+    modules: ["00", "01", "08"],
+    lessons: ["cotton-spinning", "wool-yarn-routes", "yarn-and-fabric-testing"],
+  },
+  "yarn-count-denier": {
+    modules: ["01", "08"],
+    lessons: ["man-made-fibre-filament", "silk-reeling-and-throwing"],
+  },
+  "yarn-length-from-mass": {
+    modules: ["01", "05", "08"],
+    lessons: ["cotton-spinning", "yarn-and-fabric-testing"],
+  },
+  "ne-to-nm": {
+    modules: ["00", "01", "08"],
+    lessons: ["cotton-spinning", "academic-yarn-overview"],
+  },
+  "fabric-cover-factor": {
+    modules: ["02", "07", "08"],
+    lessons: ["weaving", "warp-preparation", "yarn-and-fabric-testing"],
+  },
+  "fabric-yield": {
+    modules: ["02", "04", "05", "08"],
+    lessons: [
+      "knitting",
+      "fabric-inspection-spreading",
+      "apparel-design-merchandising",
+    ],
+  },
+  "fabric-consumption": {
+    modules: ["04", "05", "08"],
+    lessons: [
+      "pattern-cad-marker",
+      "apparel-design-merchandising",
+      "production-planning-control",
+    ],
+  },
+  "dyeing-liquor-ratio": {
+    modules: ["03", "08"],
+    lessons: [
+      "dyeing",
+      "colour-management-lab-dip",
+      "textile-wastewater-treatment",
+    ],
+  },
+  "chemical-gpl": {
+    modules: ["03", "08"],
+    lessons: ["dyeing", "finishing", "textile-chemical-management"],
+  },
+  "owf-percent": {
+    modules: ["03", "08"],
+    lessons: [
+      "dyeing",
+      "dyeing-independent-natural",
+      "textile-chemical-management",
+    ],
+  },
+  "shade-percent": {
+    modules: ["03", "07", "08"],
+    lessons: ["colour-management-lab-dip", "dyeing"],
+  },
+  "smv-capacity": {
+    modules: ["04", "05", "06", "08"],
+    lessons: ["sewing-line-engineering", "production-planning-control"],
+  },
+  oee: {
+    modules: ["06", "05", "08"],
+    lessons: [
+      "textile-maintenance-tpm",
+      "sewing-line-engineering",
+      "production-planning-control",
+    ],
+  },
+  "waste-percent": {
+    modules: ["01", "06", "07", "08"],
+    lessons: [
+      "fibre-preparation",
+      "cotton-spinning",
+      "circular-textile-recycling",
+    ],
+  },
+  "waste-cost-per-kg": {
+    modules: ["01", "05", "06", "08"],
+    lessons: ["cotton-spinning", "production-planning-control"],
+  },
+  "aql-defect-rate": {
+    modules: ["04", "07", "08"],
+    lessons: [
+      "textile-quality-management",
+      "finishing-inspection-packing",
+      "apparel-finishing-packing",
+    ],
+  },
+  "defects-per-million": {
+    modules: ["06", "07", "08"],
+    lessons: ["textile-quality-management", "sewing-line-engineering"],
+  },
+  "cost-per-piece": {
+    modules: ["05", "04", "08"],
+    lessons: ["apparel-design-merchandising", "production-planning-control"],
+  },
+  "energy-per-kg": {
+    modules: ["03", "06", "07", "08"],
+    lessons: ["textile-energy-utilities", "finishing"],
+  },
+  "water-per-kg": {
+    modules: ["03", "07", "08"],
+    lessons: [
+      "textile-wastewater-treatment",
+      "dyeing",
+      "textile-energy-utilities",
+    ],
+  },
+  "knit-loop-length": {
+    modules: ["02", "07", "08"],
+    lessons: ["knitting", "yarn-and-fabric-testing"],
+  },
+  "knit-stitch-density": {
+    modules: ["02", "07", "08"],
+    lessons: ["knitting", "yarn-and-fabric-testing"],
+  },
+  "loom-pick-rate": {
+    modules: ["02", "06", "08"],
+    lessons: ["weaving", "warp-preparation"],
+  },
+  "sam-standard-minute": {
+    modules: ["04", "06", "08"],
+    lessons: ["sewing-line-engineering", "production-planning-control"],
+  },
+  "line-target-hourly": {
+    modules: ["04", "06", "08"],
+    lessons: ["sewing-line-engineering", "production-planning-control"],
+  },
+  "air-permeability": {
+    modules: ["02", "07", "08"],
+    lessons: [
+      "nonwovens",
+      "nonwovens-independent-airlay",
+      "yarn-and-fabric-testing",
+    ],
+  },
+  "bursting-strength-corr": {
+    modules: ["02", "07", "08"],
+    lessons: [
+      "knitting",
+      "yarn-and-fabric-testing",
+      "textile-quality-management",
+    ],
+  },
 });
 
 // Chapter links are explicit because the uploaded directory uses broader
@@ -255,7 +403,17 @@ export function enrichCurriculumDirectory(
   );
   return curriculum.map((mod) => {
     const master = masterById.get(mod.id);
-    const modLessons = lessonsByMod.get(mod.id) ?? [];
+    const modLessons =
+      mod.id === "08"
+        ? [
+            ...new Set([
+              ...(lessonsByMod.get(mod.id) ?? []),
+              ...["08.1", "08.2", "08.3", "08.4"].flatMap(
+                (ch) => SOURCE_CHAPTER_LESSONS[ch] ?? [],
+              ),
+            ]),
+          ].filter((id) => lessons.some((l) => l.id === id))
+        : (lessonsByMod.get(mod.id) ?? []);
     const modFormulas = formulaRegistry
       .filter((f) => f.curriculumIds.includes(mod.id))
       .map((f) => f.id);

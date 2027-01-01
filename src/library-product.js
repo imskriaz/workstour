@@ -3,6 +3,7 @@
 import { makeWikiTabs } from "./library-chrome.js";
 import { el } from "./library-home.js";
 import { createShareBar } from "./share-bar.js";
+import { createRequestButton } from "./library-request.js";
 import { modelIndex, viewerModels } from "./status-installations.js";
 import { viewBadge } from "./status-object-card.js";
 import { mountObjectViewer } from "./status-viewer.js";
@@ -128,12 +129,17 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
     el("span", "lib-kicker", "REFERENCE CATALOGUE"),
   );
   const heroRow = el("div", "lib-hero-row");
-  heroRow.append(
-    el("h1", "", `Products & Models (${products.length})`),
+  const heroActs = el("div", "lib-cta-row");
+  heroActs.append(
+    createRequestButton({ defaultType: "product", label: "Request" }),
     createShareBar({
       url: location.href,
       title: "Products & Models — Works Tour",
     }),
+  );
+  heroRow.append(
+    el("h1", "", `Products & Models (${products.length})`),
+    heroActs,
   );
   hero.append(top, heroRow);
 

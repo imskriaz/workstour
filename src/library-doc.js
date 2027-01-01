@@ -3,6 +3,7 @@
 // paths (docs/...md) never appear as plain text on any Library page.
 import { el } from "./library-home.js";
 import { createShareBar } from "./share-bar.js";
+import { createRequestButton } from "./library-request.js";
 import { extSupplierIconLink } from "./library-product.js";
 
 const DOC_PATH_RE =
@@ -128,10 +129,12 @@ export async function renderDocsList({
   );
   const titleEl = el("h1", "", `Documents (${allDocs.length})`);
   const heroRow = el("div", "lib-hero-row");
-  heroRow.append(
-    titleEl,
+  const heroActs = el("div", "lib-cta-row");
+  heroActs.append(
+    createRequestButton({ defaultType: "doc", label: "Request" }),
     createShareBar({ url: location.href, title: "Documents — Works Tour" }),
   );
+  heroRow.append(titleEl, heroActs);
   hero.append(top, heroRow);
 
   const bar = el("div", "lib-tool-bar");

@@ -7,6 +7,26 @@ import { renderCurriculumDirectory } from "./library-curriculum.js";
 import { calcIconBadge, renderEngineeringToolkit } from "./library-toolkit.js";
 import { hasFormulaCalculator } from "./library-formula-calc.js";
 import { createShareBar } from "./share-bar.js";
+import { createRequestButton } from "./library-request.js";
+
+function inferRequestType() {
+  const p = location.pathname.toLowerCase();
+  if (p.includes("formula")) return "formula";
+  if (p.includes("tool")) return "tool";
+  if (
+    p.includes("lesson") ||
+    p.includes("curriculum") ||
+    p.includes("academic")
+  )
+    return "lesson";
+  if (p.includes("process")) return "process";
+  if (p.includes("floor")) return "floor";
+  if (p.includes("building")) return "building";
+  if (p.includes("campus")) return "campus";
+  if (p.includes("product")) return "product";
+  if (p.includes("doc")) return "doc";
+  return "object";
+}
 
 function head(title, kicker, _desc, crumbs, drawCrumbs, infobox, code = "") {
   document.title = `${title} — Works Tour Library`;
@@ -17,10 +37,12 @@ function head(title, kicker, _desc, crumbs, drawCrumbs, infobox, code = "") {
   if (code) top.append(el("span", `lib-code-tag is-${code.kind}`, code.text));
   top.append(el("span", "lib-kicker", kicker));
   const row = el("div", "lib-hero-row");
-  row.append(
-    el("h1", "", title),
+  const acts = el("div", "lib-cta-row");
+  acts.append(
+    createRequestButton({ defaultType: inferRequestType(), label: "Request" }),
     createShareBar({ url: location.href, title }),
   );
+  row.append(el("h1", "", title), acts);
   hero.append(top, row);
   return hero;
 }
