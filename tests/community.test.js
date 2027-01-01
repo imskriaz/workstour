@@ -362,6 +362,14 @@ test("administrator checks AI providers and keeps saved keys private and endpoin
     const request = new Request(url, options);
     const authorization = request.headers.get("authorization");
     const body = request.body ? await request.json() : null;
+    if (
+      request.url.endsWith("/chat/completions") &&
+      Object.hasOwn(body, "temperature")
+    )
+      return Response.json(
+        { error: { message: "Unsupported temperature" } },
+        { status: 400 },
+      );
     providerCalls.push({
       url: request.url,
       method: request.method,
@@ -471,6 +479,22 @@ test("administrator checks AI providers and keeps saved keys private and endpoin
     { models: [aiModel] },
   );
   assert.equal(providerCalls.at(-1).authorization, `Bearer ${savedKey}`);
+
+  // A local FAQ fallback also returns 200. Require the upstream response.
+  for (const model of ["gpt-6.2-sol", "gpt-6-luna"]) {
+    await privateJson(await adminPost("support", { aiModel: model }));
+    const response = await fetchLocal(`${base}/api/support/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "How do I open the Library?" }),
+    });
+    assert.deepEqual(await privateJson(response), {
+      reply: "Ready",
+      handoff: false,
+      source: "ai",
+    });
+    assert.equal(providerCalls.at(-1).model, model);
+  }
 
   const callCount = providerCalls.length;
   const otherEndpoint = "https://provider.example/other-tenant/v1";

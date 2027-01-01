@@ -21,60 +21,8 @@ import { searchLibraryEntries } from "./library-search.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
-import { withProductModels } from "../core/product-models.js";
+import { buildProductIndex } from "./library-products.js";
 import { emitMcpEvent } from "./mcp-hooks.js";
-
-const productIndexCache = new WeakMap();
-function buildProductIndex(lib) {
-  let cached = productIndexCache.get(lib);
-  if (cached) return cached;
-  const byId = new Map();
-  const seenTitles = new Map();
-  for (const e of lib.objectById.values()) {
-    const titleKey = `${e.object.category}::${e.object.title}`;
-    let variants = seenTitles.get(titleKey);
-    if (!variants) {
-      variants = withProductModels(e.object).variants ?? [];
-      seenTitles.set(titleKey, variants);
-    }
-    for (const v of variants) {
-      if (!v?.id) continue;
-      let rec = byId.get(v.id);
-      if (!rec) {
-        rec = {
-          product: {
-            id: v.id,
-            name: v.name,
-            source: v.source || "",
-            url: v.url || "",
-            note: v.note || "",
-            match: v.match || "alternative",
-            level: v.level || "reference",
-            has3d: Boolean(v.renderKind),
-            subjectTitle: e.object.title,
-            category: e.object.category,
-          },
-          siblingIds: new Set(
-            variants.map((s) => s.id).filter((x) => x && x !== v.id),
-          ),
-          linkedObjects: [],
-        };
-        byId.set(v.id, rec);
-      }
-      if (rec.linkedObjects.length < 40) {
-        rec.linkedObjects.push({
-          id: e.object.id,
-          title: e.object.title,
-          code: e.object.objectCode || e.floorCode || e.clusterCode || "",
-          location: [e.clusterCode, e.floorCode].filter(Boolean).join(" · "),
-        });
-      }
-    }
-  }
-  cached = byId;
-  productIndexCache.set(lib, cached);
-  return cached;
-}
 
 const ALLOWED_TYPES = new Set([
   "cluster",

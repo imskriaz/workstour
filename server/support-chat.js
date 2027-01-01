@@ -129,7 +129,6 @@ export function mountSupportChatRoute(
               model: ai.model,
               messages,
               max_tokens: 220,
-              temperature: 0.3,
             }),
             { "Content-Type": "application/json" },
             AbortSignal.timeout(10_000),

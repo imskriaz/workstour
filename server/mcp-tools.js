@@ -5,7 +5,7 @@
 // All agent actions and replies execute strictly as "system" and match the
 // live HTTP/UI schemas identically. Never leaks secrets, hashes, or emails.
 import { randomUUID } from "node:crypto";
-import { withProductModels } from "../core/product-models.js";
+import { buildProductIndex } from "./library-products.js";
 import { buildLibraryCache } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
 import { searchLibraryEntries } from "./library-search.js";
@@ -96,52 +96,6 @@ function sanitizeAccount(acc, social) {
     freeUntil: acc.freeUntil || null,
     profile,
   };
-}
-
-function buildProducts(lib) {
-  const byId = new Map();
-  const seen = new Map();
-  for (const e of lib.objectById.values()) {
-    const key = `${e.object.category}::${e.object.title}`;
-    let variants = seen.get(key);
-    if (!variants) {
-      variants = withProductModels(e.object).variants ?? [];
-      seen.set(key, variants);
-    }
-    for (const v of variants) {
-      if (!v?.id) continue;
-      let rec = byId.get(v.id);
-      if (!rec) {
-        rec = {
-          product: {
-            id: v.id,
-            name: v.name,
-            source: v.source || "",
-            url: v.url || "",
-            note: v.note || "",
-            match: v.match || "alternative",
-            has3d: Boolean(v.renderKind),
-            subjectTitle: e.object.title,
-            category: e.object.category,
-          },
-          siblingIds: new Set(
-            variants.map((s) => s.id).filter((x) => x && x !== v.id),
-          ),
-          linkedObjects: [],
-        };
-        byId.set(v.id, rec);
-      }
-      if (rec.linkedObjects.length < 40) {
-        rec.linkedObjects.push({
-          id: e.object.id,
-          title: e.object.title,
-          code: e.object.objectCode || e.floorCode || e.clusterCode || "",
-          location: [e.clusterCode, e.floorCode].filter(Boolean).join(" · "),
-        });
-      }
-    }
-  }
-  return byId;
 }
 
 const str = (d) => ({ type: "string", description: d });
@@ -692,7 +646,7 @@ export function createMcpTools({
           revision: lib.revision,
           totals: {
             ...lib.totals,
-            products: buildProducts(lib).size,
+            products: buildProductIndex(lib).size,
             docs: docs.length,
           },
         };
@@ -779,7 +733,7 @@ export function createMcpTools({
         const lib = await getLibrary();
         const ql = q.trim().toLowerCase();
         const sl = source.trim().toLowerCase();
-        const items = [...buildProducts(lib).values()]
+        const items = [...buildProductIndex(lib).values()]
           .map((r) => ({ ...r.product, linkedCount: r.linkedObjects.length }))
           .filter((p) => {
             if (category && p.category !== category) return false;
@@ -811,7 +765,7 @@ export function createMcpTools({
       },
       run: async ({ id }) => {
         const lib = await getLibrary();
-        const idx = buildProducts(lib);
+        const idx = buildProductIndex(lib);
         const rec = idx.get(id);
         if (!rec) throw new Error(`Product '${id}' not found.`);
         return {

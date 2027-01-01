@@ -90,6 +90,8 @@ test("session-scoped crew communication honours grants, compatible chat and micr
   assert.notEqual(first.speechId, second.speechId);
   const messages = JSON.parse(seen[1].body).messages;
   assert.equal(seen[0].path, "/v1/chat/completions");
+  for (const call of seen)
+    assert.equal(Object.hasOwn(JSON.parse(call.body), "temperature"), false);
   assert.equal(messages.length, 4);
   assert.ok(
     messages[0].content.includes("Stores clerk") &&

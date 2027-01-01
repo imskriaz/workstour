@@ -4,6 +4,8 @@ import { weavingGuides } from "./guide-weaving.js";
 import { knittingGuides } from "./guide-knitting.js";
 import { finishingGuides } from "./guide-finishing.js";
 import { sewingGuides } from "./guide-sewing.js";
+import { labColourGuides } from "./guide-lab-colour.js";
+import { labMechanicsGuides } from "./guide-lab-mechanics.js";
 
 const guides = new Map();
 for (const family of [
@@ -13,6 +15,8 @@ for (const family of [
   knittingGuides,
   finishingGuides,
   sewingGuides,
+  labColourGuides,
+  labMechanicsGuides,
 ]) {
   for (const [name, guide] of Object.entries(family)) {
     if (guides.has(name))
