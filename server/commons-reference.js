@@ -26,10 +26,6 @@ const acs = {
   name: "ACS Textiles Bangladesh, front desk duties",
   url: "https://www.dohaj.com/job-details/front-desk-executive-acs-textiles-bangladesh-ltd-913165",
 };
-const detectors = {
-  name: "Trimatrik Multimedia, Bangladesh, Garrett detectors",
-  url: "https://www.trimatrikbd.com/product-brands/Garrett",
-};
 const printer = {
   name: "Brother USA, Envoy visitor badge case study",
   url: "https://developerprogram.brother-usa.com/-/media/developer-program/case-study-pdf/envoy-case-study.pdf",
@@ -48,9 +44,10 @@ export const commonsReferences = [
   [
     "commons-main-gate-machine-walk-through-metal-detector",
     {
-      ...detectors,
+      name: "ZKTeco Bangladesh, ZK-D1065S six-zone walk-through detector",
+      url: "https://www.zkteco-bd.com/product/zk-d1065s/57",
       scope:
-        "The catalogue lists a 33-zone PD6500i archway for pedestrian screening. The lane count, model and separate bag checks remain unverified.",
+        "The Bangladesh listing identifies a six-zone ZK-D1065S with 100 sensitivity levels, LED and alarm counters, AC 100–240 V supply, 2200 × 835 × 578 mm exterior and 1990 × 700 × 578 mm passage. It is a reference model only. The installed detector, lane count and separate bag checks remain unverified.",
     },
   ],
   [

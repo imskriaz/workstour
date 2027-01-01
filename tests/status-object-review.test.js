@@ -242,6 +242,38 @@ test("boom barrier installations share the Bangladesh-first product catalogue", 
   }
 });
 
+test("walk-through detector installations share the Bangladesh-first product catalogue", async () => {
+  const snapshot = await statusSnapshot();
+  const groups = [
+    ...snapshot.inventory.commons.flatMap((section) => section.objects),
+    ...snapshot.inventory.campuses.flatMap((campus) =>
+      campus.floors.flatMap((floor) => floor.objects),
+    ),
+  ];
+  const titles = new Set([
+    "Walk-through metal detector",
+    "Walk-through metal detector, worker gate",
+  ]);
+  const found = groups.filter((group) => titles.has(group.title));
+  assert.equal(found.length, 3);
+  for (const group of found) {
+    const variants = variantsForObject(group.title);
+    assert.equal(
+      variants[0].name,
+      "ZKTeco ZK-D1065S six-zone walk-through detector",
+    );
+    assert.equal(variants[0].match, "closest");
+    assert.match(variants[0].source, /ZKTeco Bangladesh/);
+    assert.equal(variants.length, 3);
+    assert.ok(variants.every((variant) => /^https:\/\//.test(variant.url)));
+    assert.equal(
+      group.review.reference.name,
+      "ZKTeco Bangladesh, ZK-D1065S six-zone walk-through detector",
+    );
+    assert.match(group.review.comparison, /queue.*bag-screening/);
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

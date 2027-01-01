@@ -201,9 +201,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate walk-through metal detector software review",
       software:
-        "The main-gate Walk-through metal detector inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Walk-through metal detector inventory page resolves to its own Library entry with two registered screening lanes. The software review links the Bangladesh ZK-D1065S reference and records the aperture, alarm, bag-screening, accessible bypass and staffing checks that remain open for the installed gate.",
+      reference: {
+        name: "ZKTeco Bangladesh, ZK-D1065S six-zone walk-through detector",
+        url: "https://www.zkteco-bd.com/product/zk-d1065s/57",
+        scope:
+          "The Bangladesh listing identifies a six-zone ZK-D1065S with 100 sensitivity levels, LED and alarm counters, AC 100–240 V supply, 2200 × 835 × 578 mm exterior and 1990 × 700 × 578 mm passage. It is a reference model only, not proof of either main-gate installation.",
+      },
       comparison:
-        "Confirm the two installed detector lanes, aperture and conveyor or arch dimensions, bag-screening route, alarm response, guard sightline, accessible bypass and Bangladesh gate placement against a measured security-gate schedule.",
+        "Confirm the two installed detector lanes, aperture and arch dimensions, queue spacing, bag-screening route, alarm response, guard sightline, accessible bypass, staffing and Bangladesh gate placement against a measured security-gate schedule.",
     },
   ],
   [
@@ -856,6 +862,12 @@ const BOOM_BARRIER_CONTEXT = Object.freeze({
   scope:
     "The Bangladesh listing identifies a PB4130 folding-arm barrier with a 6 m lane, 6 s cycle, 328 × 286 × 934 mm housing, 120 W supply and powder-coated steel cabinet. It is a reference model only. The installed model, count, lane assignment, safety devices and placement remain unverified.",
 });
+const WALK_THROUGH_DETECTOR_CONTEXT = Object.freeze({
+  name: "ZKTeco Bangladesh, ZK-D1065S six-zone walk-through detector",
+  url: "https://www.zkteco-bd.com/product/zk-d1065s/57",
+  scope:
+    "The Bangladesh listing identifies a six-zone ZK-D1065S with 100 sensitivity levels, LED and alarm counters, AC 100–240 V supply, 2200 × 835 × 578 mm exterior and 1990 × 700 × 578 mm passage. It is a reference model only. The installed model, lane count, queue, accessible bypass and placement remain unverified.",
+});
 const INVENTORY_REFERENCE_OVERRIDES = new Map([
   [
     "dye liquor pump",
@@ -878,6 +890,8 @@ const INVENTORY_REFERENCE_OVERRIDES = new Map([
   ["boom barrier, lane in", BOOM_BARRIER_CONTEXT],
   ["boom barrier, lane out", BOOM_BARRIER_CONTEXT],
   ["vehicle boom barrier", BOOM_BARRIER_CONTEXT],
+  ["walk-through metal detector, worker gate", WALK_THROUGH_DETECTOR_CONTEXT],
+  ["walk-through metal detector", WALK_THROUGH_DETECTOR_CONTEXT],
 ]);
 
 // Many register groups use a shared object kind even when the installation has
@@ -920,7 +934,9 @@ export function contextualReviewForInventoryGroup(group) {
   if (!reference) return null;
   const comparison = /boom barrier/i.test(group.title)
     ? `Confirm the installed ${group.title}, registered count ${group.count}, lane assignment, boom and housing dimensions, vehicle clearance, guard sightline, loop or photocell safety, emergency release, stop-safe behavior, staffing and Bangladesh gate placement against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`
-    : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
+    : /walk-through metal detector/i.test(group.title)
+      ? `Confirm the installed ${group.title}, registered count ${group.count}, lane or arch count, 2200 × 835 × 578 mm reference envelope, 1990 × 700 × 578 mm passage or measured equivalent, queue and bag-screening flow, alarm response, guard sightline, accessible bypass, staffing and Bangladesh gate placement against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`
+      : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
   return {
     title: group.title,
     review: {

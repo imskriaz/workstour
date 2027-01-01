@@ -239,9 +239,9 @@ This is software evidence only. Barrier dimensions, two-lane placement, vehicle 
 
 ## 21 January 2027 - main gate walk-through metal detector software review
 
-The main-gate Walk-through metal detector was selected through its exact Object Library page. Only the inventory page match is credited here. Earlier viewer checks do not establish a working installation model.
+The main-gate Walk-through metal detector was selected through its exact Object Library page. The software review records the Bangladesh ZKTeco ZK-D1065S reference from [ZKTeco Bangladesh](https://www.zkteco-bd.com/product/zk-d1065s/57), including six zones, 100 sensitivity levels, a 2200 x 835 x 578 mm exterior and a 1990 x 700 x 578 mm passage. The Library lists Garrett PD6500i Bangladesh and manufacturer alternatives with their source links. These are reference models only. Earlier viewer checks do not establish a working installation model.
 
-This is software evidence only. Detector lane count, aperture dimensions, bag-screening route, alarm response, accessible bypass, guard sightline and Bangladesh gate comparison remain open until measured evidence is recorded.
+This is software evidence only. Detector lane count, aperture dimensions, queue and bag-screening route, alarm response, accessible bypass, guard sightline, staffing and Bangladesh gate comparison remain open until measured evidence is recorded.
 
 ## 21 January 2027 - main gate visitor pass printer software review
 

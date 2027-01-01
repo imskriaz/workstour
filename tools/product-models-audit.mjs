@@ -5,6 +5,8 @@ import { audit, openPage, origin, results } from "./kit.mjs";
 const pump = "/library/object/C5F3-yarn-dyeing-machine-dye-liquor-pump";
 const beam = "/library/object/C5F15-dyeing-machine-beam-dyeing-machine";
 const barrier = "/library/object/commons-main-gate-machine-boom-barrier";
+const walkthrough =
+  "/library/object/commons-main-gate-machine-walk-through-metal-detector";
 const reference = "TD241E balanced reversible circulation pump";
 const referencePath = `${pump}?model=td241e-balanced-reversible-circulation-pump`;
 const context = "https://textile.bubt.edu.bd/page/curriculum";
@@ -31,6 +33,19 @@ const barrierSources = [
   ],
   ["ZKTeco BG1045 parking barrier", "touchit.com.bd", /alternative/i],
   ["FAAC B680H automatic barrier", "www.faac.biz", /alternative/i],
+];
+const walkthroughSources = [
+  [
+    "ZKTeco ZK-D1065S six-zone walk-through detector",
+    "www.zkteco-bd.com",
+    /closest match/i,
+  ],
+  ["Garrett PD6500i walk-through detector", "pae.com.bd", /alternative/i],
+  [
+    "Garrett PD6500i walk-through detector, manufacturer",
+    "garrett.com",
+    /alternative/i,
+  ],
 ];
 
 async function openProducts(page, press) {
@@ -191,6 +206,36 @@ async function checkProducts(page, { touch = false } = {}) {
     await row.locator(".lib-product-id").waitFor();
   }
   await captureProducts(barrierCard, "barrier", viewport);
+  await page.goto(origin + walkthrough);
+  await viewer.getByText(/^3D view pending$/i).waitFor();
+  assert.equal(await viewer.locator("canvas").count(), 0);
+  await press(viewer.getByRole("link", { name: "Products & models" }));
+  await page.locator("#products-models").waitFor();
+  const walkthroughCard = await openProducts(page, press);
+  assert.equal(
+    await walkthroughCard.getByRole("link", { name: /view .*3d/i }).count(),
+    0,
+  );
+  const walkthroughRows = walkthroughCard.locator(".lib-ref-item");
+  assert.equal(await walkthroughRows.count(), walkthroughSources.length);
+  for (const [label, hostname, match] of walkthroughSources) {
+    const row = walkthroughRows.filter({
+      has: page.getByText(label, { exact: true }),
+    });
+    assert.equal(await row.count(), 1, label);
+    assert.deepEqual(
+      await row
+        .locator('a[href^="https://"]')
+        .evaluateAll((links) =>
+          links.map((link) => new URL(link.href).hostname),
+        ),
+      [hostname],
+      label,
+    );
+    await row.locator(".lib-product-match").getByText(match).waitFor();
+    await row.locator(".lib-product-id").waitFor();
+  }
+  await captureProducts(walkthroughCard, "walkthrough", viewport);
   if (!touch) {
     for (const path of [
       pump + "?model=turbo-pump-axial-flow-liquor-circulation",

@@ -26,6 +26,29 @@ const BOOM_BARRIER_VARIANTS = [
     match: "alternative",
   },
 ];
+const WALK_THROUGH_DETECTOR_VARIANTS = [
+  {
+    name: "ZKTeco ZK-D1065S six-zone walk-through detector",
+    source: "ZKTeco Bangladesh",
+    url: "https://www.zkteco-bd.com/product/zk-d1065s/57",
+    note: "Bangladesh reference with six zones, 100 sensitivity levels, LED and alarm counters, AC 100–240 V supply, 2200 × 835 × 578 mm exterior and 1990 × 700 × 578 mm passage. It is a reference model only.",
+    match: "closest",
+  },
+  {
+    name: "Garrett PD6500i walk-through detector",
+    source: "PAE Bangladesh",
+    url: "https://pae.com.bd/product/garrett-walk-through-metal-detector-archway-gate-price-in-bangladesh/",
+    note: "Bangladesh alternative with 33 zones, a 0.76 × 2.03 × 0.58 m passage, 0.90 × 2.21 × 0.58 m exterior, 100–240 VAC and IP55 or IP65 protection.",
+    match: "alternative",
+  },
+  {
+    name: "Garrett PD6500i walk-through detector, manufacturer",
+    source: "Garrett manufacturer",
+    url: "https://garrett.com/pd-6500i-walk-through-metal-detector/?d=security",
+    note: "International manufacturer alternative for the 33-zone archway family. Confirm the installed panel, passage and local configuration before using its dimensions.",
+    match: "alternative",
+  },
+];
 
 const VARIANTS = new Map([
   [
@@ -175,6 +198,7 @@ const VARIANTS = new Map([
     ],
   ],
   ["boom barrier", BOOM_BARRIER_VARIANTS],
+  ["walk-through metal detector", WALK_THROUGH_DETECTOR_VARIANTS],
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
@@ -184,6 +208,7 @@ const PRODUCT_ALIASES = new Map([
   ["boom barrier, lane in", "boom barrier"],
   ["boom barrier, lane out", "boom barrier"],
   ["vehicle boom barrier", "boom barrier"],
+  ["walk-through metal detector, worker gate", "walk-through metal detector"],
 ]);
 
 function citedObjectKindVariant(title) {
