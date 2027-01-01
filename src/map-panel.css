@@ -694,6 +694,11 @@
   padding: 0 8px;
   font-size: 12.5px;
 }
+#atlas .campus-explorer #trace-stops [data-done] button::before {
+  content: "✓";
+  margin-right: 4px;
+  color: #47d18c;
+}
 #atlas .campus-explorer #trace-stops button[aria-pressed="true"] {
   background: var(--map-plate);
   color: #fff;
@@ -1291,4 +1296,15 @@
   #atlas > button {
     transition: background-color 0.16s ease;
   }
+}
+
+/* The order of work of a floor's own machines, folded under its links. */
+.map-work :is(ol, p) {
+  margin: 2px 0 6px;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.map-work p {
+  padding-left: 0;
 }

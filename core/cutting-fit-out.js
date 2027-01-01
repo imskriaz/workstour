@@ -1,12 +1,5 @@
 import { kindOf } from "./machine-kinds.js";
 
-const board = {
-  x: 6,
-  z: 9.74,
-  width: 3.54,
-  depth: 0.25,
-  stand: { x: 6.75, z: 6.7 },
-};
 const tableHeight = 0.94;
 const tableName = "Cutting table, about 2 m wide";
 const table = { width: 5.3, depth: 2, height: tableHeight };
@@ -203,7 +196,6 @@ export const cuttingFitOut = {
   basis: "design",
   slab: { x0: -21.72, x1: 21.72, z0: -12.5, z1: 12.58 },
   aisle: { half: 2.22, front: 10.44, rear: -10.2 },
-  board,
   fixtures: [
     {
       id: "receipt",

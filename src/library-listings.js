@@ -367,6 +367,8 @@ export function renderLibraryListing(
       ["record", "Records"],
     ])
       catSel.add(new Option(lbl, val));
+    for (const group of commons)
+      if (group.id !== "commons") catSel.add(new Option(group.title, group.id));
     bar.append(qIn, catSel);
     const grid = el("div", "lib-grid lib-three-grid");
     const moreBtn = el(
@@ -381,7 +383,9 @@ export function renderLibraryListing(
       const cat = catSel.value;
       const filtered = allObjs.filter(
         (o) =>
-          (!cat || o.category === cat) &&
+          (!cat ||
+            o.category === cat ||
+            o.section === commons.find((group) => group.id === cat)?.title) &&
           (!q ||
             `${o.title} ${o.section} ${o.category}`.toLowerCase().includes(q)),
       );

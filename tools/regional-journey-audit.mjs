@@ -186,14 +186,21 @@ await audit(
       );
     }
     mark("The visitor walked through the pedestrian lane to the gate curb.");
-    const marker = [
-      near.bayX - 0.596 * Math.cos(near.heading) + 0.1 * Math.sin(near.heading),
-      0.8,
-      near.bayZ + 0.596 * Math.sin(near.heading) + 0.1 * Math.cos(near.heading),
-    ];
     const aim = await aimWithPointer(page, touch);
-    await aim(...marker);
-    await point(...marker);
+    const board = async (near) => {
+      const marker = [
+        near.bayX -
+          0.596 * Math.cos(near.heading) +
+          0.1 * Math.sin(near.heading),
+        0.8,
+        near.bayZ +
+          0.596 * Math.sin(near.heading) +
+          0.1 * Math.cos(near.heading),
+      ];
+      await aim(...marker);
+      await point(...marker);
+    };
+    await board(near);
     await waitFor(
       page,
       (t) => t.shuttle.riding && t.regional?.phase === "road",
@@ -223,7 +230,7 @@ await audit(
         "On the road the corner tile followed the visitor at a readable scale, with the trip's two campuses marked.",
       );
     }
-    async function ride(source, destination) {
+    async function ride(source, destination, returning = 0) {
       const sourcePage = page.url();
       const route = regionalRoute(source.slug, destination.slug);
       const journeyFrame = (label) =>
@@ -363,8 +370,9 @@ await audit(
         assert.equal(physicalArrival.regional.destination, destination.slug);
         assert.equal(physicalArrival.regional.retry, false);
         assert.equal(physicalArrival.shuttle.riding, true);
-        assert.equal(physicalArrival.events["cart:boarded"], 1);
-        assert.equal(physicalArrival.events["cart:left"] ?? 0, 0);
+        // Back from the other campus they had been let out of the car there.
+        assert.equal(physicalArrival.events["cart:boarded"], 1 + returning);
+        assert.equal(physicalArrival.events["cart:left"] ?? 0, returning);
         assert.equal(physicalArrival.events["regional:departed"], 1);
         assert.equal(physicalArrival.events["regional:arrived"], 1);
         assert.equal(physicalArrival.events["gate:checked"], 1);
@@ -393,7 +401,8 @@ await audit(
         page,
         (t, slug) =>
           t.campus === slug &&
-          t.shuttle.riding &&
+          !t.shuttle.riding &&
+          t.events["cart:left"] === 1 &&
           t.shuttle.stop === 0 &&
           t.regional === null,
         destination.slug,
@@ -415,15 +424,15 @@ await audit(
       await checkSession();
       await journeyFrame("arrived");
       mark(
-        `${destination.name} was built in the same page, at the same address, with the visitor still aboard at its gate berth.`,
+        `${destination.name} was built in the same page, at the same address, and the visitor was let out of the car at its gate berth.`,
       );
       return route.length;
     }
     report.routeMetres = await ride(source, destination);
     if (roundTrip) {
-      const arrived = await telemetry(page);
-      assert.equal(arrived.shuttle.riding, true);
       await requestCampus(source);
+      await waitFor(page, (t) => t.regional?.phase === "pickup");
+      await board(destination.carts.pickupPoint(0));
       await waitFor(
         page,
         (t, slug) =>
@@ -433,15 +442,10 @@ await audit(
         source.slug,
       );
       mark(
-        "Requested the return from the Jute mill atlas while still aboard at its actual gate berth.",
+        "Requested the return from the Jute mill atlas and boarded the car at its gate berth.",
       );
-      report.returnMetres = await ride(destination, source);
+      report.returnMetres = await ride(destination, source, 1);
     }
-    await press(page, "#exit-cart");
-    await waitFor(
-      page,
-      (t) => !t.shuttle.riding && t.events["cart:left"] === 1,
-    );
     const walking = await telemetry(page);
     const curb = (roundTrip ? source : destination).carts.pickupPoint(0);
     assert.equal(walking.shuttle.stop, 0);
@@ -454,7 +458,7 @@ await audit(
     report.tier = touch ? "adaptive" : "high";
     report.production = production;
     mark(
-      "Arrived aboard at the actual destination gate berth, then exited onto the curb with the same visitor session.",
+      "The car stopped at the actual destination gate berth and let the visitor out onto the curb, with the same visitor session.",
     );
   },
   { touch },

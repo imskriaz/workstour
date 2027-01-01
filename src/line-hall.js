@@ -142,7 +142,7 @@ export function lineHall(
       north + 0.24,
       Math.max(3.4, door.w),
       0.6,
-      label(door.title, door.text),
+      label(door.title),
       { width: 620 },
     );
     plate.userData.use = () => ({ framing: plate });
@@ -208,7 +208,7 @@ export function lineHall(
     // their prompt and action live instead of freezing the initial journey
     // state when the floor is built.
     const visitorControl = hall.visitor && visitorJourney && visitorAction;
-    const read = (item, notice) => ({
+    const read = (item) => ({
       subject: {
         code: objectCode(floorCode, item.n),
         name: g.name,
@@ -224,14 +224,12 @@ export function lineHall(
         at: [d.x + item.x, base + (item.y ?? g.height / 2), d.z + item.z],
         drawn: machinesOf,
         item,
-        notice,
       },
     });
     const visitorUse = (item) => {
-      const practice = visitorJourney.prompt(g.name);
-      return !practice && g.name !== "Walk-through metal detector"
-        ? read(item)
-        : read(item, visitorAction(g.name));
+      // What came of it stands in the guide; the panel is about the object.
+      if (visitorJourney.has(g.name)) visitorAction(g.name);
+      return read(item);
     };
     for (const item of g.items) {
       const wx = item.along === "x" ? g.length : g.width,
@@ -268,6 +266,7 @@ export function lineHall(
             : code + " · Read about the " + g.name.toLowerCase();
         };
         pick.userData.use = () => visitorUse(item);
+        pick.userData.fixture = g.name;
       }
       machinesOf.add(pick);
       targets.push(pick);

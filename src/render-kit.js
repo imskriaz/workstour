@@ -1,6 +1,8 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { fibreMaterial, compressedBale } from "./fibre-surface.js";
+import { tileSpan, yardTile, leafTile } from "./yard-surfaces.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const C = {};
 const axes = new T.Object3D(),
   color = new T.Color();
@@ -8,60 +10,81 @@ export function paint(surface = "enamel") {
   if (C[surface]) return C[surface];
   if (surface === "raw-fibre") return (C[surface] = fibreMaterial());
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const ctx = c.getContext("2d"),
-    im = ctx.createImageData(128, 128);
-  let seed = 41;
-  for (let y = 0; y < 128; y++)
-    for (let x = 0; x < 128; x++) {
-      seed = (1664525 * seed + 1013904223) >>> 0;
-      const brickRow = Math.floor(y / 16);
-      const brickX = (x + (brickRow % 2) * 16) % 32;
-      let n =
-        surface === "metal"
-          ? 238 + 7 * Math.sin(y * 6.2) + (seed % 9)
-          : surface === "brick" || surface === "pier-brick"
-            ? (y % 16 < 2 || brickX < 2
-                ? 153
-                : 218 +
-                  ((Math.floor((x + (brickRow % 2) * 16) / 32) * 11 +
-                    brickRow * 7) %
-                    24)) +
-              (seed % 8)
-            : surface === "photovoltaic"
-              ? (x % 22 < 1 || y % 18 < 1
-                  ? 167
-                  : 229 + Math.sin((x + y) / 9) * 7) +
-                (seed % 6)
-              : surface === "water"
-                ? 224 +
-                  12 * Math.sin(x * 0.15 + Math.sin(y * 0.17) * 1.9) +
-                  (seed % 8)
-                : surface === "foliage"
-                  ? 195 + (seed % 38) + 10 * Math.sin(x * 0.7 + y * 0.4)
-                  : surface === "glazing"
-                    ? 218 + 24 * (1 - y / 128) + (seed % 4)
-                    : surface === "textile"
-                      ? 222 + (x % 3 === 0 ? 14 : 0) + (y % 2) * 9 + (seed % 6)
-                      : surface === "concrete"
-                        ? 220 + (seed % 30)
-                        : 241 + (seed % 12);
-      const i = (y * 128 + x) * 4;
-      im.data.set([n, n, n, 255], i);
-    }
-  ctx.putImageData(im, 0, 0);
+  if (surface === "leaves" || surface === "pinnae") {
+    c.width = c.height = 256;
+    leafTile(c.getContext("2d"), surface === "pinnae");
+    const map = new T.CanvasTexture(c);
+    map.colorSpace = T.SRGBColorSpace;
+    return (C[surface] = new T.MeshBasicMaterial({
+      map,
+      color: new T.Color().setScalar(1.75),
+      alphaTest: 0.42,
+      alphaToCoverage: true,
+      side: T.DoubleSide,
+    }));
+  }
+  if (Object.hasOwn(tileSpan, surface)) yardTile(surface, c);
+  else {
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d"),
+      im = ctx.createImageData(128, 128);
+    let seed = 41;
+    for (let y = 0; y < 128; y++)
+      for (let x = 0; x < 128; x++) {
+        seed = (1664525 * seed + 1013904223) >>> 0;
+        const brickRow = Math.floor(y / 16);
+        const brickX = (x + (brickRow % 2) * 16) % 32;
+        let n =
+          surface === "metal"
+            ? 238 + 7 * Math.sin(y * 6.2) + (seed % 9)
+            : surface === "brick" || surface === "pier-brick"
+              ? (y % 16 < 2 || brickX < 2
+                  ? 153
+                  : 218 +
+                    ((Math.floor((x + (brickRow % 2) * 16) / 32) * 11 +
+                      brickRow * 7) %
+                      24)) +
+                (seed % 8)
+              : surface === "photovoltaic"
+                ? (x % 22 < 1 || y % 18 < 1
+                    ? 167
+                    : 229 + Math.sin((x + y) / 9) * 7) +
+                  (seed % 6)
+                : surface === "water"
+                  ? 224 +
+                    12 * Math.sin(x * 0.15 + Math.sin(y * 0.17) * 1.9) +
+                    (seed % 8)
+                  : surface === "foliage"
+                    ? 195 + (seed % 38) + 10 * Math.sin(x * 0.7 + y * 0.4)
+                    : surface === "glazing"
+                      ? 218 + 24 * (1 - y / 128) + (seed % 4)
+                      : surface === "textile"
+                        ? 222 +
+                          (x % 3 === 0 ? 14 : 0) +
+                          (y % 2) * 9 +
+                          (seed % 6)
+                        : surface === "concrete"
+                          ? 220 + (seed % 30)
+                          : 241 + (seed % 12);
+        const i = (y * 128 + x) * 4;
+        im.data.set([n, n, n, 255], i);
+      }
+    ctx.putImageData(im, 0, 0);
+  }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.wrapS = map.wrapT = T.RepeatWrapping;
   // The entrance pier has three brick lengths across and 54 courses above
   // the plinth. Keep its running bond independent of wide façade panels.
-  if (surface === "pier-brick") {
+  if (Object.hasOwn(tileSpan, surface))
+    map.anisotropy = surface === "paving" ? 4 : 2;
+  else if (surface === "pier-brick") {
     map.repeat.set(3 / 4, 54 / 8);
     map.anisotropy = 4;
   } else map.repeat.set(2, 2);
   const m = new T.MeshStandardMaterial({
     map,
-    roughness: ["photovoltaic", "water", "glazing"].includes(surface)
+    roughness: ["photovoltaic", "water", "glazing", "panes"].includes(surface)
       ? 0.23
       : surface === "metal"
         ? 0.36
@@ -71,11 +94,14 @@ export function paint(surface = "enamel") {
     metalness:
       surface === "metal"
         ? 0.62
-        : surface === "photovoltaic" || surface === "glazing"
+        : surface === "photovoltaic" ||
+            surface === "glazing" ||
+            surface === "panes"
           ? 0.31
           : 0.05,
   });
   if (surface === "concrete") inMetres(m, 1.2);
+  if (tileSpan[surface]) inMetres(m, tileSpan[surface]);
   C[surface] = m;
   return m;
 }
@@ -97,6 +123,12 @@ function inMetres(material, span) {
   material.customProgramCacheKey = () => "in-metres-" + span;
 }
 const g = {
+  spray: mergeGeometries(
+    [0, 1, 2].map((i) =>
+      new T.PlaneGeometry().rotateX(0.67).rotateY((i * Math.PI * 2) / 3),
+    ),
+  ),
+  frond: new T.PlaneGeometry().rotateX(-Math.PI / 2),
   rounded: new RoundedBoxGeometry(1, 1, 1, 2, 0.105),
   bale: compressedBale(),
   box: new T.BoxGeometry(1, 1, 1),

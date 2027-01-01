@@ -406,104 +406,14 @@ await audit(
       await leaveFront("die-press");
     }
 
-    const { board } = fitOut;
-    const boardLane = 7.5;
-    await walk(cutting, 0, boardLane);
-    await walk(cutting, board.stand.x, boardLane);
-    await walk(cutting, board.stand.x, board.stand.z, 0.27);
-    const boardFace = local(cutting, board.x, 1.62, board.z - 0.14);
-    const beforeBoard = await telemetry(page);
-    await select(boardFace);
-    await waitFor(
-      page,
-      (t, n) => t.events["control:used"] === n + 1,
-      count(beforeBoard, "control:used"),
-    );
-    // This reading frame can open wider than the normal walking view.
-    await page.waitForTimeout(700);
-    const viewport = page.viewportSize();
-    const corners = [];
-    for (const dx of [-board.width / 2, board.width / 2])
-      for (const dy of [-1.05, 1.05]) {
-        corners.push(
-          await screenPoint(
-            page,
-            boardFace[0] + dx,
-            boardFace[1] + dy,
-            boardFace[2],
-          ),
-        );
-      }
-    const bounds = {
-      left: Math.min(...corners.map(([x]) => x)),
-      right: Math.max(...corners.map(([x]) => x)),
-      top: Math.min(...corners.map(([, y]) => y)),
-      bottom: Math.max(...corners.map(([, y]) => y)),
-    };
-    assert.ok(
-      bounds.left >= 12 &&
-        bounds.right <= viewport.width - 12 &&
-        bounds.top >= 12 &&
-        bounds.bottom <= viewport.height - 12,
-      "The process board should stay inside the framed viewport",
-    );
-    const hud = await page
-      .locator(
-        "#radar:visible, #together-bar:visible, #open-minimap:visible, #move-stick:visible",
-      )
-      .evaluateAll((elements) =>
-        elements.map((e) => {
-          const { left, right, top, bottom } = e.getBoundingClientRect();
-          return { id: e.id, left, right, top, bottom };
-        }),
-      );
-    report.boardFraming = { viewport, bounds, hud };
-    const gap = 4;
-    for (const rect of hud)
-      assert.ok(
-        bounds.right + gap <= rect.left ||
-          bounds.left >= rect.right + gap ||
-          bounds.bottom + gap <= rect.top ||
-          bounds.top >= rect.bottom + gap,
-        `The process board overlaps #${rect.id}`,
-      );
-    await shot("board-overview");
-    for (const sheet of [
-      "floor-plan",
-      "automatic",
-      "manual",
-      "trimming",
-      "records",
-      "handoffs",
-    ]) {
-      // The park suppresses a second press during the double-click window.
-      await page.waitForTimeout(460);
-      const before = await telemetry(page);
-      await hit(await screenPoint(page, ...boardFace));
-      await waitFor(
-        page,
-        (t, n) => t.events["control:used"] === n + 1,
-        count(before, "control:used"),
-      );
-      await shot(`board-${sheet}`);
-    }
-    if (interiorOnly) {
-      mark(
-        "The process board traced automatic cutting, manual alternatives, records and both handoffs.",
-      );
-      return;
-    }
-    await page.keyboard.press("Escape");
-    await waitFor(page, (t) => Math.abs(t.fieldOfView - 66) < 0.05);
-    await walk(cutting, board.stand.x, boardLane);
-    await walk(cutting, 0, boardLane);
+    if (interiorOnly) return;
     await exit(cutting);
     await stairs(cutting, spreading);
     await reader(spreading);
     assert.equal((await telemetry(page)).cutting, null);
     assert.equal(report.stairs.length, 4);
     mark(
-      "The process board traced automatic cutting, manual alternatives, records and both handoffs. The visitor walked both directions between the three levels and ended on spreading.",
+      "The visitor walked both directions between the three levels and ended on spreading.",
     );
   },
   { touch },

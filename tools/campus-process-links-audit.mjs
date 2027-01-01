@@ -7,10 +7,9 @@ import {
   origin,
   pickFloor,
   results,
+  signIn,
   telemetry,
   waitFor,
-  logOutFromLanding,
-  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger"),
@@ -30,13 +29,14 @@ async function chooseSender(map) {
 }
 
 async function enter(page, username, password) {
-  await logOutFromLanding(page);
-  await press(page.locator("#open-signin"));
-  await page.locator("#username").fill(username);
-  await page.locator("#password").fill(password);
-  await press(page.locator("#enter"));
-  await enterPark(page, { touch });
-  await waitFor(page, (t) => t.position.length === 3);
+  await signIn(page, username, password, {
+    touch,
+    url: `${origin}/?campus=spinning`,
+  });
+  await waitFor(
+    page,
+    (t) => t.campus === "spinning" && t.position.length === 3,
+  );
   await press(page.locator("#open-minimap"));
 }
 

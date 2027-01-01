@@ -52,7 +52,7 @@ export function floorReviewLane(campus, floor, routeStatus) {
 function selectCampus(campus, floor, focus) {
   if (
     selection.campus === campus &&
-    (selection.floor !== inventory.commons[0]?.id || !floor)
+    (!inventory.commons.some((group) => group.id === selection.floor) || !floor)
   )
     return;
   selection.campus = campus;
@@ -221,7 +221,7 @@ function floorCard(floor, campus) {
 }
 
 function commonCard(common, column) {
-  const key = `${column}-commons`;
+  const key = column + "-" + common.id;
   const isCampus = column === "campuses";
   return selectionRow({
     key,
@@ -253,7 +253,10 @@ function commonCard(common, column) {
   });
 }
 
-function objectsColumn(campus, floor, common) {
+function objectsColumn(campus, floor) {
+  const common = inventory.commons.find(
+    (group) => group.id === selection.floor,
+  );
   const objects = (floor ?? common)?.objects ?? [];
   const matches = filterCampusObjects(objects, floor);
   const context = {
@@ -284,7 +287,7 @@ export function refreshCampusObjects() {
     ({ slug }) => slug === selection.campus,
   );
   const floor = campus?.floors.find(({ code }) => code === selection.floor);
-  column.replaceWith(objectsColumn(campus, floor, inventory.commons[0]));
+  column.replaceWith(objectsColumn(campus, floor));
 }
 
 function renderBoard({ focus, resetFloors, resetObjects } = {}) {
@@ -299,7 +302,10 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
     ? [active, ...inventory.campuses.filter((campus) => campus !== active)]
     : inventory.campuses;
   let campus = campuses.find(({ slug }) => slug === selection.campus);
-  if (!campus && (!common || selection.campus !== common.id)) {
+  if (
+    !campus &&
+    !inventory.commons.some((group) => group.id === selection.campus)
+  ) {
     campus = campuses[0];
     selection.campus = campus?.slug ?? common?.id;
     selection.floor = campus?.floors[0]?.code ?? common?.id;
@@ -310,7 +316,10 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
   const floors = campus?.floors ?? [];
   const buildings = [...new Set(floors.map(({ building }) => building))];
   let floor = floors.find(({ code }) => code === selection.floor);
-  if (!floor && (!common || selection.floor !== common.id)) {
+  if (
+    !floor &&
+    !inventory.commons.some((group) => group.id === selection.floor)
+  ) {
     floor = floors[0];
     selection.floor = floor?.code ?? common?.id;
     resetObjects = true;
@@ -342,9 +351,9 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
       buildingFloorCards.push(card);
     }
   }
-  if (common) {
-    campusCards.unshift(commonCard(common, "campuses"));
-    buildingFloorCards.unshift(commonCard(common, "floors"));
+  for (const group of [...inventory.commons].reverse()) {
+    campusCards.unshift(commonCard(group, "campuses"));
+    buildingFloorCards.unshift(commonCard(group, "floors"));
   }
   const completedCampuses = campuses.filter(
     (item) => campusLane(item) === "completed",
@@ -369,7 +378,7 @@ function renderBoard({ focus, resetFloors, resetObjects } = {}) {
     "No buildings or floors",
     `${completedFloors} completed floors of ${floors.length}`,
   );
-  const objectColumn = objectsColumn(campus, floor, common);
+  const objectColumn = objectsColumn(campus, floor);
   board.append(campusColumn, buildingFloorColumn, objectColumn);
   panel.replaceChildren(heading, board);
 

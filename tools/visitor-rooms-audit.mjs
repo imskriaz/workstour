@@ -15,10 +15,10 @@ import {
 import {
   audit,
   chooseFloor,
-  logOutFromLanding,
   origin as runnerOrigin,
   results,
   screenPoint,
+  signIn,
   telemetry,
   waitFor,
 } from "./kit.mjs";
@@ -94,16 +94,10 @@ await audit(
       render = { ...config.render, quality };
       await route.fulfill({ response, json: { ...config, render } });
     });
-    await page.goto(`${origin}/?campus=visitor-centre`);
-    await logOutFromLanding(page, { touch });
-    await (touch
-      ? page.locator("#open-signin").tap()
-      : page.locator("#open-signin").click());
-    await page.locator("#username").fill("demo");
-    await page.locator("#password").fill("demo");
-    await (touch
-      ? page.locator("#enter").tap()
-      : page.locator("#enter").click());
+    await signIn(page, "demo", "demo", {
+      touch,
+      url: `${origin}/?campus=visitor-centre`,
+    });
     await waitFor(page, (t) => t.campus === "visitor-centre" && t.calls > 0);
     const grants = async () => {
       const response = await page.request.get(origin + "/api/session");
@@ -356,6 +350,13 @@ await audit(
           await shot("screening-camera-held");
           await walkTo(0, item.z);
         }
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(
+          () =>
+            !document
+              .querySelector("#info-panel")
+              ?.classList.contains("is-open"),
+        );
       }
       assert.equal(
         (await telemetry(page)).events["control:used"],
@@ -383,7 +384,7 @@ await audit(
         at(post.x, 1.48, post.z),
         `Talk to the ${role.toLowerCase()}`,
       );
-      const radio = page.getByRole("dialog", {
+      const radio = page.getByRole("form", {
         name: "Conversation with the crew",
       });
       await radio.waitFor({ state: "visible", timeout: 12000 });

@@ -2,6 +2,7 @@ import { objectCode } from "../core/codes.js";
 import { floorObjectsOf } from "../core/floor-objects.js";
 import { lineHallOf } from "../core/line-layout.js";
 import { objectKinds, placeKind } from "../core/object-kinds.js";
+import { modelFor } from "../core/machine-models/index.js";
 import { WORLD } from "../core/world.js";
 
 import { designReference } from "./design-reference.js";
@@ -54,7 +55,39 @@ export function variantModels(object) {
   });
 }
 
+// The machine or fitting exactly as the park draws it, from the park's own
+// source, so a change there is a change here. One position stands for its row.
+// It is no evidence: `detailed` says whether its parts are modelled or only
+// its outline, and the review decides the rest.
+function asInPark(object, entry) {
+  const [first] = installations(object, entry);
+  return first
+    ? [
+        {
+          ...first,
+          modelId: object.id + "-park",
+          label: "As in the park",
+          park: true,
+          detailed: Boolean(first.group && modelFor(first.group.name)),
+        },
+      ]
+    : [];
+}
+
 export function viewerModels(object, entry) {
+  if (object.outdoor)
+    return [
+      {
+        outdoor: object.outdoor,
+        modelId: object.id,
+        label: object.title,
+        code: object.outdoorSize,
+        // The park's own drawing of it.
+        park: true,
+        detailed: true,
+        source: object.outdoorSource,
+      },
+    ];
   // One choice per roster position. A generic uniform would inflate headcount
   // and would also conceal a stale or missing assignment.
   if (object.category === "role") return installations(object, entry);
@@ -69,10 +102,10 @@ export function viewerModels(object, entry) {
     !object.objectCode &&
     !object.acceptance
   )
-    return reference;
+    return [...reference, ...asInPark(object, entry)];
   const installed = installations(object, entry);
   if (installed.length || object.acceptance) {
-    if (!reference.length && !object.acceptance) return [];
+    if (!reference.length && !object.acceptance) return asInPark(object, entry);
     return [
       ...installed,
       ...reference.filter((model) => model.reference === "online"),
@@ -229,7 +262,12 @@ const typePrefix = { machine: "M", equipment: "E", role: "R", record: "D" };
 export function shortCode(object, floor, inventory) {
   const installed = installations(object, floor)[0]?.code.match(/E(\d+)/);
   if (installed) return `E${installed[1].padStart(3, "0")}`;
-  const rows = floor?.objects ?? inventory?.commons?.[0]?.objects ?? [];
+  const rows =
+    floor?.objects ??
+    inventory?.commons?.find(
+      (group) => group.id === (object.outdoor ? "grounds" : "commons"),
+    )?.objects ??
+    [];
   const ordinal =
     rows
       .filter((row) => row.category === object.category)

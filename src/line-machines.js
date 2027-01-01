@@ -68,7 +68,7 @@ const ROUND = new Set([
 export function machine(batch, fine, g, item) {
   // A kind with a model of its own is drawn as the machine it is.
   const model = modelFor(g.name);
-  if (model) return drawModel(fine, model, item);
+  if (model) return drawModel(fine, model, item, 0, g.items?.length);
   const along = item.along === "x",
     { length: L, width: W, height: Hm } = g,
     body = BODY[g.kind] ?? "#bfc8c3";

@@ -5,7 +5,7 @@ import { floorDetail } from "../server/floors.js";
 import { stationSpec } from "../shared/station-forms.js";
 import { stationOrder } from "../shared/floor-flow.js";
 import { FORMS } from "../src/machines.js";
-import { stationLayout } from "../src/process-board.js";
+import { stationLayout } from "../src/station-layout.js";
 import { initialState } from "../src/safety.js";
 
 test("every operating route covers its floor, fits the actual equipment envelopes and leaves the aisle clear", () => {

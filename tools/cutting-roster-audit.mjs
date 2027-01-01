@@ -260,7 +260,7 @@ await audit(
     assert.equal(report.render.tier, touch ? "low" : "high");
     mark("The visitor presented their pass and walked into C8F21 by keyboard.");
 
-    const radio = page.getByRole("dialog", {
+    const radio = page.getByRole("form", {
       name: "Conversation with the crew",
     });
     const question = "What do you do?";

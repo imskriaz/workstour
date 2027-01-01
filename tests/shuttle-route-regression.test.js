@@ -1,15 +1,16 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { WORLD } from "../core/world.js";
 import { createRoads } from "../shared/shuttle.js";
 
 // Full route samples from git show eb4bea8f:shared/shuttle.js, before lanes
-// were measured on demand. Rounding only absorbs platform math differences.
+// were measured on demand. Speeds are left out: they follow the pace of a
+// visit in core/movement.js. Rounding only absorbs platform math differences.
 const baselines = {
-  park: "5816749e857aa62b836075279969d2df8669e14c0cd4aff6e8ad8d47b3c8a59a",
+  park: "0c341d6b646ae693116a7b49c8f829e5d27c13f07407383b4e3716d293eb0b8a",
   "jute-mill":
-    "19fd16b37b5339ad51b70d0ed260871500001a3a292f1eb045b1a5c187d9293c",
+    "2e0472c9c868e2a7963abd4ba68573fe9553093a4f11ba7ada524372447bce9e",
 };
 
 function* trips(makeRoads, slug) {
@@ -35,11 +36,10 @@ function fingerprint(routes) {
   const hash = createHash("sha256");
   for (const [label, route] of routes) {
     assert.ok(route, label);
-    const samples = route.samples.map(
-      ({ x, z, heading, distance, speed, steering }) =>
-        [x, z, heading, distance, speed, steering].map((value) =>
-          Math.round(value * 1e7),
-        ),
+    const samples = route.samples.map(({ x, z, heading, distance, steering }) =>
+      [x, z, heading, distance, steering].map((value) =>
+        Math.round(value * 1e7),
+      ),
     );
     hash.update(
       JSON.stringify([label, Math.round(route.length * 1e7), samples]),

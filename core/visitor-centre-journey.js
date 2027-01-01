@@ -165,6 +165,33 @@ const STEPS = Object.freeze(
   ),
 );
 
+// What the guide asks for at each step, and the fixture it is done at. The
+// screening and the two halves of the wait are steps of their own here.
+const ASKS = Object.freeze({
+  arrival: ["Security desk", "Sign in at the security desk"],
+  screening: ["Walk-through metal detector", "Pass the metal detector"],
+  call: ["Intercom and telephone set", "Have security call your host"],
+  seat: ["Visitor waiting sofa", "Wait on the visitor sofa"],
+  reply: ["Reception counter", "Ask reception for the reply"],
+  pass: ["Visitor pass printer", "Collect your pass at the printer"],
+  briefing: ["Briefing display screen", "Read the safety briefing"],
+  sign: ["Safety induction board", "Sign the safety board"],
+  kit: [
+    "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+    "Put on the safety kit",
+  ],
+  dispatch: ["Trip dispatch desk", "Go to the dispatch desk"],
+  "return-kit": [
+    "Visitor safety kit rack (vest, cap, ear plugs, mask)",
+    "Return the safety kit",
+  ],
+  notify: ["Intercom and telephone set", "Tell your host you are leaving"],
+  departure: ["Security desk", "Hand in the pass and sign out"],
+});
+const ASKED = Object.keys(ASKS),
+  ARRIVING = ASKED.slice(0, ASKED.indexOf("return-kit")),
+  LEAVING = ASKED.slice(ARRIVING.length);
+
 const fixtures = new Set([
   ...STEPS.flatMap((step) => step.fixtures),
   "Walk-through metal detector",
@@ -252,24 +279,54 @@ export function createVisitorCentreJourney({
     if (step.id === "kit" || step.id === "return-kit") return "safety kit rack";
     return step.fixtures[0];
   };
-  const prompt = (name) => {
-    if (!fixtures.has(name) || signal?.aborted) return null;
+  // The one thing to do now, for the guide, or nothing once the visit is
+  // closed. `leaving` says it belongs to the way out.
+  function next() {
     const step = route()[records.length];
-    if (
-      name === "Walk-through metal detector" &&
-      !journey.screening &&
-      (records[0]?.id === "arrival" || step?.id === "call")
-    )
-      return "Use Walk-through metal detector";
-    const control = required();
-    if (journey.hostDecision === "refused")
-      return control ? "Sign out at Security desk" : refusedDeparture.title;
-    return control
-      ? control === "Visitor waiting sofa"
-        ? "Sit on the visitor waiting sofa"
-        : "Use " + control
+    if (!step || signal?.aborted) return null;
+    const refused = journey.hostDecision === "refused",
+      id =
+        step.id === "call" && !journey.screening
+          ? "screening"
+          : step.id === "wait"
+            ? journey.waiting
+              ? "reply"
+              : "seat"
+            : step.id,
+      [control, words] = ASKS[id],
+      leaving = LEAVING.includes(id),
+      part = leaving ? LEAVING : ARRIVING;
+    return refused
+      ? {
+          id,
+          control,
+          words: "Sign out at the security desk",
+          at: 1,
+          of: 1,
+          leaving: false,
+        }
+      : {
+          id,
+          control,
+          words,
+          at: part.indexOf(id) + 1,
+          of: part.length,
+          leaving,
+        };
+  }
+  // What pressing a fixture does now, or nothing when its turn is not now.
+  function prompt(name) {
+    const now = next(),
+      step = route()[records.length];
+    if (!now) return null;
+    if (name === now.control) return now.words;
+    return step.id !== "wait" && step.fixtures.includes(name)
+      ? now.id === "screening"
+        ? ASKS.call[1]
+        : now.words
       : null;
-  };
+  }
+  const has = (name) => fixtures.has(name) && !signal?.aborted;
 
   function use(name) {
     const step = route()[records.length];
@@ -325,7 +382,12 @@ export function createVisitorCentreJourney({
       (step.id === "wait" && name !== required())
     ) {
       const notice = step
-        ? { title: "Step required", message: "Use " + required() + " first." }
+        ? {
+            // Its turn comes later: the guide shows the step to do now.
+            early: true,
+            title: "Not yet",
+            message: next().words + " first.",
+          }
         : journey.hostDecision === "refused"
           ? refusedDeparture
           : {
@@ -374,5 +436,5 @@ export function createVisitorCentreJourney({
     onChange?.(feedback, state());
     return feedback;
   }
-  return Object.freeze({ state, prompt, use });
+  return Object.freeze({ state, next, has, prompt, use });
 }

@@ -6,11 +6,21 @@ const $ = (selector) => document.querySelector(selector);
 // accounts can store it.
 const GUIDED = "tourfactory.guided";
 const GUIDE_STEPS = ["walk", "talk", "kit", "atlas"];
+// What doing one thing settles: a visitor with the kit has been to reception,
+// and one inside a floor is past the gate, whether the guide took them or not.
+const SETTLES = {
+  talk: ["walk", "talk"],
+  kit: ["walk", "talk", "kit"],
+  inside: ["walk", "talk", "kit"],
+};
+// How long the receptionist's briefing stands over the next step.
+const BRIEF_MS = 12000;
 const MOVE_KEYS = /^(Arrow(Up|Down|Left|Right)|[wasd])$/i;
 const READY_MS = 4200;
 
 // `signOut()` leaves the park; `changeFigure()` opens the figure dialog and
 // `openProfile()` the visitor's profile;
+// `firstStep(name)` does a step of the first-minute guide;
 // `onOpen()` is told when a dialog is about to cover the view.
 export function createHud({
   notices,
@@ -18,6 +28,7 @@ export function createHud({
   changeFigure,
   changeView,
   openProfile = () => {},
+  firstStep = () => {},
   onOpen = () => {},
   onInfo,
 }) {
@@ -25,35 +36,68 @@ export function createHud({
     menu = $("#account-menu"),
     hint = $("#hud-hint"),
     help = $("#help-dialog");
+  const visitLine = hint.querySelector("[data-visit-step]"),
+    briefed = hint.querySelector('[data-guide="talk"]');
   let timer = 0,
+    briefTimer = 0,
+    // The check-in step shown in place of the first minute's, if any.
+    visit = null,
     guiding = false,
     covered = false,
     readyLater = false;
   const done = new Set();
+  function place() {
+    hint.hidden = covered || !(guiding || visit);
+  }
+  function endBrief() {
+    clearTimeout(briefTimer);
+    briefed.removeAttribute("data-brief");
+  }
   function endHint() {
     clearTimeout(timer);
+    endBrief();
     guiding = false;
-    hint.hidden = true;
+    place();
     window.removeEventListener("keydown", moveKey, true);
   }
   function moveKey(event) {
     if (MOVE_KEYS.test(event.key) && !event.target.closest?.("input, dialog"))
       step("walk");
   }
-  function remember() {
+  // Each step done stays done on the next visit too.
+  function remember(all = true) {
     try {
-      localStorage.setItem(GUIDED, "1");
+      localStorage.setItem(GUIDED, all ? "1" : [...done].join());
     } catch {
       // Storage is unavailable: the guide may return on the next visit.
     }
   }
+  // The first step not done yet is the one to do now.
+  function markPresent() {
+    const present = visit ? null : GUIDE_STEPS.find((name) => !done.has(name));
+    for (const item of hint.querySelectorAll("[data-guide]"))
+      if (item.dataset.guide === present)
+        item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+  }
   // A step the visitor has just done. The last one leaves "you are ready"
   // on screen for a moment, then the guide goes.
   function step(name) {
-    if (!guiding || done.has(name)) return;
-    done.add(name);
-    hint.querySelector(`[data-guide="${name}"]`)?.setAttribute("data-done", "");
-    if (done.size < GUIDE_STEPS.length) return;
+    const settled = (SETTLES[name] ?? [name]).filter((one) => !done.has(one));
+    if (!guiding || !settled.length) return;
+    endBrief();
+    for (const one of settled) {
+      done.add(one);
+      hint
+        .querySelector(`[data-guide="${one}"]`)
+        ?.setAttribute("data-done", "");
+    }
+    if (name === "talk") {
+      briefed.dataset.brief = "";
+      briefTimer = setTimeout(endBrief, BRIEF_MS);
+    }
+    markPresent();
+    if (done.size < GUIDE_STEPS.length) return remember(false);
     remember();
     hint.dataset.complete = "";
     window.removeEventListener("keydown", moveKey, true);
@@ -66,7 +110,11 @@ export function createHud({
     readyLater = covered;
     if (!covered) timer = setTimeout(endHint, READY_MS);
   }
+  // Each step's button does the step; doing it in the park ticks it too.
+  for (const item of hint.querySelectorAll("[data-guide]"))
+    item.querySelector("button").onclick = () => firstStep(item.dataset.guide);
   $("#guide-skip").onclick = () => {
+    if (visit) return visit.skip();
     remember();
     endHint();
   };
@@ -146,24 +194,49 @@ export function createHud({
     // Entering the park. Until the visitor has finished or skipped it, the
     // guide stays with them and ticks each step as it is done.
     show({ guide = true } = {}) {
-      let seen = true;
+      let seen = true,
+        before = [];
       try {
-        seen = localStorage.getItem(GUIDED) === "1";
+        const kept = localStorage.getItem(GUIDED) ?? "";
+        seen = kept === "1";
+        before = kept.split(",").filter((name) => GUIDE_STEPS.includes(name));
       } catch {
         // Storage is unavailable: no guide, rather than one on every visit.
       }
       if (seen || !guide) return;
       done.clear();
+      for (const name of before) done.add(name);
       for (const item of hint.querySelectorAll("[data-guide]"))
-        item.removeAttribute("data-done");
+        item.toggleAttribute("data-done", done.has(item.dataset.guide));
+      markPresent();
       delete hint.dataset.complete;
       readyLater = false;
       guiding = true;
-      hint.hidden = covered;
+      place();
       window.addEventListener("keydown", moveKey, true);
     },
     step,
+    // The check-in step to do now: { words, at, of, note, press(), skip() },
+    // or nothing. It takes the line until there is none left.
+    visit(next) {
+      visit = next;
+      hint.toggleAttribute("data-visit", Boolean(next));
+      if (next) {
+        const button = visitLine.querySelector("button"),
+          note = visitLine.querySelector(".guide-more");
+        visitLine.dataset.step = `${next.at}/${next.of}`;
+        visitLine.setAttribute("aria-current", "step");
+        button.textContent = next.words;
+        button.onclick = next.press;
+        note.textContent = next.note;
+      } else visitLine.removeAttribute("aria-current");
+      markPresent();
+      place();
+    },
     hide() {
+      visit = null;
+      hint.removeAttribute("data-visit");
+      visitLine.removeAttribute("aria-current");
       endHint();
       closeMenu();
       notices.close();
@@ -176,8 +249,8 @@ export function createHud({
         closeMenu();
         notices.close();
       }
+      place();
       if (!guiding) return;
-      hint.hidden = covered;
       if (hint.dataset.complete !== undefined && (covered || readyLater))
         showReady();
     },

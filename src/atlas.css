@@ -81,6 +81,10 @@
 #next-panel li[aria-current]::before {
   color: #f4b956;
 }
+#next-panel li[data-done]::before {
+  content: "✓";
+  color: #47d18c;
+}
 #next-panel progress {
   display: block;
   width: 100%;

@@ -197,7 +197,6 @@ textarea {
   align-items: center;
   color: var(--muted);
   display: flex;
-  flex-wrap: wrap;
   font-size: 0.82rem;
   gap: 2px 6px;
   min-width: 0;
@@ -208,6 +207,24 @@ textarea {
   display: inline-flex;
   gap: 6px;
   min-width: 0;
+}
+/* One line: a long name is cut short, and its full form is its title. */
+.lib-crumbs > :is(a, [aria-current]) {
+  flex: 0 1 auto;
+  max-width: 30ch;
+}
+.lib-crumbs > a:first-of-type {
+  flex: none;
+}
+.lib-crumbs > * > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The title just below names the page itself. */
+.lib-crumb-toggle ~ [aria-current],
+.lib-crumb-toggle ~ a:nth-last-child(2)::after {
+  display: none;
 }
 .lib-crumbs a::after {
   color: var(--muted);
@@ -346,12 +363,6 @@ details.lib-dossier-card .lib-ref-link,
     margin: -11px -4px -11px -14px;
     width: 44px;
   }
-  .lib-crumb-toggle[aria-expanded="false"] ~ [aria-current],
-  #lib-crumbs
-    .lib-crumb-toggle[aria-expanded="false"]
-    ~ a:nth-last-child(2)::after {
-    display: none;
-  }
 }
 @media (pointer: coarse) {
   /* The links keep a 44px hit area; the height it adds is taken back. */
@@ -487,7 +498,8 @@ details.lib-dossier-card .lib-ref-link,
 .lib-shell.is-infobox-hidden {
   grid-template-columns: var(--lib-side-w) minmax(0, 1fr);
 }
-.lib-shell.is-infobox-hidden .lib-infobox {
+.lib-shell.is-infobox-hidden .lib-infobox,
+.lib-shell:has(.lib-infobox[hidden]) .lib-info-toggle {
   display: none;
 }
 .lib-top-strip {
@@ -798,8 +810,12 @@ details.lib-dossier-card .lib-ref-link,
   width: 5px;
 }
 .lib-tree .t-label {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
   flex: 1 1 auto;
+  -webkit-line-clamp: 2;
   min-width: 0;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
 .lib-tree .t-count {
@@ -1371,14 +1387,14 @@ details.lib-dossier-card .lib-ref-link,
 .lib-ov-info {
   min-width: 0;
 }
+.lib-ov-info > .info-body {
+  font-size: 0.82rem;
+}
 .lib-ov-info > .lib-section-title:first-child {
   margin-top: 0;
 }
 .lib-ov-view {
   min-width: 0;
-}
-.lib-ov-view .lib-viewer-box {
-  min-height: 360px;
 }
 .lib-ov-view .lib-viewer-box.lib-view-pending {
   display: flex;
@@ -1608,6 +1624,9 @@ a.lib-rel-tag:hover {
 }
 .lib-section-actions .lib-ov-fold:last-child:nth-child(odd),
 .lib-section-directory .lib-ov-fold:last-child:nth-child(odd),
+.lib-section-actions
+  > .lib-ov-fold[open]:first-child
+  ~ .lib-ov-fold:last-child:nth-child(even),
 .lib-section-actions .lib-ov-fold[open],
 .lib-section-directory .lib-ov-fold[open] {
   grid-column: 1/-1;
@@ -1615,7 +1634,7 @@ a.lib-rel-tag:hover {
 .lib-section-actions .lib-ov-fold-head,
 .lib-section-directory .lib-ov-fold-head,
 .lib-section-directory .lib-directory-link {
-  min-height: 44px;
+  min-height: 32px;
   font-size: 12px;
 }
 .lib-section-actions .lib-ov-fold-head,
@@ -2060,6 +2079,23 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
   .lib-mat-editor-foot input {
     height: 40px;
     min-height: 40px;
+  }
+}
+/* The picture first where the two stand one above the other. */
+@media (max-width: 1019px) {
+  .lib-ov-split {
+    gap: 6px;
+  }
+  .lib-ov-view {
+    order: -1;
+  }
+}
+/* On a phone held sideways it fills the screen below the bar. */
+@media (max-height: 480px) and (pointer: coarse) {
+  .lib-ov-view .lib-viewer-box:not(.is-entity-stage, .lib-view-pending) {
+    height: calc(100dvh - 56px);
+    min-height: 220px;
+    scroll-margin-top: 50px;
   }
 }
 @media (min-width: 1020px) {
@@ -3438,6 +3474,20 @@ body:has(#lib-main) > :is(.wt-fb-dock, .wt-support),
   display: inline;
 }
 @media (max-width: 600px) {
+  /* The name and its buttons share a row. */
+  .lib-hero-row {
+    flex-wrap: nowrap;
+  }
+  .lib-hero-row h1 {
+    flex-basis: 0;
+  }
+  .lib-hero-row .lib-cta-row .wt-share-trigger {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .lib-hero-row .wt-share-trigger > :not(svg:first-child) {
+    display: none;
+  }
   .lib-hero-row
     .lib-cta-row
     :is(.lib-btn, .wt-share-trigger, .wt-fb-tab, .wt-support-fab) {
@@ -3793,7 +3843,7 @@ body:has(#lib-main) > :is(.wt-fb-dock, .wt-support),
     padding-bottom: 68px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) and (pointer: coarse) {
   .lib-bar {
     gap: 5px;
     padding: 0 7px;
@@ -3807,15 +3857,15 @@ body:has(#lib-main) > :is(.wt-fb-dock, .wt-support),
   }
   .lib-tree-toggle {
     display: grid;
-    height: 34px;
-    min-height: 34px;
-    width: 34px;
+    height: 44px;
+    min-height: 44px;
+    width: 44px;
   }
   .lib-nav-menu-btn {
     display: grid;
-    height: 34px;
-    min-height: 34px;
-    width: 34px;
+    height: 44px;
+    min-height: 44px;
+    width: 44px;
   }
   #lib-search-results {
     position: fixed;
@@ -6024,15 +6074,6 @@ a.ppl-feed-time:hover {
   overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .lib-hero-row {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .lib-hero-row h1 {
-    flex: 1 1 100%;
-    white-space: normal;
-  }
   .lib-wb-others .lib-product-sub {
     white-space: normal;
   }
@@ -6124,9 +6165,6 @@ body:has(#lib-main)
   }
   .lib-main-wrap:has(.lib-crumbs a) > .lib-main {
     padding-top: 0;
-  }
-  .lib-crumbs [aria-current] {
-    padding-block: 3px;
   }
   #lib-main .lib-filter-select {
     min-width: 0;

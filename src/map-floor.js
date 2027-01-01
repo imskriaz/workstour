@@ -97,6 +97,19 @@ function drawOfficeRooms(plan, { rooms, partitions }) {
   }
 }
 
+// The names of a floor's machines in the order their numbers run, for a floor
+// whose order of work is written down (shared/floor-flow.js).
+export function numberedMachines(floor) {
+  const programme = installed.programmes[floor.id],
+    stations =
+      programme?.name === "fit-out"
+        ? programme.stations
+        : programme
+          ? null
+          : installed.byTemplate[floor.template];
+  return stations?.map(({ title }) => title) ?? [];
+}
+
 export function drawMapFloor(floor, hall, record, stationTitle) {
   const programme = installed.programmes[floor.id];
   const fit = programme?.name === "fit-out" ? floor.fitOut : null;

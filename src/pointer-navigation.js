@@ -1,7 +1,7 @@
 import { PAIR, isPointerPair } from "../core/pointer-pair.js";
 import { pointerRoute } from "../shared/pointer-walk.js";
 import { DOOR_WALK_OPEN } from "../core/door-crossing.js";
-import { PACE } from "./motion.js";
+import { PACE } from "../core/movement.js";
 
 export function pointerGestures() {
   let previous = null;
@@ -98,6 +98,8 @@ export function pointerNavigation(player, world, activeFloor) {
     );
   }
   function go(target, reach, action, running = false) {
+    // One walk may follow on from another without a halt between them.
+    const { vx, vz } = player;
     stop();
     goal = target;
     radius = reach;
@@ -110,6 +112,7 @@ export function pointerNavigation(player, world, activeFloor) {
       stop();
       return false;
     }
+    Object.assign(player, { vx, vz });
     return true;
   }
   function axes(manual, dt) {
@@ -165,6 +168,9 @@ export function pointerNavigation(player, world, activeFloor) {
     axes,
     get active() {
       return points.length > 0;
+    },
+    get goal() {
+      return goal;
     },
     get abandoned() {
       return abandoned;

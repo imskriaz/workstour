@@ -13,8 +13,7 @@ import { PALETTE } from "./line-machines.js";
 // What a production hall adds when its floor is entered. The hall itself,
 // its walls and every machine of the line belong to the building
 // (src/line-hall.js) and stay drawn from outside; the floor adds the inner
-// face of the front wall round the floor door and the board by the door
-// that says what comes in and what leaves. The crew are placed by
+// face of the front wall round the floor door and the section signs. The crew are placed by
 // src/floor-people.js. No teaching models stand here: the machines a
 // visitor meets are the line's own.
 
@@ -65,30 +64,7 @@ export function createLineFloor(f, { cutaway = false } = {}) {
       hall.front - hall.north - 1,
       "#e7c16b",
     );
-  // The floor board, just inside the door on the left: what the line
-  // receives, what it is, and where its output goes.
-  const board = sign(
-    group,
-    -4.2,
-    2.2,
-    FRONT.z - 0.12,
-    5.6,
-    1.3,
-    label(
-      `${f.code}  /  ${f.name}`,
-      office
-        ? "From the entrance: reception to your left, review rooms to your right"
-        : f.bands?.length > 1
-          ? `${f.bands.length} sections, from this door to the far wall`
-          : `In: ${f.input}  ·  Out: ${f.output}`,
-      "#183948",
-    ),
-    { ry: Math.PI, width: 720 },
-  );
-  board.userData.use = () => ({ framing: board });
-  board.userData.prompt = "Read the floor board";
-  targets.push(board);
-  const sectionSign = (x, z, name, description, prompt) => {
+  const sectionSign = (x, z, name, description) => {
     const plate = sign(
       group,
       x,
@@ -96,11 +72,11 @@ export function createLineFloor(f, { cutaway = false } = {}) {
       z,
       BAND_SIGN.width,
       BAND_SIGN.height,
-      label(name, description, "#183948"),
+      label(name),
       { width: 720 },
     );
     plate.userData.use = () => ({ framing: plate });
-    plate.userData.prompt = prompt;
+    plate.userData.prompt = description ? `${name}. ${description}` : name;
     targets.push(plate);
   };
   if (office) {
@@ -109,13 +85,12 @@ export function createLineFloor(f, { cutaway = false } = {}) {
       hall.visitorAisle.z,
       "← Reception   |   Review rooms →",
       "Staff work areas straight ahead",
-      "Read the office directions",
     );
   }
   // A floor several sections share: over the walkway where each section's
-  // band begins, a sign facing the door with its name and its place in the
-  // flow, as a mill hangs its department boards. What each takes in and
-  // passes on is on the door board's panel, where it can be read whole.
+  // band begins, a sign facing the door with its
+  // name, as a mill hangs its department signs. Its place in the flow shows
+  // when the mouse rests on it.
   for (const [n, band] of (f.bands ?? []).entries()) {
     if (office && OFFICE_ROOMS.has(band.id)) continue;
     const front = bandFrontOf(hall, band.id);
@@ -131,7 +106,6 @@ export function createLineFloor(f, { cutaway = false } = {}) {
         : office
           ? ""
           : `Section ${n + 1} of ${f.bands.length}`,
-      "Read the section sign",
     );
   }
   const roomDoors =

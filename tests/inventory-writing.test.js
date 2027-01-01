@@ -38,7 +38,7 @@ test("Every registered object links back to its section and only its own colleag
   for (const [id, entry] of lib.objectById) {
     const page = item("object", id);
     const { object, workflow, related } = page;
-    assert.ok(workflow?.register.endsWith(".json"), id);
+    assert.match(workflow?.register ?? "", /\.js(?:on)?$/, id);
     assert.equal(workflow.id, object.sectionId, id);
     assert.equal(workflow.name, object.section, id);
     const text = inventoryArticle(page);

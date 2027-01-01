@@ -1,6 +1,7 @@
+import { drawOutdoor } from "./outdoor-forms.js";
 import * as T from "three";
 import { mix } from "../core/math.js";
-import { parkRiver, regionalDesign } from "../core/park-region.js";
+import { parkRiver } from "../core/park-region.js";
 import {
   clearOfRoads,
   inPlot,
@@ -8,48 +9,27 @@ import {
   roadNetwork,
 } from "../shared/road-clearance.js";
 import { inRiver } from "../shared/river.js";
-import { riverSurfaces } from "./river-art.js";
+import { riverSurfaces, flatSurface as surface } from "./river-art.js";
 import { Batch } from "./render-kit.js";
 
 // Plot spacing and planting are scenery design values in model metres.
 const FIELD = { width: 148, depth: 108, border: 1200 };
 // Deep architectural marine-slate masterplan palette (no muddy camo contrast).
 const crops = [
-  "#0c1e25",
-  "#0e222a",
-  "#0b1c22",
-  "#10262e",
-  "#0d2027",
-  "#0f242c",
-  "#0c1f26",
-  "#0e232b",
-  "#112831",
+  "#163237",
+  "#163234",
+  "#11262c",
+  "#1c373c",
+  "#183034",
+  "#173239",
+  "#132b31",
+  "#1b3539",
+  "#1b3b42",
 ];
-const leaves = ["#112c27", "#15362f", "#183e36", "#0f2622"];
-const { roadWidth, verge } = regionalDesign;
 
 function hash(x, z) {
   const value = Math.sin(151.13 * x + 49.17 * z) * 43758.5453;
   return value - Math.floor(value);
-}
-
-function surface(parent, positions, material, attributes = {}) {
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-  for (const [key, [data, size]] of Object.entries(attributes))
-    geometry.setAttribute(key, new T.Float32BufferAttribute(data, size));
-  geometry.computeVertexNormals();
-  const mesh = new T.Mesh(
-    geometry,
-    new T.MeshStandardMaterial({
-      roughness: 0.96,
-      side: T.DoubleSide,
-      ...material,
-    }),
-  );
-  mesh.userData.owned = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
 }
 
 function furrows() {
@@ -86,16 +66,15 @@ export function regionalGround(root, lots) {
   const maxZ = Math.max(...lots.map(([, z, , h]) => z + h)) + FIELD.border;
   const roadside = roadNetwork();
   const props = new Batch(root);
-  props.box(
-    (minX + maxX) / 2,
-    -0.59,
-    (minZ + maxZ) / 2,
-    (maxX - minX) * 4,
-    0.25,
-    (maxZ - minZ) * 4,
-    "#0a1c24",
-    "foliage",
-  );
+  drawOutdoor(props, "terrain", {
+    x: (minX + maxX) / 2,
+    y: -0.59,
+    z: (minZ + maxZ) / 2,
+    w: (maxX - minX) * 4,
+    h: 0.25,
+    l: (maxZ - minZ) * 4,
+    col: "#0a1c24",
+  });
 
   function free(x, z, margin) {
     return (
@@ -108,44 +87,7 @@ export function regionalGround(root, lots) {
   function tree(batch, x, z, seed) {
     const height = 4.25 + seed * 4.8;
     if (!free(x, z, height * 0.65 + 4)) return;
-    const green = Math.floor(seed * leaves.length);
-    batch.add(
-      "cylLow",
-      x,
-      height * 0.26,
-      z,
-      0.23,
-      height * 0.63,
-      0.22,
-      "#736653",
-      "concrete",
-    );
-    batch.add(
-      "crownLow",
-      x,
-      height * 0.64,
-      z,
-      height * 0.86,
-      height * 0.75,
-      height * 0.84,
-      leaves[green],
-      "foliage",
-      0.08,
-      seed * Math.PI,
-    );
-    batch.add(
-      "crownLow",
-      x + height * 0.18,
-      height * 0.73,
-      z + height * 0.14,
-      height * 0.63,
-      height * 0.66,
-      height * 0.61,
-      leaves[(green + 1) % leaves.length],
-      "foliage",
-      0.17,
-      seed * 2 * Math.PI,
-    );
+    drawOutdoor(batch, "broadleaf", { x, z, height, seed, atlas: true });
   }
 
   const positions = [],
@@ -205,19 +147,7 @@ export function regionalGround(root, lots) {
       }
       if (seed > 0.92 && seed < 0.94 && free(points[0][0] + 26, z, 26)) {
         const hx = points[0][0] + 26;
-        props.box(hx, 1.35, z, 11, 3.2, 6.8, "#ab8b73", "brick");
-        for (const side of [-1, 1])
-          props.box(
-            hx,
-            3.37,
-            z + side * 1.8,
-            11.9,
-            0.2,
-            3.99,
-            seed < 0.91 ? "#778786" : "#8b7364",
-            "metal",
-            side * 0.27,
-          );
+        drawOutdoor(props, "home", { x: hx, z, seed, atlas: true });
       }
     }
   surface(
@@ -298,41 +228,5 @@ export function regionalGround(root, lots) {
   if (bank.length) surface(root, bank, { color: "#122b33" });
   if (water.length) surface(root, water, { color: "#124252" });
 
-  for (const { width, height, color } of [
-    { width: roadWidth + verge * 2, height: -0.19, color: "#1e3740" },
-    { width: roadWidth, height: -0.135, color: "#324f5a" },
-  ]) {
-    const road = [];
-    for (const { x, z, dx, dz, length } of roadside) {
-      const half = width / 2;
-      const u = (dz * half) / length,
-        v = (-dx * half) / length;
-      const a = [x + u, height, z + v],
-        b = [x - u, height, z - v],
-        c = [x + dx - u, height, z + dz - v],
-        d = [x + dx + u, height, z + dz + v];
-      road.push(...a, ...b, ...c, ...a, ...c, ...d);
-      // Round the joins so the shoulder is continuous around the bend.
-      for (const [px, pz] of [
-        [x, z],
-        [x + dx, z + dz],
-      ])
-        for (let i = 0; i < 12; i++) {
-          const start = (i * Math.PI) / 6,
-            end = ((i + 1) * Math.PI) / 6;
-          road.push(
-            px,
-            height,
-            pz,
-            px + Math.cos(end) * half,
-            height,
-            pz + Math.sin(end) * half,
-            px + Math.cos(start) * half,
-            height,
-            pz + Math.sin(start) * half,
-          );
-        }
-    }
-    surface(root, road, { color });
-  }
+  drawOutdoor(root, "regional", { roadside, surface });
 }

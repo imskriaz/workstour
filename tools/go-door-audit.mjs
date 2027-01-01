@@ -10,10 +10,9 @@ import {
   origin,
   pickFloor,
   results,
+  signIn,
   telemetry,
   waitFor,
-  logOutFromLanding,
-  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -89,14 +88,19 @@ await audit(
     };
     const capture = (frame) =>
       page.screenshot({ path: resolve(results, `${name}-${frame}.png`) });
-    await page.goto(origin + "/?campus=jute-mill&floor=f01");
-    await logOutFromLanding(page);
-    await press(page, "#open-signin");
-    await page.locator("#username").fill("weaver");
-    await page.locator("#password").fill("shuttle-pass");
-    await press(page, "#enter");
-    await enterPark(page, { touch });
+    const usePlan = async () => {
+      const mode = page.locator("#atlas [data-map-mode]");
+      if ((await mode.getAttribute("aria-pressed")) === "true")
+        await press(page, "#atlas [data-map-mode]");
+      assert.equal(await mode.getAttribute("aria-pressed"), "false");
+    };
+    await signIn(page, "weaver", "shuttle-pass", {
+      touch,
+      url: origin + "/?campus=jute-mill&floor=f01",
+    });
     await page.locator("#atlas").waitFor({ state: "visible" });
+    // The live cutaway fetches the selected floor independently of door travel.
+    await usePlan();
     await page.locator("#links").waitFor({ state: "visible" });
     assert.equal(await page.locator(title).innerText(), sample.name);
     assert.equal(await page.locator(localGo).innerText(), "Go there");
@@ -251,6 +255,7 @@ await audit(
 
     await page.goto(origin + "/?campus=park&floor=F02&visit=continue");
     await page.locator("#atlas").waitFor({ state: "visible" });
+    await usePlan();
     await page.locator("#links").waitFor({ state: "visible" });
     assert.equal(await page.locator(title).innerText(), upper.name);
     requested.length = 0;

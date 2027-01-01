@@ -11,4 +11,5 @@ import "./guard-post-records.js";
 import "./safety-stations.js";
 import "./sample-room-tools.js";
 import "./sample-room-records.js";
+import "./ring-frame.js";
 export { noteFor, objectNotes } from "../object-notes.js";

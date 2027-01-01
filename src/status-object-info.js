@@ -226,6 +226,18 @@ export function objectPages(object, location, locations, models = []) {
     }),
     page("Notes", () => [
       node("p", object.detail),
+      ...(object.outdoor
+        ? [
+            node("details", [
+              node("summary", "Campus counts · " + object.outdoorCategory),
+              list(
+                Object.entries(object.campusCounts).map(
+                  ([slug, n]) => slug.replaceAll("-", " ") + " · " + n,
+                ),
+              ),
+            ]),
+          ]
+        : []),
       ...guideNotes(object),
       ...(models[0]?.reference
         ? [
@@ -303,7 +315,8 @@ export function objectPages(object, location, locations, models = []) {
     page("Locations", () => {
       // otherLocations already deduplicates sections on the same floor.
       const commons =
-        location === globalRegister || locations.includes(globalRegister);
+        location === globalRegister ||
+        locations.some((loc) => (loc.name ?? loc) === globalRegister);
       const floors = locations.length + 1 - Number(commons);
       return [
         heading(
@@ -323,8 +336,15 @@ export function objectPages(object, location, locations, models = []) {
               (() => {
                 const wrap = document.createElement("ul");
                 wrap.className = "info-loc-chips";
-                for (const loc of locations) {
-                  const chip = document.createElement("li");
+                // A name, or { name, href } where the place has a page.
+                for (const place of locations) {
+                  const loc = place.name ?? place,
+                    item = document.createElement("li"),
+                    chip = place.href ? document.createElement("a") : item;
+                  if (place.href) {
+                    chip.href = place.href;
+                    item.append(chip);
+                  }
                   chip.className = "info-loc-chip";
                   const parts = String(loc).split(" · ");
                   const tail = parts.at(-1)?.trim() || loc;
@@ -335,7 +355,7 @@ export function objectPages(object, location, locations, models = []) {
                         ? tail.toUpperCase()
                         : tail;
                   chip.title = loc;
-                  wrap.append(chip);
+                  wrap.append(item);
                 }
                 return wrap;
               })(),

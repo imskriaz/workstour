@@ -168,47 +168,51 @@
       "id": "live-visit-address",
       "title": "Open the visit address on the public site",
       "milestone": "delivery",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "workstour.com/visit/CL-01 answers with data instead of the page because the running server is older than the published pages. The corrected server was checked on a private port: the page opens, and an unknown address now shows a page with the ways on. Remaining: restart the public server and check the address there."
+      "detail": "Released in 1.2.241 on 1 January 2027. The address https://workstour.com/visit/CL-01 opens the visit page; it showed raw data because the running server was older than the site files.",
+      "at": "2027-01-01T09:38:58.055Z"
     },
     {
       "id": "home-page",
       "title": "Rebuild the home page: clean, compact and interactive",
       "milestone": "interaction",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "Done, not released: a short opening with the live park beside it, one large stage with five tabs, industries from the shared list, compact passes with their four steps, tighter spacing on phones. The page is about a third shorter. The touch audit passed end to end, including sign in and entering the park. Remaining: finish the mouse audit, join the new presentations, release."
+      "detail": "Released in 1.2.241 and seen on the public site on a computer and a phone. The whole park stays in view, and the page is cleaner and shorter.",
+      "at": "2027-01-01T09:39:06.737Z"
     },
     {
       "id": "home-presentations",
       "title": "Make the five home presentations show full working scenes",
       "milestone": "interaction",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "All five now show full working scenes: a real sewing hall with its crew, answers from the crew, a machine to run and open, material through seven steps, and the whole park. Mouse and touch checks pass at three screen sizes. Waiting for release.",
-      "at": "2027-01-01T08:16:49.125Z"
+      "detail": "Released in 1.2.241. Watch, Operate, Trace, Ask and Whole park all run as working scenes and passed their browser check.",
+      "at": "2027-01-01T09:39:08.494Z"
     },
     {
       "id": "certificate",
       "title": "Redesign the certificate page to a professional standard",
       "milestone": "interaction",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "Done, not released: a light A4 landscape certificate with the name large, a seal drawn from its number, the true date it was earned and the address to check it. It fits one screen and prints on one page. The pattern follows the industry. Remaining: release."
+      "detail": "Released in 1.2.241 and seen on the public site. The sheet is compact, prints on one page and takes its industry, wording and pattern from the sector data.",
+      "at": "2027-01-01T09:39:01.256Z"
     },
     {
       "id": "logo-3d",
       "title": "Make the logo three-dimensional and animated",
       "milestone": "interaction",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "Done, not released: three solid works rise and the material threads between them. One shared file is used on the home, Library, Community, Status and admin pages. It rests after half a minute and stays still for visitors who reduce motion."
+      "detail": "Released in 1.2.241. The woven mark is three-dimensional and moves gently; it stays still for people who ask for less motion.",
+      "at": "2027-01-01T09:39:05.228Z"
     },
     {
       "id": "sectors",
@@ -245,8 +249,8 @@
       "status": "in-progress",
       "kind": "plan",
       "date": "1 January 2027",
-      "detail": "Every main feature is being run in a real browser at three sizes. Fixed so far: broken letters in names and the curriculum, usernames shown in capitals, Library rows that only opened from the title, and object tabs that had become the same for everything. A Codex helper is checking the campus and office paths. Not released yet.",
-      "at": "2027-01-01T08:53:04.952Z"
+      "detail": "Released in 1.2.241: object tabs that fit each object, small objects that fill their view, repaired characters, and Library rows and formulas that open their pages. The updated checks for sign-up, purchase, card, admin, profile and the panel are being run again. A helper is still checking the campus and office paths.",
+      "at": "2027-01-01T09:38:34.587Z"
     },
     {
       "id": "world-screens",
@@ -261,11 +265,11 @@
       "id": "agent-access",
       "title": "Let agents read, answer and update every part of the project",
       "milestone": "delivery",
-      "status": "in-progress",
+      "status": "built",
       "kind": "request",
       "date": "1 January 2027",
-      "detail": "Agents read a short list of open tasks, open one in full, and change only the fields they send. The open Status page follows within seconds. Waiting for release.",
-      "at": "2027-01-01T08:16:50.134Z"
+      "detail": "Released in 1.2.241. Agents and people read and save the same live Status record, and agents can read and answer discussions, messages, feedback and activity.",
+      "at": "2027-01-01T09:39:10.422Z"
     },
     {
       "id": "machine-guides",
@@ -275,6 +279,46 @@
       "kind": "plan",
       "date": "1 January 2027",
       "detail": "259 of 1,130 machine titles have a full guide. 871 remain."
+    },
+    {
+      "id": "guide-actions",
+      "title": "Guide does each step for real, on foot or by car",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "Done and being checked, not released. Every guide button does the step it names, on foot with the lift or by car, and finished steps give way to the next. The car lets the visitor out by itself; walking, running and the car are 1.2 times faster.",
+      "at": "2027-01-01T10:42:24.975Z"
+    },
+    {
+      "id": "no-unreal-boards",
+      "title": "Only real factory signs in the 3D scene",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "Done and being checked, not released. Process boards, lobby directories, facility panels and explaining banners are gone; the gate keeps one painted site plan. What they said shows on hover or a tap, and the order of work is in the atlas.",
+      "at": "2027-01-01T10:42:26.414Z"
+    },
+    {
+      "id": "one-source-3d",
+      "title": "One shared source for the 3D in Status, Library and the park",
+      "milestone": "3d",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "Asked on 1 January 2027. Being traced: what each of the three draws by itself. Then every object gets one model that all three use.",
+      "at": "2027-01-01T10:42:28.401Z"
+    },
+    {
+      "id": "outdoor-library",
+      "title": "Every outdoor object in the Library for review",
+      "milestone": "library",
+      "status": "queued",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "Asked on 1 January 2027. Trees, hedges, boats, bridges, roads, fences, lights, vehicles and buildings get a Library page with the same model the park uses, marked Unverified until reviewed.",
+      "at": "2027-01-01T10:42:31.402Z"
     }
   ],
   "checks": [

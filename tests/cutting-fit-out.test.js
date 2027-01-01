@@ -9,7 +9,7 @@ import { jobName } from "../shared/workspaces.js";
 import { neighbors } from "../shared/process.js";
 import { floorDetail } from "../server/floors.js";
 import { registerSection } from "../server/register-sections.js";
-import { stationLayout } from "../src/process-board.js";
+import { stationLayout } from "../src/station-layout.js";
 import { createMapSearch } from "../src/map-search-index.js";
 
 const section = (id) => WORLD.floorAtSection("knit-composite/" + id);
@@ -64,7 +64,7 @@ test("the cutting fit-out preserves every register item, floor and crew identity
 });
 
 test("nominal cutting bodies, fixtures and crew fit on the upper slab with reachable posts", () => {
-  const { slab, aisle, fixtures, stations, crew, board } = fitOut;
+  const { slab, aisle, fixtures, stations, crew } = fitOut;
   const reservation = [
     { x0: -aisle.half, x1: aisle.half, z0: slab.z0, z1: slab.z1 },
     { ...slab, z0: aisle.front },
@@ -73,7 +73,6 @@ test("nominal cutting bodies, fixtures and crew fit on the upper slab with reach
   const items = [
     ...stations,
     ...fixtures,
-    { ...board, id: "board", height: 2.88 },
     ...crew.map((post, i) => ({
       ...post,
       id: "crew-" + i,
@@ -148,7 +147,7 @@ test("nominal cutting bodies, fixtures and crew fit on the upper slab with reach
       queue.push(next);
     }
   }
-  for (const item of [...stations, board]) {
+  for (const item of stations) {
     for (const post of [item.stand, item.service].filter(Boolean)) {
       assert.ok(available(post.x, post.z), item.id + " standoff");
       assert.ok(

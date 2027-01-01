@@ -1,6 +1,7 @@
 import { modelIndex } from "./status-installations.js";
 import { mountObjectViewer } from "./status-viewer.js";
 import { el, pendingView } from "./library-home.js";
+import { tiles } from "./info-blocks.js";
 import { inventoryLinks } from "./library-inventory-article.js";
 
 function sectionDirectory(item) {
@@ -38,6 +39,14 @@ export function drawObjectOverview({
 }) {
   const obj = item.object;
   const hasAbout = inlinePages.some((p) => p.title === "About");
+  const facts = el("div", "info-body");
+  facts.append(
+    tiles([
+      ["Kind", obj.category],
+      ["Quantity", `${obj.count} (${obj.basis})`],
+      ["Section", obj.section],
+    ]),
+  );
   if (!hasAbout)
     infoCol.append(
       el(
@@ -46,6 +55,7 @@ export function drawObjectOverview({
         obj.detail ||
           `${obj.title} (${obj.category}) registered in ${obj.section}.`,
       ),
+      facts,
     );
   if (inlinePages.length) {
     const stack = el("div", "lib-ov-folds lib-section-actions");

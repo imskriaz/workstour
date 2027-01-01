@@ -21,13 +21,20 @@ const GONE = new T.Matrix4().makeScale(0, 0, 0);
 
 // Every machine of a hall is drawn together. Take one out of the drawing,
 // and put it back as it was.
-function setAside(drawn, item) {
+function setAside(drawn, item, section) {
   const kept = [];
   for (const mesh of drawn.children)
     mesh.userData.owners?.forEach((owner, i) => {
       if (owner !== item) return;
       const matrix = new T.Matrix4();
       mesh.getMatrixAt(i, matrix);
+      if (section) {
+        const along =
+          item.along === "x"
+            ? matrix.elements[12] - item.x
+            : item.z - matrix.elements[14];
+        if (Math.abs(along - section.offset) > section.length / 2) return;
+      }
       mesh.setMatrixAt(i, GONE);
       mesh.instanceMatrix.needsUpdate = true;
       kept.push([mesh, i, matrix]);
@@ -89,8 +96,8 @@ export function inspectMachine(subject, frames) {
 
   function open() {
     if (opened) return;
-    restore = setAside(subject.drawn, subject.item);
-    opened = buildModel(model, subject.item);
+    restore = setAside(subject.drawn, subject.item, model.section);
+    opened = buildModel(model, subject.item, 0, Boolean(subject.size));
     // The hall assigned its camera layers before these parts existed.
     opened.group.traverse((node) => {
       node.layers.mask = subject.drawn.layers.mask;
@@ -123,7 +130,13 @@ export function inspectMachine(subject, frames) {
     if (level === 1 || labels.length) name();
   }
   function veil(value, start) {
-    if (start && !transparency && value && assembled()) {
+    if (
+      start &&
+      !(model.section && paused) &&
+      !transparency &&
+      value &&
+      assembled()
+    ) {
       running = true;
       paused = false;
     }
@@ -160,6 +173,7 @@ export function inspectMachine(subject, frames) {
     for (const {
       name: part,
       motion,
+      updates,
       cover,
       clear: veil,
       materials,
@@ -167,7 +181,7 @@ export function inspectMachine(subject, frames) {
       for (const material of materials) {
         const clear = Boolean(transparency > 0 && (cover || veil)),
           on = part === lit,
-          moving = motion && transparency && assembled();
+          moving = (motion || updates.length) && transparency && assembled();
         // Three compiles opaque materials with a fixed output alpha. Rebuild
         // only on a mode change, not at each stop along the transparency slider.
         // A clear cover must also skip the depth test so solid internals remain
@@ -223,10 +237,14 @@ export function inspectMachine(subject, frames) {
       {
         id: "apart",
         range: { label: "Part separation", value: Math.round(share * 100) },
+        disabled: Boolean(model.section && running),
         title: goal ? "Join" : "Take apart",
-        tip: goal
-          ? "Put it together again"
-          : "Switch it off and lift its parts out",
+        tip:
+          model.section && running
+            ? "Stop the machine first"
+            : goal
+              ? "Put it together again"
+              : "Switch it off and lift its parts out",
         pressed: goal > 0,
       },
     ],
@@ -237,7 +255,7 @@ export function inspectMachine(subject, frames) {
         paused = !running;
       }
       if (id === "xray") veil(transparency ? 0 : LOOK.transparency, true);
-      if (id === "apart") {
+      if (id === "apart" && !(model.section && running)) {
         pause();
         goal = goal ? 0 : 1;
         if (labels.length) spread(Math.min(share, 0.999));
@@ -258,7 +276,7 @@ export function inspectMachine(subject, frames) {
       }
       open();
       if (id === "xray") veil(value, !paused);
-      if (id === "apart") {
+      if (id === "apart" && !(model.section && running)) {
         pause();
         // Direct manipulation takes over even halfway through a Join.
         goal = value / 100;

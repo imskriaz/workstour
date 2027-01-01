@@ -3,7 +3,7 @@ import { floorDetail } from "../server/floors.js";
 import { FORMS } from "../src/machines.js";
 import { stationSpec } from "../shared/station-forms.js";
 import { FLOOR_FLOWS, stationOrder } from "../shared/floor-flow.js";
-import { stationLayout } from "../src/process-board.js";
+import { stationLayout } from "../src/station-layout.js";
 import { floorRoom, handlingBay } from "../shared/workspaces.js";
 
 const lines = [

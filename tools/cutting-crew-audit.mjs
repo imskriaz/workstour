@@ -221,7 +221,7 @@ await audit(
       await waitFor(page, (t) => t.hover?.kind === "person", null, 5000);
     }
     await pressAt(pixel);
-    const radio = page.getByRole("dialog", {
+    const radio = page.getByRole("form", {
       name: "Conversation with the crew",
     });
     await radio.waitFor({ state: "visible", timeout: 8000 });

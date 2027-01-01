@@ -7,13 +7,12 @@ import { juteCamera } from "./jute-camera.mjs";
 import {
   audit,
   chooseFloor,
-  logOutFromLanding,
   origin,
   results,
   screenPoint,
+  signIn,
   telemetry,
   waitFor,
-  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -29,7 +28,7 @@ const fixtures = floors.map((floor) => {
   const radio = floor.doorPost.fixtures.find(({ form }) => form === "radio");
   assert.equal(radio.on, desk.form, floor.code);
   assert.equal(radio.y, desk.y + desk.size[1], floor.code);
-  return { floor, desk, radio, title: `${radio.name}  ·  ${radio.code}` };
+  return { floor, desk, radio };
 });
 
 await audit(
@@ -50,24 +49,10 @@ await audit(
       render = { ...config.render, quality };
       await route.fulfill({ response, json: { ...config, render } });
     });
-    await page.addInitScript(
-      (titles) => {
-        const fill = CanvasRenderingContext2D.prototype.fillText;
-        window.radioPlaques = [];
-        CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-          if (titles.includes(text)) window.radioPlaques.push(text);
-          return fill.call(this, text, ...args);
-        };
-      },
-      fixtures.map(({ title }) => title),
-    );
-    await page.goto(`${origin}/?campus=${site.slug}`);
-    await logOutFromLanding(page, { touch });
-    await press(page.locator("#open-signin"));
-    await page.locator("#username").fill("demo");
-    await page.locator("#password").fill("demo");
-    await press(page.locator("#enter"));
-    await enterPark(page, { touch });
+    await signIn(page, "demo", "demo", {
+      touch,
+      url: `${origin}/?campus=${site.slug}`,
+    });
     await waitFor(
       page,
       (t, slug) => t.campus === slug && t.calls > 0,
@@ -92,7 +77,7 @@ await audit(
       report.frames.push(file);
     };
 
-    for (const { floor, desk, radio, title } of fixtures) {
+    for (const { floor, desk, radio } of fixtures) {
       const building = site.building(floor.division);
       const y = floor.level * STOREY_HEIGHT;
       const deskFront = building.z + desk.z + desk.size[2] / 2;
@@ -190,9 +175,12 @@ await audit(
       else await page.mouse.click(...pixel);
       await waitFor(
         page,
-        (t, uses) =>
-          t.events["control:used"] === uses + 1 && t.fieldOfView < 55,
-        before.events["control:used"] ?? 0,
+        (t, [uses, code]) =>
+          t.events["control:used"] === uses + 1 &&
+          t.fieldOfView < 55 &&
+          t.readingObject === code &&
+          t.panel?.view === "object",
+        [before.events["control:used"] ?? 0, radio.code],
       );
       const after = stance(await telemetry(page));
       assert.deepEqual(after.card, before.card);
@@ -210,13 +198,22 @@ await audit(
         code: radio.code,
         floorY: y,
         faceY: face[1],
-        title,
+        title: radio.name,
       });
-      assert.deepEqual(
-        await page.evaluate(() => window.radioPlaques),
-        report.radios.map(({ title }) => title),
-      );
-      await shot(floor, "radio-plaque");
+      const panel = page.locator("#info-panel");
+      const tabs = panel.getByRole("tab");
+      assert.deepEqual(await tabs.allTextContents(), [
+        "About",
+        "Call",
+        "Parts",
+        "Checks",
+        "Learn",
+      ]);
+      assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
+      const about = await panel.innerText();
+      assert.ok(about.includes(radio.name));
+      assert.ok(about.includes(radio.code));
+      await shot(floor, "radio-panel");
 
       await aim(near.position[0], eye, building.z + desk.z);
       await walk("ArrowDown", (t, z) => t.position[2] >= z, far.position[2]);

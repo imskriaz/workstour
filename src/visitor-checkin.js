@@ -5,6 +5,7 @@ import { siteOf } from "../shared/site.js";
 import { createFloorRegisterDialog } from "./floor-register-dialog.js";
 import { api } from "./park-api.js";
 import { createCampusGuide } from "../core/campus-guide.js";
+import { createVisitGuide } from "./visit-guide.js";
 
 const HOST_REPLY_TIMEOUT_MS = 10000;
 
@@ -64,7 +65,7 @@ export function startVisitorCheckin(
         dialog.open(floor, marks);
       },
     },
-    attach(park, pass) {
+    attach(park, pass, showStep = () => {}) {
       if (signal.aborted) return;
       detach();
       activePass = pass;
@@ -77,6 +78,13 @@ export function startVisitorCheckin(
           pass.update(progress, {
             readBriefing: progress.records.at(-1)?.id === "briefing",
           });
+        }),
+        createVisitGuide({
+          journey,
+          on: park.on,
+          floors: floors.map(({ id }) => id),
+          use: park.useFixture,
+          show: showStep,
         }),
       ];
     },

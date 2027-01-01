@@ -98,9 +98,32 @@ export const machineModels = createRegistry("machine model", (model) => {
       const placed = piece.from ? [piece.from, piece.to] : [piece.at];
       if (!placed.every(finite) || !finite(piece.size))
         throw Error(`${part.name} has a piece out of place`);
+      if (piece.repeat) {
+        const { count, step, start } = piece.repeat;
+        if (
+          !Number.isInteger(count) ||
+          count < 1 ||
+          !(step > 0) ||
+          !Number.isFinite(step) ||
+          !Number.isFinite(start)
+        )
+          throw Error(`${part.name} has an invalid linear repeat`);
+      }
     }
     if (part.motion && !MOTIONS.includes(part.motion.kind))
       throw Error(`${part.name} moves in an unknown way`);
+    const validStage = ([start, finish]) =>
+      start >= 0 && finish <= 1 && start < finish;
+    if (part.stage && (!part.apart || !validStage(part.stage)))
+      throw Error(`${part.name} has invalid separation timing`);
+    if (
+      part.exit &&
+      (!part.stage ||
+        !validStage(part.exit) ||
+        part.exit[0] < part.stage[1] ||
+        !Number.isFinite(part.exit[2]))
+    )
+      throw Error(`${part.name} has an invalid exit`);
     if (part.apart && !finite(part.apart))
       throw Error(`${part.name} is lifted out to nowhere`);
   }

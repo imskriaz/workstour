@@ -6,7 +6,7 @@ import "./touch-controls.css";
 import "./together.css";
 import "./together-chat.css";
 import { FLOORS, H } from "../shared/campus.js";
-import { clamp } from "../core/math.js";
+import { angleDelta, clamp } from "../core/math.js";
 import { SHELL } from "../core/world.js";
 import { lineHallOf } from "../core/line-layout.js";
 import { pointerGestures, pointerNavigation } from "./pointer-navigation.js";
@@ -27,7 +27,8 @@ import { makeBody, move, follow, RUN } from "./motion.js";
 import { disposeKit } from "./render-kit.js";
 import { disposeObjectModels } from "./object-model.js";
 import { createKernel } from "../core/kernel.js";
-import { createDoorCrossing } from "../core/door-crossing.js";
+import { createDoorCrossing, DOOR_WALK_OPEN } from "../core/door-crossing.js";
+import { createDoorWalk, walkLegs } from "./door-walk.js";
 import { FLOOR_VISIT_PURPOSE } from "../core/floor-entry-register.js";
 import { CARDS, bodyOf, cardFor, cleanAvatar } from "../core/identity.js";
 import { READER, createCardTap } from "./card-reader.js";
@@ -51,6 +52,24 @@ const MOVE_KEYS = Object.freeze([
 // How far from a door's reader a visitor is no longer at it, in metres. A
 // design value.
 const AWAY_FROM_DOOR = 5;
+// How far beside its stopping place a visitor waits for the car, and how near
+// it stands when it can be boarded, in metres. Design values.
+const CAR_WAIT = 1.9;
+const CAR_REACH = 3.4;
+// How near the guide goes to a fixture, in metres: the nearest it can.
+const FIXTURE_REACH = [2.08, 3];
+// Walking in: seconds to wait for the door and a clear way, and between tries.
+const ENTRY = Object.freeze({ patience: 4, again: 0.6 });
+// Seconds held up within reach of it before that is near enough.
+const ERRAND_STILL = 0.6;
+const WAY_BLOCKED = "The way there is blocked. Move a little and try again.";
+// Metres after which a visitor has walked. A design value.
+const FIRST_STEPS = 1.5;
+// How near to a reader a visitor who walked there is at its door, in metres.
+const AT_DOOR = 1.8;
+// How the view comes round to where a walk leads, in radians a second, and how
+// long it stays where the visitor turned it, in seconds. Design values.
+const LOOK_AHEAD = Object.freeze({ turn: 2.4, rest: 2.5 });
 // How an object is looked at: the room left round it, and the closest view, in
 // degrees. Design values.
 const OBJECT_VIEW = Object.freeze({
@@ -326,7 +345,16 @@ export function engine(
     offerUntil = 0,
     arrivalFloor = null,
     // The door the visitor was taken to, while they are still at it.
-    atDoor = null;
+    atDoor = null,
+    // The floor whose door was opened last, until it closes again, and when
+    // the visitor last turned the view themselves.
+    openedDoor = null,
+    lookedAt = -Infinity,
+    // The floor the visitor is going to by car, whether the car stands ready
+    // beside them, and whether they boarded it.
+    carTrip = null,
+    // Metres walked so far, counted until the first few are done.
+    walked = 0;
   const ray = new T.Raycaster(),
     ndc = new T.Vector2(),
     eye = new T.Vector3(),
@@ -381,7 +409,7 @@ export function engine(
   const cartOn = has("cart");
   shuttle.show(cartOn);
   if (settings.regionalArrival && cartOn && !settings.rideWith)
-    shuttle.boardArrival();
+    shuttle.boardArrival(settings.linkedFloor);
   let arrivalSelection = settings.regionalArrival
     ? settings.linkedFloor
     : undefined;
@@ -873,20 +901,17 @@ export function engine(
         if (granted) openDoor(r, false, check);
         else announce("door:refused", { floor: r.f.id });
       },
-      floorRegister?.has(r.f.id)
-        ? () => {
-            presentation = Object.freeze({
-              floor: r.f.id,
-              visitor: session.username,
-              purpose: FLOOR_VISIT_PURPOSE,
-            });
-            check = doorCrossing.begin(
-              r,
-              r.reader.userData.stand,
-              READER.reach,
-            );
-          }
-        : undefined,
+      () => {
+        announce("card:presented", { floor: r.f.id });
+        if (floorRegister?.has(r.f.id)) {
+          presentation = Object.freeze({
+            floor: r.f.id,
+            visitor: session.username,
+            purpose: FLOOR_VISIT_PURPOSE,
+          });
+          check = doorCrossing.begin(r, r.reader.userData.stand, READER.reach);
+        }
+      },
     );
   }
   async function openDoor(r, inside, check) {
@@ -895,6 +920,7 @@ export function engine(
     try {
       if (!inside && !(await sector.load(r.f))) {
         if (check) doorCrossing.cancel(r);
+        announce("door:unavailable", { floor: r.f.id });
         return;
       }
       if (!running) return;
@@ -904,10 +930,12 @@ export function engine(
       r.hold = elapsed + 3.0;
       doorCrossing?.opened(check);
       audio.ping("door", r.d.x, r.y + 1.4, r.d.z + 13);
+      openedDoor = r.f.id;
       announce("door:opened", { floor: r.f.id });
     } catch (e) {
       if (check) doorCrossing.cancel(r);
       if (!running) return;
+      announce("door:unavailable", { floor: r.f.id });
       ui.travelMessage?.(
         e.status === 401
           ? "Session expired. Sign in again."
@@ -921,6 +949,22 @@ export function engine(
     } finally {
       r.pending = false;
     }
+  }
+  // A visitor who walked up to a door by themselves is at it too.
+  function noticeDoor(floor) {
+    if (atDoor || floor || doorWalk.active || !onFoot()) return;
+    const d = buildingAt(p.x, p.z),
+      f = d && FLOORS[d.first + Math.round(p.y / H) - 1],
+      door = f?.division === d?.id && world.doors.get(f?.id),
+      stand = door && door.reader.userData.stand;
+    if (
+      !stand ||
+      Math.abs(p.y - stand.y) > 0.5 ||
+      Math.hypot(p.x - stand.x, p.z - stand.z) > AT_DOOR
+    )
+      return;
+    atDoor = { floor: f.id, x: stand.x, y: stand.y, z: stand.z };
+    announce("door:near", { floor: f.id });
   }
   function callLift(d, l) {
     const v = world.lifts.get(d.id);
@@ -995,6 +1039,14 @@ export function engine(
     gps(true);
     ui.update(state());
   }
+  // The same landing on foot, and only where there is no way, as above.
+  function walkToLanding() {
+    if (!running || shuttle.riding) return;
+    if (paused) map(false);
+    doorWalk.stop();
+    releaseLens();
+    if (!walking.go(nearestLanding(), 0.3)) unstuck();
+  }
   function allBoxes(at = p) {
     const a = sector.active;
     const result = a
@@ -1062,15 +1114,42 @@ export function engine(
       blocked(stand, allBoxes(stand))
     )
       return "The space outside this door is blocked. Try again.";
-    const at = door.reader.getWorldPosition(dv);
     doorCrossing?.interrupt();
-    Object.assign(p, stand, {
-      yaw: Math.atan2(stand.x - at.x, stand.z - at.z),
-      pitch: Math.atan2(
-        at.y - stand.y - (p.eyeHeight ?? 1.61),
-        Math.hypot(stand.x - at.x, stand.z - at.z),
-      ),
-    });
+    if (settings.straightToDoor) {
+      Object.assign(p, stand);
+      if (paused) map(false);
+      return reachedDoor(door);
+    }
+    const way = routeTo(p, id, session.grants);
+    if (!way.length) return "No way on foot leads there from here.";
+    if (paused) map(false);
+    releaseLens();
+    const noLift = world.supportLifts ?? world.lifts;
+    doorWalk.start(
+      walkLegs(way, {
+        stand,
+        free: (at) =>
+          surface(at.x, at.z, at.y, noLift) === at.y &&
+          !blocked(at, allBoxes(at)),
+      }),
+      (why) => {
+        if (!running) return;
+        announce("walk:ended", { floor: id, arrived: !why });
+        if (!why) reachedDoor(door);
+        else if (why !== "stopped") ui.travelMessage?.(why);
+      },
+    );
+    announce("walk:started", { floor: id });
+  }
+  // The visitor stands before a door's reader, and looks at it.
+  function reachedDoor(door) {
+    const at = door.reader.getWorldPosition(dv),
+      id = door.f.id;
+    p.yaw = Math.atan2(p.x - at.x, p.z - at.z);
+    p.pitch = Math.atan2(
+      at.y - p.y - (p.eyeHeight ?? 1.61),
+      Math.hypot(p.x - at.x, p.z - at.z),
+    );
     arrivalFloor = id;
     atDoor = { floor: id, x: p.x, y: p.y, z: p.z };
     waypoint = null;
@@ -1078,9 +1157,163 @@ export function engine(
     anchor = hoverAt = null;
     gestures.reset();
     world.locality(p);
-    map(false);
+    gps(true);
     announce("door:arrived", { floor: id });
   }
+  // Whether the car can save a walk to a floor: it is in another building.
+  function carServes(id) {
+    const floor = site.floor(id);
+    return Boolean(
+      cartOn &&
+        floor &&
+        session.grants.includes(id) &&
+        !shuttle.riding &&
+        !regional?.onRoad &&
+        buildingAt(p.x, p.z)?.id !== floor.division,
+    );
+  }
+  // Goes to a floor by car: called to the nearest stop, walked to, boarded
+  // and ridden. The visitor is let out at the floor and walks to its door.
+  function takeCar(id) {
+    if (!running || !carServes(id)) return "The car cannot go there now.";
+    if (p.seated) return "Stand up first.";
+    rest();
+    if (paused) map(false);
+    if (!shuttle.call()) return "The car is busy. Try again in a moment.";
+    releaseLens();
+    const { pickup } = shuttle.state(),
+      { f, d } = ctx(),
+      y = f ? f.level * H : Math.round(p.y / H) * H,
+      noLift = world.supportLifts ?? world.lifts,
+      // Beside the place where the car will stand, clear of it.
+      beside = [-CAR_WAIT, CAR_WAIT, 0]
+        .map((aside) => ({ x: pickup.x + aside, y, z: pickup.z }))
+        .find(
+          (at) =>
+            (pickup.curb ? at.x === pickup.x : at.x !== pickup.x) &&
+            surface(at.x, at.z, at.y, noLift) === at.y &&
+            !blocked(at, allBoxes(at)),
+        ) ?? { x: pickup.x, y, z: pickup.z },
+      out = (part) =>
+        site.walk.nodes.find(({ key }) => key === `${d.id}/${f.level}/${part}`),
+      legs = f
+        ? [
+            { kind: "walk", to: out("in") },
+            { kind: "leave", key: out("in").key },
+            { kind: "walk", to: out("door") },
+          ]
+        : [];
+    carTrip = { floor: id, ready: false };
+    const mine = carTrip;
+    announce("car:called", { floor: id });
+    doorWalk.start(
+      [...legs, { kind: "walk", to: beside, outdoors: !f, last: true }],
+      (why) => {
+        if (!why || carTrip !== mine) return;
+        leaveCar();
+        if (why !== "stopped" && running) ui.travelMessage?.(why);
+      },
+    );
+  }
+  function leaveCar() {
+    if (!carTrip) return;
+    carTrip = null;
+    announce("car:ended");
+  }
+  function boardCar() {
+    if (!carTrip?.ready || shuttle.riding) return;
+    if (paused) map(false);
+    walking.stop();
+    releaseLens();
+    carTrip.aboard = true;
+    shuttle.boardArrival(carTrip.floor);
+    ui.update(state());
+  }
+  // Tells the guide when the called car stands beside the waiting visitor,
+  // and sends them on to the door when it has let them out.
+  function followCar() {
+    if (!carTrip) return;
+    if (carTrip.aboard) {
+      if (shuttle.riding) return;
+      const { floor } = carTrip;
+      leaveCar();
+      if (buildingAt(p.x, p.z)?.id === site.floor(floor).division)
+        goToDoor(floor);
+      return;
+    }
+    // Boarded by hand: the trip is the visitor's own.
+    if (shuttle.riding) return leaveCar();
+    const car = shuttle.state(),
+      ready =
+        !doorWalk.active &&
+        car.phase === "parked" &&
+        car.target === null &&
+        Math.abs(car.y - p.y) < 0.5 &&
+        Math.hypot(car.x - p.x, car.z - p.z) < CAR_REACH;
+    if (ready === carTrip.ready) return;
+    carTrip.ready = ready;
+    announce("car:ready", { floor: carTrip.floor, ready });
+  }
+  // What a click on the reader does, for the button that says so.
+  function scanCard(id) {
+    const door = world.doors.get(id);
+    if (!running || !door || shuttle.riding || p.seated) return;
+    if (paused) map(false);
+    if (!door.want) useDoor(door);
+  }
+  // Through a door, to the head of the floor's aisle. A door still swinging
+  // open is waited for, and so is somebody standing in the doorway.
+  let entry = null;
+  function walkIn(id) {
+    const door = world.doors.get(id),
+      inside = site.walk.nodes.find(
+        ({ key }) => key === `${door?.f.division}/${door?.f.level}/in`,
+      );
+    if (!running || !inside) return;
+    if (paused) map(false);
+    if (!door.want) return scanCard(id);
+    releaseLens();
+    entry = { door, inside, left: ENTRY.patience, again: 0 };
+    stepEntry(0);
+  }
+  function stepEntry(dt, moving) {
+    if (!entry) return;
+    // The visitor moved or chose another way.
+    if (moving || walking.active || !entry.door.want) {
+      entry = null;
+      return;
+    }
+    entry.again -= dt;
+    if (entry.door.open >= DOOR_WALK_OPEN && entry.again <= 0) {
+      if (walking.go(entry.inside, 0.3)) {
+        entry = null;
+        return;
+      }
+      entry.again = ENTRY.again;
+    }
+    if ((entry.left -= dt) > 0) return;
+    entry = null;
+    ui.travelMessage?.("The way in is blocked. Try again.");
+  }
+  // Brings the view round to a point, unless the visitor is looking about.
+  function face(at, dt) {
+    if (drag || elapsed - lookedAt < LOOK_AHEAD.rest) return;
+    const off = angleDelta(p.yaw, Math.atan2(p.x - at.x, p.z - at.z)),
+      most = LOOK_AHEAD.turn * dt;
+    p.yaw += clamp(off * Math.min(1, dt * 5), -most, most);
+    p.pitch += -p.pitch * Math.min(1, dt * 3);
+  }
+  const doorWalk = createDoorWalk({
+    player: p,
+    walking,
+    doors: world.doors,
+    lifts: world.lifts,
+    storeyHeight: H,
+    callLift,
+    chooseFloor: ride,
+    openDoor: (door) => openDoor(door, true),
+    face,
+  });
   // Whether an object, and everything above it in the scene, is shown.
   const visible = (object) => {
     for (let o = object; o; o = o.parent) if (!o.visible) return false;
@@ -1370,6 +1603,156 @@ export function engine(
       z: local.z + active.d.z,
     };
   }
+  // Go to a person and start a conversation.
+  function address(actor, direct) {
+    walking.stop();
+    releaseLens();
+    const point = actor.getWorldPosition(new T.Vector3()),
+      height = actor.userData.seated ? 1.18 : 1.55;
+    const talk = () => {
+      actor.userData.waitUntil = 0;
+      if (!visible(actor) || !scene.getObjectById(actor.id)) return;
+      const at = actor.getWorldPosition(new T.Vector3());
+      eye.set(p.x, p.y + (p.eyeHeight ?? 1.61), p.z);
+      dv.set(at.x, at.y + height, at.z).sub(eye);
+      const length = dv.length();
+      if (length > 3.15 || length < 0.1) return;
+      ray.set(eye, dv.multiplyScalar(1 / length));
+      ray.far = length - 0.25;
+      if (
+        ray.intersectObjects(
+          meshes().filter(
+            (m) => crewOf(m) !== actor && !body.group.getObjectById(m.id),
+          ),
+          false,
+        ).length
+      )
+        return;
+      keys.clear();
+      p.vx = p.vz = 0;
+      third = false;
+      // Someone met while reading a sign is seen with the open view again.
+      releaseLens();
+      p.yaw = Math.atan2(p.x - at.x, p.z - at.z);
+      p.pitch = Math.atan2(
+        at.y + height - eye.y,
+        Math.hypot(p.x - at.x, p.z - at.z),
+      );
+      together?.shut();
+      settings.notices.close();
+      const aside = radio.open(actor);
+      // The person stays in view, clear of the words beside them.
+      p.yaw += aside.yaw;
+      p.pitch = clamp(p.pitch + aside.pitch, -1.2, 1.22);
+      announce("crew:addressed", { contact: actor.userData.contact });
+    };
+    if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) < 2.9) talk();
+    else if (direct) {
+      actor.userData.waitUntil = performance.now() + 18000;
+      walking.go(point, 1.72, talk);
+    }
+  }
+  // The first things to do at the gate, each done the way a click does it.
+  function firstStep(name) {
+    if (!running || shuttle.riding) return;
+    if (name === "atlas") return map(true);
+    if (paused) map(false);
+    doorWalk.stop();
+    const receptionist = world.people.find(
+      (one) => one.userData.contact?.site === "Gate reception",
+    );
+    if (name === "kit") {
+      const tray = world.root.getObjectByName("Visitor kit tray"),
+        use = world.targets.find((o) => o.parent === tray && o.userData.use);
+      if (!use) return;
+      const at = use.getWorldPosition(new T.Vector3()),
+        take = () => {
+          p.yaw = Math.atan2(p.x - at.x, p.z - at.z);
+          use.userData.use();
+        };
+      if (Math.hypot(p.x - at.x, p.z - at.z) < 2.3) take();
+      else walking.go({ x: at.x, y: 0, z: at.z }, 2.08, take);
+    } else if (receptionist) {
+      if (name === "talk") return address(receptionist, true);
+      const at = receptionist.getWorldPosition(new T.Vector3());
+      if (walking.go({ x: at.x, y: 0, z: at.z }, 1.72))
+        announce("ground:chosen", {});
+    }
+  }
+  // Walks up to a fixture of this floor and uses it, as a click on it does.
+  // Of several alike, such as sofas, the nearest. Says whether it set off.
+  let errand = null;
+  function useFixture(name) {
+    if (!running || paused || shuttle.riding) return false;
+    const at = new T.Vector3(),
+      far = (object) => {
+        object.getWorldPosition(at);
+        return Math.hypot(p.x - at.x, p.z - at.z);
+      },
+      // A hall's own machines are among the world's, not the floor's.
+      [object] = [...world.targets, ...(sector.active?.inner.targets ?? [])]
+        .filter((one) => one.userData.fixture === name)
+        .sort((a, b) => far(a) - far(b));
+    if (!object) return false;
+    doorWalk.stop();
+    walking.stop();
+    releaseLens();
+    const use = () => {
+      errand = null;
+      if (!scene.getObjectById(object.id)) return;
+      const away = far(object);
+      p.yaw = Math.atan2(p.x - at.x, p.z - at.z);
+      p.pitch = clamp(
+        Math.atan2(at.y - p.y - (p.eyeHeight ?? 1.61), Math.max(away, 1)),
+        -0.45,
+        0.3,
+      );
+      object.userData.use();
+      announce("control:used", { floor: ctx().f?.id ?? null });
+    };
+    for (const reach of FIXTURE_REACH) {
+      if (far(object) <= reach) {
+        use();
+        return true;
+      }
+      const goal = { x: at.x, y: p.y, z: at.z };
+      if (!walking.go(goal, reach, use)) continue;
+      errand = {
+        goal,
+        use,
+        still: 0,
+        lost: walking.abandoned,
+        far: () => far(object),
+      };
+      return true;
+    }
+    ui.travelMessage?.(WAY_BLOCKED);
+    return false;
+  }
+  // Somebody may stand in the last step of the way to a fixture: close by is
+  // near enough then. Going anywhere else ends the errand.
+  function stepErrand(dt) {
+    if (!errand) return;
+    if (walking.active) {
+      if (walking.goal !== errand.goal) errand = null;
+      else if (p.walkSpeed > 0.3) {
+        errand.still = 0;
+        face({ x: p.x + p.vx, z: p.z + p.vz }, dt);
+      } else if (
+        (errand.still += dt) > ERRAND_STILL &&
+        errand.far() <= FIXTURE_REACH.at(-1)
+      ) {
+        walking.stop();
+        errand.use();
+      }
+      return;
+    }
+    const { use, lost, far } = errand;
+    errand = null;
+    if (walking.abandoned === lost) return;
+    if (far() <= FIXTURE_REACH.at(-1)) use();
+    else ui.travelMessage?.(WAY_BLOCKED);
+  }
   function pointAtCanvas(event) {
     // A press that only dismisses the menu does nothing else.
     if (ui.menuBusy?.()) {
@@ -1404,56 +1787,7 @@ export function engine(
       together?.open(target.anchor.userData.visitor.name);
       return;
     }
-    if (target?.kind === "person") {
-      const actor = target.anchor;
-      walking.stop();
-      releaseLens();
-      const point = actor.getWorldPosition(new T.Vector3()),
-        height = actor.userData.seated ? 1.18 : 1.55;
-      const talk = () => {
-        actor.userData.waitUntil = 0;
-        if (!visible(actor) || !scene.getObjectById(actor.id)) return;
-        const at = actor.getWorldPosition(new T.Vector3());
-        eye.set(p.x, p.y + (p.eyeHeight ?? 1.61), p.z);
-        dv.set(at.x, at.y + height, at.z).sub(eye);
-        const length = dv.length();
-        if (length > 3.15 || length < 0.1) return;
-        ray.set(eye, dv.multiplyScalar(1 / length));
-        ray.far = length - 0.25;
-        if (
-          ray.intersectObjects(
-            meshes().filter(
-              (m) => crewOf(m) !== actor && !body.group.getObjectById(m.id),
-            ),
-            false,
-          ).length
-        )
-          return;
-        keys.clear();
-        p.vx = p.vz = 0;
-        third = false;
-        // Someone met while reading a sign is seen with the open view again.
-        releaseLens();
-        p.yaw = Math.atan2(p.x - at.x, p.z - at.z);
-        p.pitch = Math.atan2(
-          at.y + height - eye.y,
-          Math.hypot(p.x - at.x, p.z - at.z),
-        );
-        together?.shut();
-        settings.notices.close();
-        const aside = radio.open(actor);
-        // The person stays in view, clear of the words beside them.
-        p.yaw += aside.yaw;
-        p.pitch = clamp(p.pitch + aside.pitch, -1.2, 1.22);
-        announce("crew:addressed", { contact: actor.userData.contact });
-      };
-      if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) < 2.9) talk();
-      else if (direct) {
-        actor.userData.waitUntil = performance.now() + 18000;
-        walking.go(point, 1.72, talk);
-      }
-      return;
-    }
+    if (target?.kind === "person") return address(target.anchor, direct);
     if (target?.kind === "control") {
       const { hit } = target;
       walking.stop();
@@ -1678,6 +2012,7 @@ export function engine(
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     drag.dist += Math.abs(dx) + Math.abs(dy);
+    lookedAt = elapsed;
     turn(dx * 0.004, dy * 0.0033);
     drag.x = e.clientX;
     drag.y = e.clientY;
@@ -1771,6 +2106,12 @@ export function engine(
         turning -= step;
       }
       move(p, keys, dt, world, boxes, axes);
+      doorWalk.step(dt, MOVE_KEYS.some((k) => keys.has(k)) || touch.axes.z);
+      // A guided walk looks where it goes.
+      if (doorWalk.active && walking.active && p.walkSpeed > 0.3)
+        face({ x: p.x + p.vx, z: p.z + p.vz }, dt);
+      stepErrand(dt);
+      stepEntry(dt, MOVE_KEYS.some((k) => keys.has(k)) || touch.axes.z);
       if (from) doorCrossing.walk(from, p, sector.active?.f.id);
       if ((reading || near || closer > 1) && p.walkSpeed > 0.08) releaseLens();
       // Trying to move for three seconds without getting anywhere, or a
@@ -1795,6 +2136,9 @@ export function engine(
         abandoned = walking.abandoned;
         offerUntil = elapsed + 8;
       }
+      // The first steps of a visit, however they are taken.
+      if (walked < FIRST_STEPS && (walked += p.walkSpeed * dt) >= FIRST_STEPS)
+        announce("visitor:walked");
       p.stride += p.walkSpeed * dt * (p.running ? 2.48 : 4.45);
     }
     const a = sector.active;
@@ -1876,6 +2220,12 @@ export function engine(
         announce("door:left", { floor: atDoor.floor });
         atDoor = null;
       }
+      if (openedDoor && !world.doors.get(openedDoor).want) {
+        announce("door:closed", { floor: openedDoor });
+        openedDoor = null;
+      }
+      noticeDoor(s.floor);
+      followCar();
       if (s.floor !== lastFloor) {
         if (lastFloor) announce("floor:left", { floor: lastFloor });
         if (s.floor) announce("floor:entered", { floor: s.floor });
@@ -2113,6 +2463,17 @@ export function engine(
     on: hub.on,
     map,
     goToDoor,
+    scanCard,
+    walkIn,
+    stopWalk() {
+      doorWalk.stop();
+      leaveCar();
+    },
+    carServes,
+    takeCar,
+    boardCar,
+    firstStep,
+    useFixture,
     travelCampus(slug, floorCode) {
       if (!regional) return "Regional travel is unavailable on this pass.";
       const message = regional.start(slug, floorCode);
@@ -2152,6 +2513,7 @@ export function engine(
     setAvatar,
     toggleView: switchView,
     unstuck,
+    walkToLanding,
     state,
     captureScreenshot() {
       try {

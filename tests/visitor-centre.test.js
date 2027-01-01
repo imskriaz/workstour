@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { LINE_HALL, lineHallOf } from "../core/line-layout.js";
+import { WORLD } from "../core/world.js";
 import { siteOf } from "../shared/site.js";
 import { floorDetail } from "../server/floors.js";
 import { lineCrewPosts } from "../shared/line-crew.js";
@@ -135,7 +136,8 @@ test("journey enforces notification, waiting, authorisation, pass and dispatch o
   });
   assert.equal(journey.state().current, "arrival");
   assert.equal(journey.state().hostDecision, null);
-  assert.equal(journey.prompt("Trip dispatch desk"), "Use Security desk");
+  assert.equal(journey.prompt("Trip dispatch desk"), null);
+  assert.equal(journey.prompt("Security desk"), "Sign in at the security desk");
   assert.equal(journey.use("Visitor pass printer").blocked, true);
   assert.equal(journey.use("Trip dispatch desk").blocked, true);
   assert.deepEqual(journey.use("unrelated fixture"), {
@@ -154,7 +156,8 @@ test("journey enforces notification, waiting, authorisation, pass and dispatch o
   assert.equal(journey.use("Reception counter").blocked, true);
   assert.deepEqual(journey.state(), called);
   assert.equal(journey.use("Visitor waiting sofa").changed, true);
-  assert.equal(journey.prompt("Visitor pass printer"), "Use Reception counter");
+  assert.equal(journey.prompt("Visitor pass printer"), null);
+  assert.equal(journey.next().control, "Reception counter");
   const waiting = journey.state();
   assert.equal(waiting.waiting, true);
   assert.equal(journey.use("Visitor waiting sofa").blocked, true);
@@ -311,7 +314,7 @@ test("an Administration refusal sends the visitor to Security and closes without
   assert.equal(refused.records.at(-1).data.hostDecision, "refused");
   assert.equal(
     journey.prompt("Visitor register book"),
-    "Sign out at Security desk",
+    "Sign out at the security desk",
   );
   for (const step of visitorCentreJourneySteps.slice(1, -1))
     for (const fixture of step.fixtures)
@@ -333,7 +336,7 @@ test("an Administration refusal sends the visitor to Security and closes without
     time: "2026-12-18T09:00:00.000Z",
     simulated: true,
   });
-  assert.equal(journey.prompt("Security desk"), "Refused visit closed");
+  assert.equal(journey.prompt("Security desk"), null);
   const repeat = journey.use("Security desk");
   assert.equal(repeat.title, "Refused visit closed");
   assert.equal(repeat.changed, false);
@@ -474,4 +477,115 @@ test("journey feedback stays within the physical control limits", async () => {
   }
   assert.equal(journey.prompt("unrelated fixture"), null);
   assert.equal(journey.prompt("Security desk"), null);
+});
+
+test("the guide asks for one installed fixture at a time, and never for a step that is done", async () => {
+  const installed = new Set(
+    lineHallOf(siteOf("visitor-centre").buildings[0]).groups.map(
+      (group) => group.name,
+    ),
+  );
+  const reply = Promise.resolve("approved"),
+    journey = createVisitorCentreJourney({ askHost: () => reply }),
+    asked = [];
+  for (let next; (next = journey.next()); ) {
+    assert.ok(installed.has(next.control), next.control);
+    assert.equal(journey.prompt(next.control), next.words);
+    asked.push(next);
+    const { changed } = journey.use(next.control);
+    assert.ok(changed, next.words);
+    await reply;
+    assert.ok(asked.length < 20);
+  }
+  assert.equal(new Set(asked.map(({ id }) => id)).size, asked.length);
+  assert.deepEqual(
+    asked.map(({ at, of, leaving }) => [at, of, leaving]),
+    [
+      ...Array.from({ length: 10 }, (_, i) => [i + 1, 10, false]),
+      ...Array.from({ length: 3 }, (_, i) => [i + 1, 3, true]),
+    ],
+  );
+});
+
+test("a fixture used out of turn is left for later and the guide keeps its step", () => {
+  const journey = createVisitorCentreJourney();
+  const before = journey.next(),
+    { early, message } = journey.use("Visitor pass printer");
+  assert.equal(early, true);
+  assert.equal(message, "Sign in at the security desk first.");
+  assert.deepEqual(journey.next(), before);
+});
+
+test("check-in guide: done by hand or by its button, asked once, and quiet on later visits", async (t) => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+  };
+  t.after(() => delete globalThis.localStorage);
+  const { createVisitGuide } = await import("../src/visit-guide.js");
+  const open = () => {
+    const heard = {},
+      shown = [],
+      reply = Promise.resolve("approved"),
+      journey = createVisitorCentreJourney({ askHost: () => reply }),
+      say = (event, data) => heard[event]?.(data),
+      use = (name) => {
+        const feedback = journey.use(name);
+        say(feedback.changed ? "visitor:journey" : "visitor:refused", feedback);
+      };
+    createVisitGuide({
+      journey,
+      on: (event, listen) => ((heard[event] = listen), () => {}),
+      floors: [7],
+      use,
+      show: (step) => shown.push(step),
+    });
+    return { say, use, reply, now: () => shown.at(-1) };
+  };
+  const first = open();
+  assert.equal(first.now(), undefined);
+  first.say("floor:entered", { floor: 7 });
+  assert.equal(first.now().id, "arrival");
+  // By hand, without the guide.
+  first.use("Security desk");
+  assert.equal(first.now().id, "screening");
+  while (first.now()) {
+    first.now().press();
+    await first.reply;
+  }
+  // The way out is asked for only after the visit itself.
+  first.say("floor:left");
+  first.say("floor:entered", { floor: 7 });
+  assert.equal(first.now().id, "return-kit");
+
+  const second = open();
+  second.say("floor:entered", { floor: 7 });
+  assert.equal(second.now(), null);
+  second.use("Visitor pass printer");
+  assert.equal(second.now().id, "arrival");
+});
+
+test("staff face the people they serve, and a supervisor whoever comes in", () => {
+  const towards = (post) => Math.round(-Math.cos(post.yaw));
+  const [centre] = siteOf("visitor-centre").floors;
+  for (const post of lineCrewPosts(floorDetail(centre.id)))
+    assert.equal(towards(post), post.role === "Cleaner" ? -1 : 1, post.role);
+  // The first master of a production floor stands just left of its door.
+  let greeted = 0;
+  for (const building of WORLD.buildings.filter(({ line }) => line)) {
+    const { first } = building,
+      atDoor = lineHallOf(building).front - LINE_HALL.frontAisle / 2;
+    const greeter = lineCrewPosts(floorDetail(first)).find(
+      ({ x, z, machine, level }) =>
+        x === -3 &&
+        Math.abs(z - atDoor) < 0.01 &&
+        !machine &&
+        ["manager", "supervisor"].includes(level),
+    );
+    if (!greeter) continue;
+    greeted++;
+    assert.equal(towards(greeter), 1, floorDetail(first).code);
+  }
+  assert.ok(greeted > 10, `${greeted} floors have a master at the door`);
 });

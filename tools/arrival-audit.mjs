@@ -11,16 +11,15 @@ import {
   origin,
   results,
   screenPoint,
+  signIn,
   telemetry,
   waitFor,
-  logOutFromLanding,
-  enterPark,
 } from "./kit.mjs";
 import { juteCamera as aimWithPointer } from "./jute-camera.mjs";
 import { WORLD } from "../core/world.js";
 import { nearestOnRiver } from "../shared/river.js";
 import { siteOf } from "../shared/site.js";
-import { RIVER_ART } from "../src/river-art.js";
+import { RIVER_ART } from "../src/outdoor-river.js";
 
 const touch = process.argv.includes("--finger");
 const name = "arrival" + (touch ? "-touch" : "");
@@ -39,12 +38,7 @@ await audit(
     assert.equal(await homeMap.locator(".map-river").count(), 1);
     mark("The opening map draws the river and the visitor centre beside it.");
 
-    await logOutFromLanding(page);
-    await press(page, "#open-signin");
-    await page.locator("#username").fill("visitor");
-    await page.locator("#password").fill("loom-pass");
-    await press(page, "#enter");
-    await enterPark(page, { touch });
+    await signIn(page, "visitor", "loom-pass", { touch, url: origin });
     await waitFor(page, (t) => t.position.length === 3);
     const entry = await telemetry(page);
     assert.equal(entry.campus, site.slug);
@@ -77,7 +71,8 @@ await audit(
     const panel = page.locator("#atlas");
     for (const text of ["Visitor reception", "Transport pool"])
       await panel
-        .getByRole("heading", { name: new RegExp(`^${text}:`, "i") })
+        .locator(".section-register > summary")
+        .filter({ hasText: new RegExp(`^${text}\\b`, "i") })
         .waitFor();
     mark(
       "The atlas names the three C23 buildings and the visitor reception and transport pool on D01.",

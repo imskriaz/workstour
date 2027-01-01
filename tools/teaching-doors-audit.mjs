@@ -260,15 +260,23 @@ await audit(
       await aim(x, 2.1, z);
       await expectDoor(door, "locked");
       await select(door);
-      await capture(room + "-opening");
-      await expectDoor(door, "open");
-      await aim(x, 2.1, z);
-      await capture(room + "-open");
-      const inside = await walk(
-        "ArrowUp",
-        (t, { x, side }) => (t.position[0] - x) * side > 0.75,
-        door,
-      );
+      // Frame capture can take longer than the door holds open on this PC.
+      const [inside] = await Promise.all([
+        (async () => {
+          await aim(x, 2.1, z);
+          await expectDoor(door, "open");
+          const [reached] = await Promise.all([
+            walk(
+              "ArrowUp",
+              (t, { x, side }) => (t.position[0] - x) * side > 0.75,
+              door,
+            ),
+            capture(room + "-open"),
+          ]);
+          return reached;
+        })(),
+        capture(room + "-opening"),
+      ]);
       assert.ok((inside.position[0] - x) * side > 0.75);
       assert.ok(Math.abs(inside.position[2] - z) < door.width / 2 - R);
       await aim(x, 1.3, z);
@@ -307,14 +315,16 @@ await audit(
         `A simulated ${door.section} staff card opened only the ${location} ${room}. The visitor walked inside and the door relocked.`,
       );
       await select(door, true);
-      await expectDoor(door, "open");
-      await capture(room + "-release");
       await aim(x, 1.3, z);
-      const aisle = await walk(
-        "ArrowUp",
-        (t, { x, side }) => (t.position[0] - x) * side < -0.85,
-        door,
-      );
+      await expectDoor(door, "open");
+      const [aisle] = await Promise.all([
+        walk(
+          "ArrowUp",
+          (t, { x, side }) => (t.position[0] - x) * side < -0.85,
+          door,
+        ),
+        capture(room + "-release"),
+      ]);
       assert.ok((aisle.position[0] - x) * side < -0.85);
       assert.ok(Math.abs(aisle.position[2] - z) < door.width / 2 - R);
       await aim(x, 1.3, z);

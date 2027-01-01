@@ -5,7 +5,7 @@ import { cardFor } from "../core/identity.js";
 import { WORLD } from "../core/world.js";
 import { H } from "../shared/campus.js";
 import { siteOf } from "../shared/site.js";
-import { blocked, R } from "../shared/traversal.js";
+import { blocked } from "../shared/traversal.js";
 import { floorDetail } from "../server/floors.js";
 import { createFloorPeople } from "../src/floor-people.js";
 import { FloorSector } from "../src/sector.js";
@@ -145,65 +145,6 @@ function envelopeOf(station) {
 
 const asBox3 = ({ x0, y0, z0, x1, y1, z1 }) =>
   new Box3(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
-
-test("the cutting board has a clear reading stance beside the crew", async (t) => {
-  const sector = testSector(t);
-  assert.ok(await sector.load(cutting));
-  const { inner, d, people } = sector.active;
-  const face = inner.targets.find(
-    ({ userData }) => userData.prompt === "Read the process board",
-  );
-  assert.ok(face);
-  inner.group.visible = true;
-  inner.group.updateMatrixWorld(true);
-  const centre = face.getWorldPosition(new Vector3());
-  const { width, height } = face.geometry.parameters;
-  const { x, z } = face.userData.floorStand;
-  const stand = { x: d.x + x, y: inner.group.position.y, z: d.z + z };
-  const meshes = [];
-  inner.group.traverseVisible((object) => {
-    if (object.isMesh) meshes.push(object);
-  });
-
-  const offsets = [[0, 0]];
-  for (let i = 0; i < 8; i++) {
-    const angle = (i * Math.PI) / 4;
-    offsets.push([R * Math.cos(angle), R * Math.sin(angle)]);
-  }
-  for (const [dx, dz] of offsets) {
-    const at = { x: stand.x + dx, y: stand.y, z: stand.z + dz };
-    const crewBoxes = people.boxes(at);
-    assert.ok(!blocked(at, [...inner.worldBoxes, ...crewBoxes]));
-    const eye = new Vector3(at.x, at.y + 1.61, at.z);
-    const depth = centre.z - eye.z;
-    const left = centre.x - width / 2;
-    const right = centre.x + width / 2;
-    const intervening = crewBoxes.filter(
-      ({ z0, z1 }) => z0 > eye.z && z1 < centre.z,
-    );
-    assert.ok(intervening.length, "The master is nearer than the board");
-    for (const { x0, x1, z0, z1 } of intervening) {
-      const projected = [x0, x1].flatMap((x) =>
-        [z0, z1].map((z) => eye.x + ((x - eye.x) * depth) / (z - eye.z)),
-      );
-      assert.ok(
-        Math.max(...projected) < left || Math.min(...projected) > right,
-      );
-    }
-
-    // Check the rendered face as well as the nominal crew envelopes.
-    const targets = [[0, 0]];
-    for (const x of [-0.49, 0.49])
-      for (const y of [-0.49, 0.49]) targets.push([width * x, height * y]);
-    for (const [x, y] of targets) {
-      const direction = new Vector3(centre.x + x, centre.y + y, centre.z).sub(
-        eye,
-      );
-      const ray = new Raycaster(eye, direction.normalize(), 0, 4.25);
-      assert.equal(ray.intersectObjects(meshes, false)[0]?.object, face);
-    }
-  }
-});
 
 test("cutting aisle paint accepts a ground ray from either side", async (t) => {
   const sector = testSector(t);

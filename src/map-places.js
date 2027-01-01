@@ -1,10 +1,12 @@
 // What the map's panel says about the campus the visitor is on: where they
-// are and what comes next, the cart, the product they follow, and for one of
+// are and what comes next, the cart, the process they follow, and for one of
 // its floors the way in, what reaches it and where that goes. The map itself
 // (campus-explorer.js) decides which place is chosen and asks for its part.
-// Calling the cart, the nearest landing and the product to follow are among
+// Calling the cart, the nearest landing and the process to follow are among
 // the map's options, behind the button at its right.
 import { LINKS } from "../shared/process.js";
+import { numberedMachines } from "./map-floor.js";
+import { floorRoutes } from "../shared/floor-flow.js";
 import { ITINERARIES } from "../shared/itineraries.js";
 import { campusTransferRows, node, row } from "./map-controls.js";
 import { svgElement } from "./hud.js";
@@ -32,7 +34,7 @@ function processArrow(a, b) {
 // visitor may use: { transfers }; `grants()` the floors on their
 // pass; `section(floor)` a floor's register; `choose(id)` chooses a floor on
 // the map; `setWaypoint(id)` is the park's;
-// `follow(floors)` is told which product is followed; `where()` says in a few
+// `follow(floors)` is told which process is followed; `where()` says in a few
 // words where the visitor is.
 export function createMapPlaces({
   site,
@@ -43,6 +45,7 @@ export function createMapPlaces({
   choose,
   setWaypoint,
   follow,
+  passed = () => false,
   where,
 }) {
   const store = $("#map-parts"),
@@ -62,7 +65,7 @@ export function createMapPlaces({
     wanted = "material",
     kind = wanted,
     trips = [];
-  // The products to follow and the register's order belong to the campus the
+  // The processes to follow and the register's order belong to the campus the
   // visitor is on, so they are listed again when a car brings them to another.
   function listCampus() {
     trips = [...ITINERARIES, ...(site.itineraries ?? [])].filter((trip) =>
@@ -112,7 +115,12 @@ export function createMapPlaces({
         button = node("button", floor.code);
       button.type = "button";
       button.title = floor.name;
-      button.setAttribute("aria-label", floor.code + " " + floor.name);
+      const done = passed(id);
+      stop.toggleAttribute("data-done", done);
+      button.setAttribute(
+        "aria-label",
+        `${floor.code} ${floor.name}${done ? ", done" : ""}`,
+      );
       button.setAttribute("aria-pressed", String(id === chosen));
       button.onclick = () => {
         const edge =
@@ -129,7 +137,7 @@ export function createMapPlaces({
       stops.append(stop);
     });
   }
-  // The floor's material in and out, the followed product and the chosen
+  // The floor's material in and out, the followed process and the chosen
   // building, drawn over the campus.
   function draw() {
     const group = markers.group.querySelector(".map-process"),
@@ -216,6 +224,31 @@ export function createMapPlaces({
     }
     return rows;
   }
+  // The order the floor's own machines work in. A choice of machine at one
+  // step is named as a choice.
+  function workOrder(floor) {
+    const machines = numberedMachines(floor),
+      routes = machines.length ? floorRoutes(floor) : null;
+    if (!routes?.length) return null;
+    const rows = node("details");
+    rows.className = "map-work";
+    rows.append(node("summary", "Order of work"));
+    for (const { name, stages } of routes) {
+      const steps = node("ol");
+      for (const stage of stages) {
+        const names = new Set(stage.map((n) => machines[n - 1]));
+        steps.append(node("li", [...names].join(" or ")));
+      }
+      rows.append(node("h4", name), steps);
+    }
+    const records = floor.fitOut?.records ?? [];
+    if (records.length)
+      rows.append(
+        node("h4", "Records kept"),
+        node("p", records.map(({ name }) => name).join(", ")),
+      );
+    return rows;
+  }
   function fill() {
     const floor = floorOf(chosen),
       allowed = grants().includes(chosen),
@@ -232,6 +265,7 @@ export function createMapPlaces({
         what,
         neighbours(floor, "in"),
         neighbours(floor, "out"),
+        workOrder(floor),
       ].filter(Boolean),
     );
     if (has().transfers) {
@@ -254,7 +288,7 @@ export function createMapPlaces({
     draw();
   };
   itinerary.onchange = () => {
-    follow(trip()?.floors);
+    follow(trip());
     trace();
     draw();
   };
@@ -307,6 +341,7 @@ export function createMapPlaces({
     // The pass or a switch has changed.
     refresh() {
       if (chosen !== null && panel.isConnected) fill();
+      trace();
     },
     draw,
     reset() {

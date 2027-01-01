@@ -124,8 +124,10 @@ export function isSnapshot(value) {
     value.inventory.commons.every(
       (entry) =>
         entry &&
-        entry.id === "commons" &&
-        entry.title === "Commons" &&
+        ["commons", "grounds"].includes(entry.id) &&
+        ((entry.id === "commons" && entry.title === "Commons") ||
+          (entry.id === "grounds" &&
+            entry.title === "Grounds and surroundings")) &&
         Array.isArray(entry.objects) &&
         entry.objects.every(isInventoryGroup),
     ) &&

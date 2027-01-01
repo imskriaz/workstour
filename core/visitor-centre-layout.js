@@ -297,6 +297,11 @@ export function visitorFixture(name) {
   }
 }
 
+// Visitors come in at the front, so whoever receives, checks, guides or drives
+// them faces the entrance, over their counter where they have one. Only these
+// roles are turned to their work.
+const AT_WORK = new Set(["Cleaner"]);
+
 export function fitVisitorCentre(_packed, bay, sections) {
   const groups = [],
     overhead = [],
@@ -306,7 +311,11 @@ export function fitVisitorCentre(_packed, bay, sections) {
     const { fixtures, crew, partitions: walls = [], offset } = rooms[id];
     for (const wall of walls) partitions.push({ ...wall, z: wall.z + offset });
     for (const [role, points] of Object.entries(crew))
-      rolePosts[role] = points.map(([x, z]) => ({ x, z: z + offset, yaw: 0 }));
+      rolePosts[role] = points.map(([x, z]) => ({
+        x,
+        z: z + offset,
+        yaw: AT_WORK.has(role) ? 0 : Math.PI,
+      }));
     for (const list of [machines, equipment, fittings]) {
       for (const [name, count] of list) {
         const [kind, [length, width, height], points] = fixtures[name];

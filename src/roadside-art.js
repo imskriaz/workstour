@@ -167,7 +167,8 @@ const HOMES = [
 // A homestead `radius` metres round, its front to local -x at `heading`:
 // the house on its plinth with a veranda, a cook shed and a clump of
 // bananas at the side.
-export function homestead(batch, x, z, heading, base, seed, side = 1) {
+export function homestead(batch, x, z, heading, base, seed, side = 1, part) {
+  let current = "home";
   const random = scatter(seed),
     { wall, surface, roof } = HOMES[Math.floor(random() * HOMES.length)],
     long = 7.4 + random() * 2.4,
@@ -178,7 +179,9 @@ export function homestead(batch, x, z, heading, base, seed, side = 1) {
     s = Math.sin(heading),
     // u runs away from the road, v along it.
     put = (type, u, y, v, w, h, l, tint, surf, rz = 0) => {
+      if (part && part !== current) return;
       const out = u * side;
+
       batch.add(
         type,
         x + out * c + v * s,
@@ -290,7 +293,7 @@ export function homestead(batch, x, z, heading, base, seed, side = 1) {
       "concrete",
     );
   put("box", front - 1.9, 0.12, 0, 0.55, 0.24, 1.4, "#97856a", "concrete");
-  // The cook shed stands apart at the back, for fear of fire.
+  current = "shed";
   const kv = (long / 2 - 1.1) * (random() < 0.5 ? -1 : 1);
   put("box", deep / 2 + 2.5, 0.95, kv, 2, 1.9, 2.2, "#a08a68", "concrete");
   put(
@@ -305,7 +308,7 @@ export function homestead(batch, x, z, heading, base, seed, side = 1) {
     "metal",
     0.12,
   );
-  // Bananas: a clump of soft stems with broad torn leaves.
+  current = "banana";
   for (let i = 0; i < 4; i++) {
     const u = deep / 2 + 1.7 + random() * 1.6,
       v = -Math.sign(kv) * (long / 2 - 0.6 - random() * 1.8),

@@ -152,6 +152,7 @@ export function createUI(cb, entrance, preview) {
     changeFigure: () => figure.open(),
     changeView: () => cb.toggleView(),
     openProfile: () => profile.open(),
+    firstStep: cb.firstStep,
     onOpen: () => cb.rest(),
     onInfo: () => {
       info();
@@ -202,7 +203,8 @@ export function createUI(cb, entrance, preview) {
     section: loadSection,
     choose: (id) => explorer.selectFloor(id),
     setWaypoint: cb.setWaypoint,
-    follow: (floors) => next.follow(floors),
+    follow: (process) => next.follow(process),
+    passed: (id) => next.passed(id),
     where: () => "You are at " + (state?.location ?? "the gate"),
   });
   const next = createNextStep({
@@ -213,6 +215,10 @@ export function createUI(cb, entrance, preview) {
       state?.shuttle?.riding
         ? cb.rideTo(site.floor(id).division, id)
         : cb.goToDoor(id, signal),
+    stop: cb.stopWalk,
+    car: { serves: cb.carServes, take: cb.takeCar, board: cb.boardCar },
+    scan: cb.scanCard,
+    enter: cb.walkIn,
     openMap: () => cb.toggleMap(),
   });
   const explorer = createCampusExplorer({
@@ -274,8 +280,8 @@ export function createUI(cb, entrance, preview) {
     control: (key) => cb.cartControl(key),
     exit: () => cb.exitCart(),
   });
-  for (const id of ["#unstuck", "#return-landing"])
-    $(id).onclick = () => cb.unstuck();
+  $("#unstuck").onclick = () => cb.unstuck();
+  $("#return-landing").onclick = () => cb.walkToLanding();
   const yardKey = () => {
     const yards = site.facilities.map((yard) => yard.en);
     $("#yard-key").textContent = yards.length ? yards.join(", ") + "." : "";
@@ -502,6 +508,7 @@ export function createUI(cb, entrance, preview) {
       miniRegional = undefined;
       registerFailed = false;
       yardKey();
+      next.moved();
       places.campusChanged();
     },
     travelMessage: (message) => hud.toast(message),
@@ -510,6 +517,8 @@ export function createUI(cb, entrance, preview) {
     next,
     // A step of the first-minute guide the visitor has just done.
     guide: (step) => hud.step(step),
+    // The step of the visitor centre's check-in to do now, or nothing.
+    visitStep: (step) => hud.visit(step),
     // The receptionist's tray was collected: say what was handed over.
     kitIssued() {
       hud.toast(

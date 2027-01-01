@@ -60,6 +60,9 @@ export function createShuttle(
     staying = false,
     pickup = null,
     speed = 0,
+    // The car has brought the visitor from another campus to its gate, and
+    // they have chosen no place to go on to.
+    broughtHere = false,
     // The whole park is shown in place of this campus or this trip.
     wide = false,
     laid = [],
@@ -125,7 +128,7 @@ export function createShuttle(
     // Out on the road the same button stops the car and sends it on again.
     regional?.exit();
     if (roadPose) return;
-    staying = false;
+    staying = broughtHere = false;
     const pose = dispatch.pose;
     if (dispatch.stop === null) {
       const s = carts.pickupPoint(carts.pickupFor({ ...pose, y: 0 }, []).stop);
@@ -211,6 +214,7 @@ export function createShuttle(
       : {
           x: point.curbX,
           z: point.curbZ,
+          curb: true,
           label: floor ? floor.code + " curb" : point.short,
         };
     return true;
@@ -344,6 +348,7 @@ export function createShuttle(
   function command(key) {
     if (!dispatch.occupied) return;
     pending = null;
+    broughtHere = false;
     const [kind, value] = key.split("/"),
       floor = kind === "floor" ? Number(value) : 0;
     // A floor off the pass changes nothing: the car keeps to its trip.
@@ -631,7 +636,15 @@ export function createShuttle(
     },
     call: () => call(carts.pickupFor(player, grants)),
     callAtGate: () => call({ stop: 0, floor: null }),
-    boardArrival: board,
+    // In from another campus: on to the floor chosen there, or out at the gate.
+    boardArrival(floor) {
+      const view = board();
+      if (!floor || command("floor/" + floor)?.refused) {
+        broughtHere = true;
+        arrivalTime = 0;
+      }
+      return view;
+    },
     regionalControl(control) {
       if (!control !== !regional) wide = false;
       // A trip that was given up leaves the visitor in the car.
@@ -776,7 +789,7 @@ export function createShuttle(
         !regional &&
         !asking &&
         !staying &&
-        dispatch.arrived &&
+        (dispatch.arrived || broughtHere) &&
         (arrivalTime += dt) > 1.15
       )
         alight();

@@ -91,6 +91,9 @@ const actions = {
           floorRegister: checkinSession?.floorRegister,
           groundRun,
           doorTravel,
+          // The browser checks of what stands on a floor start at its door.
+          // Those of the walk itself ask for it with ?walk.
+          straightToDoor: auditEntry && !query.has("walk"),
           regionalTravel,
           regionalArrival,
           rideWith: ride?.rideWith,
@@ -115,12 +118,14 @@ const actions = {
       visitor = s;
       park.on("card:read", (event) => ui.access(event, s));
       park.on("addon:needed", (event) => ui.addonNeeded(event.addon));
-      park.on("ground:chosen", () => ui.guide("walk"));
+      for (const moved of ["ground:chosen", "visitor:walked"])
+        park.on(moved, () => ui.guide("walk"));
       park.on("crew:addressed", ({ contact }) => {
         if (contact?.site === "Gate reception") ui.guide("talk");
       });
       park.on("kit:issued", () => ui.kitIssued());
       park.on("map:opened", () => ui.guide("atlas"));
+      park.on("floor:entered", () => ui.guide("inside"));
       followVisit(park.on, ui.next);
       if (visitorLog)
         visitLog = createVisitLog({
@@ -131,7 +136,7 @@ const actions = {
         });
       ui.showWorld(s, { guide: !ride && (!auditEntry || query.has("guide")) });
       feedbackFlyout.setInWorld(true);
-      checkinSession?.attach(park, practicePass);
+      checkinSession?.attach(park, practicePass, ui.visitStep);
       freeWatch.start();
       if (visitorLog)
         api("profile")
@@ -179,6 +184,7 @@ const actions = {
   cartControl: (key) => park?.cartControl(key),
   rideTo: (building, floor) => park?.rideTo(building, floor),
   unstuck: () => park?.unstuck(),
+  walkToLanding: () => park?.walkToLanding(),
   setWaypoint: (n) => park?.setWaypoint(n),
   async travelCampus(slug, floorCode, selectionSignal) {
     if (!park || !regionalTravel) return "Regional travel is unavailable.";
@@ -254,6 +260,13 @@ const actions = {
     }
   },
   setAvatar: (avatar) => park?.setAvatar(avatar),
+  stopWalk: () => park?.stopWalk(),
+  carServes: (id) => park?.carServes(id) ?? false,
+  takeCar: (id) => park?.takeCar(id),
+  boardCar: () => park?.boardCar(),
+  scanCard: (id) => park?.scanCard(id),
+  walkIn: (id) => park?.walkIn(id),
+  firstStep: (name) => park?.firstStep(name),
   rest: () => park?.rest(),
   pay: (order) => api("access/purchase", order),
   quote: (plan, coupon) => api("access/quote", { plan, coupon }),

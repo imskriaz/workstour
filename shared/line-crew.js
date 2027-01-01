@@ -134,7 +134,8 @@ export function lineCrewPosts(floor) {
       stand(role, index, {
         x: (k % 2 ? 1 : -1) * (3 + 3 * Math.floor(k / 2)),
         z: hall.front - LINE_HALL.frontAisle / 2,
-        yaw: 0,
+        // One receives whoever comes in; the others watch the line.
+        yaw: k ? 0 : Math.PI,
       });
       return;
     }

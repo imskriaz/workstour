@@ -6,9 +6,10 @@ import { PRACTICE_MARK, VISITOR_BOOK_VARIANTS } from "../core/record-pages.js";
 await audit(
   "visitor-books",
   async ({ page, mark }) => {
-    const feed = page.waitForResponse(origin + "/api/status");
     await page.goto(origin + "/status");
-    const snapshot = await (await feed).json();
+    const snapshot = await (
+      await page.request.get(origin + "/api/status")
+    ).json();
     assert.equal(snapshot.sourceState, "current", snapshot.errors.join("\n"));
     await page
       .locator("#source-revision")
@@ -62,9 +63,11 @@ await audit(
         await press(row);
         await dialog.waitFor();
         await press(dialog.getByRole("tab", { name: "Notes", exact: true }));
-        const details = dialog
-          .locator("details")
-          .filter({ hasText: "Visitor register book" });
+        const details = dialog.locator("details").filter({
+          has: page
+            .locator("summary")
+            .filter({ hasText: /^Visitor register book\b/i }),
+        });
         await press(details.locator("summary"));
         const notes = await details.innerText();
         const form = VISITOR_BOOK_VARIANTS[variant];
@@ -89,6 +92,7 @@ await audit(
         const canvas = stage.locator("canvas");
         await canvas.waitFor({ timeout: 12000 });
         assert.ok((await canvas.getAttribute("aria-label")).endsWith(code));
+        assert.match(await stage.innerText(), /Simple park model/i);
         const box = await canvas.boundingBox();
         assert.ok(
           box.width > 100 &&
@@ -115,17 +119,7 @@ await audit(
         await press(
           stage.getByRole("button", { name: "Reset view", exact: true }),
         );
-        if (variant === "security") {
-          await stage
-            .locator(".viewer-camera select")
-            .selectOption("C23F2E225");
-          assert.ok(
-            (await canvas.getAttribute("aria-label")).endsWith("C23F2E225"),
-          );
-          await canvas.screenshot({
-            path: resolve(results, "C23F2E225-" + width + ".png"),
-          });
-        }
+        assert.equal(await stage.locator(".viewer-camera select").count(), 0);
         await page.keyboard.press("Escape");
         if (separate) await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "hidden" });

@@ -446,7 +446,7 @@ test("dye dosing unit uses Bangladesh automation evidence", () => {
   assert.equal(variantsForObject("Dye dosing unit")[0].match, "closest");
 });
 
-test("an unmapped line machine stays pending instead of showing generic geometry", async () => {
+test("a line machine without a product model shows the park's own, and says it is simple", async () => {
   const snapshot = await statusSnapshot();
   const floor = snapshot.inventory.campuses
     .flatMap((campus) => campus.floors)
@@ -454,7 +454,12 @@ test("an unmapped line machine stays pending instead of showing generic geometry
   const object = floor.objects.find(
     (candidate) => candidate.title === "Beam dyeing machine",
   );
-  assert.deepEqual(viewerModels(object, floor), []);
+  const [shown, ...others] = viewerModels(object, floor);
+  assert.deepEqual(others, []);
+  assert.equal(shown.park, true);
+  assert.equal(shown.detailed, false);
+  assert.equal(shown.group.name, object.title);
+  assert.equal(shown.reference, undefined);
   assert.equal(object.variants.length, 4);
   assert.equal(
     object.variants.find((v) => v.match === "closest").name,
@@ -481,9 +486,14 @@ test("every named product has one source and only matching renders reach the vie
         );
       }
       if (object.category !== "machine") continue;
-      const models = viewerModels(object, place);
-      if (!object.acceptance)
+      const shown = viewerModels(object, place),
+        models = shown.filter((m) => !m.park);
+      if (!object.acceptance) {
         assert.ok(!models.some((m) => m.group || m.generic), object.id);
+        // The park's own drawing is offered once, after any named product.
+        assert.ok(shown.length - models.length <= 1, object.id);
+        assert.ok(!shown.slice(0, -1).some((m) => m.park), object.id);
+      }
       if (!object.variants?.length) continue;
       seen.add(object.title);
       const rows = object.variants;

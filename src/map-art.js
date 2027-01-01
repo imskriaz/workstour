@@ -1,4 +1,7 @@
 import { buildingMaterials, roofSections } from "../core/building-forms.js";
+import { roofLayout } from "./roof-layout.js";
+import { frontWindows } from "./facade-layout.js";
+import { entranceTrack } from "../core/entrance-track.js";
 import { SHELL } from "../core/world.js";
 import { H } from "../shared/campus.js";
 import { clearOfRoads, keepClear } from "../shared/road-clearance.js";
@@ -87,6 +90,7 @@ export function buildingArt(building, detailed) {
   const form = building.form ?? fallbackForm,
     { hall, eave, canopy, rise, roof } = form;
   const material = buildingMaterials[form.skin];
+  const { equipment, raised } = roofLayout(form);
   const juteRoof =
     form.profile === "jute-weaving" || form.profile === "jute-workshop";
   const height = (building.last - building.first + 1) * H;
@@ -107,11 +111,13 @@ export function buildingArt(building, detailed) {
   );
   walls(aerial, hall, 0, height, material.wall);
   const windows = svgNode("g", { class: "map-window-detail" });
+  const spans = detailed
+    ? frontWindows(form, entranceTrack(building).inside)
+    : [];
   for (let n = 0; detailed && n < building.last - building.first + 1; n++) {
-    const low = n * H + (form.skin === "service" ? 3.6 : 1.5),
-      high = n * H + (form.skin === "service" ? 4.65 : 3.68);
-    for (let x = hall.x0 + 1; x < hall.x1 - 1; x += material.size) {
-      const end = Math.min(x + material.size * material.window, hall.x1 - 0.4);
+    for (const { x, end, bottom, top } of spans) {
+      const low = n * H + bottom,
+        high = n * H + top;
       windows.append(
         panel(
           [
@@ -159,16 +165,12 @@ export function buildingArt(building, detailed) {
       );
     }
   } else if (roof === "monitor" || roof === "stepped") {
-    const raised =
-      roof === "monitor"
-        ? { x0: x0 + 2, x1: x1 - 2, z0: -3.5, z1: 3.5 }
-        : { x0: x1 - 14, x1: x1 - 1.5, z0: -11.9, z1: 6.8 };
     walls(aerial, raised, height, height + rise, material.frame);
     slab(aerial, raised, height + rise, offset(material.roof, 1.18));
   } else if (roof === "hip") {
     const mid = (z0 + z1) / 2,
-      ridge0 = x0 + (z1 - z0) * 0.26,
-      ridge1 = x1 - (z1 - z0) * 0.26;
+      ridge0 = x0 + 8,
+      ridge1 = x1 - 8;
     aerial.append(
       panel(
         [
@@ -222,6 +224,24 @@ export function buildingArt(building, detailed) {
       "stroke-width": 0.6,
     }),
   );
+  for (const { kind, x, z, width: w, depth: l, height: h } of equipment) {
+    const item = (cx, cy) =>
+      kind === "tank"
+        ? svgNode("circle", {
+            cx,
+            cy,
+            r: w / 2,
+            fill: "#45585c",
+            stroke: "#a2afa9",
+            "stroke-width": 0.24,
+          })
+        : rectangle(cx - w / 2, cy - l / 2, w, l, "#aeb8ad", {
+            stroke: "#5d716e",
+            "stroke-width": 0.27,
+          });
+    aerial.append(item(...p(x, z, height + h)));
+    layout.append(item(x, z));
+  }
   return [aerial, layout];
 }
 

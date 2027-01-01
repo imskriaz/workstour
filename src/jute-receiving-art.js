@@ -4,7 +4,8 @@ import {
   gradingStock,
   meterButtons,
 } from "../shared/jute-grading.js";
-import { sign, label, text } from "./render-kit.js";
+import { text } from "./render-kit.js";
+import { hoverNote } from "./hover-note.js";
 import { form } from "./stock.js";
 export const paper = "#f4ecd5";
 const ink = "#273931";
@@ -60,7 +61,7 @@ export function dial(c, w, h, state) {
     text(c, label, u * w, h * 0.91, w * 0.082, ink);
 }
 
-export function furnishJuteReceiving(group, batch, boxes, targets) {
+export function furnishJuteReceiving(group, batch, boxes, targets, f) {
   // The seated supervisor faces their register; keep the approach clear.
   for (const dx of [-0.56, 0.56])
     for (const dz of [-0.23, 0.23])
@@ -98,36 +99,13 @@ export function furnishJuteReceiving(group, batch, boxes, targets) {
     batch.box(x, 0.12, z, width, 0.2, depth, "#877256", "textile");
     for (const dx of [-1.3, 0, 1.3]) form(batch, "bale", x + dx, 0.22, z, 1);
     boxes.push(aabb(x, 0.7, z, width, 1.4, depth));
-    sign(group, x, 1.92, z, 3.5, 0.65, label(name, description));
+    hoverNote(
+      group,
+      targets,
+      { x, y: 0.8, z, width, height: 1.5, depth },
+      { code: f.code, floor: f.id, name, holds: description },
+    );
   }
-  const plan = sign(
-    group,
-    0,
-    2.5,
-    -12.77,
-    7.4,
-    1.0,
-    label(
-      "Raw jute receiving",
-      "Weighbridge  →  grade comparison  →  three moisture readings  →  stack grading  →  godown",
-    ),
-  );
-  plan.userData.prompt = "Read the receiving sequence";
-  plan.userData.use = () => ({ framing: plan });
-  targets.push(plan);
-  const entrancePlan = sign(
-    group,
-    -2.4,
-    2.66,
-    12.78,
-    1.36,
-    0.61,
-    label("Raw jute receiving", "Tables A and B ahead"),
-    { ry: Math.PI },
-  );
-  entrancePlan.userData.prompt = "Read the jute receiving sign";
-  entrancePlan.userData.use = () => ({ framing: entrancePlan });
-  targets.push(entrancePlan);
 }
 
 export function gradingSheet(source, state) {

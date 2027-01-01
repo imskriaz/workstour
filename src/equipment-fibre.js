@@ -1,4 +1,7 @@
-﻿import { bale, paint as c, revolution } from "./equipment-parts.js";
+import { bale, paint as c, revolution } from "./equipment-parts.js";
+
+import { ringFrame } from "../core/machine-models/ring-frame.js";
+import { buildModel } from "./machine-model.js";
 
 function plucker(p) {
   p.envelope(7.1, 3.25, 2.72, {
@@ -256,8 +259,40 @@ function drawing(p, [mode]) {
   );
 }
 
+// The training station has room for one section only. The compact
+// attachment is a different head and keeps its own tooling.
+function spinningSection(p) {
+  if (/compact/i.test(p.spec.title)) return spinning(p, ["compact"]);
+  const [, h, d] = ringFrame.size;
+  p.envelope(ringFrame.section.length, h, d, {
+    panel: [-ringFrame.section.pitch / 2, d / 2],
+    panelY: 1.35,
+  });
+  // The map measures this envelope without constructing a renderer.
+  if (!Array.isArray(p.motion)) return;
+  const model = buildModel(ringFrame, { x: 0, z: 0, along: "x" });
+  // The station's distant LOD reads direct instanced children. Preserve
+  // their individual pivots while letting the station own disposal.
+  const groups = model.parts.map(({ holder }) => {
+    const meshes = [...holder.children];
+    for (const mesh of meshes) {
+      mesh.userData.ownMaterial = true;
+      p.parent.add(mesh);
+    }
+    return { holder, meshes };
+  });
+  p.motion.push((cycle) => {
+    model.turn = cycle;
+    for (const { holder, meshes } of groups)
+      for (const mesh of meshes) {
+        mesh.position.copy(holder.position);
+        mesh.quaternion.copy(holder.quaternion);
+      }
+  });
+}
+
 function spinning(p, [mode]) {
-  const ring = mode === "spindles",
+  const ring = mode === "compact",
     flyer = mode === "flyer",
     winding = mode === "winder" || mode === "twister",
     rotor = mode === "rotor",
@@ -700,7 +735,7 @@ export const fibreForms = {
   lap: [drawing, "lap"],
   comber: [drawing, "comber"],
   flyer: [spinning, "flyer"],
-  spindles: [spinning, "spindles"],
+  spindles: spinningSection,
   rotor: [spinning, "rotor"],
   jetframe: [spinning, "jetframe"],
   winder: [spinning, "winder"],

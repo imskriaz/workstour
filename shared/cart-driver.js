@@ -1,22 +1,23 @@
 import { cartJourney } from "./cart-journey.js";
 import { SHUTTLE_SIZE, shuttleOverlaps } from "./shuttle.js";
 import { clamp, turnToward } from "../core/math.js";
+import { CART_PACE, CART_PICKUP } from "../core/movement.js";
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Driving the cart by hand. The real cart (Cushman Shuttle 4, electric) has
 // a dash-mounted Forward-Neutral-Reverse switch and a pedal, and no gears:
 // the three speed ranges are a park teaching control, so a visitor can creep
-// through a yard or use the full rated speed on an open road.
-// Source for the rated speed: the manufacturer's specification, 14 mph +/- 0.5
-// (22.5 km/h). Everything else here is a design value.
+// through a yard or use the top speed on an open road. The speeds, and the
+// rated speed they start from, are in core/movement.js. Everything here is a
+// design value.
 export const CART_DRIVE = Object.freeze({
   ranges: Object.freeze([
-    Object.freeze({ name: "1", label: "Yard", speed: 1.4 }), // walking pace
-    Object.freeze({ name: "2", label: "Works", speed: 3.8 }),
-    Object.freeze({ name: "3", label: "Road", speed: 6.2 }), // rated speed
+    Object.freeze({ name: "1", label: "Yard", speed: CART_PACE.yard }),
+    Object.freeze({ name: "2", label: "Works", speed: CART_PACE.works }),
+    Object.freeze({ name: "3", label: "Road", speed: CART_PACE.road }),
   ]),
   startRange: 2,
-  reverse: 1.55,
+  reverse: CART_PACE.reverse,
   brake: 3.4,
   fullLock: 0.54, // radians at the front wheels
   lateral: 3.7, // m/s2 the steering allows before it limits the lock
@@ -188,8 +189,8 @@ export function passengerDrive(site, grants, lifts) {
     }
     velocity += clamp(
       target - velocity,
-      -(velocity > target && velocity > 0 ? brake : 1.45) * dt,
-      (target > velocity && velocity < 0 ? brake : 1.45) * dt,
+      -(velocity > target && velocity > 0 ? brake : CART_PICKUP.byHand) * dt,
+      (target > velocity && velocity < 0 ? brake : CART_PICKUP.byHand) * dt,
     );
     if (Math.abs(velocity) < 0.001) {
       velocity = 0;

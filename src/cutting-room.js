@@ -1,4 +1,5 @@
 import { aabb } from "../shared/traversal.js";
+import { hoverNote } from "./hover-note.js";
 import { label, sign } from "./render-kit.js";
 
 const safetyYellow = "#e7c16b";
@@ -48,7 +49,7 @@ export function cuttingAisles(batch, { aisle, slab }) {
       );
 }
 
-export function cuttingFixtures(batch, group, floor, boxes) {
+export function cuttingFixtures(batch, group, floor, boxes, targets) {
   for (const { id, x, z, width, depth, height } of floor.fitOut.fixtures ??
     []) {
     const [title, detail] = fixtures[id];
@@ -103,9 +104,15 @@ export function cuttingFixtures(batch, group, floor, boxes) {
       z + depth / 2 + 0.005,
       width,
       0.16,
-      label(title, detail),
+      label(title),
       { width: 600 },
     );
     boxes.push(aabb(x, height / 2, z, width, height, depth));
+    hoverNote(
+      group,
+      targets,
+      { x, y: height / 2, z, width, height, depth: depth + 0.03 },
+      { code: floor.code, floor: floor.id, name: title, holds: detail },
+    );
   }
 }

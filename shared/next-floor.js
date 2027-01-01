@@ -7,13 +7,13 @@ const ONWARD = new Set(["material", "register"]);
 
 // `floors` are the campus's, in order; `links` the process links; `seen` and
 // `allowed` are sets of floor ids. `at` is the floor the visitor is on, or
-// was on last, and `route` the floors of a product they follow, in order.
+// was on last, and `route` the floors of a process they follow, in order.
 // Answers { floor, why } with `why` one of:
 //   start  nothing seen yet: the first floor
 //   after  material from `from` goes there next
 //   order  it follows `from` in the campus's register, which need not mean
 //          that material goes there
-//   route  the next stop of the product they follow
+//   route  the next stop of the process they follow
 //   unseen the first floor not seen yet
 // or { done: true } when every floor is seen, or { locked: true, floor } when
 // only floors that are not on the pass are left.

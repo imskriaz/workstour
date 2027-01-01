@@ -1,14 +1,12 @@
 import { Vector3 } from "three";
 import { angleDelta } from "../core/math.js";
+import { PACE } from "../core/movement.js";
 import { blocked, clamp, rayBox } from "../shared/traversal.js";
 
 // The entry in the pressed-keys set that says the visitor is running.
 export const RUN = "Run";
 
 export { makeBody } from "./people.js";
-
-// Visitor movement design speeds in metres per second.
-export const PACE = Object.freeze({ walk: 1.55, run: 3.65 });
 
 export function move(p, keys, dt, world, boxes, stick) {
   if (!(dt > 0)) return;

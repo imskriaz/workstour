@@ -1,3 +1,4 @@
+import { drawOutdoor } from "./outdoor-forms.js";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -7,6 +8,77 @@ import {
 } from "three";
 import { STOREY_HEIGHT as H } from "../core/world.js";
 import { Batch } from "./render-kit.js";
+import { roofLayout } from "./roof-layout.js";
+import { windowBand } from "./facade-layout.js";
+
+// Design dimensions matching the existing exterior stair, rails and
+// crossovers. Carry the stringers and flights into the distant view.
+export function stairFrame(box, storeys, detailed) {
+  const span = 12,
+    run = Math.hypot(span, H),
+    slope = Math.atan2(H, span);
+  for (let level = 0; level < storeys - 1; level++) {
+    const y = level * H;
+    for (const z of [19.18, 23.65]) {
+      box(
+        -12,
+        y + H / 2 - 0.19,
+        z,
+        run,
+        0.34,
+        0.14,
+        "#48616b",
+        "metal",
+        0,
+        0,
+        slope,
+      );
+      if (detailed) {
+        box(
+          -12,
+          y + H / 2 + 0.53,
+          z,
+          run,
+          0.066,
+          0.068,
+          "#627880",
+          "metal",
+          0,
+          0,
+          slope,
+        );
+      } else
+        box(
+          -12,
+          y + H / 2 + 1.04,
+          z,
+          run,
+          0.1,
+          0.1,
+          "#48616b",
+          "metal",
+          0,
+          0,
+          slope,
+        );
+    }
+    if (!detailed) {
+      box(
+        -12,
+        y + H / 2 - 0.09,
+        21.4,
+        run,
+        0.2,
+        4.65,
+        "#bdc5bf",
+        "concrete",
+        0,
+        0,
+        slope,
+      );
+    }
+  }
+}
 
 import {
   buildingMaterials as palettes,
@@ -31,23 +103,43 @@ export function processFacade(
   insideTrack = false,
 ) {
   const { skin, hall } = form;
-  const { wall, lower, frame, window, size } = palettes[skin];
+  const { wall, lower, frame } = palettes[skin];
   const siding =
     skin === "brick"
       ? "brick"
       : skin === "sheet" || skin === "service"
-        ? "metal"
+        ? "decking"
         : "concrete";
   const screened = skin === "screen",
     louvred = skin === "service",
     glazed = skin === "glass";
   function side(edge, low, high, axis, y, arrivalSide = 0) {
-    const count = Math.round((high - low) / size),
-      pitch = (high - low) / count;
-    const panel = (a, cy, span, h, depth, color, surface) =>
+    const { count, pitch, opening, bottom, top } = windowBand(skin, low, high);
+    // Design dimensions. Project trim outwards only so it cannot enter
+    // the hall or the sliding door pocket behind the arrival piers.
+    const normal = Math.sign(edge);
+    const panel = (a, cy, span, h, depth, color, surface, offset = 0) =>
       axis === "x"
-        ? batch.box(a, cy, edge, span, h, depth, color, surface)
-        : batch.box(edge, cy, a, depth, h, span, color, surface);
+        ? batch.box(
+            a,
+            cy,
+            edge + normal * offset,
+            span,
+            h,
+            depth,
+            color,
+            surface,
+          )
+        : batch.box(
+            edge + normal * offset,
+            cy,
+            a,
+            depth,
+            h,
+            span,
+            color,
+            surface,
+          );
     const wallSpan = (start, end, bottom, top, color, surface) =>
       panel(
         (start + end) / 2,
@@ -79,22 +171,67 @@ export function processFacade(
     );
     for (let i = 0; i < count; i++) {
       if (i === arrivalBay) continue;
-      const center = low + (i + 0.5) * pitch,
-        opening = pitch * window,
-        bottom = louvred ? 3.62 : glazed ? 1.0 : 1.55,
-        top = louvred ? 4.65 : screened ? 4.68 : 3.68;
+      const center = low + (i + 0.5) * pitch;
+      const front = axis === "x" && edge === hall.z1;
+      const nextToDoor =
+        front && Math.abs(center) < FACADE_ENTRY_HALF_WIDTH + pitch;
+      const pier = glazed ? 0.19 : 0.32;
+      if (i > 0 && i - 1 !== arrivalBay)
+        panel(
+          center - pitch / 2,
+          y + H / 2,
+          pier,
+          H - 0.12,
+          0.14,
+          "#d6cfc0",
+          "concrete",
+          0.15,
+        );
       panel(
         center,
         y + (bottom + top) / 2,
         opening,
         top - bottom,
         0.26,
-        "#486166",
+        louvred ? "#486166" : i % 3 === 0 ? "#84adba" : "#759aa8",
         louvred ? "metal" : "glazing",
       );
-      panel(center, y + top, opening + 0.18, 0.14, 0.39, frame, siding);
+      const shade = nextToDoor ? 0.17 : 0.56;
+      panel(
+        center,
+        y + top,
+        opening + 0.22,
+        0.14,
+        shade,
+        frame,
+        "concrete",
+        0.099 + shade / 2,
+      );
+      panel(
+        center,
+        y + bottom,
+        opening + 0.17,
+        0.115,
+        0.22,
+        "#c3beb1",
+        "concrete",
+        0.19,
+      );
+      if (detailed) {
+        for (const sign of [-1, 1])
+          panel(
+            center + (sign * (opening + 0.055)) / 2,
+            y + (bottom + top) / 2,
+            0.085,
+            top - bottom - 0.1,
+            0.11,
+            "#68797a",
+            "metal",
+            0.144,
+          );
+      }
       if (screened || louvred || skin === "fins") {
-        const bars = detailed ? 7 : 3;
+        const bars = screened ? 7 : louvred ? 5 : 3;
         for (let n = 0; n < bars; n++) {
           const u = (n + 0.5) / bars;
           if (louvred)
@@ -113,9 +250,10 @@ export function processFacade(
               y + (bottom + top) / 2,
               screened ? 0.18 : 0.12,
               top - bottom,
-              0.36,
+              nextToDoor ? 0.16 : 0.28,
               frame,
-              siding,
+              "concrete",
+              nextToDoor ? 0.185 : 0.246,
             );
         }
       } else if (detailed) {
@@ -139,6 +277,23 @@ export function processFacade(
             "metal",
           );
       }
+    }
+    const mid = (low + high) / 2;
+    panel(
+      mid,
+      y + H - 0.21,
+      high - low,
+      0.26,
+      0.16,
+      "#c4c4b9",
+      "concrete",
+      0.151,
+    );
+    if (axis === "x") {
+      const corner = low < 0 ? low + 0.21 : high - 0.21;
+      panel(corner, y + H / 2, 0.155, H, 0.16, "#586c70", "metal", 0.313);
+      for (const h of [0.64, H - 0.52])
+        panel(corner, y + h, 0.21, 0.09, 0.28, "#a6b2aa", "metal", 0.272);
     }
   }
   for (let level = 0; level < storeys; level++) {
@@ -187,6 +342,13 @@ export function processFacade(
       frame,
       siding,
     );
+    // Keep clear of the sign, reader and guard. A folded drip edge
+    // and underside strip make the covered threshold legible from the road.
+    batch.box(0, y + 4.91, hall.z1 + 0.84, 8.46, 0.14, 1.5, "#33525c", "metal");
+    batch.box(0, y + 4.86, hall.z1 + 1.56, 8.5, 0.16, 0.11, "#bb8751", "metal");
+    if (detailed)
+      for (const x of [-2.6, 0, 2.6])
+        batch.box(x, y + 4.82, hall.z1 + 0.92, 1.58, 0.06, 0.17, "#f4e8c8");
   }
 }
 
@@ -280,12 +442,15 @@ function pitchedRoof(group, form, y, tint, wall) {
 }
 
 // Draw the silhouette once. Near and distant walls attach to the same roof.
-export function processRoof(group, form, y) {
-  const batch = new Batch(group);
+export function processRoof(group, form, y, shared) {
+  const batch = shared ?? new Batch(group);
+  const { equipment, raised } = roofLayout(form);
   const { wall, roof, frame } = palettes[form.skin];
-  if (form.canopy) mass(form.canopy, y - 0.16, y + 0.09, batch, frame, "metal");
-  mass(form.eave, y - 0.09, y + 0.1, batch, roof, "metal");
+  if (form.canopy)
+    mass(form.canopy, y - 0.16, y + 0.09, batch, frame, "decking");
+  mass(form.eave, y - 0.09, y + 0.1, batch, roof, "decking");
   if (form.roof === "flat") {
+    for (const item of equipment) drawOutdoor(batch, item.kind, { ...item, y });
     for (const z of [form.eave.z0 + 0.1, form.eave.z1 - 0.1])
       batch.box(
         0,
@@ -309,11 +474,7 @@ export function processRoof(group, form, y) {
         "concrete",
       );
   } else if (form.roof === "monitor" || form.roof === "stepped") {
-    const monitor = form.roof === "monitor",
-      half = form.eave.x1;
-    const raised = monitor
-      ? { x0: -half + 2, x1: half - 2, z0: -3.5, z1: 3.5 }
-      : { x0: half - 14, x1: half - 1.5, z0: -11.9, z1: 6.8 };
+    const monitor = form.roof === "monitor";
     mass(
       raised,
       y + 0.1,
@@ -347,5 +508,5 @@ export function processRoof(group, form, y) {
         "glazing",
       );
   } else pitchedRoof(group, form, y + 0.1, roof, wall);
-  batch.flush();
+  if (!shared) batch.flush();
 }

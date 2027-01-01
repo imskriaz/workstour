@@ -1,3 +1,4 @@
+import { drawOutdoor, outdoorView } from "./outdoor-forms.js";
 import { drawMeter } from "./meter-reference.js";
 import { crewAppearance, floorUniform } from "./staff-work.js";
 import { drawPracticeForm } from "./practice-form-model.js";
@@ -48,6 +49,10 @@ function drawFloorScene(root, specimen) {
 }
 
 function draw(root, model, frames, people, disposePeople) {
+  if (model.outdoor) {
+    drawOutdoor(root, model.outdoor);
+    return null;
+  }
   if (model.meter) {
     drawMeter(root, model.meter);
     return null;
@@ -352,6 +357,10 @@ export function showModel(canvas, model, { page = model.page } = {}) {
       orbit.maxPolarAngle = custom.maxPolarAngle ?? Math.PI * 0.49;
     }
     const direction = new T.Vector3(0.62, 0.36, 1);
+    if (model.outdoor)
+      direction.fromArray(
+        outdoorView(model.outdoor, bounds.getSize(new T.Vector3())),
+      );
     if (model.meter) direction.set(0.45, 0.55, 1);
     if (people.length) direction.set(0.28, 0.16, 1);
     if (model.pieces?.some((p) => p.form === "desk"))
@@ -510,7 +519,13 @@ export function showModel(canvas, model, { page = model.page } = {}) {
     orbit.addEventListener("change", () => {
       cameraChanged = true;
     });
-    if (!custom && !inspection && !model.reference && !people.length)
+    if (
+      !custom &&
+      !inspection &&
+      !model.reference &&
+      !model.outdoor &&
+      !people.length
+    )
       generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 

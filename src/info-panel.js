@@ -106,7 +106,10 @@ export function infoPanel(host, hooks = {}) {
       current?.hidden?.();
       current = view;
     }
-    for (const other of views.values()) other.element.hidden = other !== view;
+    for (const other of views.values()) {
+      other.element.hidden = other !== view;
+      other.tool?.classList.toggle("is-away", other !== view);
+    }
     root.dataset.view = id;
     if (root.hidden) {
       returnTo = root.contains(document.activeElement)
@@ -166,7 +169,7 @@ export function infoPanel(host, hooks = {}) {
 
   return {
     element: root,
-    // A view: { id, order, element, tabs(), brief(), key(), select(key),
+    // A view: { id, order, element, tool?, tabs(), brief(), key(), select(key),
     // hidden?(), closed?() }. Its element is shown while one of its tabs is
     // open; brief() is the one tab that stands for it while another view is,
     // left out while idle?.() says there is nothing in it to go to.
@@ -177,6 +180,10 @@ export function infoPanel(host, hooks = {}) {
       view.element.setAttribute("role", "tabpanel");
       views.set(view.id, view);
       root.append(view.element);
+      // A link of its own stands in the title bar while the view is open.
+      if (view.tool) {
+        root.querySelector(".talk-close").before(view.tool);
+      }
       render();
       return {
         open: (key) => open(view.id, key),
@@ -194,6 +201,7 @@ export function infoPanel(host, hooks = {}) {
           const showing = !root.hidden && current === view;
           views.delete(view.id);
           view.element.remove();
+          view.tool?.remove();
           if (current === view) current = null;
           if (showing) fallback();
           else render();

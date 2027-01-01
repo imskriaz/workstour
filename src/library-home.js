@@ -434,7 +434,7 @@ export function renderClusterHome(
     main.append(pHead, folds);
   }
   if (commons?.[0]?.objects?.length) {
-    const allCommon = commons[0].objects;
+    const allCommon = commons.flatMap((group) => group.objects);
     const cSec = el("section", "lib-commons-sec");
     cSec.id = "commons";
     cSec.append(

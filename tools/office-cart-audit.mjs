@@ -146,6 +146,10 @@ await audit(
       const watch = await watchCart(page);
       try {
         await consoleKey(key);
+        if (key === "floor/0") {
+          await waitFor(page, (t) => t.shuttle.keys.includes("confirm/yes"));
+          await consoleKey("confirm/yes");
+        }
         await waitFor(
           page,
           (t, id) =>

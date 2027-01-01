@@ -113,13 +113,13 @@ await audit(
         leg.arrived = [position[0] - building.x, position[2] - building.z];
       }
     };
-    const activate = async (record, station, action, expected) => {
+    const activate = async (record, station, action, expected, projected) => {
       const before = await telemetry(page);
       const label = `${code(station)} · ${captions[action]}`;
       const current = before.cutting[station.key];
       const point = current.controls[action];
       assert.ok(point, `${label} has a visible control`);
-      const pixel = await targetPixel(point, 0.11);
+      const pixel = projected ?? (await targetPixel(point, 0.11));
       const { width, height } = page.viewportSize();
       assert.ok(Math.hypot(pixel[0] - width / 2, pixel[1] - height / 2) > 12);
       const selection = { label, pixel, expected: String(expected) };
@@ -393,7 +393,28 @@ await audit(
             expectedCounts,
             readyLays,
           );
-        const started = await activate(record, tool, "demo", feedback.running);
+        // Keep the three controls in one view so aiming does not use up the
+        // four-second cycle before the two interlocks can be exercised.
+        const peer = index === 0 ? supported[1] : undefined;
+        const controls = (await telemetry(page)).cutting;
+        const startPoint = controls[tool.key].controls.demo;
+        const layPoint = controls[table.key].controls.lay;
+        const focus = startPoint.map(
+          (value, axis) => (value + layPoint[axis]) / 2,
+        );
+        await aim(...focus, 0.19);
+        const [startPixel, layPixel, peerPixel] = await Promise.all([
+          screenPoint(page, ...startPoint),
+          screenPoint(page, ...layPoint),
+          peer && screenPoint(page, ...controls[peer.key].controls.demo),
+        ]);
+        const started = await activate(
+          record,
+          tool,
+          "demo",
+          feedback.running,
+          startPixel,
+        );
         assert.equal(started.cutting[tool.key].state.running, true);
         assert.deepEqual(toolCounts(started), expectedCounts);
         assert.ok(
@@ -403,13 +424,13 @@ await audit(
           ),
         );
 
-        if (index === 0 && supported.length > 1) {
-          const peer = supported[1];
+        if (peer) {
           const denied = await activate(
             record,
             peer,
             "demo",
             feedback.peerHeld,
+            peerPixel,
           );
           assert.equal(denied.cutting[tool.key].state.running, true);
           assert.equal(denied.cutting[peer.key].state.running, false);
@@ -420,7 +441,13 @@ await audit(
           );
         }
 
-        const held = await activate(record, table, "lay", feedback.tableHeld);
+        const held = await activate(
+          record,
+          table,
+          "lay",
+          feedback.tableHeld,
+          layPixel,
+        );
         assert.equal(held.cutting[tool.key].state.running, true);
         assert.deepEqual(tableLays(held), readyLays);
         assert.deepEqual(toolCounts(held), expectedCounts);

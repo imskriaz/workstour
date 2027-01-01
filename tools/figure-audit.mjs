@@ -64,7 +64,7 @@ await audit(
     // Logging in and making an account ask nothing about the figure (request
     // 223): it is chosen inside, from the visitor's own ID card.
     await page.goto(origin);
-    await logOutFromLanding(page);
+    await logOutFromLanding(page, { touch });
     await press("#open-signin");
     assert.equal(
       await page.locator("#signin-dialog [id^=figure]").count(),
@@ -296,5 +296,5 @@ await audit(
       );
     }
   },
-  { touch },
+  { touch, asTyped: true },
 );

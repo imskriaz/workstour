@@ -1065,18 +1065,15 @@
         <button type="button" id="guide-skip">Skip</button>
       </header>
       <ol aria-live="polite">
-        <li data-guide="walk">
-          <b>Click or tap the ground</b>
+        <li data-guide="walk" data-step="1/4">
+          <button type="button">Walk to reception</button>
           <span class="guide-more"
-            >to walk to the reception counter.
-            <span data-feature="ground-run" hidden
-              >Double-click or double-tap it to run.</span
-            >
-            Arrow keys or W A S D walk too.</span
+            >or click or tap the ground.
+            <span data-feature="ground-run" hidden>Twice to run.</span></span
           >
         </li>
-        <li data-guide="talk">
-          <b>Click the receptionist</b>
+        <li data-guide="talk" data-step="2/4">
+          <button type="button">Talk to the receptionist</button>
           <span class="guide-more">for your safety briefing.</span>
           <span class="guide-brief"
             >Briefing: keep to the marked walkways, wear your hard hat and ear
@@ -1084,18 +1081,17 @@
             your card at every floor door.</span
           >
         </li>
-        <li data-guide="kit">
-          <b>Collect your pass and kit</b>
-          <span class="guide-more"
-            >from the tray on the counter: your visitor card and ear
-            defenders.</span
-          >
+        <li data-guide="kit" data-step="3/4">
+          <button type="button">Collect your pass and kit</button>
+          <span class="guide-more">from the tray on the counter.</span>
         </li>
-        <li data-guide="atlas">
-          <b>Open the atlas</b>
-          <span class="guide-more"
-            >with the Atlas button, or M, to see where everything is.</span
-          >
+        <li data-guide="atlas" data-step="4/4">
+          <button type="button">Open the atlas</button>
+          <span class="guide-more">to see where everything is.</span>
+        </li>
+        <li data-visit-step>
+          <button type="button"></button>
+          <span class="guide-more"></span>
         </li>
       </ol>
       <p class="guide-done">
@@ -1354,7 +1350,7 @@
         aria-controls="practice-pass-dialog"
         hidden
       >
-        Practice pass
+        <span>Practice</span> pass
       </button>
     </aside>
     <!-- The car's own two buttons; People and Chat join them. -->
@@ -1480,15 +1476,11 @@
       <section id="map-key" aria-label="Map options" hidden>
         <div id="map-more">
           <button type="button" id="call-cart">Call the cart</button>
-          <button
-            type="button"
-            id="return-landing"
-            title="Use this if you cannot move"
-          >
-            Go to the nearest landing
+          <button type="button" id="return-landing">
+            Walk to the nearest landing
           </button>
           <label id="follow-row"
-            >Follow a product
+            >Follow a process
             <select id="itinerary">
               <option value="">Choose one</option>
             </select>
@@ -1499,7 +1491,7 @@
           <li><i data-key="you"></i>You</li>
           <li><i data-key="walk"></i>Your walking route</li>
           <li><i data-key="cart"></i>The cart's route</li>
-          <li><i data-key="product"></i>The product you follow</li>
+          <li><i data-key="product"></i>The process you follow</li>
           <li><i data-key="in"></i>Comes to the chosen floor</li>
           <li><i data-key="out"></i>Goes on from it</li>
         </ul>

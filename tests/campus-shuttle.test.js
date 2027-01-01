@@ -35,14 +35,15 @@ const tick = 1 / 60,
     .find((d) => d.id !== building.id);
 
 function aboard({ grants = [low, high], travelCampus } = {}) {
-  const player = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },
+  const lifts = fakeLifts(park),
+    player = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },
     shuttle = createShuttle(
       new T.Scene(),
       player,
       { ping() {} },
       {
         site: park,
-        freight: { lifts: fakeLifts(park) },
+        freight: { lifts },
         boxes: [],
         dynamicBoxes: () => [],
       },
@@ -51,7 +52,10 @@ function aboard({ grants = [low, high], travelCampus } = {}) {
     );
   assert.ok(shuttle.boardArrival()?.framing);
   const run = (seconds) => {
-    for (let i = 0; i < seconds * 60; i++) shuttle.step(tick);
+    for (let i = 0; i < seconds * 60; i++) {
+      for (const lift of lifts.values()) lift.step(tick);
+      shuttle.step(tick);
+    }
   };
   return { shuttle, run, now: () => shuttle.state(), grants };
 }
@@ -152,4 +156,22 @@ test("the wheel can be taken back while the car returns to its lane", () => {
     shuttle.command("drive");
     assert.equal(now().control, "manual");
   }
+});
+
+test("a car from another campus lets the visitor out at the gate by itself", () => {
+  const { run, now } = aboard();
+  assert.equal(now().riding, true);
+  run(3);
+  assert.equal(now().riding, false);
+  assert.equal(now().stop, 0);
+});
+
+test("a visitor who chooses a place at the gate stays aboard until the car is there", () => {
+  const { shuttle, run, now } = aboard();
+  shuttle.command("floor/" + low);
+  run(3);
+  assert.equal(now().riding, true);
+  run(240);
+  assert.equal(now().riding, false);
+  assert.equal(now().floor, low);
 });

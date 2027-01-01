@@ -3,10 +3,11 @@ import { createLineFloor } from "./line-floor.js";
 import { DIVISIONS } from "../shared/campus.js";
 import { openJuteRoof } from "./jute-building.js";
 import * as T from "three";
-import { Batch, sign, label, disposeGroup } from "./render-kit.js";
+import { Batch, disposeGroup } from "./render-kit.js";
 import { aabb } from "../shared/traversal.js";
 import { initialState, advanceMachine } from "./safety.js";
-import { processBoard, stationLayout } from "./process-board.js";
+import { hoverNote } from "./hover-note.js";
+import { stationLayout } from "./station-layout.js";
 import { stationSpec, isSewingHead } from "../shared/station-forms.js";
 import { fitWorkspaces } from "./workroom.js";
 import { fibreForms } from "./equipment-fibre.js";
@@ -385,47 +386,8 @@ function* buildStations(f, { saved, onSound, isCurrent, cutaway = false }) {
     yield;
   }
   const layout = stationLayout(
-      f,
-      primaries.map((u) => u.bounds),
-    ),
-    book = processBoard(f, layout),
-    boardX = fit?.board.x ?? 3.92,
-    boardZ = fit?.board.z ?? 9.74,
-    faceZ = boardZ + (fit ? -0.14 : 0.11),
-    board = sign(grp, boardX, 1.62, faceZ, 3.4, 2.1, book.draw, {
-      width: 960,
-      ry: fit ? Math.PI : 0,
-    });
-  let readingBoard = false;
-  board.userData.prompt = "Read the process board";
-  if (fit) {
-    board.userData.floorStand = fit.board.stand;
-    // Leave room above the oblique board for the visitor controls.
-    board.userData.margin = 1.95;
-  }
-  board.userData.use = () => {
-    if (readingBoard) {
-      book.next();
-      board.userData.redraw();
-    }
-    readingBoard = true;
-    onSound("click", boardX, 1.62, faceZ);
-    return { framing: board };
-  };
-  board.userData.dismiss = () => {
-    readingBoard = false;
-  };
-  targets.push(board);
-  b.box(boardX, 1.32, fit ? boardZ : 9.71, 3.53, 2.83, 0.2, navy);
-  boxes.push(
-    aabb(
-      boardX,
-      1.35,
-      boardZ,
-      fit?.board.width ?? 3.54,
-      2.88,
-      fit?.board.depth ?? 0.25,
-    ),
+    f,
+    primaries.map((u) => u.bounds),
   );
   const card = inspectionCard(grp);
   targets.push(card.page);
@@ -580,20 +542,6 @@ function* buildStations(f, { saved, onSound, isCurrent, cutaway = false }) {
       boxes.push(aabb(xx, 0.67, -11.8, 7.12, 1.32, 1.73));
     }
   }
-  if (!fit)
-    sign(
-      grp,
-      0,
-      2.5,
-      -12.82,
-      7.6,
-      1.07,
-      label(
-        `${f.code}  /  ${f.family === "lab" ? "Specimen release" : "Material release"}`,
-        f.output,
-      ),
-      { width: 520 },
-    );
 
   // Feed and release bays depict stock once per production area. Measuring labs
   // and service rooms keep specimens and indicators on their own instrument benches.
@@ -609,22 +557,19 @@ function* buildStations(f, { saved, onSound, isCurrent, cutaway = false }) {
         b.box(x, 0.17, z + dz, 1.54, 0.046, 0.23, "#bba485", "textile");
       form(b, key, x, 0.2, z, 1);
       boxes.push(aabb(x, 0.54, z, 1.56, 1.06, 1.43));
-      sign(
+      hoverNote(
         grp,
-        x,
-        0.38,
-        z + 0.74,
-        1.3,
-        0.25,
-        label(
-          side < 0 ? "Received" : "Released",
-          side < 0 ? f.input : f.output,
-          "#445d5c",
-        ),
-        { width: 300 },
+        targets,
+        { x, y: 0.6, z, width: 1.56, height: 1.1, depth: 1.5 },
+        {
+          code: f.code,
+          floor: f.id,
+          name: side < 0 ? "Received stock" : "Released stock",
+          holds: side < 0 ? f.input : f.output,
+        },
       );
     }
-  if (fit) cuttingFixtures(b, grp, f, boxes);
+  if (fit) cuttingFixtures(b, grp, f, boxes, targets);
   const stepWorkspaces = fit
     ? null
     : fitWorkspaces(grp, f, boxes, targets, onSound);

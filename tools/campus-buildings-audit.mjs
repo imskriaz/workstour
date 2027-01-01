@@ -11,8 +11,7 @@ import {
   screenPoint,
   telemetry,
   waitFor,
-  logOutFromLanding,
-  enterPark,
+  signIn,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -113,17 +112,29 @@ await audit(
         ),
         floor = site.floor(building.first);
       assert.ok(floor);
-      await page.goto(
-        `${origin}/?campus=${slug}&floor=${floor.code}${index ? "&visit=continue" : ""}`,
-      );
+      const url = `${origin}/?campus=${slug}&floor=${floor.code}${index ? "&visit=continue" : ""}`;
       if (index === 0) {
-        await logOutFromLanding(page);
-        await press(page, "#open-signin");
-        await page.locator("#username").fill("demo");
-        await page.locator("#password").fill("demo");
-        await press(page, "#enter");
-        await enterPark(page, { touch });
-      }
+        try {
+          await signIn(page, "demo", "demo", { touch, url });
+        } catch (error) {
+          // A slow park load can race the shared helper's fallback navigation.
+          if (
+            !error.message.includes("is interrupted by another navigation to")
+          )
+            throw error;
+          const target = new URL(url);
+          await page.waitForURL(
+            (location) =>
+              location.pathname.startsWith("/visit/") &&
+              location.search === target.search,
+          );
+        }
+      } else await page.goto(url);
+      await waitFor(
+        page,
+        (t, expected) => t.campus === expected && t.calls > 0,
+        slug,
+      );
       await page.locator("#go-to-door").waitFor();
       await press(page, "#go-to-door");
       await waitFor(page, (t) => t.events["door:arrived"] === 1);

@@ -19,7 +19,9 @@ export function renderCrumbs(nav, crumbs) {
   }
   crumbs.forEach((c, i) => {
     const current = i === crumbs.length - 1;
-    const node = el(current ? "span" : "a", "", c.label);
+    const node = el(current ? "span" : "a");
+    node.append(el("span", "", c.label));
+    node.title = c.label;
     if (current) node.setAttribute("aria-current", "page");
     else node.href = c.href;
     if (i < crumbs.length - 2) node.className = "lib-crumb-earlier";

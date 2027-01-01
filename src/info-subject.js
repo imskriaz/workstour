@@ -16,14 +16,14 @@ export function subjectView(panel, onClose) {
   libLink.className = "info-lib-link";
   libLink.target = "_blank";
   libLink.rel = "noopener noreferrer";
-  libLink.textContent = "Details ↗";
+  libLink.textContent = "Details";
   libLink.title = "Open full Library page in new tab";
   element.id = "info-object";
   tools.setAttribute("role", "group");
   tools.setAttribute("aria-label", "Controls of this object");
   element.tabIndex = 0;
   tools.append(actions, ranges);
-  head.append(name, libLink, tools);
+  head.append(name, tools);
   element.append(head, body);
   let subject = null,
     tabs = [],
@@ -79,7 +79,9 @@ export function subjectView(panel, onClose) {
     } else {
       libLink.hidden = true;
     }
-    head.hidden = tabs.length < 2 && !controls.length && libLink.hidden;
+    element.className =
+      tabs.length < 2 ? "info-subject is-single" : "info-subject";
+    head.hidden = tabs.length < 2 && !controls.length;
     if (
       slots.length !== controls.length ||
       controls.some(({ id }, i) => slots[i].id !== id)
@@ -113,7 +115,7 @@ export function subjectView(panel, onClose) {
   function draw() {
     rest();
     if (!subject) return body.replaceChildren();
-    const content = drawBlocks(current(), subject, current() === tabs[0]);
+    const content = drawBlocks(current(), subject);
     stops = content.map((item) => item.stop).filter(Boolean);
     for (const item of content) item.changed = drawTools;
     body.replaceChildren(...content);
@@ -132,6 +134,7 @@ export function subjectView(panel, onClose) {
     id: "object",
     order: 0,
     element,
+    tool: libLink,
     tabs: () =>
       tabs.length === 1
         ? [{ key: tabs[0].key, title: subject.facts.name }]

@@ -66,9 +66,7 @@ try {
       0,
     );
     await select(page.locator("#lib-tab-overview"));
-    const floorLink = page.locator(
-      '.lib-rel-tags a[href="/library/floor/C5F3"]',
-    );
+    const floorLink = page.locator('#lib-crumbs a[href="/library/floor/C5F3"]');
     await select(floorLink);
     await page.waitForURL("**/library/floor/C5F3");
     await page.locator("#lib-tab-content").click();

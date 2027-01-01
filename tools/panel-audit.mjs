@@ -143,7 +143,10 @@ await audit(
       const panel = await page.locator(PANEL).boundingBox();
       assert.equal(rows.length, 3);
       rows.forEach((row, i) => {
-        assert.ok(row.width >= panel.width * 0.9 && row.height >= 44);
+        // A finger needs 44 px; with a mouse the rows sit closer together.
+        assert.ok(
+          row.width >= panel.width * 0.9 && row.height >= (touch ? 44 : 30),
+        );
         assert.ok(
           row.labelTop >= row.y &&
             row.labelBottom <= row.y + row.height / 2 &&

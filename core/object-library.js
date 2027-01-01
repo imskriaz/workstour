@@ -79,3 +79,5 @@ export function objectLibrary({ commons, campuses }) {
 
   return { entries, types };
 }
+
+export { grounds, outdoorCommons } from "./outdoor-library.js";

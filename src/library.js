@@ -4,7 +4,6 @@
 // History in library-community.js.
 import {
   floorHas3dScene,
-  modelIndex,
   viewerModels,
   shortCode,
 } from "./status-installations.js";
@@ -329,14 +328,15 @@ function renderEntity(payload) {
   const sharedModels =
     type === "object" ? viewerModels(item.object, item.floorDescriptor) : [];
   const modelKey = new URLSearchParams(location.search).get("model");
-  const selectedModel = sharedModels[modelIndex(sharedModels, modelKey)];
   const sharedLocations =
     type === "object"
-      ? (item.otherLocations ?? []).map((loc) =>
-          loc.clusterCode === "GLOBAL"
-            ? globalRegister
-            : `${loc.clusterCode} ${loc.clusterTitle} · ${loc.floorCode} ${loc.floorTitle}`,
-        )
+      ? (item.otherLocations ?? []).map((loc) => ({
+          name:
+            loc.clusterCode === "GLOBAL"
+              ? globalRegister
+              : `${loc.clusterCode} ${loc.clusterTitle} · ${loc.floorCode} ${loc.floorTitle}`,
+          href: `/library/object/${encodeURIComponent(loc.id)}`,
+        }))
       : [];
   const INLINE_ORDER = ["About", "Actions", "Notes", "Locations"];
   const INLINE_TITLES = new Set(INLINE_ORDER);
@@ -556,46 +556,6 @@ function renderEntity(payload) {
         ...(item.floors ?? []).map((f) => ({
           label: `${f.code} · ${f.title}`,
           href: `/library/floor/${f.code}`,
-        })),
-      ],
-    );
-  } else if (type === "object") {
-    const o = item.object;
-    renderInfobox(
-      infobox,
-      [
-        ["ID", o.id],
-        ["Code", o.objectCode || tagText],
-        ["Category", o.category],
-        ["Qty", `${o.count} (${o.basis})`],
-        ["Section", o.section],
-        ["Status", item.status.status],
-        ["Cluster", "CL-01"],
-        ["Campus", item.clusterTitle],
-        ["Floor", item.floorCode || "Commons"],
-        [
-          "3D",
-          !selectedModel
-            ? "Pending"
-            : !access.canView3d
-              ? "Locked"
-              : selectedModel.reference
-                ? "Reference only"
-                : "Available",
-        ],
-      ],
-      [
-        ...(item.floorCode
-          ? [
-              {
-                label: `↑ Floor ${item.floorCode}`,
-                href: `/library/floor/${item.floorCode}`,
-              },
-            ]
-          : []),
-        ...item.otherLocations.map((loc) => ({
-          label: `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
-          href: `/library/object/${encodeURIComponent(loc.id)}`,
         })),
       ],
     );

@@ -28,9 +28,10 @@ const facts = (pairs) =>
       .filter(([, value]) => value)
       .flatMap(([name, value]) => [node("dt", name), node("dd", value)]),
   );
-// Short answers side by side, and a long one across the whole width.
-const HALF = 34;
-const tiles = (pairs) =>
+// Short answers side by side, and a long one across the whole width. Each
+// reads on from its name, so `HALF` counts the letters of both.
+const HALF = 24;
+export const tiles = (pairs) =>
   node(
     "dl",
     pairs
@@ -39,7 +40,7 @@ const tiles = (pairs) =>
         node(
           "div",
           [node("dt", name), node("dd", value)],
-          String(value).length > HALF ? "is-wide" : undefined,
+          (name + value).length > HALF ? "is-wide" : undefined,
         ),
       ),
     "info-figures",
@@ -80,7 +81,8 @@ const blocks = {
       // The steps say what goes in and comes out, where there are any.
       goes = flow ? [] : [f.in, f.out];
     return tiles([
-      ["In and out", goes.length && goes.every(Boolean) && goes.join(" → ")],
+      ["In", goes.every(Boolean) && goes[0]],
+      ["Out", goes.every(Boolean) && goes[1]],
       ["Here it", note || f.use ? f.does : null],
       ["On this floor", [f.count, f.section].filter(Boolean).join(" · ")],
       ["Holds", f.holds],
@@ -158,16 +160,9 @@ function sources({ note }) {
   );
 }
 
-export function drawBlocks(tab, subject, first) {
-  const { notice, note } = subject;
+export function drawBlocks(tab, subject) {
+  const { note } = subject;
   return [
-    first &&
-      notice &&
-      node(
-        "div",
-        [node("strong", notice.title), node("p", notice.message)],
-        notice.blocked ? "info-notice is-blocked" : "info-notice",
-      ),
     ...tab.shows.flatMap((block) => blocks[block](subject)),
     note && sources(subject),
   ].filter(Boolean);

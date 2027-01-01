@@ -247,14 +247,7 @@ export function planCampus(plan, SHELL) {
     },
     buildings,
     facilities,
-    boards: [
-      { x: gate.x - 4.2, z: gate.z - 1.1, name: "South gate" },
-      {
-        x: xs[0] + 12,
-        z: roadZ[Math.floor(rows / 2)] + 5.5,
-        name: "Central junction",
-      },
-    ],
+    boards: [{ x: gate.x - 4.2, z: gate.z - 1.1, name: "South gate" }],
     garden: false,
     ...(plan.serviceYards === false ? {} : { service: buildings.length }),
     ...(plan.deliveryTraffic === false ? { deliveryTraffic: false } : {}),

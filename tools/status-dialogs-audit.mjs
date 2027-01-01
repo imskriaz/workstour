@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import {
   audit,
@@ -52,6 +52,15 @@ await audit(
     const dialog = page.locator("#status-detail[open]");
     const tabList = dialog.getByRole("tablist");
     const panel = dialog.getByRole("tabpanel");
+    const undersizedTabs = [];
+    const readerFloors = snapshot.inventory.campuses
+      .flatMap(({ floors }) => floors)
+      .filter(({ objects }) =>
+        objects.some(
+          ({ title, category }) =>
+            title === "Door access card reader" && category === "machine",
+        ),
+      ).length;
     const shot = (name, width) =>
       page.screenshot({
         path: resolve(results, "status-" + name + "-" + width + ".png"),
@@ -131,22 +140,46 @@ await audit(
       await dialog.locator('canvas[data-figure="ready"]').waitFor();
       await shot("security-supervisor", width);
       await role();
-      const camera = await open("CCTV camera");
-      assert.match(await dialog.innerText(), /3D view pending/i);
-      assert.match(
-        await dialog.innerText(),
-        /No model is linked to this entry/i,
+      const sofa = await open("Visitor waiting sofa");
+      await canvas.waitFor({ timeout: 12000 });
+      const unit = dialog.locator(".viewer-camera select");
+      assert.equal(await unit.locator("option").count(), 7);
+      await unit.selectOption("C23F1E16");
+      assert.match(await canvas.getAttribute("aria-label"), /C23F1E16$/);
+      const initial = await canvas.screenshot();
+      await press(dialog.getByRole("button", { name: "Zoom in", exact: true }));
+      assert.ok(
+        !initial.equals(await canvas.screenshot()),
+        "zoom changes the model view",
       );
+      await press(
+        dialog.getByRole("button", { name: "Reset view", exact: true }),
+      );
+      for (const item of [canvas, dialog]) {
+        const box = await item.boundingBox();
+        assert.ok(
+          box.height >= 44 &&
+            box.y >= 0 &&
+            box.y + box.height <= height + 1 &&
+            box.x >= 0 &&
+            box.x + box.width <= width + 1,
+          JSON.stringify(box),
+        );
+      }
+      await sofa();
+      const camera = await open("CCTV camera");
+      await canvas.waitFor({ timeout: 12000 });
+      assert.match(await canvas.getAttribute("aria-label"), /C23F1E107$/);
+      assert.match(await dialog.innerText(), /Simple park model/i);
       assert.equal(await dialog.locator(".viewer-camera select").count(), 0);
-      assert.equal(await canvas.count(), 0);
       await camera();
       const desk = await open("Guard desk and wooden chair");
-      assert.match(await dialog.innerText(), /3D view pending/i);
+      await canvas.waitFor({ timeout: 12000 });
       assert.match(
-        await dialog.innerText(),
-        /No model is linked to this entry/i,
+        await canvas.getAttribute("aria-label"),
+        /C23F1E113 \+ C23F1E114$/,
       );
-      assert.equal(await canvas.count(), 0);
+      assert.match(await dialog.innerText(), /Simple park model/i);
       await desk();
       const second = page.locator('[data-building-select^="D02 "]');
       const secondDetail = second.locator("..").locator("[data-progress]");
@@ -156,9 +189,55 @@ await audit(
       const sampleDetail = sample.locator("..").locator("[data-progress]");
       await press(sampleDetail);
       await close(sampleDetail);
+      const sewingHead = await open("Single-needle lockstitch sewing head");
+      await canvas.waitFor({ timeout: 12000 });
+      assert.match(await dialog.innerText(), /Park model/i);
+      const control = (id) => dialog.locator(`[data-control="${id}"]`);
+      const slider = (id) => dialog.locator(`[data-range="${id}"]`);
+      await press(control("xray"));
+      assert.equal(await control("run").getAttribute("aria-pressed"), "true");
+      await slider("run").press("End");
+      assert.equal(await slider("run").inputValue(), "2");
+      const running = await canvas.screenshot();
+      await page.waitForTimeout(320);
+      assert.ok(
+        !running.equals(await canvas.screenshot()),
+        "running parts move",
+      );
+      await shot("xray", width);
+      await press(control("run"));
+      await slider("xray").press("End");
+      const uncovered = await canvas.screenshot();
+      await slider("xray").press("Home");
+      assert.equal(await slider("xray").inputValue(), "0");
+      assert.ok(
+        !uncovered.equals(await canvas.screenshot()),
+        "X-ray changes the stationary model",
+      );
+      await slider("apart").press("End");
+      assert.ok(await control("run").isDisabled());
+      assert.equal(await slider("apart").inputValue(), "100");
+      await shot("split", width);
+      for (const item of [canvas, slider("apart"), control("xray"), dialog]) {
+        const box = await item.boundingBox();
+        assert.ok(
+          box.height >= 44 &&
+            box.y >= 0 &&
+            box.y + box.height <= height + 1 &&
+            box.x >= 0 &&
+            box.x + box.width <= width + 1,
+          JSON.stringify(box),
+        );
+      }
+      await press(control("apart"));
+      await page.waitForFunction(
+        () => document.querySelector('[data-range="apart"]').value === "0",
+      );
+      assert.ok(await control("run").isEnabled());
+      await sewingHead();
       mark(
         width +
-          "px: E107 search, filters, role preview, and pending CCTV and desk states.",
+          "px: E107 search, filters, role preview, sofa selection and zoom, and sewing-head motion, X-ray and separation.",
       );
       for (const [kind, selector] of [
         ["campus", '[data-campus-select="spinning"]'],
@@ -195,7 +274,7 @@ await audit(
           await page.keyboard.press("End");
           assert.equal(
             await panel.getAttribute("aria-labelledby"),
-            await dialog.locator("[aria-selected=true]").getAttribute("id"),
+            await tabList.getByRole("tab").last().getAttribute("id"),
           );
           await close(target, true);
         }
@@ -211,6 +290,12 @@ await audit(
         .locator("[data-object-id]")
         .filter({ hasText: "Bale stacking pallet" });
       await press(pallet);
+      assert.match(await dialog.innerText(), /3D view pending/i);
+      assert.match(
+        await dialog.innerText(),
+        /No model is linked to this entry/i,
+      );
+      assert.equal(await canvas.count(), 0);
       const top = (await tabList.boundingBox()).y;
       await shot("pallet", width);
       for (const name of ["Status", "Actions", "Notes", "Locations"]) {
@@ -218,7 +303,9 @@ await audit(
         await press(tab);
         assert.equal(await tab.getAttribute("aria-selected"), "true");
         assert.equal((await tabList.boundingBox()).y, top);
-        assert.ok((await tab.boundingBox()).height >= 44);
+        const tabHeight = (await tab.boundingBox()).height;
+        if (tabHeight < 44)
+          undersizedTabs.push(`${width} × ${height} ${name}: ${tabHeight}px`);
         assert.ok(
           await panel.evaluate(
             (n) =>
@@ -250,9 +337,9 @@ await audit(
       await press(tabList.getByRole("tab", { name: "Locations", exact: true }));
       assert.equal(
         await panel.locator("h3").first().textContent(),
-        "489 floors + Commons",
+        `${readerFloors} floors + Commons`,
       );
-      assert.equal(await panel.locator("li").count(), 489);
+      assert.equal(await panel.locator("li").count(), readerFloors);
       assert.equal(
         await panel.locator("li").first().textContent(),
         "Commons / global register",
@@ -273,6 +360,11 @@ await audit(
           " selected C1, D03, C1F3 and checked pallet tabs and shared reader locations. All four tabs stayed aligned and restored focus.",
       );
     }
+    assert.deepEqual(
+      undersizedTabs,
+      [],
+      "Status detail tabs must be at least 44px high",
+    );
   },
   { touch: true },
 );

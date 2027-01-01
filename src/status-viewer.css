@@ -8,17 +8,17 @@ dialog.status-detail[data-detail-kind="object"][open],
 dialog.status-detail:has(.object-modal-layout)[open] {
   display: flex;
   flex-direction: column;
-  width: min(1180px, calc(100vw - 24px));
-  max-width: min(1180px, calc(100vw - 24px));
-  height: min(760px, calc(100dvh - 24px));
-  max-height: calc(100dvh - 24px);
+  width: min(1180px, calc(100vw - 16px));
+  max-width: min(1180px, calc(100vw - 16px));
+  height: min(760px, calc(100dvh - 16px));
+  max-height: calc(100dvh - 16px);
   overflow: hidden;
 }
 
 dialog.status-detail[data-detail-kind="object"][data-has-model="false"][open] {
-  width: min(760px, calc(100vw - 24px));
-  max-width: min(760px, calc(100vw - 24px));
-  height: min(420px, calc(100dvh - 24px));
+  width: min(760px, calc(100vw - 16px));
+  max-width: min(760px, calc(100vw - 16px));
+  height: min(420px, calc(100dvh - 16px));
 }
 
 dialog.status-detail[data-detail-kind="object"] .status-detail-body,
@@ -33,7 +33,7 @@ dialog.status-detail:has(.object-modal-layout) .status-detail-body {
 .object-modal-layout {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1.48fr) minmax(340px, 430px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 400px);
   min-height: 0;
   width: 100%;
 }
@@ -84,12 +84,14 @@ dialog.status-detail.is-expanded .object-stage {
   align-items: center;
   background: transparent;
   border: 0;
+  box-sizing: border-box;
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
-  inset: 12px 12px auto;
+  inset: 6px 6px auto;
   justify-content: space-between;
   min-height: 0;
+  min-width: 0;
   padding: 0;
   pointer-events: none;
   position: absolute;
@@ -99,7 +101,7 @@ dialog.status-detail.is-expanded .object-stage {
 .viewer-title-group {
   align-items: center;
   display: flex;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   overflow: hidden;
   pointer-events: auto;
@@ -113,7 +115,7 @@ dialog.status-detail.is-expanded .object-stage {
   color: #48b8d0;
   flex: none;
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
@@ -159,14 +161,30 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 .viewer-code {
-  padding: 4px 8px;
+  align-items: center;
+  box-sizing: border-box;
+  display: inline-flex;
+  line-height: 1.2;
+  min-height: 30px;
+  padding: 3px 8px;
 }
 
 .viewer-camera select {
+  box-sizing: border-box;
+  font-size: 12px;
   height: 30px;
   min-height: 30px;
   max-width: 12rem;
   padding: 0 7px;
+}
+
+.viewer-camera select:focus-visible,
+.viewer-camera .detail-button:focus-visible,
+.viewer-slider-label:focus-visible,
+.viewer-canvas-wrap canvas:focus-visible,
+.viewer-empty .viewer-retry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .viewer-camera option {
@@ -206,18 +224,20 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 .viewer-canvas-wrap {
+  container-type: inline-size;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  padding: 6px;
+  overflow: hidden;
+  padding: 0;
   position: relative;
 }
 
 .viewer-canvas-wrap canvas {
   background: #cfdce0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 0;
   cursor: grab;
   display: block;
   flex: 1 1 auto;
@@ -255,13 +275,13 @@ dialog.status-detail.is-expanded .object-stage {
   background: rgba(7, 19, 23, 0.78);
   border: 1px solid rgba(154, 210, 222, 0.2);
   border-radius: 3px;
-  bottom: 12px;
+  bottom: 6px;
   color: rgba(238, 246, 247, 0.88);
   font-family: var(--mono);
-  font-size: 0.75rem;
-  left: 12px;
-  line-height: 1.25;
-  max-width: calc(100% - 260px);
+  font-size: 12px;
+  left: 6px;
+  line-height: 1.2;
+  max-width: calc(100% - 290px);
   overflow: hidden;
   padding: 2px 6px;
   pointer-events: none;
@@ -272,25 +292,23 @@ dialog.status-detail.is-expanded .object-stage {
 }
 
 /* ---- Compact Corner Control Dock Inside 3D Canvas ---- */
-.viewer-canvas-wrap {
-  container-type: inline-size;
-}
 .viewer-adjustments {
   background: rgba(7, 19, 25, 0.86);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(75, 184, 204, 0.34);
   border-radius: 3px;
-  bottom: 10px;
+  bottom: 6px;
   box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.65);
+  box-sizing: border-box;
   display: grid;
   gap: 0;
-  grid-auto-columns: minmax(118px, 148px);
+  grid-auto-columns: minmax(112px, 144px);
   grid-auto-flow: column;
-  max-width: calc(100% - 20px);
+  max-width: calc(100% - 12px);
   overflow: hidden;
   padding: 0;
   position: absolute;
-  right: 10px;
+  right: 6px;
   transition: opacity 0.16s ease;
   z-index: 3;
 }
@@ -309,9 +327,9 @@ dialog.status-detail.is-expanded .object-stage {
   }
   .viewer-adjustments {
     grid-auto-columns: minmax(0, 1fr);
-    left: 10px;
+    left: 6px;
     max-width: none;
-    right: 10px;
+    right: 6px;
   }
 }
 
@@ -323,7 +341,7 @@ dialog.status-detail.is-expanded .object-stage {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding: 2px 7px 3px;
+  padding: 0 7px 2px;
   position: relative;
 }
 .viewer-slider-field + .viewer-slider-field {
@@ -344,7 +362,7 @@ dialog.status-detail.is-expanded .object-stage {
   justify-content: space-between;
   letter-spacing: 0.03em;
   line-height: 1.1;
-  min-height: 15px;
+  min-height: 14px;
   padding: 0;
   text-transform: uppercase;
   white-space: nowrap;
@@ -395,20 +413,28 @@ span.viewer-slider-label {
 }
 @media (pointer: coarse) {
   .viewer-slider-field {
-    padding: 0 7px;
+    padding: 20px 7px 0;
   }
-  .viewer-slider-label {
+  /* The name shows in 20px and takes the touch from 24px above the strip, so
+     the name and the slider below it each have 44px of their own. */
+  .viewer-adjustments {
+    overflow: visible;
+  }
+  .viewer-adjustments .viewer-slider-label {
+    align-items: flex-end;
     height: 44px;
-    min-height: 44px;
-    position: relative;
-    z-index: 2;
+    inset: -24px 0 auto;
+    padding: 0 7px 3px;
+    position: absolute;
+  }
+  .viewer-adjustments span.viewer-slider-label {
+    pointer-events: none;
   }
   .viewer-adjustments input[type="range"] {
     height: 44px;
+    margin-bottom: -4px;
     min-height: 44px;
-    padding: 0;
-    position: relative;
-    z-index: 1;
+    padding: 0 0 10px;
   }
 }
 
@@ -532,7 +558,7 @@ span.viewer-slider-label {
 .viewer-empty-meta {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 12px;
   max-width: 24ch;
 }
 
@@ -638,7 +664,8 @@ span.viewer-slider-label {
 
   .viewer-camera {
     flex-wrap: nowrap;
-    inset: 10px 10px auto;
+    gap: 4px;
+    inset: 6px 6px auto;
     padding: 0;
   }
   .viewer-camera select {
@@ -648,8 +675,8 @@ span.viewer-slider-label {
   }
 
   .viewer-adjustments {
-    gap: 3px;
-    padding: 2px 4px;
+    gap: 0;
+    padding: 0;
   }
 }
 
@@ -684,7 +711,12 @@ span.viewer-slider-label {
     .viewer-canvas-wrap {
     flex: 1 1 auto;
     height: auto;
-    padding: 4px;
+    min-height: 200px;
+    padding: 0;
+  }
+
+  .viewer-camera {
+    inset: 4px 4px auto;
   }
 
   .viewer-hint {
@@ -692,8 +724,11 @@ span.viewer-slider-label {
   }
 
   .viewer-adjustments {
-    gap: 4px;
-    padding: 3px 4px 0;
+    bottom: 4px;
+    gap: 0;
+    max-width: calc(100% - 8px);
+    padding: 0;
+    right: 4px;
   }
 
   .object-info-pane .status-info {
@@ -702,13 +737,25 @@ span.viewer-slider-label {
 }
 
 @media (pointer: coarse) {
-  .viewer-camera select {
-    height: 32px;
-    min-height: 32px;
-  }
   .viewer-camera .detail-button,
   .viewer-camera select {
+    height: 44px;
     min-height: 44px;
+  }
+  .viewer-camera .detail-button {
+    min-width: 34px;
+    width: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-canvas-wrap canvas,
+  .object-info-pane .status-info > *,
+  .viewer-spinner {
+    animation: none;
+  }
+  .viewer-adjustments {
+    transition: none;
   }
 }
 
@@ -722,6 +769,7 @@ span.viewer-slider-label {
 .viewer-camera:has(.viewer-schematic-badge + .viewer-code) {
   align-items: flex-start;
   flex-wrap: wrap;
+  gap: 4px;
 }
 .viewer-camera:has(.viewer-schematic-badge + .viewer-code) .viewer-title-group {
   display: contents;
@@ -730,4 +778,15 @@ span.viewer-slider-label {
   order: 1;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* In a narrow picture the code, which the page already says, gives way. */
+@container (max-width: 340px) {
+  .viewer-title-group .viewer-code {
+    display: none;
+  }
+  .viewer-title-group .viewer-schematic-badge {
+    letter-spacing: 0;
+    padding-inline: 6px;
+  }
 }

@@ -16,6 +16,8 @@ import {
 import { inventoryCategories, readStatusTargets } from "./status-targets.js";
 import { variantsForObject } from "./status-object-variants.js";
 import { OBJECT_REVIEW_REBASELINE } from "./status-data.js";
+import { grounds, outdoorCommons } from "../core/object-library.js";
+import { outdoorInventory, networkLength } from "../shared/outdoor-counts.js";
 function groupsFor(
   section,
   scope,
@@ -220,6 +222,18 @@ export async function statusInventory(root, milestones = []) {
       objects: standardSections.flatMap((section) =>
         groupsFor(section, `commons-${section.id}`, errors, { reviews }),
       ),
+    },
+    {
+      id: grounds.id,
+      title: grounds.name,
+      workflows: [
+        {
+          id: grounds.id,
+          name: grounds.name,
+          register: "outdoor-objects.js",
+        },
+      ],
+      objects: outdoorCommons(outdoorInventory(), networkLength()),
     },
   ];
   const registers = new Map(),

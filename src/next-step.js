@@ -1,6 +1,8 @@
 // What to do now and what comes next, always one press away: a button in the
-// visitor bar that opens a small panel, and the same line at the head of the
-// map. Which floor comes next is shared/next-floor.js; this shows it.
+// visitor bar, a small panel and the same line at the head of the map. Every
+// button says what the present step is and does it: go to the door, stop,
+// scan the card, walk in, and so on with the next floor. Which floor comes
+// next is shared/next-floor.js; this shows it.
 import { nextFloor, progressOf } from "../shared/next-floor.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -16,8 +18,9 @@ const REASONS = {
   start: () => "The process starts here.",
   after: ({ from }) => `What leaves ${from.name} goes here next.`,
   order: ({ from }) => `It comes after ${from.name} on this campus.`,
-  route: () => "The next stop of the product you are following.",
+  route: ({ stop, of, process }) => `Stop ${stop} of ${of}: ${process}.`,
   unseen: () => "The first floor you have not seen yet.",
+  here: () => "The floor you chose.",
 };
 
 // Draws a part again. What had the focus has it afterwards, though it is a
@@ -33,9 +36,21 @@ function redraw(box, ...parts) {
     )?.focus({ preventScroll: true });
 }
 
-// `go(id, signal)` takes the visitor to a floor's door and answers with a
-// message when it cannot; `openMap()` opens the map.
-export function createNextStep({ site, links, go, openMap }) {
+// `go(id, signal)` sends the visitor to a floor's door and answers with a
+// message when it cannot; `stop()` ends that walk; `car` takes
+// them there on wheels where it `serves(id)`: `take(id)` calls it and
+// `board()` gets in; `scan(id)` shows the card
+// to the door's reader; `enter(id)` walks in; `openMap()` opens the map.
+export function createNextStep({
+  site,
+  links,
+  go,
+  stop,
+  car,
+  scan,
+  enter,
+  openMap,
+}) {
   const button = $("#next-step"),
     panel = $("#next-panel"),
     brief = $("#map-next");
@@ -46,7 +61,17 @@ export function createNextStep({ site, links, go, openMap }) {
     floor = null,
     at = null,
     door = null,
+    // The floor they are on the way to, the one whose card is being read and
+    // the one whose door stands open.
+    walkingTo = null,
+    reading = null,
+    opened = null,
+    // The floor the car takes them to, and whether it stands there to board.
+    carTo = null,
+    carReady = false,
+    // The process they follow, and its floors that are done.
     route = null,
+    passed = new Set(),
     on = false,
     canGo = false,
     hasMap = true,
@@ -54,20 +79,84 @@ export function createNextStep({ site, links, go, openMap }) {
     trip = null,
     riding = false,
     message = "";
-  const advice = () =>
-    nextFloor({
-      floors: site.floors,
-      links,
-      seen,
-      allowed: new Set(allowed),
-      at: floor ?? at,
-      route,
+  // A floor chosen by going to its door comes before the one advised.
+  const advice = () => {
+    const stop = route && processStop(),
+      // Standing at the door of a floor already seen chooses nothing.
+      near = seen.has(door) && stop?.floor.id !== door ? null : door,
+      chosen = floor ? null : (walkingTo ?? carTo ?? opened ?? near);
+    for (const next of [stop, nextFloor(asked())])
+      if (next && (!chosen || (next.floor?.id === chosen && !next.locked)))
+        return next;
+    return allowed.includes(chosen)
+      ? { floor: site.floor(chosen), why: "here" }
+      : stop || nextFloor(asked());
+  };
+  // The next stop of the process they follow, or nothing once it is done.
+  function processStop() {
+    const next = nextFloor({
+      ...asked(),
+      seen: passed,
+      route: route.floors,
     });
-  const atDoor = (next) => !floor && next.floor && door === next.floor.id;
+    return (
+      next.why === "route" && {
+        ...next,
+        stop: route.floors.indexOf(next.floor.id) + 1,
+        of: route.floors.length,
+        process: route.name,
+      }
+    );
+  }
+  const asked = () => ({
+    floors: site.floors,
+    links,
+    seen,
+    allowed: new Set(allowed),
+    at: floor ?? at,
+  });
+  // The step the visitor is at with the floor advised.
+  function stage(next) {
+    if (walkingTo) return "walk";
+    if (carTo) return carReady ? "board" : "wait";
+    if (floor || !next.floor || next.locked) return "go";
+    if (opened === next.floor.id) return "enter";
+    return door === next.floor.id ? "scan" : "go";
+  }
+  // What each step's button says, in full and for the map's narrow panel, and
+  // what it does. The bar's button names the next floor while there is one to
+  // go to, and opens the panel that says why.
+  const ACTIONS = {
+    walk: { words: "Stop walking", short: "Stop", press: () => stop() },
+    wait: { words: "Cancel car", short: "Cancel", press: () => stop() },
+    board: { words: "Board car", short: "Board", press: () => car.board() },
+    scan: { words: "Scan card", short: "Scan card", press: (id) => scan(id) },
+    enter: { words: "Walk in", short: "Walk in", press: (id) => enter(id) },
+  };
+  function stepButton(next, brief = false) {
+    const at = stage(next);
+    if (at === "go") return canGo ? goButton(next, brief) : null;
+    const { words, short, press } = ACTIONS[at],
+      busy = at === "scan" && reading === next.floor.id,
+      node = html(
+        "button",
+        busy ? "Reading card…" : brief ? short : words,
+        "go-next",
+      );
+    node.type = "button";
+    node.setAttribute("aria-disabled", String(busy));
+    node.onclick = () => {
+      if (busy) return;
+      const { id } = next.floor;
+      close();
+      press(id);
+    };
+    return node;
+  }
 
   // `brief` is the short word for the map's narrow panel.
   function goButton(next, brief = false) {
-    const words = riding ? "Drive there" : "Go to the door",
+    const words = riding ? "Drive there" : "Walk to the door",
       press = html(
         "button",
         trip ? (brief ? "…" : "Going…") : brief ? words.split(" ")[0] : words,
@@ -90,6 +179,16 @@ export function createNextStep({ site, links, go, openMap }) {
     };
     return press;
   }
+  function carButton({ floor: { id } }) {
+    const take = html("button", "Take the car");
+    take.type = "button";
+    take.onclick = () => {
+      message = car.take(id) ?? "";
+      if (message) render();
+      else close();
+    };
+    return take;
+  }
   // Why the last trip could not be made.
   function note() {
     if (!message) return null;
@@ -111,17 +210,20 @@ export function createNextStep({ site, links, go, openMap }) {
   // The steps of a visit to a floor, with the present one marked.
   function steps(next) {
     const list = html("ol"),
-      present = atDoor(next) ? 1 : 0;
+      present = { scan: 1, enter: 2 }[stage(next)] ?? 0;
     [
       canGo
-        ? "Go to the door."
+        ? walkingTo
+          ? "You are on your way to the door."
+          : "Go to the door, on foot or by car."
         : hasMap
           ? "Walk to the door. The map shows the way."
           : "Walk to the door.",
-      "Show your card: click the reader beside the door.",
+      "Scan your card at the reader beside the door.",
       "Walk in. Click a machine to see it at work, or a person to ask.",
     ].forEach((text, i) => {
       const item = html("li", text);
+      if (i < present) item.dataset.done = "";
       if (i === present) item.setAttribute("aria-current", "step");
       list.append(item);
     });
@@ -131,17 +233,27 @@ export function createNextStep({ site, links, go, openMap }) {
     const next = advice(),
       reached = progressOf(site.floors, seen);
     button.hidden = !on || riding;
-    const label = atDoor(next)
-      ? "Show your card"
-      : next.floor && !next.locked
-        ? next.floor.code
-        : next.done
-          ? "All seen"
-          : "Pass";
-    button.querySelector("b").textContent = label;
-    button.title = atDoor(next)
-      ? "Click the reader beside the door"
-      : `${headline(next)}. ${reason(next)}`;
+    const act = ACTIONS[stage(next)],
+      busy = act && reading === next.floor.id;
+    button.firstChild.textContent = act ? "" : "Next ";
+    button.querySelector("b").textContent = busy
+      ? "Reading card…"
+      : act
+        ? act.words
+        : next.floor && !next.locked
+          ? next.floor.code
+          : next.done
+            ? "All seen"
+            : "Pass";
+    button.title = act ? headline(next) : `${headline(next)}. ${reason(next)}`;
+    // It opens the panel only while it names a floor to go to.
+    if (act) {
+      button.removeAttribute("aria-haspopup");
+      button.removeAttribute("aria-expanded");
+    } else {
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+    }
 
     brief.hidden = !on;
     const open = next.floor && !next.locked;
@@ -150,14 +262,17 @@ export function createNextStep({ site, links, go, openMap }) {
       html("small", open ? "Next floor" : "Next"),
       html("strong", headline(next)),
       html("p", reason(next)),
-      canGo && open && goButton(next, true),
+      open && stepButton(next, true),
       note(),
     );
 
     const here = floor && site.floor(floor),
       foot = html("footer"),
-      map = html("button", "Open the map");
-    if (canGo && open && !atDoor(next)) foot.append(goButton(next));
+      map = html("button", "Map");
+    const press = open && stepButton(next);
+    if (press) foot.append(press);
+    if (open && canGo && stage(next) === "go" && car.serves(next.floor.id))
+      foot.append(carButton(next));
     map.type = "button";
     map.onclick = () => {
       close();
@@ -172,7 +287,16 @@ export function createNextStep({ site, links, go, openMap }) {
       panel.querySelector("div"),
       here && html("p", `You are on ${here.code} · ${here.name}.`, "here"),
       html("strong", headline(next)),
-      html("p", atDoor(next) ? "You are at its door." : reason(next)),
+      html(
+        "p",
+        {
+          scan: "You are at its door.",
+          enter: "Its door is open.",
+          walk: "You are walking there.",
+          wait: "The car is on its way to you.",
+          board: "The car is here. It drives to the floor and lets you out.",
+        }[stage(next)] ?? reason(next),
+      ),
       open && !here && steps(next),
       here &&
         html(
@@ -188,7 +312,8 @@ export function createNextStep({ site, links, go, openMap }) {
   function close(restore = false) {
     if (panel.hidden) return;
     panel.hidden = true;
-    button.setAttribute("aria-expanded", "false");
+    if (button.hasAttribute("aria-expanded"))
+      button.setAttribute("aria-expanded", "false");
     if (restore) button.focus({ preventScroll: true });
   }
   function open() {
@@ -212,7 +337,12 @@ export function createNextStep({ site, links, go, openMap }) {
       preventScroll: true,
     });
   }
-  button.onclick = () => (panel.hidden ? open() : close());
+  button.onclick = () => {
+    const next = advice(),
+      act = ACTIONS[stage(next)];
+    if (!act) return panel.hidden ? open() : close();
+    if (reading !== next.floor.id) act.press(next.floor.id);
+  };
   $("#next-close").onclick = () => close(true);
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -249,21 +379,30 @@ export function createNextStep({ site, links, go, openMap }) {
       canGo = travel;
       hasMap = map;
       seen = new Set();
-      floor = at = door = null;
+      passed = new Set();
+      floor = at = door = walkingTo = reading = opened = carTo = null;
       riding = false;
       message = "";
       render();
     },
+    // Another campus: nothing here is about its doors or its processes.
+    moved() {
+      route = null;
+      floor = at = door = walkingTo = reading = opened = carTo = null;
+    },
     // The floors in the visitor's profile.
     saw(floors) {
       for (const { floor } of floors) seen.add(floor);
+      if (route && route.floors.some((id) => !seen.has(id)))
+        for (const id of route.floors) if (seen.has(id)) passed.add(id);
       render();
     },
     // What the engine announced.
     entered(id) {
       floor = at = id;
-      door = null;
+      door = walkingTo = reading = opened = carTo = null;
       seen.add(id);
+      passed.add(id);
       render();
     },
     left() {
@@ -275,19 +414,48 @@ export function createNextStep({ site, links, go, openMap }) {
       render();
     },
     away() {
-      door = null;
+      door = reading = null;
+      render();
+    },
+    // The walk to a door began or ended, its card is being read, and the door
+    // opened or closed again. Null says it is over.
+    walking(id) {
+      walkingTo = id;
+      render();
+    },
+    car(id, ready = false) {
+      carTo = id;
+      carReady = ready;
+      render();
+    },
+    reading(id) {
+      reading = id;
+      render();
+    },
+    opened(id) {
+      reading = null;
+      opened = id;
       render();
     },
     ride(value) {
       riding = value;
-      door = null;
+      door = walkingTo = reading = opened = carTo = null;
       if (value) close();
       render();
     },
-    follow(floors) {
-      route = floors ?? null;
+    // `process` is an entry of shared/itineraries.js, or nothing. Floors seen
+    // before count as done, unless they all are: then it is walked again.
+    follow(process) {
+      route = process ?? null;
+      const before = route?.floors.filter((id) => seen.has(id)) ?? [];
+      passed = new Set(
+        before.length < (route?.floors.length ?? 0) ? before : [],
+      );
+      if (floor) passed.add(floor);
       render();
     },
+    // Whether a stop of the followed process is done.
+    passed: (id) => passed.has(id),
     forget,
     stop() {
       on = false;
@@ -302,7 +470,18 @@ export function followVisit(on, next) {
   on("floor:entered", ({ floor }) => next.entered(floor));
   on("floor:left", () => next.left());
   on("door:arrived", ({ floor }) => next.arrived(floor));
+  on("door:near", ({ floor }) => next.arrived(floor));
   on("door:left", () => next.away());
+  on("walk:started", ({ floor }) => next.walking(floor));
+  on("walk:ended", () => next.walking(null));
+  on("car:called", ({ floor }) => next.car(floor));
+  on("car:ready", ({ floor, ready }) => next.car(floor, ready));
+  on("car:ended", () => next.car(null));
+  on("card:presented", ({ floor }) => next.reading(floor));
+  on("door:refused", () => next.reading(null));
+  on("door:unavailable", () => next.reading(null));
+  on("door:opened", ({ floor }) => next.opened(floor));
+  on("door:closed", () => next.opened(null));
   on("cart:boarded", () => next.ride(true));
   on("cart:left", () => next.ride(false));
 }

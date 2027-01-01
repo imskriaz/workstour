@@ -1,6 +1,8 @@
 import { DIVISIONS } from "../shared/campus.js";
 import { buildingArt, line, rectangle, svgNode } from "./map-art.js";
 import { parkRiver } from "../core/park-region.js";
+import { yardPlan, boundaryGarden, stripes } from "./yard-plan.js";
+import { SERVICE_PLOT } from "../core/yard-layout.js";
 const group = (attrs = {}) => svgNode("g", attrs);
 const move = (x, z) => "translate(" + x + " " + z + ")";
 export function selectable(attribute, value, name) {
@@ -120,17 +122,68 @@ export function siteArt(c, detailed, compact) {
   return site;
 }
 function drawSite(c, { base, buildings }, compact) {
-  const b = c.bounds;
-  const pavement = group();
-  for (const z of c.roads?.eastWest ?? [])
-    road(pavement, "M" + b.x0 + " " + z + "h" + (b.x1 - b.x0), 10);
-  const south = c.roads?.eastWest.at(-1) ?? b.z1;
-  for (const x of c.roads?.northSouth ?? [])
-    road(pavement, "M" + x + " " + (b.z0 - 3) + "V" + south, 8);
+  const pavement = group({ "pointer-events": "none" });
+  const blocks = c.buildings.map((id) => DIVISIONS[id - 1]);
+  const { streets, walks, crossings } = yardPlan(c, blocks);
+  for (const { horizontal, axis, from, to, width } of streets)
+    road(
+      pavement,
+      horizontal
+        ? "M" + from + " " + axis + "H" + to
+        : "M" + axis + " " + from + "V" + to,
+      width,
+    );
+  const rect = ({ x, z, w, l }) =>
+    "M" + (x - w / 2) + " " + (z - l / 2) + "h" + w + "v" + l + "h" + -w + "Z";
+  pavement.append(
+    svgNode("path", { d: walks.map(rect).join(""), fill: "#78908d" }),
+  );
+  const marks = crossings
+    .map(({ x, z, width }) => "M" + (x - width / 2) + " " + z + "h" + width)
+    .join("");
+  if (crossings.length)
+    pavement.append(
+      line(marks, "#d4d6c6", crossings[0].length - 2 * stripes.inset, {
+        "stroke-dasharray": [stripes.width, stripes.pitch - stripes.width].join(
+          " ",
+        ),
+        opacity: 0.72,
+      }),
+    );
+  const trees = boundaryGarden(c).map(({ x, z, species }) => {
+    const r = species === "narrow" ? 1.55 : 2.6;
+    return (
+      "M" +
+      x +
+      " " +
+      z +
+      "m-" +
+      r +
+      " 0a" +
+      r +
+      " " +
+      r +
+      " 0 1 0 " +
+      2 * r +
+      " 0a" +
+      r +
+      " " +
+      r +
+      " 0 1 0 " +
+      -2 * r +
+      " 0"
+    );
+  });
+  pavement.append(
+    svgNode("path", {
+      d: trees.join(""),
+      fill: "#416452",
+      stroke: "#557761",
+      "stroke-width": 0.42,
+    }),
+  );
   base.append(pavement);
-  for (const d of c.buildings
-    .map((id) => DIVISIONS[id - 1])
-    .sort((a, b) => a.z - b.z || a.x - b.x)) {
+  for (const d of blocks.sort((a, b) => a.z - b.z || a.x - b.x)) {
     const n = compact
       ? group()
       : selectable("building", d.id, d.code + " · " + d.short);
@@ -149,12 +202,20 @@ function drawSite(c, { base, buildings }, compact) {
     base.append(n);
     buildings.set(d.id, { node: n, art, hit, label, definition: d });
   }
+  const { width, depth } = c.garden ? { width: 4, depth: 3 } : SERVICE_PLOT;
   for (const facility of c.facilities ?? [])
     base.append(
-      rectangle(facility.x - 2, facility.z - 1.5, 4, 3, "#9e967d", {
-        stroke: "#756f5f",
-        "stroke-width": 0.4,
-      }),
+      rectangle(
+        facility.x - width / 2,
+        facility.z - depth / 2,
+        width,
+        depth,
+        "#9e967d",
+        {
+          stroke: "#756f5f",
+          "stroke-width": 0.4,
+        },
+      ),
     );
   if (c.gate) {
     const gate = group({

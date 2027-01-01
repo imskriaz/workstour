@@ -382,17 +382,25 @@ export function mountObjectViewer(
             }
             schematicBadge?.remove();
             schematicBadge = null;
-            if (model.reference || current.isSchematic) {
-              schematicBadge = node(
-                "span",
-                model.reference
-                  ? "REFERENCE ONLY"
-                  : "SCHEMATIC \u00b7 DESIGN GEOMETRY",
-                "viewer-schematic-badge",
-              );
-              schematicBadge.title = model.reference
-                ? "Reference model. Installation evidence pending."
-                : "Schematic design geometry. A measured installation model is pending for this subject.";
+            if (model.reference || model.park || current.isSchematic) {
+              const [words, meaning] = model.reference
+                ? [
+                    "REFERENCE ONLY",
+                    "Reference model. Installation evidence pending.",
+                  ]
+                : model.park && model.detailed
+                  ? ["Park model", "The model the 3D park shows. Not verified."]
+                  : model.park
+                    ? [
+                        "Simple park model",
+                        "What the 3D park shows now. Its detailed model is still to be made.",
+                      ]
+                    : [
+                        "SCHEMATIC \u00b7 DESIGN GEOMETRY",
+                        "Schematic design geometry. A measured installation model is pending for this subject.",
+                      ];
+              schematicBadge = node("span", words, "viewer-schematic-badge");
+              schematicBadge.title = meaning;
               if (model.reference) titleGroup.prepend(schematicBadge);
               else titleGroup.append(schematicBadge);
             }

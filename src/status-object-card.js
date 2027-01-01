@@ -36,7 +36,8 @@ export function objectCard(entry, { floor, location, inventory }) {
   card.dataset.objectId = object.id;
   const models = viewerModels(object, floor);
   const code = shortCode(object, floor, inventory);
-  const displayCode = models[0]?.reference ? code : (models[0]?.code ?? code);
+  const displayCode =
+    models[0]?.reference || models[0]?.park ? code : (models[0]?.code ?? code);
   const hasModel = models.length > 0;
   card.dataset.hasModel = String(hasModel);
   const marks = element("span", "card-marks");

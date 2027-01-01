@@ -4,7 +4,7 @@ import { registerSections } from "../server/register-sections.js";
 import { FLOORS } from "../shared/campus.js";
 import { stationSpec } from "../shared/station-forms.js";
 import { FORMS } from "../src/machines.js";
-import { stationLayout } from "../src/process-board.js";
+import { stationLayout } from "../src/station-layout.js";
 import { PRESENTATIONS } from "../src/presentations.js";
 
 // Read the installed envelopes by running the same model recipes with drawing

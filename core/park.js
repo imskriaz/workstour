@@ -162,12 +162,8 @@ export const PARK = Object.freeze({
   }),
   buildings,
   facilities,
-  // Directory boards a visitor can read and open the atlas from.
-  boards: Object.freeze([
-    { x: -94.2, z: 94.9, name: "South gate" },
-    { x: 5.4, z: 35.8, name: "Central junction", facingNorth: true },
-    { x: 54, z: -29.8, name: "North crossing" },
-  ]),
+  // The site plan at the gate; a click on it opens the atlas.
+  boards: Object.freeze([{ x: -94.2, z: 94.9, name: "South gate" }]),
   // Its planting is authored in the scene code.
   garden: true,
   // The utilities building, whose yard, docks and roof carry the services.

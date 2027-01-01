@@ -358,7 +358,7 @@ export function createJuteGrading(group, floor, { saved, onSound }) {
       z,
     });
   }
-  furnishJuteReceiving(group, batch, boxes, targets);
+  furnishJuteReceiving(group, batch, boxes, targets, floor);
   batch.flush();
   const states = stations.map((s) => s.state);
   return {

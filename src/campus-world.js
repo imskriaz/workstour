@@ -1,8 +1,23 @@
+import {
+  galleryPosts,
+  galleryElevation,
+  closedEntryElevation,
+} from "./outdoor-building.js";
+import { drawOutdoor } from "./outdoor-forms.js";
+import {
+  fenceLayout,
+  lampLayout,
+  apronMargin as APRON,
+  postSides,
+} from "../shared/boundary-layout.js";
 import * as T from "three";
 import { makeBody } from "./motion.js";
-import { buildingFloorCodes, FLOORS, H, floorCode } from "../shared/campus.js";
+import { FLOORS, H, floorCode } from "../shared/campus.js";
 import { GATEHOUSE } from "../core/world.js";
 import { CAMPUS_ROAD } from "../core/yard-layout.js";
+import { yardPaving } from "./yard-paving.js";
+import { approachDepth } from "./yard-plan.js";
+import { yardPlanting } from "./yard-planting.js";
 import { LINKS } from "../shared/process.js";
 import { aabb, clamp } from "../shared/traversal.js";
 import { angleDelta } from "../core/math.js";
@@ -37,13 +52,10 @@ import {
   truckFleet,
   truckObstacle,
 } from "../shared/traffic.js";
-import { landscape, facade, deliveryTruck } from "./campus-exterior.js";
-import { juteFacade, juteRoof, openJuteRoof } from "./jute-building.js";
-import {
-  FACADE_WALL_DEPTH,
-  processFacade,
-  processRoof,
-} from "./campus-building.js";
+import { landscape } from "./campus-exterior.js";
+
+import { juteRoof, openJuteRoof } from "./jute-building.js";
+import { FACADE_WALL_DEPTH, processRoof } from "./campus-building.js";
 import { lineHall } from "./line-hall.js";
 import { regionalRoadsAround } from "./regional-roads.js";
 import { riverside } from "./riverside.js";
@@ -55,7 +67,6 @@ const iron = "#48616b",
   amber = "#eabd5e";
 // How far the mown ground reaches beyond the fence, and how the road
 // furniture sits against the roads. Design values.
-const APRON = Object.freeze({ side: 4.5, north: 9.5, south: 5.5 });
 
 // The outdoor scene of one site: ground, roads, fence, gate, buildings,
 // bridges, lifts, trucks and yard crew, all placed from the site's own data.
@@ -81,41 +92,20 @@ function doorNotes(f, d) {
         : "Landing: stairs and lift",
   };
 }
-function campusPaving(site, batch) {
-  const { bounds, gate, roads } = site,
+function campusPaving(site, batch, overview = false) {
+  const { bounds, gate } = site,
     midX = (bounds.x0 + bounds.x1) / 2,
-    wide = bounds.x1 - bounds.x0,
-    southRoad = roads ? roads.eastWest.at(-1) : bounds.z1;
+    wide = bounds.x1 - bounds.x0;
   const ground = (x, z, w, l, col, off = 0) =>
-    batch.box(x, -0.11 + off, z, w, 0.18, l, col, "concrete");
+    drawOutdoor(batch, off ? "apron" : "lawn", { x, z, w, l, col, off });
   ground(
     midX,
     (bounds.z0 - APRON.north + bounds.z1 + APRON.south) / 2,
     wide + 2 * APRON.side,
     bounds.z1 - bounds.z0 + APRON.north + APRON.south,
-    "#819083",
+    "#879961",
   );
-  for (const z of roads?.eastWest ?? []) {
-    ground(midX, z, wide + 1, CAMPUS_ROAD.eastWestWidth, "#515c61", 0.02);
-    ground(midX, z - 5, wide, 2, "#d4d1ba", 0.035);
-    for (let x = bounds.x0 + 3; x < bounds.x1 - 1; x += 8)
-      batch.box(x, 0.016, z, 3, 0.016, 0.13, "#e0d8af");
-  }
-  // The cross roads run from beyond the north fence down to the south road.
-  for (const x of roads?.northSouth ?? []) {
-    const from = bounds.z0 - CAMPUS_ROAD.northExtension,
-      to = southRoad - CAMPUS_ROAD.southInset;
-    ground(
-      x,
-      (from + to) / 2,
-      CAMPUS_ROAD.northSouthWidth,
-      to - from,
-      "#596469",
-      0.021,
-    );
-    for (let z = bounds.z0 + 4; z < southRoad - 3; z += 8)
-      batch.box(x, 0.02, z, 0.12, 0.02, 3, "#d0cfb8");
-  }
+  yardPaving(site, batch, overview);
   if (gate) {
     const { apron, lane } = GATEHOUSE;
     ground(gate.x, gate.z, apron.width, apron.length, "#bebfaf", 0.05);
@@ -133,11 +123,29 @@ function campusPaving(site, batch) {
       );
   }
   for (const d of site.buildings) {
+    // The apron retains its original span and height. Surface the part
+    // inside the lane in asphalt so it reads as a continuous road.
     const start = d.groundOnly ? d.shell.hallHalfDepth : 17,
-      end = 29;
-    ground(d.x, d.z + (start + end) / 2, 44, end - start, "#bdc6ba", 0.035);
-    for (let i = 0; i < 8; i++)
-      batch.box(d.x - 2.2 + i * 0.63, 0.02, d.z + 28, 0.35, 0.02, 9, "#e9e6cc");
+      end = 29,
+      boundary = approachDepth - CAMPUS_ROAD.eastWestWidth / 2;
+    ground(
+      d.x,
+      d.z + (start + boundary) / 2,
+      44,
+      boundary - start,
+      "#bdc6ba",
+      0.035,
+    );
+    batch.box(
+      d.x,
+      -0.075,
+      d.z + (boundary + end) / 2,
+      44,
+      0.18,
+      end - boundary,
+      "#60696b",
+      "asphalt",
+    );
     for (const xx of [-2.62, 2.62])
       batch.box(d.x + xx, 0.021, d.z + 22, 0.12, 0.03, 9, amber);
   }
@@ -145,51 +153,38 @@ function campusPaving(site, batch) {
 }
 
 function buildingSkin(batch, division, storeys, detailed) {
-  if (division.form?.inherited) juteFacade(batch, division, storeys, detailed);
-  else if (division.form)
-    processFacade(
-      batch,
-      division.form,
-      storeys,
-      detailed,
-      entranceTrack(division).inside,
-    );
-  else facade(batch, division, storeys, detailed);
+  drawOutdoor(batch, "building", { division, storeys, detailed });
 }
-
 function overviewBuilding(root, batch, d, storeys, cap) {
   if (!storeys) return;
   const height = storeys * H;
   const box = (x, y, z, ...size) => batch.box(d.x + x, y, d.z + z, ...size);
   buildingSkin({ box }, d, storeys, false);
+  galleryElevation(box, d, storeys);
   if (cap && d.form) {
     const roof = new T.Group();
     roof.position.set(d.x, 0, d.z);
     root.add(roof);
     if (d.form.inherited) juteRoof(roof, roof, d, height);
-    else processRoof(roof, d.form, height);
+    else
+      processRoof(roof, d.form, height, {
+        box,
+        cyl: (x, y, z, ...args) =>
+          batch.add("cylLow", x + d.x, y, z + d.z, ...args),
+      });
   }
   if (!d.form) {
     box(0, height / 2, 0, 44, height, 26, cream, "concrete");
     if (cap) box(0, height - 0.01, 2.8, 45, 0.34, 33.25, "#8c9d9e", "metal");
   }
-  for (let level = 0; level < storeys; level++) {
-    const y = level * H;
-    const track = entranceTrack(d);
-    box(0, y + 1.96, track.z, track.width, 3.92, track.depth, "#467673");
-    if (!d.groundOnly) {
-      box(0, y - 0.18, 16, 44, 0.32, 6, deck);
-      box(0, y + 1, 18.6, 44, 0.14, 0.12, iron);
-    }
-  }
-  if (!d.groundOnly)
-    box(11, height / 2, 22.93, 3.6, height, 0.18, iron, "metal");
+  closedEntryElevation(box, d, storeys);
 }
 
 export function campusOverview(root, site) {
   const batch = new Batch(root);
   const paving = new Batch(root);
-  campusPaving(site, paving);
+  campusPaving(site, paving, true);
+  yardPlanting(site, batch, true);
   paving.flush(false);
   for (const d of site.buildings)
     overviewBuilding(root, batch, d, d.last - d.first + 1, true);
@@ -203,9 +198,8 @@ export function cutawayBase(root, building, level) {
 }
 
 export function campusWorld(scene, site, grants, hooks) {
-  const { bounds, gate, roads } = site,
-    { bridges } = site.walk,
-    southRoad = roads ? roads.eastWest.at(-1) : bounds.z1;
+  const { bounds, gate } = site,
+    { bridges } = site.walk;
   const root = new T.Group();
   scene.add(root);
   const batch = new Batch(root),
@@ -213,7 +207,6 @@ export function campusWorld(scene, site, grants, hooks) {
     doors = new Map(),
     lifts = new Map(),
     targets = [],
-    boards = [],
     buildings = [],
     traffic = [];
   // The people's lane at the gate: its reader, where it is, and the gate
@@ -230,6 +223,7 @@ export function campusWorld(scene, site, grants, hooks) {
   // Paving receives shadows from the campus. Keep its shallow layers out of the aerial shadow pass.
   const paving = hooks.aerial ? new Batch(root) : batch;
   const ground = campusPaving(site, paving);
+  yardPlanting(site, batch, false);
   // Planting is authored for one campus; a site without a garden has none yet.
   const gardenVisibility = site.garden
     ? landscape(root, batch, addbox)
@@ -240,24 +234,9 @@ export function campusWorld(scene, site, grants, hooks) {
     riverside(root, site);
   }
   // Site perimeter, gate and service poles are inside the manufacturing property.
-  for (const z of [bounds.z0, bounds.z1])
-    for (let x = bounds.x0; x < bounds.x1; x += 4) {
-      if (gate && z === bounds.z1 && Math.abs(x - gate.x) < 8) continue;
-      batch.box(x, 1.25, z, 0.11, 2.5, 0.11, iron);
-      batch.box(x + 2, 2.1, z, 4, 0.1, 0.09, iron);
-      batch.box(x + 2, 0.48, z, 4, 0.08, 0.09, iron);
-    }
-  for (const x of [bounds.x0, bounds.x1])
-    for (let z = bounds.z0; z < bounds.z1; z += 4) {
-      batch.box(x, 1.25, z, 0.11, 2.5, 0.11, iron);
-      batch.box(x, 1.8, z + 2, 0.1, 0.12, 4, iron);
-    }
+  fenceLayout(site, (p) => drawOutdoor(batch, "fence", p));
   if (gate) {
-    for (const x of [gate.x - 6, gate.x + 6]) {
-      batch.box(x, 2.7, gate.z + 3, 0.38, 5.4, 0.42, iron);
-      addbox(x, 2.7, gate.z + 3, 0.38, 5.4, 0.42);
-    }
-    batch.box(gate.x, 5.18, gate.z + 3, 13, 0.82, 0.55, dark);
+    drawOutdoor(batch, "gate", { gate, addbox });
     sign(
       root,
       gate.x,
@@ -274,17 +253,9 @@ export function campusWorld(scene, site, grants, hooks) {
       at = (p) => [gate.x + p.x, gate.z + p.z];
     // Reception: a counter under a canopy, where a visitor signs in.
     const [rx, rz] = at(G.reception);
-    batch.box(rx, 0.55, rz, 2.2, 1.1, 0.7, deck);
-    batch.box(rx, 1.12, rz, 2.3, 0.05, 0.8, dark);
-    batch.box(rx - 0.6, 1.17, rz - 0.05, 0.42, 0.04, 0.3, "#f3ebcb"); // visitor register
-    addbox(rx, 0.55, rz, 2.2, 1.1, 0.7);
+    drawOutdoor(batch, "reception", { rx, rz, addbox });
     if (hooks.kit) gateKit(root, targets, gate, hooks);
-    for (const dx of [-1.15, 1.15])
-      for (const dz of [-1.1, 1.1]) {
-        batch.box(rx + dx, 1.35, rz + dz, 0.1, 2.7, 0.1, iron, "metal");
-        addbox(rx + dx, 1.35, rz + dz, 0.1, 2.7, 0.1);
-      }
-    batch.box(rx, 2.74, rz, 2.7, 0.1, 2.6, iron, "metal");
+
     for (const [sx, sz, ry] of [
       [rx - 1.38, rz, -Math.PI / 2],
       [rx, rz + 1.33, 0],
@@ -301,11 +272,7 @@ export function campusWorld(scene, site, grants, hooks) {
       );
     // Security booth, with a window to each lane.
     const [bx, bz] = at(G.booth);
-    batch.box(bx, 1.1, bz, 2, 2.2, 2.2, cream);
-    batch.box(bx, 2.26, bz, 2.3, 0.12, 2.5, dark);
-    batch.box(bx - 1.01, 1.45, bz, 0.03, 0.7, 1.3, "#5f7e84");
-    batch.box(bx, 1.45, bz - 1.11, 1.2, 0.7, 0.03, "#5f7e84");
-    addbox(bx, 1.1, bz, 2, 2.2, 2.2);
+    drawOutdoor(batch, "booth", { bx, bz, addbox });
     sign(
       root,
       bx,
@@ -318,17 +285,8 @@ export function campusWorld(scene, site, grants, hooks) {
     );
     // The people's lane: two posts and a pass reader.
     const [lx, lz] = at(G.lane);
-    for (const side of [-1, 1]) {
-      batch.cyl(
-        lx + side * G.lane.half,
-        0.55,
-        lz,
-        0.12,
-        1.1,
-        0.12,
-        amber,
-        "metal",
-      );
+    for (const side of postSides) {
+      drawOutdoor(batch, "bollard", { x: lx + side * G.lane.half, z: lz });
       addbox(lx + side * G.lane.half, 0.55, lz, 0.14, 1.1, 0.14);
     }
     batch.box(lx + G.lane.half, 1.2, lz, 0.16, 0.22, 0.08, dark);
@@ -341,24 +299,7 @@ export function campusWorld(scene, site, grants, hooks) {
     lane = { x: lx, z: lz, inward: Math.sign(G.reception.z - G.lane.z) };
     // The vehicle lane: a boom, lowered, striped.
     const [px, pz] = at(G.boom);
-    batch.box(px, 0.6, pz, 0.3, 1.2, 0.3, amber, "metal");
-    addbox(px, 0.6, pz, 0.3, 1.2, 0.3);
-    gateBoom = new T.Group();
-    gateBoom.position.set(px, 1.02, pz);
-    root.add(gateBoom);
-    const arm = new Batch(gateBoom);
-    for (let i = 0; i < 8; i++)
-      arm.box(
-        -0.3 - ((i + 0.5) * G.boom.reach) / 8,
-        0,
-        0,
-        G.boom.reach / 8,
-        0.1,
-        0.08,
-        i % 2 ? "#f3ebcb" : "#ad312b",
-        "metal",
-      );
-    arm.flush(false);
+    gateBoom = drawOutdoor(batch, "boom", { px, pz, addbox });
     gateBarrier = aabb(
       px - 0.3 - G.boom.reach / 2,
       1.02,
@@ -368,47 +309,27 @@ export function campusWorld(scene, site, grants, hooks) {
       0.08,
     );
   }
-  function board(x, z, where, facingNorth = false) {
+  function board({ x, z }) {
     for (const side of [-1, 1])
       batch.box(x + side * 1.25, 0.74, z, 0.11, 1.48, 0.12, iron, "metal");
     batch.box(x, 1.62, z, 3.06, 2.02, 0.22, iron, "metal");
-    const draw = (p) => directory(site, where, grants, p);
     const s = sign(
       root,
       x,
       1.62,
-      z + (facingNorth ? -0.126 : 0.126),
+      z + 0.126,
       3,
       1.96,
-      draw({ x, z }),
-      {
-        width: 1024,
-        ry: facingNorth ? Math.PI : 0,
-      },
+      directory(site, { x, z }),
+      { width: 1024 },
     );
-    boards.push({ x, z, s, draw, lastX: NaN, lastZ: NaN });
     addbox(x, 1.25, z, 3, 2.6, 0.26);
     targets.push(s);
     s.userData.use = hooks.map;
     s.userData.prompt = "Open the atlas";
   }
-  for (const b of site.boards) board(b.x, b.z, b.name, b.facingNorth);
-  for (const b of bridges) {
-    const dx = b.x1 - b.x0,
-      x = (b.x0 + b.x1) / 2;
-    batch.box(x, H - 0.13, b.z, dx, 0.26, 3.35, deck);
-    for (const side of [-1, 1]) {
-      const z = b.z + side * 1.72;
-      for (const y of [0.52, 1.12, 3.23])
-        batch.box(x, H + y, z, dx, 0.085, 0.095, iron);
-      for (let v = b.x0; v < b.x1; v += 3.1) {
-        batch.box(v, H + 1.6, z, 0.13, 3.2, 0.13, iron);
-        batch.beam([v, H + 0.25, z], [v + 3.05, H + 3.1, z], 0.1, iron);
-      }
-      addbox(x, H + 0.66, z, dx, 1.32, 0.14);
-    }
-    batch.box(x, H + 3.38, b.z, dx, 0.18, 3.8, cream);
-  }
+  for (const place of site.boards) board(place);
+  for (const b of bridges) drawOutdoor(batch, "footbridge", { b, addbox });
   for (const d of site.buildings) {
     const group = new T.Group();
     group.position.set(d.x, 0, d.z);
@@ -431,6 +352,7 @@ export function campusWorld(scene, site, grants, hooks) {
     };
     const outerWall = shaped ? block : wall;
     const storeys = d.last - d.first + 1;
+    if (!d.groundOnly) drawOutdoor(b, "stair", { storeys });
     const track = entranceTrack(d);
     const skin = (batch, detailed) => buildingSkin(batch, d, storeys, detailed);
     if (openJuteRoof(d)) {
@@ -486,7 +408,7 @@ export function campusWorld(scene, site, grants, hooks) {
         HALL_SLAB.thickness,
         32.12,
         deck,
-        "concrete",
+        "paving",
       );
       if (l > 0) block(0, y - 0.16, 2.94, 44, 0.3, 32.1);
       if (!d.groundOnly)
@@ -519,7 +441,7 @@ export function campusWorld(scene, site, grants, hooks) {
         box(side * 11.7, y + 0.37, 13.16, 19.8, 0.32, 0.1, d.color);
       }
       if (!d.groundOnly) {
-        for (const xx of [-21.5, -14, 3.2, 18.5, 21.5]) {
+        for (const xx of galleryPosts) {
           box(xx, y + 2.55, 18.65, 0.23, 5.1, 0.23, iron, "metal");
           block(xx, y + 2.55, 18.65, 0.23, 5.1, 0.23);
         }
@@ -554,34 +476,6 @@ export function campusWorld(scene, site, grants, hooks) {
             box(xx, y + 1.05, 16, 0.1, 0.12, 6, iron);
             block(xx, y + 0.55, 16, 0.1, 1.1, 6);
           }
-      }
-      if (l < storeys - 1) {
-        for (let i = 0; i < 32; i++) {
-          const t = (i + 0.5) / 32;
-          box(
-            -18 + t * 12,
-            y + H * t - 0.085,
-            21.4,
-            12 / 32 + 0.02,
-            0.17,
-            4.65,
-            deck,
-            "concrete",
-          );
-        }
-        for (const zz of [19.18, 23.65]) {
-          b.beam([-18, y + 1.04, zz], [-6, y + H + 1.04, zz], 0.1, iron);
-          for (let i = 0; i <= 6; i++)
-            box(
-              -18 + 2 * i,
-              y + (H * i) / 6 + 0.52,
-              zz,
-              0.07,
-              1.05,
-              0.07,
-              iron,
-            );
-        }
       }
       if (!d.groundOnly)
         for (const xx of [-19.3, -4.65]) rail(xx - 1.35, xx + 1.35, 23.72);
@@ -716,14 +610,9 @@ export function campusWorld(scene, site, grants, hooks) {
         0,
         y + 4.3,
         13.18,
-        8,
-        0.83,
-        label(
-          `${d.code}   ${d.short}`,
-          `${f.code}    ${f.name}`,
-          dark,
-          d.color,
-        ),
+        5,
+        0.56,
+        label(`${f.code} ${f.name}`, "", dark, d.color),
       );
       if (!d.groundOnly) {
         box(13.03, y + 1.56, 19.058, 1.08, 0.94, 0.1, dark, "metal");
@@ -798,29 +687,17 @@ export function campusWorld(scene, site, grants, hooks) {
           );
         box(11, y + 3.82, 23.105, 3.65, 0.22, 0.15, d.color, "metal");
       }
-      sign(
-        group,
-        11,
-        2.32,
-        23.16,
-        3.25,
-        1.56,
-        label(
-          `${d.code}  /  Lift`,
-          `${buildingFloorCodes(d)}   •   Board at landing`,
-          dark,
-          amber,
-        ),
-        { width: 440 },
-      );
+      sign(group, 11, 2.6, 23.16, 1.5, 0.42, label("Lift", "", dark, amber), {
+        width: 300,
+      });
       sign(
         group,
         -4.57,
         1.24,
         23.795,
-        2.62,
-        0.72,
-        label("Stairs", "Enter at west end  ←", dark, amber),
+        1.5,
+        0.42,
+        label("Stairs", "", dark, amber),
         { width: 340 },
       );
       const car = new T.Group();
@@ -1012,7 +889,7 @@ export function campusWorld(scene, site, grants, hooks) {
           18.885,
           0.65,
           0.5,
-          label("Lift", "Call at right"),
+          label("Lift"),
           { ry: Math.PI, width: 280 },
         );
         lift.stops.push({
@@ -1033,17 +910,11 @@ export function campusWorld(scene, site, grants, hooks) {
         -9,
         4.38,
         19,
-        15.8,
-        1,
-        label(
-          `${d.code}    ${d.short}`,
-          `${buildingFloorCodes(d)}     •     Stairs west / lift east`,
-          dark,
-          amber,
-        ),
+        9,
+        0.7,
+        label(`${d.code}    ${d.short}`, "", dark, amber),
       );
     }
-    board(d.x + 6, d.z + 13.65, `${d.code} lobby`);
     b.flush();
     // Behind a closed floor door only the interior layer is drawn; a
     // production hall and the walls and roof round it are all one floor, so
@@ -1066,6 +937,7 @@ export function campusWorld(scene, site, grants, hooks) {
       lb.box(0, ht, 2.8, 45, 0.36, 33.2, "#83989b", "metal");
     }
     skin(lb, false);
+    galleryElevation(lb.box.bind(lb), d, storeys);
     for (let l = 0; l < storeys; l++) {
       if (!shaped)
         lb.box(0, l * H + 3.24, 13.1, 42, 1.45, 0.14, "#67858c", "metal");
@@ -1079,10 +951,6 @@ export function campusWorld(scene, site, grants, hooks) {
           track.depth,
           "#467673",
         );
-      if (!d.groundOnly) {
-        lb.box(0, l * H + 1, 18.6, 44, 0.24, 0.15, iron);
-        lb.box(0, l * H - 0.18, 16, 44, 0.32, 6, deck);
-      }
       for (const side of shaped ? [] : [-1, 1])
         lb.box(
           side * 22.08,
@@ -1095,9 +963,6 @@ export function campusWorld(scene, site, grants, hooks) {
           "metal",
         );
     }
-    if (!d.groundOnly)
-      for (let x = -21; x < 22; x += 7)
-        lb.box(x, ht / 2, 18.65, 0.24, ht, 0.24, iron, "metal");
     for (let x = -18; !shaped && x < 21; x += 10)
       lb.box(x, ht + 0.65, -4, 5, 1.3, 8, "#7e9599", "metal");
     lb.flush();
@@ -1110,124 +975,11 @@ export function campusWorld(scene, site, grants, hooks) {
   if (service && site.slug === "park") {
     // F64 is the logistics department address. Heavy vehicles load at grade, not at its fourth-storey gallery.
     ground(service.x + 24.2, service.z - 1, 6.6, 22.1, "#989992", 0.044);
-    batch.box(
-      service.x + 23.8,
-      4.7,
-      service.z - 1,
-      3.65,
-      0.2,
-      18.8,
-      iron,
-      "metal",
-    );
-    for (const z of [service.z - 10, service.z + 8]) {
-      batch.box(service.x + 25.55, 2.32, z, 0.15, 4.64, 0.16, iron, "metal");
-      addbox(service.x + 25.55, 2.32, z, 0.15, 4.64, 0.16);
-      batch.beam(
-        [service.x + 22.24, 3.73, z],
-        [service.x + 24.1, 4.6, z],
-        0.13,
-        iron,
-      );
-    }
-    for (const dz of [-6, 4]) {
-      const x = service.x + 22.2,
-        z = service.z + dz;
-      batch.box(x, 2.18, z, 0.12, 4.18, 4.5, "#7a8c90", "metal");
-      for (let y = 0.4; y < 4.2; y += 0.32)
-        batch.box(x + 0.085, y, z, 0.07, 0.045, 4.46, "#526b72", "metal");
-      batch.box(x + 0.63, 0.56, z, 1.22, 1.12, 4.86, deck, "concrete");
-      addbox(x + 0.63, 0.56, z, 1.22, 1.12, 4.86);
-      sign(
-        root,
-        x + 0.14,
-        4.11,
-        z,
-        5.1,
-        0.81,
-        label(
-          `F64 / Dock ${dz < 0 ? "01" : "02"}`,
-          dz < 0 ? "Outbound cartons at grade" : "Recovered fiber at grade",
-        ),
-        { ry: Math.PI / 2, width: 380 },
-      );
-      for (const i of [-1, 1]) {
-        batch.cyl(x + 1.38, 0.55, z + i * 2.65, 0.17, 1.1, 0.17, amber);
-        addbox(x + 1.38, 0.55, z + i * 2.65, 0.21, 1.1, 0.21);
-        batch.box(
-          x + 1.26,
-          0.91,
-          z + i * 1.84,
-          0.09,
-          0.49,
-          0.18,
-          "#384247",
-          "enamel",
-        );
-        batch.box(x + 3.4, 0.061, z + i * 2.68, 3.26, 0.022, 0.09, amber);
-      }
-      for (let i = 0; i < 9; i++)
-        batch.box(
-          x + 1.255,
-          0.51,
-          z - 2.04 + i * 0.51,
-          0.088,
-          0.28,
-          0.24,
-          i % 2 ? iron : amber,
-        );
-    }
-    ground(service.x - 25.9, service.z, 3.4, 13.8, "#65777a", 0.065);
-    for (const side of [-1, 1])
-      batch.box(
-        service.x - 25.9 + side * 1.67,
-        0.09,
-        service.z,
-        0.1,
-        0.065,
-        13.8,
-        amber,
-      );
-    sign(
-      root,
-      service.x - 25.9,
-      1.15,
-      service.z - 7.04,
-      2.8,
-      0.8,
-      label("F64 / Weighbridge", "Logistics yard   •   at grade"),
-      { width: 360 },
-    );
+    drawOutdoor(batch, "dock", { service, addbox });
+    drawOutdoor(batch, "weighbridge", { service, ground });
   }
-  // Utility header follows the boundary, not the public footway.
-  const header = bounds.z0 + 3;
-  for (let x = bounds.x0 + 7; x <= bounds.x1 - 7; x += 12) {
-    const pole = [x, 2.45, header, 0.24, 4.9, 0.34];
-    batch.box(...pole, iron);
-    addbox(...pole);
-    batch.box(x, 4.93, header, 0.35, 0.2, 2.5, iron);
-  }
-  for (let i = 0; i < 3; i++)
-    batch.beam(
-      [bounds.x0 + 5, 5.16, header - 0.8 + i * 0.7],
-      [bounds.x1 - 4, 5.16, header - 0.8 + i * 0.7],
-      0.45,
-      i === 2 ? "#427981" : "#bac3ba",
-    );
-  // Street lamps stand at the junctions of every second cross road.
-  for (const x of (roads?.northSouth ?? []).filter((_, i) => i % 2))
-    for (const z of roads.eastWest) {
-      // Keep the post outside both road envelopes. The former one-metre
-      // offset put its collision box in the turning lane at each junction.
-      const offset = z === southRoad ? 5 : 5.5,
-        lampX = x - 5.5,
-        at = z - offset,
-        pole = [lampX, 3.25, at, 0.18, 6.5, 0.18];
-      batch.cyl(...pole, iron);
-      addbox(...pole);
-      batch.box(lampX + 0.63, 6.52, at, 1.45, 0.13, 0.37, iron);
-      batch.box(lampX + 1.1, 6.43, at, 0.48, 0.08, 0.37, "#f3ebcb");
-    }
+  drawOutdoor(batch, "header", { bounds, addbox });
+  lampLayout(site, (p) => drawOutdoor(batch, "lamp", { ...p, addbox }));
   const campusFacilities = facilities(root, batch, addbox, targets, site);
   if (hooks.aerial) paving.flush(false);
   batch.flush();
@@ -1236,7 +988,7 @@ export function campusWorld(scene, site, grants, hooks) {
     ? truckFleet(site.loop, TRUCK.cruise * (hooks.aerialTime ?? 0))
     : []
   ).entries()) {
-    const truck = deliveryTruck(root, i);
+    const truck = drawOutdoor(root, "truck", { variant: i });
     truck.drive = drive;
     truck.place(drive.pose, drive.travelled);
     traffic.push(truck);
@@ -1458,13 +1210,6 @@ export function campusWorld(scene, site, grants, hooks) {
       // The line hall stays drawn while its own floor is cut away round the
       // visitor, so it follows distance alone.
       if (hall) hall.visible = dist < 45;
-    }
-    for (const b of boards) {
-      if (Math.hypot(p.x - b.x, p.z - b.z) >= 17) continue;
-      if (Math.hypot(p.x - b.lastX, p.z - b.lastZ) < 0.45) continue;
-      b.s.userData.redraw(b.draw(p));
-      b.lastX = p.x;
-      b.lastZ = p.z;
     }
   }
   return {

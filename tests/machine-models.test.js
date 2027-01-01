@@ -16,6 +16,7 @@ const nameOf = (model) =>
     "Single-needle lockstitch machine",
     "Overlock, 5-thread",
     "Flatlock machine, 3-thread",
+    "Ring frame, 1,200 spindles",
   ].find((name) => modelFor(name) === model);
 const near = (a, b, within, what) =>
   assert.ok(Math.abs(a - b) <= within, `${what}: ${a} and ${b}`);
@@ -186,6 +187,13 @@ test("X-ray starts each assembled machine and never drives separated parts", (t)
     assert.notDeepEqual(poses(), stopped);
     machine.use("xray");
     assert.ok(machine.state().running && !machine.state().xray);
+    if (model.section) {
+      machine.use("apart");
+      machine.adjust("apart", 45);
+      tick(0.1);
+      assert.ok(machine.state().running && machine.state().apart === 0);
+      machine.use("run");
+    }
     machine.use("apart");
     tick(2);
     machine.use("xray");

@@ -41,6 +41,7 @@ export function gateKit(root, targets, gate, { ribbon, kit } = {}) {
       return mesh;
     };
   group.position.set(x, counterTop, z);
+  group.name = "Visitor kit tray";
   group.add(contents);
   root.add(group);
   const base = part(

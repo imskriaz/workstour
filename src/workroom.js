@@ -66,11 +66,11 @@ export function fitWorkspaces(group, f, boxes, targets, onSound) {
       d + 0.064,
       1.54,
       0.49,
-      label(room.name, room.role),
+      label(room.name),
       { width: 430 },
     );
     plate.userData.use = () => ({ framing: plate });
-    plate.userData.prompt = "Read the plate";
+    plate.userData.prompt = `${room.name}: ${room.role}`;
     targets.push(plate);
     fixed(0.28, 0.76, -0.3, 1.65, 0.09, 0.78, "#b09a74", "textile");
     for (const x of [-0.44, 1.0])

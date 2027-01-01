@@ -43,6 +43,7 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   );
 }
 
+// Modules a page belongs to. Its place in the park is in the breadcrumb.
 export function buildRelatedTags(type, item) {
   const tags = [];
   const seen = new Set();
@@ -51,39 +52,6 @@ export function buildRelatedTags(type, item) {
     seen.add(href);
     tags.push({ kind, label, href });
   };
-  if (type !== "cluster")
-    push(
-      "Cluster",
-      "CL-01 · Textile & Garment",
-      "/library/cluster/textile-garment",
-    );
-  if (
-    ["building", "floor", "object"].includes(type) &&
-    item.clusterSlug &&
-    item.clusterSlug !== "commons"
-  )
-    push(
-      "Campus",
-      `${item.clusterCode} · ${item.clusterTitle}`,
-      `/library/campus/${item.clusterSlug}`,
-    );
-  if (
-    ["floor", "object"].includes(type) &&
-    item.buildingCode &&
-    item.clusterSlug &&
-    item.clusterSlug !== "commons"
-  )
-    push(
-      "Building",
-      `${item.buildingCode} · ${item.buildingName}`,
-      `/library/building/${encodeURIComponent(`${item.clusterSlug}--${item.buildingCode}`)}`,
-    );
-  if (type === "object" && item.floorCode)
-    push(
-      "Floor",
-      item.floorCode + " · " + item.floorTitle,
-      `/library/floor/${item.floorCode}`,
-    );
   if (type === "lesson" && item.curriculum)
     push(
       "Module",

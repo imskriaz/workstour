@@ -34,7 +34,9 @@ export function runCheckinJourney({
     const before = (await telemetry(page)).visitorJourney;
     if (open) {
       await passButton.waitFor();
-      assert.equal((await passButton.innerText()).trim(), "Practice pass");
+      await page
+        .getByRole("button", { name: "Practice pass", exact: true })
+        .waitFor();
       await press(passButton);
     }
     await page

@@ -4,6 +4,9 @@ import { CART_DRIVE, passengerDrive } from "../shared/cart-driver.js";
 import { fakeLifts, park } from "./kit.js";
 
 const tick = 1 / 60;
+import { CART_PACE, TEMPO } from "../core/movement.js";
+
+const { yard, works, road } = CART_PACE;
 
 // A rider takes the wheel on the long south road, heading east at speed.
 function onTheRoad() {
@@ -22,12 +25,14 @@ const settle = (cart, seconds) => {
   for (let i = 0; i < seconds * 60; i++) cart.step(tick, []);
 };
 
-test("the speed ranges are three, rising, and top out at the cart's rated speed", () => {
+test("the speed ranges are three, rising, at the owner's pace for a visit", () => {
   const speeds = CART_DRIVE.ranges.map((r) => r.speed);
-  assert.deepEqual(speeds, [1.4, 3.8, 6.2]);
+  assert.equal(TEMPO, 1.2);
+  assert.deepEqual(speeds, [yard, works, road]);
+  assert.deepEqual(speeds, [1.68, 4.56, 7.44]);
   assert.ok(
-    speeds.at(-1) * 3.6 <= 22.5 + 0.8,
-    "no faster than the maker's 14 mph +/- 0.5",
+    (road / TEMPO) * 3.6 <= 22.5 + 0.8,
+    "before that pace, no faster than the maker's 14 mph +/- 0.5",
   );
 });
 
@@ -36,17 +41,17 @@ test("each speed range holds its own speed, and can be changed on the move", () 
   assert.equal(cart.range, 2, "driving starts in the works range");
   assert.ok(cart.pedal(1));
   settle(cart, 3);
-  assert.ok(Math.abs(cart.speed - 3.8) < 0.01, "works range: " + cart.speed);
+  assert.ok(Math.abs(cart.speed - works) < 0.01, "works range: " + cart.speed);
 
   assert.ok(cart.setRange(3));
   settle(cart, 3);
-  assert.ok(Math.abs(cart.speed - 6.2) < 0.01, "road range: " + cart.speed);
+  assert.ok(Math.abs(cart.speed - road) < 0.01, "road range: " + cart.speed);
 
   assert.ok(cart.setRange(1));
   settle(cart, 0.5);
-  assert.ok(cart.speed < 6.2 - 1.2, "it brakes down to the lower range");
+  assert.ok(cart.speed < road - 1.2, "it brakes down to the lower range");
   settle(cart, 2.5);
-  assert.ok(Math.abs(cart.speed - 1.4) < 0.01, "yard range: " + cart.speed);
+  assert.ok(Math.abs(cart.speed - yard) < 0.01, "yard range: " + cart.speed);
 
   assert.equal(cart.setRange(4), false, "there is no fourth range");
   assert.equal(cart.setRange(0), false);

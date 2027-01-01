@@ -57,7 +57,7 @@ test("the park as a site is what the park always was", () => {
   assert.equal(park.walk.bridges.length, 9);
   assert.equal(park.service.code, "D12");
   assert.equal(park.facilities.length, 7);
-  assert.equal(park.boards.length, 3);
+  assert.equal(park.boards.length, 1);
   assert.ok(park.loop.length > 700);
   assert.equal(park.building(13), undefined);
   assert.equal(park.floor(64).code, "C0F64");

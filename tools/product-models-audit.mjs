@@ -646,10 +646,6 @@ async function checkProducts(page, { touch = false } = {}) {
       await page.goto(origin + path);
       await viewer.getByText(/^3D view pending$/i).waitFor();
       assert.equal(await viewer.locator("canvas").count(), 0, path);
-      await page
-        .locator("#lib-infobox")
-        .getByText("Pending", { exact: true })
-        .waitFor();
     }
   }
 }

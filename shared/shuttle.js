@@ -1,6 +1,7 @@
 import { cartBay } from "./cart-bay.js";
 import { aabb } from "../core/boxes.js";
 import { angleDelta, clamp, mix } from "../core/math.js";
+import { CART_PACE, CART_PICKUP } from "../core/movement.js";
 import { SHELL, STOREY_HEIGHT as H } from "../core/world.js";
 
 // Vehicle sizes, speeds and geometry helpers are the same on every site. The
@@ -12,8 +13,8 @@ const headings = [
   [-1, 0],
   [0, -1],
 ];
-const maxSpeed = 6.2;
-const acceleration = 1.48;
+const maxSpeed = CART_PACE.road;
+const acceleration = CART_PICKUP.own;
 export const SHUTTLE_BRAKE = 2.7;
 export const SHUTTLE_SIZE = Object.freeze({
   width: 1.23,

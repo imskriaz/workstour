@@ -357,11 +357,10 @@ await audit(
         chair.backInset > 0 && chair.upperSlatTopGap > 0,
         "E114 includes a rear slat assembly",
       );
-      // Observe the fixture plaques and each real redraw of the desk's book.
+      // Observe each redraw of the real register and training radio sign.
       await page.addInitScript(
-        ({ titles, header, radioHeading }) => {
+        ({ header, radioHeading }) => {
           const fill = CanvasRenderingContext2D.prototype.fillText;
-          window.guardPlaques = [];
           window.guardRadioInk = [];
           window.floorRegisterInk = [];
           let book, plate;
@@ -370,7 +369,6 @@ await audit(
             ...args
           ) {
             const result = fill.call(this, words, ...args);
-            if (titles.includes(words)) window.guardPlaques.push(words);
             if (words === header) {
               book = this;
               window.floorRegisterInk = [];
@@ -385,12 +383,10 @@ await audit(
           };
         },
         {
-          titles: fixtures.map(({ name, code }) => `${name}  ·  ${code}`),
           header: `FLOOR ENTRY · ${floor.code}`,
           radioHeading: `Training radio · ${fixtures.find(({ form }) => form === "radio").code}`,
         },
       );
-      report.fixturePlaques = [];
       report.floorRegister = {};
       report.guardDuty = {};
     }
@@ -936,8 +932,7 @@ await audit(
         beforeDrag.events["ground:chosen"],
       );
       assert.deepEqual(afterDrag.position, beforeDrag.position);
-      if (visitorPost)
-        assert.deepEqual(await page.evaluate(() => window.guardPlaques), []);
+      assert.deepEqual(afterDrag.panel, beforeDrag.panel);
 
       const chooseFixture = async (
         item,
@@ -960,28 +955,27 @@ await audit(
           );
         }
         const before = await telemetry(page);
+        const book =
+          visitorPost && item.form === "register"
+            ? page.getByRole("region", { name: item.name, exact: true })
+            : null;
         await hit(page, ...pixel);
         await waitFor(
           page,
-          (t, { uses, book }) =>
+          (t, { uses, code }) =>
             t.events["control:used"] === uses + 1 &&
-            (book || t.fieldOfView < 55),
+            (code === null ||
+              (t.panel?.view === "object" && t.readingObject === code)),
           {
             uses: before.events["control:used"] ?? 0,
-            book: visitorPost && item.form === "register",
+            code: book ? null : item.code,
           },
         );
-        if (visitorPost) {
-          const expected = [
-            ...report.fixturePlaques,
-            ...(item.form === "register"
-              ? []
-              : [`${item.name}  ·  ${item.code}`]),
-          ];
-          report.fixturePlaques = await page.evaluate(
-            () => window.guardPlaques,
-          );
-          assert.deepEqual(report.fixturePlaques, expected);
+        if (!book) {
+          const panel = page.locator("#info-panel");
+          const about = (await panel.textContent()).toLowerCase();
+          assert.ok(about.includes(item.name.toLowerCase()), item.name);
+          assert.ok(about.includes(item.code.toLowerCase()), item.code);
         }
         const after = await telemetry(page);
         assert.equal(after.floor, null);
@@ -1005,10 +999,6 @@ await audit(
           ])
             assert.equal(after.events[event], before.events[event], item.code);
         }
-        const book =
-          visitorPost && item.form === "register"
-            ? page.getByRole("region", { name: item.name, exact: true })
-            : null;
         const rows = book ? await floorRegisterRows(book) : null;
         await shot(frame);
         if (book) {
