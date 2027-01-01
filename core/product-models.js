@@ -304,6 +304,169 @@ const GATE_EQUIPMENT_VARIANTS = {
     },
   ],
 };
+const SEWING_VARIANTS = {
+  "single-needle lockstitch machine": [
+    {
+      name: "Bangladesh polo sewing line, single-needle station",
+      source: "Bangladesh sewing-line setting reference",
+      url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+      note: "Bangladesh line reference with twenty single-needle stations in a polo line. The source does not identify the installed make or model, so this is an operating reference only.",
+      match: "closest",
+    },
+    {
+      name: "Juki DDL-8700 lockstitch machine",
+      source: "Juki manufacturer",
+      url: "https://juki.com/ddl-8700",
+      note: "International alternative for a single-needle, straight-stitch industrial lockstitch station. Confirm table, motor and installed subclass before using its dimensions.",
+      match: "alternative",
+    },
+    {
+      name: "Juki DDL-8700 instruction manual",
+      source: "Juki manufacturer manual",
+      url: "https://juki.com/pub/media/wysiwyg/products/DDL-8700_manual.pdf",
+      note: "International manual alternative for the DDL-8700 setup, guarding, lubrication and adjustment procedure.",
+      match: "alternative",
+    },
+  ],
+  "overlock machine": [
+    {
+      name: "Bangladesh polo sewing line, overlock station",
+      source: "Bangladesh sewing-line setting reference",
+      url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+      note: "Bangladesh line reference with seven overlock stations in a polo line. The source does not identify thread count or installed model.",
+      match: "closest",
+    },
+    {
+      name: "Juki MO-6800S overlock machine",
+      source: "Juki manufacturer manual",
+      url: "https://www.juki.co.jp/industrial_j/download_j/manual_j/mo6800_dd10/menu/pdf/instruction_eg.pdf",
+      note: "International alternative covering industrial overlock setup and adjustment across thread configurations.",
+      match: "alternative",
+    },
+    {
+      name: "Pegasus EX5214H-55/545 overlock machine",
+      source: "Pegasus manufacturer",
+      url: "https://pegasus.co.jp/en/machine/detail/option/AT/EX5214H-55_545",
+      note: "International alternative for a multi-thread overlock station. Confirm the thread count and differential-feed subclass.",
+      match: "alternative",
+    },
+  ],
+  "flatlock machine, 3-thread": [
+    {
+      name: "Bangladesh polo sewing line, flatlock station",
+      source: "Bangladesh sewing-line setting reference",
+      url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+      note: "Bangladesh line reference with three flatlock stations in a polo line. The source does not identify the installed model.",
+      match: "closest",
+    },
+    {
+      name: "Juki MF-7500 flatseamer",
+      source: "Juki manufacturer manual",
+      url: "https://www.juki.co.jp/industrial_j/download_j/manual_j/mf7500/menu/mf_7500/pdf/instruction_eg.pdf",
+      note: "International alternative for a flatseamer station with setup and adjustment guidance.",
+      match: "alternative",
+    },
+    {
+      name: "Pegasus E52L-131/514-353W flatseamer",
+      source: "Pegasus manufacturer",
+      url: "https://www.pegasus.co.jp/en/machine/detail/seam/n216/E52L-131_514-353W",
+      note: "International alternative for a multi-needle flatseam operation. Confirm the thread and seam subclass.",
+      match: "alternative",
+    },
+  ],
+  "buttonhole machine": [
+    {
+      name: "Bangladesh polo sewing line, buttonhole station",
+      source: "Bangladesh sewing-line setting reference",
+      url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+      note: "Bangladesh line reference with one buttonhole station in a polo line. The installed make and buttonhole length remain unverified.",
+      match: "closest",
+    },
+    {
+      name: "Juki LBH-1790S buttonholing machine",
+      source: "Juki manufacturer manual",
+      url: "https://www.juki.co.jp/industrial_j/download_j/manual_j/lbh1790s/menu/pdf/instruction_eg.pdf",
+      note: "International alternative for programmable industrial buttonholes. Confirm the installed pattern, clamp and table.",
+      match: "alternative",
+    },
+    {
+      name: "Juki LBH-1790S series buttonholer",
+      source: "Juki manufacturer",
+      url: "https://www.juki.co.jp/industrial_j/product_e/lbh1790s_e.html",
+      note: "International product alternative for programmable buttonhole production and maintenance.",
+      match: "alternative",
+    },
+  ],
+  "button sewing machine": [
+    {
+      name: "Bangladesh polo sewing line, button-attach station",
+      source: "Bangladesh sewing-line setting reference",
+      url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+      note: "Bangladesh line reference with one button-attach station in a polo line. The installed make and button specification remain unverified.",
+      match: "closest",
+    },
+    {
+      name: "Juki MB-1370 button sewing machine",
+      source: "Juki manufacturer",
+      url: "https://juki.com/mb-1370-series",
+      note: "International alternative for industrial button sewing with a selectable clamp and stitch pattern.",
+      match: "alternative",
+    },
+    {
+      name: "Juki MB-1370 button sewing series",
+      source: "Juki manufacturer product series",
+      url: "https://juki.com/mb-1370-series",
+      note: "International product alternative for the same button-sewing family. Confirm the installed subclass before using it.",
+      match: "alternative",
+    },
+  ],
+  "bartack machine": [
+    {
+      name: "Bangladesh garment sewing line, bartack station",
+      source: "Bangladesh garment line reference",
+      url: "https://www.slideshare.net/slideshow/final-industrialattachment/72847117",
+      note: "Bangladesh garment-line reference for reinforced garment points. The installed bartack count and make remain unverified.",
+      match: "closest",
+    },
+    {
+      name: "Juki LK-1900 bartack machine",
+      source: "Juki manufacturer",
+      url: "https://juki.com/lk-1900-series",
+      note: "International alternative for programmable bartack reinforcement. Confirm clamp, pattern and table configuration.",
+      match: "alternative",
+    },
+    {
+      name: "Juki LK-1900 bartack series",
+      source: "Juki manufacturer product series",
+      url: "https://juki.com/lk-1900-series",
+      note: "International product alternative for programmable bartacking and maintenance.",
+      match: "alternative",
+    },
+  ],
+  "feed-off-the-arm machine": [
+    {
+      name: "Bangladesh garment line, feed-off-the-arm station",
+      source: "Bangladesh garment line reference",
+      url: "https://www.slideshare.net/slideshow/final-industrialattachment/72847117",
+      note: "Bangladesh garment-line reference for tubular and sleeve operations. The installed make and arm dimensions remain unverified.",
+      match: "closest",
+    },
+    {
+      name: "Juki MF-7500 flatseamer family",
+      source: "Juki manufacturer manual",
+      url: "https://www.juki.co.jp/industrial_j/download_j/manual_j/mf7500/menu/mf_7500/pdf/instruction_eg.pdf",
+      note: "International alternative for arm-bed and flatseam operations. Confirm the installed subclass and work support.",
+      match: "alternative",
+    },
+    {
+      name: "Pegasus EX5204-24/445 overlock family",
+      source: "Pegasus manufacturer",
+      url: "https://pegasus.co.jp/en/machine/detail/option/KS/EX5204-24_445",
+      note: "International alternative for a cylinder or arm-side overlock operation. Confirm the installed thread configuration.",
+      match: "alternative",
+    },
+  ],
+};
 
 const VARIANTS = new Map([
   [
@@ -455,6 +618,7 @@ const VARIANTS = new Map([
   ["boom barrier", BOOM_BARRIER_VARIANTS],
   ["walk-through metal detector", WALK_THROUGH_DETECTOR_VARIANTS],
   ...Object.entries(GATE_EQUIPMENT_VARIANTS),
+  ...Object.entries(SEWING_VARIANTS),
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
@@ -467,6 +631,18 @@ const PRODUCT_ALIASES = new Map([
   ["walk-through metal detector, worker gate", "walk-through metal detector"],
   ["cctv camera, gate and yard", "cctv camera"],
   ["hand-held metal detector, worker gate", "hand-held metal detector"],
+  ["lockstitch sewing machine", "single-needle lockstitch machine"],
+  ["sample lockstitch machine", "single-needle lockstitch machine"],
+  [
+    "single-needle lockstitch machine, teaching",
+    "single-needle lockstitch machine",
+  ],
+  ["sample overlock machine", "overlock machine"],
+  ["sample feed-off-the-arm machine", "feed-off-the-arm machine"],
+  ["sample buttonhole machine", "buttonhole machine"],
+  ["overlock, 3-thread", "overlock machine"],
+  ["overlock, 4-thread", "overlock machine"],
+  ["overlock, 5-thread", "overlock machine"],
 ]);
 
 function citedObjectKindVariant(title) {

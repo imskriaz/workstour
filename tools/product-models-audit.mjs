@@ -148,6 +148,73 @@ const securitySources = [
     ],
   ],
 ];
+const sewingSources = [
+  [
+    "/library/object/C8F31-sewing-lines-machine-single-needle-lockstitch-machine",
+    [
+      [
+        "Bangladesh polo sewing line, single-needle station",
+        "www.slideshare.net",
+      ],
+      ["Juki DDL-8700 lockstitch machine", "juki.com"],
+      ["Juki DDL-8700 instruction manual", "juki.com"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-overlock-3-thread",
+    [
+      ["Bangladesh polo sewing line, overlock station", "www.slideshare.net"],
+      ["Juki MO-6800S overlock machine", "www.juki.co.jp"],
+      ["Pegasus EX5214H-55/545 overlock machine", "pegasus.co.jp"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-flatlock-machine-3-thread",
+    [
+      ["Bangladesh polo sewing line, flatlock station", "www.slideshare.net"],
+      ["Juki MF-7500 flatseamer", "www.juki.co.jp"],
+      ["Pegasus E52L-131/514-353W flatseamer", "www.pegasus.co.jp"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-buttonhole-machine",
+    [
+      ["Bangladesh polo sewing line, buttonhole station", "www.slideshare.net"],
+      ["Juki LBH-1790S buttonholing machine", "www.juki.co.jp"],
+      ["Juki LBH-1790S series buttonholer", "www.juki.co.jp"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-button-sewing-machine",
+    [
+      [
+        "Bangladesh polo sewing line, button-attach station",
+        "www.slideshare.net",
+      ],
+      ["Juki MB-1370 button sewing machine", "juki.com"],
+      ["Juki MB-1370 button sewing series", "juki.com"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-bartack-machine",
+    [
+      ["Bangladesh garment sewing line, bartack station", "www.slideshare.net"],
+      ["Juki LK-1900 bartack machine", "juki.com"],
+      ["Juki LK-1900 bartack series", "juki.com"],
+    ],
+  ],
+  [
+    "/library/object/C8F31-sewing-lines-machine-feed-off-the-arm-machine",
+    [
+      [
+        "Bangladesh garment line, feed-off-the-arm station",
+        "www.slideshare.net",
+      ],
+      ["Juki MF-7500 flatseamer family", "www.juki.co.jp"],
+      ["Pegasus EX5204-24/445 overlock family", "pegasus.co.jp"],
+    ],
+  ],
+];
 
 async function openProducts(page, press) {
   await press(page.getByRole("tab", { name: "Content", exact: true }));
@@ -422,6 +489,43 @@ async function checkProducts(page, { touch = false } = {}) {
     await captureProducts(
       equipmentCard,
       `security-${path.split("/").at(-1)}`,
+      viewport,
+    );
+  }
+  for (const [path, sources] of sewingSources) {
+    await page.goto(origin + path);
+    await viewer.getByText(/^3D view pending$/i).waitFor();
+    assert.equal(await viewer.locator("canvas").count(), 0, path);
+    const productsLink = viewer.getByRole("link", {
+      name: "Products & models",
+    });
+    await press(productsLink);
+    await page.locator("#products-models").waitFor();
+    const sewingCard = await openProducts(page, press);
+    assert.equal(
+      await sewingCard.getByRole("link", { name: /view .*3d/i }).count(),
+      0,
+      path,
+    );
+    const rows = sewingCard.locator(".lib-ref-item.lib-product");
+    assert.equal(await rows.count(), sources.length, path);
+    for (const [label, hostname] of sources) {
+      const row = rows.filter({ has: page.getByText(label, { exact: true }) });
+      assert.equal(await row.count(), 1, `${path} ${label}`);
+      assert.deepEqual(
+        await row
+          .locator('a[href^="https://"]')
+          .evaluateAll((links) =>
+            links.map((link) => new URL(link.href).hostname),
+          ),
+        [hostname],
+        `${path} ${label}`,
+      );
+      await row.locator(".lib-product-id").waitFor();
+    }
+    await captureProducts(
+      sewingCard,
+      `sewing-${path.split("/").at(-1)}`,
       viewport,
     );
   }

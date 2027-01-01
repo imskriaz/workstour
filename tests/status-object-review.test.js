@@ -364,6 +364,32 @@ test("security screening and floor-post records expose sourced alternatives", as
   }
 });
 
+test("sewing-line machine families expose Bangladesh context and named alternatives", () => {
+  const titles = [
+    "Single-needle lockstitch machine",
+    "Lockstitch sewing machine",
+    "Sample lockstitch machine",
+    "Overlock, 3-thread",
+    "Overlock, 4-thread",
+    "Overlock, 5-thread",
+    "Flatlock machine, 3-thread",
+    "Buttonhole machine",
+    "Button sewing machine",
+    "Bartack machine",
+    "Feed-off-the-arm machine",
+  ];
+  for (const title of titles) {
+    const variants = variantsForObject(title);
+    assert.equal(variants.length, 3, title);
+    assert.equal(variants[0].match, "closest", title);
+    assert.match(variants[0].source, /Bangladesh/i, title);
+    assert.ok(
+      variants.every((variant) => /^https:/.test(variant.url)),
+      title,
+    );
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

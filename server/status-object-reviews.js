@@ -934,6 +934,12 @@ const WALK_THROUGH_DETECTOR_CONTEXT = Object.freeze({
   scope:
     "The Bangladesh listing identifies a six-zone ZK-D1065S with 100 sensitivity levels, LED and alarm counters, AC 100–240 V supply, 2200 × 835 × 578 mm exterior and 1990 × 700 × 578 mm passage. It is a reference model only. The installed model, lane count, queue, accessible bypass and placement remain unverified.",
 });
+const SEWING_LINE_CONTEXT = Object.freeze({
+  name: "Bangladesh sewing-line setting reference",
+  url: "https://www.slideshare.net/slideshow/sewing-line-setting/249965011",
+  scope:
+    "The Bangladesh line reference describes the operating mix of single-needle, overlock, flatlock, buttonhole and button-attach stations in a garment line. It does not identify the installed make, count, dimensions or placement of this registered group.",
+});
 const INVENTORY_REFERENCE_OVERRIDES = new Map([
   [
     "dye liquor pump",
@@ -958,6 +964,21 @@ const INVENTORY_REFERENCE_OVERRIDES = new Map([
   ["vehicle boom barrier", BOOM_BARRIER_CONTEXT],
   ["walk-through metal detector, worker gate", WALK_THROUGH_DETECTOR_CONTEXT],
   ["walk-through metal detector", WALK_THROUGH_DETECTOR_CONTEXT],
+  ["single-needle lockstitch machine", SEWING_LINE_CONTEXT],
+  ["lockstitch sewing machine", SEWING_LINE_CONTEXT],
+  ["sample lockstitch machine", SEWING_LINE_CONTEXT],
+  ["single-needle lockstitch machine, teaching", SEWING_LINE_CONTEXT],
+  ["overlock, 3-thread", SEWING_LINE_CONTEXT],
+  ["overlock, 4-thread", SEWING_LINE_CONTEXT],
+  ["overlock, 5-thread", SEWING_LINE_CONTEXT],
+  ["sample overlock machine", SEWING_LINE_CONTEXT],
+  ["flatlock machine, 3-thread", SEWING_LINE_CONTEXT],
+  ["buttonhole machine", SEWING_LINE_CONTEXT],
+  ["sample buttonhole machine", SEWING_LINE_CONTEXT],
+  ["button sewing machine", SEWING_LINE_CONTEXT],
+  ["bartack machine", SEWING_LINE_CONTEXT],
+  ["feed-off-the-arm machine", SEWING_LINE_CONTEXT],
+  ["sample feed-off-the-arm machine", SEWING_LINE_CONTEXT],
 ]);
 
 // Many register groups use a shared object kind even when the installation has
@@ -1002,7 +1023,11 @@ export function contextualReviewForInventoryGroup(group) {
     ? `Confirm the installed ${group.title}, registered count ${group.count}, lane assignment, boom and housing dimensions, vehicle clearance, guard sightline, loop or photocell safety, emergency release, stop-safe behavior, staffing and Bangladesh gate placement against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`
     : /walk-through metal detector/i.test(group.title)
       ? `Confirm the installed ${group.title}, registered count ${group.count}, lane or arch count, 2200 × 835 × 578 mm reference envelope, 1990 × 700 × 578 mm passage or measured equivalent, queue and bag-screening flow, alarm response, guard sightline, accessible bypass, staffing and Bangladesh gate placement against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`
-      : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
+      : /lockstitch|overlock|flatlock|buttonhole|button sewing|bartack|feed-off-the-arm/i.test(
+            group.title,
+          )
+        ? `Confirm the installed ${group.title}, registered count ${group.count}, machine class and model, metric envelope, operator reach, service and escape clearance, seam or stitch operation, material handoff, line staffing and Bangladesh factory placement against a named line layout, installation drawing or site observation. Keep this group at software level until that evidence is attached.`
+        : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
   return {
     title: group.title,
     review: {
