@@ -274,6 +274,49 @@ test("walk-through detector installations share the Bangladesh-first product cat
   }
 });
 
+test("main-gate equipment has Bangladesh-first product alternatives and open installation gates", async () => {
+  const snapshot = await statusSnapshot();
+  const groups = [
+    ...snapshot.inventory.commons.flatMap((section) => section.objects),
+    ...snapshot.inventory.campuses.flatMap((campus) =>
+      campus.floors.flatMap((floor) => floor.objects),
+    ),
+  ];
+  const expected = new Map([
+    ["commons-main-gate-machine-visitor-pass-printer", "Visitor pass printer"],
+    ["commons-main-gate-machine-cctv-camera", "CCTV camera"],
+    [
+      "commons-main-gate-equipment-under-vehicle-inspection-mirror",
+      "Under-vehicle inspection mirror",
+    ],
+    ["commons-main-gate-equipment-security-post-cabin", "Security post cabin"],
+    [
+      "commons-main-gate-equipment-visitor-register-book",
+      "Visitor register book",
+    ],
+  ]);
+  for (const [id, title] of expected) {
+    const rows = groups.filter((group) => group.id === id);
+    assert.ok(rows.length >= 1, title);
+    const variants = variantsForObject(title);
+    assert.equal(variants.length, 3, title);
+    assert.equal(variants[0].match, "closest", title);
+    assert.match(variants[0].source, /Bangladesh/i, title);
+    assert.ok(
+      variants.every((variant) => /^https:/.test(variant.url)),
+      title,
+    );
+    assert.ok(
+      rows.every((row) => row.review?.reference?.url),
+      title,
+    );
+    assert.ok(
+      rows.every((row) => row.review.comparison),
+      title,
+    );
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",
@@ -386,8 +429,8 @@ test("every named product has one source and only matching renders reach the vie
 
 test("cited object-kind references expose stable product ids", () => {
   const rows = variantsForObject("CCTV camera");
-  assert.equal(rows.length, 1);
-  assert.match(rows[0].id, /^axis-/);
+  assert.equal(rows.length, 3);
+  assert.match(rows[0].id, /^hikvision-/);
   assert.equal(rows[0].match, "closest");
   assert.match(rows[0].url, /^https:\/\//);
 });

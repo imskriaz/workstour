@@ -47,6 +47,51 @@ const walkthroughSources = [
     /alternative/i,
   ],
 ];
+const gateEquipmentSources = [
+  [
+    "/library/object/commons-main-gate-machine-visitor-pass-printer",
+    [
+      ["Zebra ZC300 dual-sided card printer", "www.startech.com.bd"],
+      ["Zebra ZC300 dual-sided card printer, RYANS supply", "www.ryans.com"],
+      ["Zebra ZC300 dual-sided card printer, manufacturer", "www.zebra.com"],
+    ],
+  ],
+  [
+    "/library/object/commons-main-gate-machine-cctv-camera",
+    [
+      ["Hikvision DS-2CD1143G2-I 4MP fixed dome camera", "www.startech.com.bd"],
+      [
+        "Hikvision DS-2CD2142FWD-I(W)(S) 4MP dome camera",
+        "www.startech.com.bd",
+      ],
+      ["AXIS M3067-P fixed dome network camera", "www.axis.com"],
+    ],
+  ],
+  [
+    "/library/object/commons-main-gate-equipment-under-vehicle-inspection-mirror",
+    [
+      ["ZKTeco ZK-M3 under-vehicle inspection mirror", "zktecobd.com"],
+      ["Nova Global LED under-vehicle scanner mirror", "www.novaglobalbd.com"],
+      ["CPM 1011 under-vehicle inspection mirror", "www.nobarunbd.com"],
+    ],
+  ],
+  [
+    "/library/object/commons-main-gate-equipment-security-post-cabin",
+    [
+      ["PGCB guard-house security post drawing", "erp.powergrid.gov.bd"],
+      ["ARP FRP prefabricated security cabin", "www.arp-industries.com"],
+      ["Prefabex prefabricated guard shack", "www.prefabex.com"],
+    ],
+  ],
+  [
+    "/library/object/commons-main-gate-equipment-visitor-register-book",
+    [
+      ["ICON register book, 200 pages", "www.rokomari.com"],
+      ["Factory and security visitor registration book", "www.daraz.com.bd"],
+      ["BookFactory visitor log book", "www.ubuy.com.bd"],
+    ],
+  ],
+];
 
 async function openProducts(page, press) {
   await press(page.getByRole("tab", { name: "Content", exact: true }));
@@ -236,6 +281,50 @@ async function checkProducts(page, { touch = false } = {}) {
     await row.locator(".lib-product-id").waitFor();
   }
   await captureProducts(walkthroughCard, "walkthrough", viewport);
+  for (const [path, sources] of gateEquipmentSources) {
+    await page.goto(origin + path);
+    const stateLabel = viewer.getByText(/^(3D view pending|reference only)$/i);
+    await stateLabel.waitFor();
+    const referenceOnly = /reference only/i.test(await stateLabel.innerText());
+    assert.equal(
+      await viewer.locator("canvas").count(),
+      referenceOnly ? 1 : 0,
+      path,
+    );
+    const productsLink = viewer.getByRole("link", {
+      name: "Products & models",
+    });
+    if (await productsLink.count()) await press(productsLink);
+    else await press(page.getByRole("tab", { name: "Content", exact: true }));
+    await page.locator("#products-models").waitFor();
+    const equipmentCard = await openProducts(page, press);
+    assert.equal(
+      await equipmentCard.getByRole("link", { name: /view .*3d/i }).count(),
+      0,
+      path,
+    );
+    const rows = equipmentCard.locator(".lib-ref-item.lib-product");
+    assert.equal(await rows.count(), sources.length, path);
+    for (const [label, hostname] of sources) {
+      const row = rows.filter({ has: page.getByText(label, { exact: true }) });
+      assert.equal(await row.count(), 1, `${path} ${label}`);
+      assert.deepEqual(
+        await row
+          .locator('a[href^="https://"]')
+          .evaluateAll((links) =>
+            links.map((link) => new URL(link.href).hostname),
+          ),
+        [hostname],
+        `${path} ${label}`,
+      );
+      await row.locator(".lib-product-id").waitFor();
+    }
+    await captureProducts(
+      equipmentCard,
+      `gate-equipment-${path.split("/").at(-1)}`,
+      viewport,
+    );
+  }
   if (!touch) {
     for (const path of [
       pump + "?model=turbo-pump-axial-flow-liquor-circulation",

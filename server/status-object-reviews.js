@@ -220,9 +220,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate under-vehicle inspection mirror software review",
       software:
-        "The main-gate Under-vehicle inspection mirror inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Under-vehicle inspection mirror inventory page resolves to its own Library entry and now lists a Bangladesh ZK-M3 reference plus two local alternatives. The review keeps the installed count and physical search operation separate from those product references.",
+      reference: {
+        name: "ZKTeco Bangladesh, ZK-M3 under-vehicle inspection mirror",
+        url: "https://zktecobd.com/product/zk-m3/",
+        scope:
+          "The Bangladesh reference describes a convex mirror, extended handle and rolling wheels for cars, vans and trucks. It is a reference model only, not proof of either registered mirror.",
+      },
       comparison:
-        "Confirm the two registered mirrors, wheel and handle dimensions, inspection reach, lighting, vehicle-lane clearance, guard sightline, safe handling and Bangladesh gate placement against a measured vehicle-search schedule.",
+        "Confirm the two registered mirrors, wheel and handle dimensions, inspection reach, lighting, vehicle-lane clearance, guard sightline, safe handling, search sequence and Bangladesh gate placement against a measured vehicle-search schedule.",
     },
   ],
   [
@@ -233,9 +239,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate security post cabin software review",
       software:
-        "The main-gate Security post cabin inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Security post cabin inventory page resolves to its own Library entry and now lists a Bangladesh guard-house drawing plus prefabricated alternatives. The review keeps the installed cabin and its services unverified.",
+      reference: {
+        name: "Power Grid Company of Bangladesh, guard-house drawing",
+        url: "https://erp.powergrid.gov.bd/file/public/eyJpdiI6Ikx0UEhvVFZjZFp4M1lMR0V1THZ2Y0E9PSIsInZhbHVlIjoiTU0wMGpyZ3Fmbm0yQWg3Yzh3bm5GZkZ5eXV1VDBaWEtqTFBmS2ZMa1FkQVBkUWpYT1ozK3NtSUozbnRVQjJpZSIsIm1hYyI6ImRlN2U1OWQzZWEyMGY0N2YwZTYwN2FkNmY2NzA2NzE2ODgyNDI5NzFmNzE2ZGZmMDQ1ZDQxNmExMzYzYTc0NDAiLCJ0YWciOiIifQ%3D%3D/Volume%202%20of%203_Section-20_%20Drawings%20%20only#page=36",
+        scope:
+          "The Bangladesh drawing shows a glazed guard room, door, windows and approximately 2700 mm height. It is a reference layout only, not proof of the installed cabin footprint or services.",
+      },
       comparison:
-        "Confirm the installed cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection and Bangladesh gate placement against a measured security-post schedule.",
+        "Confirm the installed cabin footprint, glazing, door, ventilation, guard sightline, equipment clearance, emergency egress, weather protection, power and Bangladesh gate placement against a measured security-post schedule.",
     },
   ],
   [
@@ -246,9 +258,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate visitor register book software review",
       software:
-        "The main-gate Visitor register book inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Visitor register book inventory page resolves to its own Library entry and now lists a Bangladesh 200-page register reference plus two visitor-log alternatives. The review keeps the four installed books and their record procedure unverified.",
+      reference: {
+        name: "Rokomari Bangladesh, ICON 200-page register book",
+        url: "https://www.rokomari.com/product/472975/icon-register-book-page-200",
+        scope:
+          "The Bangladesh stationery listing provides a 200-page hard-cover register. It is a record-book reference only, not proof of the four installed gate books.",
+      },
       comparison:
-        "Confirm the four registered books, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, handoff procedure and Bangladesh gate placement against a measured reception schedule.",
+        "Confirm the four registered books, page and cover dimensions, counter placement, writing access, privacy and retention controls, visitor and vehicle record fields, handoff procedure, reconciliation and Bangladesh gate placement against a measured reception schedule.",
     },
   ],
   [
@@ -259,9 +277,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate visitor pass printer software review",
       software:
-        "The main-gate Visitor pass printer inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Visitor pass printer inventory page resolves to its own Library entry and now lists the Bangladesh ZC300 reference with two manufacturer and local-supply alternatives. The review keeps the installed printer, stock and pass workflow unverified.",
+      reference: {
+        name: "Star Tech Bangladesh, Zebra ZC300 dual-sided card printer",
+        url: "https://www.startech.com.bd/zebra-zc300-dual-sided-card-printer",
+        scope:
+          "The Bangladesh listing specifies a 300 dpi dual-sided card printer with USB and Ethernet, a 100-card hopper and a 258 × 157 × 468 mm envelope. It is a reference model only, not proof of the installed gate printer.",
+      },
       comparison:
-        "Confirm the installed printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage and Bangladesh gate placement against a measured visitor-reception schedule.",
+        "Confirm the installed printer model, pass stock, photo and time fields, issue and reprint controls, counter reach, queue handling, record linkage, printer-network isolation, reprint audit and Bangladesh gate placement against a measured visitor-reception schedule.",
     },
   ],
   [
@@ -271,9 +295,15 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate CCTV camera software review",
       software:
-        "The main-gate CCTV camera inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate CCTV camera inventory page resolves to its own Library entry and now lists a Bangladesh Hikvision fixed-dome reference with a local alternative and an AXIS manufacturer alternative. The review keeps all twelve installed cameras, views and retention checks unverified.",
+      reference: {
+        name: "Star Tech Bangladesh, Hikvision DS-2CD1143G2-I 4MP fixed dome",
+        url: "https://www.startech.com.bd/hikvision-ds-2cd1143g2-i-4mp-dome-ip-camera",
+        scope:
+          "The Bangladesh listing specifies a 4 MP fixed dome with a 2.8 mm lens, 30 m IR, PoE, IP67 and a 110.8 mm diameter × 84.7 mm envelope. It is a reference model only, not proof of the twelve gate installations.",
+      },
       comparison:
-        "Confirm the twelve installed cameras, model and lens envelope, mounting height, field of view, coverage overlap, lighting, recording retention, privacy signage, access control, blind spots and Bangladesh gate placement against a measured security-installation schedule.",
+        "Confirm the twelve installed cameras, model and lens envelope, mounting height, field of view, coverage overlap, lighting, recording retention, privacy signage, access control, blind spots, network segregation and Bangladesh gate placement against a measured security-installation schedule.",
     },
   ],
   [

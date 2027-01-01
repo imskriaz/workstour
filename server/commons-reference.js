@@ -30,6 +30,26 @@ const printer = {
   name: "Brother USA, Envoy visitor badge case study",
   url: "https://developerprogram.brother-usa.com/-/media/developer-program/case-study-pdf/envoy-case-study.pdf",
 };
+const gatePrinter = {
+  name: "Star Tech Bangladesh, Zebra ZC300 dual-sided card printer",
+  url: "https://www.startech.com.bd/zebra-zc300-dual-sided-card-printer",
+};
+const gateCamera = {
+  name: "Star Tech Bangladesh, Hikvision DS-2CD1143G2-I 4MP fixed dome",
+  url: "https://www.startech.com.bd/hikvision-ds-2cd1143g2-i-4mp-dome-ip-camera",
+};
+const underVehicleMirror = {
+  name: "ZKTeco Bangladesh, ZK-M3 under-vehicle inspection mirror",
+  url: "https://zktecobd.com/product/zk-m3/",
+};
+const securityCabin = {
+  name: "Power Grid Company of Bangladesh, guard-house drawing",
+  url: "https://erp.powergrid.gov.bd/file/public/eyJpdiI6Ikx0UEhvVFZjZFp4M1lMR0V1THZ2Y0E9PSIsInZhbHVlIjoiTU0wMGpyZ3Fmbm0yQWg3Yzh3bm5GZkZ5eXV1VDBaWEtqTFBmS2ZMa1FkQVBkUWpYT1ozK3NtSUozbnRVQjJpZSIsIm1hYyI6ImRlN2U1OWQzZWEyMGY0N2YwZTYwN2FkNmY2NzA2NzE2ODgyNDI5NzFmNzE2ZGZmMDQ1ZDQxNmExMzYzYTc0NDAiLCJ0YWciOiIifQ%3D%3D/Volume%202%20of%203_Section-20_%20Drawings%20%20only#page=36",
+};
+const visitorRegister = {
+  name: "Rokomari Bangladesh, ICON 200-page register book",
+  url: "https://www.rokomari.com/product/472975/icon-register-book-page-200",
+};
 
 export const commonsReferences = [
   [
@@ -53,28 +73,25 @@ export const commonsReferences = [
   [
     "commons-main-gate-machine-visitor-pass-printer",
     {
-      ...printer,
-      url: `${printer.url}#page=2`,
+      ...gatePrinter,
       scope:
-        "Envoy used the QL-720NW to print individual badges at sign-in. The gate printer, photo and time fields remain unverified.",
+        "The Bangladesh ZC300 listing specifies a 300 dpi dual-sided card printer with USB and Ethernet, a 100-card hopper and a 258 × 157 × 468 mm envelope. The gate printer, pass stock, photo and time fields, issue and reprint controls remain unverified.",
     },
   ],
   [
     "commons-main-gate-machine-cctv-camera",
     {
-      ...jm,
-      url: `${jm.url}#page=36`,
+      ...gateCamera,
       scope:
-        "Question 101 reports 277 cameras across the facility. The number at this gate and their coverage remain unverified.",
+        "The Bangladesh Hikvision listing specifies a 4 MP fixed dome with 2.8 mm lens, 30 m IR, PoE, IP67 and a 110.8 mm diameter × 84.7 mm envelope. The twelve gate cameras, mounting, coverage and retention remain unverified.",
     },
   ],
   [
     "commons-main-gate-equipment-under-vehicle-inspection-mirror",
     {
-      ...jm,
-      url: `${jm.url}#page=20`,
+      ...underVehicleMirror,
       scope:
-        "The factory reported obtaining a dedicated undercarriage mirror for trailer inspections. Mirror count, reach and gate placement remain unverified.",
+        "The Bangladesh ZK-M3 reference describes a convex mirror with an extended handle and rolling wheels for cars, vans and trucks. Mirror count, reach, lighting and gate placement remain unverified.",
     },
   ],
   [
@@ -89,19 +106,17 @@ export const commonsReferences = [
   [
     "commons-main-gate-equipment-security-post-cabin",
     {
-      name: "Jinlite Bangladesh, Accord electrical inspection",
-      url: "https://accord2.fairfactories.org/accord_v2_files/1/Audit_Files/321356.pdf#page=4",
+      ...securityCabin,
       scope:
-        "The inspection lists a cabin inside a security building shared with a waiting room and other rooms. Cabin dimensions and gate sightlines remain unverified.",
+        "The Bangladesh Power Grid guard-house drawing shows a glazed guard room, door, windows and approximately 2700 mm height. Cabin footprint, services, weather protection and gate sightlines remain unverified.",
     },
   ],
   [
     "commons-main-gate-equipment-visitor-register-book",
     {
-      ...bpdb,
-      url: `${bpdb.url}#page=2`,
+      ...visitorRegister,
       scope:
-        "The power plant procedure calls for a gate logbook for arrivals and departures. The factory book count and format remain unverified.",
+        "The Bangladesh ICON register-book reference provides a 200-page hard-cover book. The four gate books, required identity and vehicle fields, privacy, retention and handoff remain unverified.",
     },
   ],
   [

@@ -49,6 +49,123 @@ const WALK_THROUGH_DETECTOR_VARIANTS = [
     match: "alternative",
   },
 ];
+const GATE_EQUIPMENT_VARIANTS = {
+  "visitor pass printer": [
+    {
+      name: "Zebra ZC300 dual-sided card printer",
+      source: "Star Tech Bangladesh",
+      url: "https://www.startech.com.bd/zebra-zc300-dual-sided-card-printer",
+      note: "Bangladesh reference with 300 dpi, USB and Ethernet, 100-card hoppers, 258 × 157 × 468 mm envelope and 4.4 kg mass. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "Zebra ZC300 dual-sided card printer, RYANS supply",
+      source: "RYANS Bangladesh",
+      url: "https://www.ryans.com/zebra-zc300-dual-sided-card-printer",
+      note: "Bangladesh supply alternative for the same ZC300 family. Confirm the installed side, hopper and network configuration before using it.",
+      match: "alternative",
+    },
+    {
+      name: "Zebra ZC300 dual-sided card printer, manufacturer",
+      source: "Zebra manufacturer specification",
+      url: "https://www.zebra.com/content/dam/zebra_dam/en/spec-sheets/zc300-spec-sheet-la-apac-emea-en-us.pdf#page=1",
+      note: "International manufacturer alternative for the ZC300 family, including dual-sided colour and monochrome throughput. It does not prove the installed gate printer.",
+      match: "alternative",
+    },
+  ],
+  "cctv camera": [
+    {
+      name: "Hikvision DS-2CD1143G2-I 4MP fixed dome camera",
+      source: "Star Tech Bangladesh",
+      url: "https://www.startech.com.bd/hikvision-ds-2cd1143g2-i-4mp-dome-ip-camera",
+      note: "Bangladesh reference with 4 MP sensor, 2.8 mm lens, 30 m IR, PoE, IP67 protection and a 110.8 mm diameter × 84.7 mm envelope. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "Hikvision DS-2CD2142FWD-I(W)(S) 4MP dome camera",
+      source: "Star Tech Bangladesh",
+      url: "https://www.startech.com.bd/hikvision-ds-2cd2142fwd-i-dome-camera",
+      note: "Bangladesh alternative with 4 MP imaging, 30 m IR, IP67 and IK10 protection. Confirm the installed lens, mount and recorder before using it.",
+      match: "alternative",
+    },
+    {
+      name: "AXIS M3067-P fixed dome network camera",
+      source: "Axis manufacturer specification",
+      url: "https://www.axis.com/dam/public/dc/16/23/datasheet-axis-m3067-p-network-camera-en-US-443287.pdf#page=3",
+      note: "International alternative with a 101 mm diameter × 49 mm envelope. The named office reference does not prove the twelve main-gate installations.",
+      match: "alternative",
+    },
+  ],
+  "under-vehicle inspection mirror": [
+    {
+      name: "ZKTeco ZK-M3 under-vehicle inspection mirror",
+      source: "ZKTeco Bangladesh",
+      url: "https://zktecobd.com/product/zk-m3/",
+      note: "Bangladesh reference with a convex high-clarity mirror, ergonomic extended handle, rolling wheels and manual inspection for cars, vans and trucks. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "Nova Global LED under-vehicle scanner mirror",
+      source: "Nova Global Bangladesh",
+      url: "https://www.novaglobalbd.com/product/under-vehicle-scanner-mirror-with-led",
+      note: "Bangladesh alternative with a 30 cm convex mirror, LED ring, telescopic handle, 360-degree rotation, rechargeable battery and wheels.",
+      match: "alternative",
+    },
+    {
+      name: "CPM 1011 under-vehicle inspection mirror",
+      source: "Nobarun Bangladesh",
+      url: "https://www.nobarunbd.com/under-vehicle-car-search-mirror-price-in-bangladesh",
+      note: "Bangladesh alternative with a 12-inch convex mirror, 130-degree view, LED, telescopic aluminium handle and wheels.",
+      match: "alternative",
+    },
+  ],
+  "security post cabin": [
+    {
+      name: "PGCB guard-house security post drawing",
+      source: "Power Grid Company of Bangladesh",
+      url: "https://erp.powergrid.gov.bd/file/public/eyJpdiI6Ikx0UEhvVFZjZFp4M1lMR0V1THZ2Y0E9PSIsInZhbHVlIjoiTU0wMGpyZ3Fmbm0yQWg3Yzh3bm5GZkZ5eXV1VDBaWEtqTFBmS2ZMa1FkQVBkUWpYT1ozK3NtSUozbnRVQjJpZSIsIm1hYyI6ImRlN2U1OWQzZWEyMGY0N2YwZTYwN2FkNmY2NzA2NzE2ODgyNDI5NzFmNzE2ZGZmMDQ1ZDQxNmExMzYzYTc0NDAiLCJ0YWciOiIifQ%3D%3D/Volume%202%20of%203_Section-20_%20Drawings%20%20only#page=36",
+      note: "Bangladesh guard-house drawing reference with a glazed guard room, door, windows and approximately 2700 mm height. The gate cabin footprint and services remain unmeasured.",
+      match: "closest",
+    },
+    {
+      name: "ARP FRP prefabricated security cabin",
+      source: "ARP Industries Bangladesh",
+      url: "https://www.arp-industries.com/images/download/BROCHURE.pdf#page=12",
+      note: "Bangladesh supplier alternative with a 4 × 4 × 8 ft FRP cabin, glazed lockable door and lighting. Confirm the foundation, ventilation and guard sightline.",
+      match: "alternative",
+    },
+    {
+      name: "Prefabex prefabricated guard shack",
+      source: "Prefabex manufacturer",
+      url: "https://www.prefabex.com/our_galleries/prefabricated-guard-shacks",
+      note: "International alternative for a modular guard shack with glazing, weather protection and a lockable entry. It does not prove the installed Bangladesh cabin.",
+      match: "alternative",
+    },
+  ],
+  "visitor register book": [
+    {
+      name: "ICON register book, 200 pages",
+      source: "Rokomari Bangladesh",
+      url: "https://www.rokomari.com/product/472975/icon-register-book-page-200",
+      note: "Bangladesh stationery reference with a 200-page hard cover register. It is a record-book reference only and does not prove the four installed books.",
+      match: "closest",
+    },
+    {
+      name: "Factory and security visitor registration book",
+      source: "Daraz Bangladesh",
+      url: "https://www.daraz.com.bd/products/factory-storevisitor-information-registration-book-for-external-guestsguard-post-visitor-registration-logfront-desk-visitor-registration-booksecurity-office-i551034923.html",
+      note: "Bangladesh visitor and security logbook alternative for arrival, host and departure entries.",
+      match: "alternative",
+    },
+    {
+      name: "BookFactory visitor log book",
+      source: "Ubuy Bangladesh",
+      url: "https://www.ubuy.com.bd/en/product/4LBKEEESW-bookfactory-visitor-log-bookvisitor-registervisitor-sign-in-book-120-pages-8-78-quot-x-7-quot-black-cover-smyth-sewn-hardbound",
+      note: "Imported alternative with 120 pages and an 8.78 × 7 inch hardbound format. Confirm local stock and the site's required fields.",
+      match: "alternative",
+    },
+  ],
+};
 
 const VARIANTS = new Map([
   [
@@ -199,6 +316,7 @@ const VARIANTS = new Map([
   ],
   ["boom barrier", BOOM_BARRIER_VARIANTS],
   ["walk-through metal detector", WALK_THROUGH_DETECTOR_VARIANTS],
+  ...Object.entries(GATE_EQUIPMENT_VARIANTS),
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
@@ -209,6 +327,7 @@ const PRODUCT_ALIASES = new Map([
   ["boom barrier, lane out", "boom barrier"],
   ["vehicle boom barrier", "boom barrier"],
   ["walk-through metal detector, worker gate", "walk-through metal detector"],
+  ["cctv camera, gate and yard", "cctv camera"],
 ]);
 
 function citedObjectKindVariant(title) {
