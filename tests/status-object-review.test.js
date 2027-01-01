@@ -390,6 +390,29 @@ test("sewing-line machine families expose Bangladesh context and named alternati
   }
 });
 
+test("weaving loom families expose Bangladesh context and named alternatives", () => {
+  const titles = [
+    "Air-jet loom",
+    "Denim loom (3/1 twill)",
+    "Hessian loom",
+    "Sacking loom",
+    "Terry loom",
+    "Plain shuttle power loom",
+    "Power loom with jacquard",
+    "Power loom, woollen (shuttle)",
+  ];
+  for (const title of titles) {
+    const variants = variantsForObject(title);
+    assert.equal(variants.length, 3, title);
+    assert.equal(variants[0].match, "closest", title);
+    assert.match(variants[0].source, /Bangladesh/i, title);
+    assert.ok(
+      variants.every((variant) => /^https:/.test(variant.url)),
+      title,
+    );
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

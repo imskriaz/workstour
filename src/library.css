@@ -5324,6 +5324,110 @@ a.ppl-feed-time:hover {
     flex-basis: 100%;
   }
 }
+/* Toolkit, Formula & Lesson kind tags, equation preview and viewer icons */
+.lib-kind-tag {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  min-width: 34px;
+  padding: 1px 4px;
+  text-align: center;
+}
+.lib-kind-tag.is-formula {
+  background: rgba(92, 194, 242, 0.14);
+  border-color: rgba(92, 194, 242, 0.36);
+  color: #7bd6ff;
+}
+.lib-kind-tag.is-tool {
+  background: rgba(242, 178, 74, 0.16);
+  border-color: rgba(242, 178, 74, 0.42);
+  color: var(--amber);
+}
+.lib-kind-tag.is-lesson {
+  background: rgba(68, 208, 140, 0.14);
+  border-color: rgba(68, 208, 140, 0.38);
+  color: var(--good);
+}
+.lib-kind-tag.is-ai {
+  background: rgba(169, 156, 240, 0.16);
+  border-color: rgba(169, 156, 240, 0.4);
+  color: #c2b6ff;
+}
+.lib-cat-mini.is-ai {
+  background: rgba(169, 156, 240, 0.12);
+  border-color: rgba(169, 156, 240, 0.34);
+  color: #c2b6ff;
+}
+.lib-tool-expr {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  max-width: min(46ch, 100%);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-icon-badge {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  display: inline-flex;
+  flex: none;
+  height: 18px;
+  justify-content: center;
+  width: 18px;
+}
+.lib-icon-badge svg {
+  height: 12px;
+  width: 12px;
+}
+.lib-icon-badge.is-calc {
+  background: rgba(92, 194, 242, 0.14);
+  border-color: rgba(92, 194, 242, 0.36);
+  color: #7bd6ff;
+}
+.lib-icon-badge.is-tool {
+  background: rgba(242, 178, 74, 0.14);
+  border-color: rgba(242, 178, 74, 0.38);
+  color: var(--amber);
+}
+.lib-icon-badge.is-ai {
+  background: rgba(169, 156, 240, 0.16);
+  border-color: rgba(169, 156, 240, 0.4);
+  color: #c2b6ff;
+}
+.lib-tool-legend {
+  color: var(--muted);
+  font-size: 12px;
+  margin-inline-start: auto;
+}
+.lib-tool-cascade-fold > summary {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.lib-tool-cascade-name {
+  color: var(--amber);
+  font-weight: 700;
+}
+.lib-tool-cascade-fold > summary .lib-icon-badge {
+  margin-inline-start: auto;
+}
+@media (max-width: 640px) {
+  .lib-tool-legend {
+    display: none;
+  }
+  .lib-tool-expr {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
 .lib-product-sibs {
   margin-top: 8px;
 }

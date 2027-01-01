@@ -215,6 +215,84 @@ const sewingSources = [
     ],
   ],
 ];
+const loomSources = [
+  [
+    "/library/object/C5F7-weaving-shed-machine-air-jet-loom",
+    [
+      ["SIM Group Bangladesh air-jet loom fleet", "www.simgroup-bd.com"],
+      ["Tsudakoma ZAX001neo air-jet loom", "www.tsudakoma.co.jp"],
+      ["Picanol OmniPlus-i Connect air-jet loom", "www.picanol.be"],
+    ],
+  ],
+  [
+    "/library/object/C6F7-weaving-shed-machine-denim-loom-3-1-twill",
+    [
+      ["Square Denims Bangladesh denim loom fleet", "www.squaredenims.com"],
+      ["Picanol OptiMax 220 cm denim loom", "texfens.com"],
+      ["Itema R9500 EVO denim loom", "www.itemagroup.com"],
+    ],
+  ],
+  [
+    "/library/object/C2F12-hessian-sacking-weaving-machine-hessian-loom",
+    [
+      [
+        "SA Shamim Jute Mills Bangladesh heavy loom fleet",
+        "sashamimjutemillsltd.com",
+      ],
+      ["Sellco TD788 jute fabric weaving machine", "www.sellcobd.com"],
+      [
+        "Tongda TD788 hessian and sacking loom",
+        "www.textilemachinerychina.com",
+      ],
+    ],
+  ],
+  [
+    "/library/object/C2F12-hessian-sacking-weaving-machine-sacking-loom",
+    [
+      [
+        "SA Shamim Jute Mills Bangladesh sacking loom fleet",
+        "sashamimjutemillsltd.com",
+      ],
+      ["Sellco TD788 sacking loom", "www.sellcobd.com"],
+      ["JuteLoom heavy sacking loom", "www.juteloom.com"],
+    ],
+  ],
+  [
+    "/library/object/C7F7-terry-weaving-shed-machine-terry-loom",
+    [
+      ["SIM Group Bangladesh towel loom fleet", "www.simgroup-bd.com"],
+      ["Tsudakoma ZAX001neo Terry loom", "ftp.tsudakoma.co.jp"],
+      ["Itema R9500 EVO Terry loom", "www.itemagroup.com"],
+    ],
+  ],
+  [
+    "/library/object/C21F4-power-loom-sheds-machine-plain-shuttle-power-loom",
+    [
+      ["SIM Group Bangladesh shuttle-weaving context", "www.simgroup-bd.com"],
+      ["Arun power shuttle loom", "www.aruntexeng.com"],
+      ["Paramount Super Excel Plus shuttle loom", "www.paramountlooms.com"],
+    ],
+  ],
+  [
+    "/library/object/C17F8-weaving-shed-machine-power-loom-with-jacquard",
+    [
+      [
+        "Spintex Bangladesh Picanol and Staubli jacquard loom line",
+        "www.asiamachinery.net",
+      ],
+      ["Itema R9500 loom with electronic jacquard", "pdf.directindustry.com"],
+      ["Paramount shuttle loom with jacquard option", "www.paramountlooms.com"],
+    ],
+  ],
+  [
+    "/library/object/C16F8-weaving-shed-machine-power-loom-woollen-shuttle",
+    [
+      ["Bangladesh shuttle-weaving supplier context", "www.simgroup-bd.com"],
+      ["Blue Island plain power loom", "www.blueislandqd.com"],
+      ["Paramount Super Excel Plus shuttle loom", "www.paramountlooms.com"],
+    ],
+  ],
+];
 
 async function openProducts(page, press) {
   await press(page.getByRole("tab", { name: "Content", exact: true }));
@@ -528,6 +606,36 @@ async function checkProducts(page, { touch = false } = {}) {
       `sewing-${path.split("/").at(-1)}`,
       viewport,
     );
+  }
+  for (const [path, sources] of loomSources) {
+    await page.goto(origin + path);
+    await viewer.getByText(/^3D view pending$/i).waitFor();
+    assert.equal(await viewer.locator("canvas").count(), 0, path);
+    await press(viewer.getByRole("link", { name: "Products & models" }));
+    await page.locator("#products-models").waitFor();
+    const loomCard = await openProducts(page, press);
+    assert.equal(
+      await loomCard.getByRole("link", { name: /view .*3d/i }).count(),
+      0,
+      path,
+    );
+    const rows = loomCard.locator(".lib-ref-item.lib-product");
+    assert.equal(await rows.count(), sources.length, path);
+    for (const [label, hostname] of sources) {
+      const row = rows.filter({ has: page.getByText(label, { exact: true }) });
+      assert.equal(await row.count(), 1, `${path} ${label}`);
+      assert.deepEqual(
+        await row
+          .locator('a[href^="https://"]')
+          .evaluateAll((links) =>
+            links.map((link) => new URL(link.href).hostname),
+          ),
+        [hostname],
+        `${path} ${label}`,
+      );
+      await row.locator(".lib-product-id").waitFor();
+    }
+    await captureProducts(loomCard, `loom-${path.split("/").at(-1)}`, viewport);
   }
   if (!touch) {
     for (const path of [

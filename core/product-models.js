@@ -467,6 +467,192 @@ const SEWING_VARIANTS = {
     },
   ],
 };
+const LOOM_VARIANTS = {
+  "air-jet loom": [
+    {
+      name: "SIM Group Bangladesh air-jet loom fleet",
+      source: "SIM Group Bangladesh machinery profile",
+      url: "https://www.simgroup-bd.com/frontend/wp-content/uploads/profile/SIM%20Profile.pdf#page=7",
+      note: "Bangladesh factory reference documenting 272 air-jet looms including Tsudakoma and Picanol families. It does not identify this installed loom count or position.",
+      match: "closest",
+    },
+    {
+      name: "Tsudakoma ZAX001neo air-jet loom",
+      source: "Tsudakoma manufacturer",
+      url: "https://www.tsudakoma.co.jp/english/business/textile/product/air_jet_loom/zax001neo/index.html",
+      note: "International alternative for high-speed air-jet weaving. Confirm reed width, frame count and installed options.",
+      match: "alternative",
+    },
+    {
+      name: "Picanol OmniPlus-i Connect air-jet loom",
+      source: "Picanol manufacturer",
+      url: "https://www.picanol.be/en/machines-features/machines/omniplus-i-connect",
+      note: "International alternative for connected air-jet weaving. Confirm width, shedding and electronics before using its envelope.",
+      match: "alternative",
+    },
+  ],
+  "denim loom (3/1 twill)": [
+    {
+      name: "Square Denims Bangladesh denim loom fleet",
+      source: "Square Denims Bangladesh",
+      url: "https://www.squaredenims.com/division/denim",
+      note: "Bangladesh factory reference documenting 324 denim looms and both air-jet and rapier fleets. It does not identify this registered 3/1 twill loom.",
+      match: "closest",
+    },
+    {
+      name: "Picanol OptiMax 220 cm denim loom",
+      source: "Texfens Bangladesh machinery reference",
+      url: "https://texfens.com/picanolmachinesbangladesh",
+      note: "Bangladesh alternative naming a Picanol OptiMax 220 cm loom used in local production. Confirm installed width and shedding configuration.",
+      match: "alternative",
+    },
+    {
+      name: "Itema R9500 EVO denim loom",
+      source: "Itema manufacturer",
+      url: "https://www.itemagroup.com/wp-content/uploads/2018/04/newsletter_oneYearMagazine_A4_esecutivo_Telai_web_OK_rev01.pdf#page=32",
+      note: "International alternative for rapier denim weaving. Confirm reed width, yarn package and 3/1 twill setup.",
+      match: "alternative",
+    },
+  ],
+  "hessian loom": [
+    {
+      name: "SA Shamim Jute Mills Bangladesh heavy loom fleet",
+      source: "SA Shamim Jute Mills Bangladesh",
+      url: "https://sashamimjutemillsltd.com/about-us/",
+      note: "Bangladesh jute factory reference documenting heavy cop-change and rapier looms for 22–72 inch Hessian and sacking fabrics. It does not identify this installed loom.",
+      match: "closest",
+    },
+    {
+      name: "Sellco TD788 jute fabric weaving machine",
+      source: "Sellco Bangladesh",
+      url: "https://www.sellcobd.com/product/jute-fabric-weaving-machine-td788",
+      note: "Bangladesh alternative with 180–360 cm reed, 150–210 rpm, four colours and a 5400 × 1827 × 2120 mm envelope.",
+      match: "alternative",
+    },
+    {
+      name: "Tongda TD788 hessian and sacking loom",
+      source: "Tongda manufacturer reference",
+      url: "https://www.textilemachinerychina.com/corporate-faq/",
+      note: "International alternative for heavy jute weaving. Confirm reed width, shuttle or rapier arrangement and foundation.",
+      match: "alternative",
+    },
+  ],
+  "sacking loom": [
+    {
+      name: "SA Shamim Jute Mills Bangladesh sacking loom fleet",
+      source: "SA Shamim Jute Mills Bangladesh",
+      url: "https://sashamimjutemillsltd.com/about-us/",
+      note: "Bangladesh factory reference for cop-change and rapier looms producing A-Twill and B-Twill sacking. It does not identify this installed loom.",
+      match: "closest",
+    },
+    {
+      name: "Sellco TD788 sacking loom",
+      source: "Sellco Bangladesh",
+      url: "https://www.sellcobd.com/product/jute-fabric-weaving-machine-td788",
+      note: "Bangladesh alternative for heavy sacking weaving with a 180–360 cm reed and 150–210 rpm range.",
+      match: "alternative",
+    },
+    {
+      name: "JuteLoom heavy sacking loom",
+      source: "JuteLoom manufacturer",
+      url: "https://www.juteloom.com/products/",
+      note: "International alternative for hessian and sacking production. Confirm reed, loom drive and installed process route.",
+      match: "alternative",
+    },
+  ],
+  "terry loom": [
+    {
+      name: "SIM Group Bangladesh towel loom fleet",
+      source: "SIM Group Bangladesh machinery profile",
+      url: "https://www.simgroup-bd.com/frontend/wp-content/uploads/profile/SIM%20Profile.pdf#page=7",
+      note: "Bangladesh factory reference documenting towel looms in the weaving unit. It does not identify this installed terry loom or pile setting.",
+      match: "closest",
+    },
+    {
+      name: "Tsudakoma ZAX001neo Terry loom",
+      source: "Tsudakoma manufacturer specification",
+      url: "https://ftp.tsudakoma.co.jp/english/download/data/textile/zax001neo_terry/ZAX001neo-Terry.pdf#page=1",
+      note: "International alternative with 190–360 cm reed-width options and direct gear drive for terry formation.",
+      match: "alternative",
+    },
+    {
+      name: "Itema R9500 EVO Terry loom",
+      source: "Itema manufacturer",
+      url: "https://www.itemagroup.com/ItemaR9500EVOterry/?l=%2F",
+      note: "International alternative for pile formation and terry weaving. Confirm reed width, pile ratio and installed accessories.",
+      match: "alternative",
+    },
+  ],
+  "plain shuttle power loom": [
+    {
+      name: "SIM Group Bangladesh shuttle-weaving context",
+      source: "SIM Group Bangladesh machinery profile",
+      url: "https://www.simgroup-bd.com/frontend/wp-content/uploads/profile/SIM%20Profile.pdf#page=7",
+      note: "Bangladesh weaving-factory context for loom production. The source does not identify the installed plain shuttle model, count or dimensions.",
+      match: "closest",
+    },
+    {
+      name: "Arun power shuttle loom",
+      source: "Arun Textile Engineers manufacturer",
+      url: "https://www.aruntexeng.com/power-shuttle-loom.html",
+      note: "International alternative with a 60-inch reed, two shuttle boxes and a 0.75 hp drive. Confirm width and foundation before using it.",
+      match: "alternative",
+    },
+    {
+      name: "Paramount Super Excel Plus shuttle loom",
+      source: "Paramount Looms manufacturer",
+      url: "https://www.paramountlooms.com/portfolio/shuttle-loom-machine-manufacturer/",
+      note: "International alternative with 54–84 inch reed options and 110–160 rpm range.",
+      match: "alternative",
+    },
+  ],
+  "power loom with jacquard": [
+    {
+      name: "Spintex Bangladesh Picanol and Staubli jacquard loom line",
+      source: "Spintex Technology Bangladesh supplier profile",
+      url: "https://www.asiamachinery.net/supplier/profile.asp?SupID=6791",
+      note: "Bangladesh supplier reference naming Picanol looms and Staubli Jacquard equipment. It does not identify this installed loom or count.",
+      match: "closest",
+    },
+    {
+      name: "Itema R9500 loom with electronic jacquard",
+      source: "Itema manufacturer reference",
+      url: "https://pdf.directindustry.com/pdf/itema/r9500/172083-658211.html",
+      note: "International alternative for rapier weaving with electronic jacquard integration. Confirm reed width and harness setup.",
+      match: "alternative",
+    },
+    {
+      name: "Paramount shuttle loom with jacquard option",
+      source: "Paramount Looms manufacturer",
+      url: "https://www.paramountlooms.com/portfolio/shuttle-loom-machine-manufacturer/",
+      note: "International alternative with an optional jacquard arrangement. Confirm the installed shedding and shuttle configuration.",
+      match: "alternative",
+    },
+  ],
+  "power loom, woollen (shuttle)": [
+    {
+      name: "Bangladesh shuttle-weaving supplier context",
+      source: "SIM Group Bangladesh machinery profile",
+      url: "https://www.simgroup-bd.com/frontend/wp-content/uploads/profile/SIM%20Profile.pdf#page=7",
+      note: "Bangladesh weaving context for shuttle-based loom production. A named installed woollen model remains unconfirmed.",
+      match: "closest",
+    },
+    {
+      name: "Blue Island plain power loom",
+      source: "Blue Island manufacturer reference",
+      url: "https://www.blueislandqd.com/Power-Loom.html",
+      note: "International alternative covering plain shuttle weaving from 36–75 inch widths and 220 or 380 V supply.",
+      match: "alternative",
+    },
+    {
+      name: "Paramount Super Excel Plus shuttle loom",
+      source: "Paramount Looms manufacturer",
+      url: "https://www.paramountlooms.com/portfolio/shuttle-loom-machine-manufacturer/",
+      note: "International alternative with 54–84 inch reed options and 110–160 rpm range. Confirm woollen setup and installed reed width.",
+      match: "alternative",
+    },
+  ],
+};
 
 const VARIANTS = new Map([
   [
@@ -619,6 +805,7 @@ const VARIANTS = new Map([
   ["walk-through metal detector", WALK_THROUGH_DETECTOR_VARIANTS],
   ...Object.entries(GATE_EQUIPMENT_VARIANTS),
   ...Object.entries(SEWING_VARIANTS),
+  ...Object.entries(LOOM_VARIANTS),
 ]);
 
 // Context citations (including curricula and registers) belong to the review.
@@ -643,6 +830,7 @@ const PRODUCT_ALIASES = new Map([
   ["overlock, 3-thread", "overlock machine"],
   ["overlock, 4-thread", "overlock machine"],
   ["overlock, 5-thread", "overlock machine"],
+  ["sacking loom", "hessian loom"],
 ]);
 
 function citedObjectKindVariant(title) {

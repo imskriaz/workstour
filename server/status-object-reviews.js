@@ -940,6 +940,12 @@ const SEWING_LINE_CONTEXT = Object.freeze({
   scope:
     "The Bangladesh line reference describes the operating mix of single-needle, overlock, flatlock, buttonhole and button-attach stations in a garment line. It does not identify the installed make, count, dimensions or placement of this registered group.",
 });
+const LOOM_CONTEXT = Object.freeze({
+  name: "Bangladesh textile weaving factory reference",
+  url: "https://www.simgroup-bd.com/frontend/wp-content/uploads/profile/SIM%20Profile.pdf#page=7",
+  scope:
+    "The Bangladesh weaving references support the relevant loom family and production context. They do not identify the installed make, count, dimensions, placement, staffing or process handoff for this registered loom.",
+});
 const INVENTORY_REFERENCE_OVERRIDES = new Map([
   [
     "dye liquor pump",
@@ -979,6 +985,14 @@ const INVENTORY_REFERENCE_OVERRIDES = new Map([
   ["bartack machine", SEWING_LINE_CONTEXT],
   ["feed-off-the-arm machine", SEWING_LINE_CONTEXT],
   ["sample feed-off-the-arm machine", SEWING_LINE_CONTEXT],
+  ["air-jet loom", LOOM_CONTEXT],
+  ["denim loom (3/1 twill)", LOOM_CONTEXT],
+  ["hessian loom", LOOM_CONTEXT],
+  ["sacking loom", LOOM_CONTEXT],
+  ["terry loom", LOOM_CONTEXT],
+  ["plain shuttle power loom", LOOM_CONTEXT],
+  ["power loom with jacquard", LOOM_CONTEXT],
+  ["power loom, woollen (shuttle)", LOOM_CONTEXT],
 ]);
 
 // Many register groups use a shared object kind even when the installation has
@@ -1027,7 +1041,9 @@ export function contextualReviewForInventoryGroup(group) {
             group.title,
           )
         ? `Confirm the installed ${group.title}, registered count ${group.count}, machine class and model, metric envelope, operator reach, service and escape clearance, seam or stitch operation, material handoff, line staffing and Bangladesh factory placement against a named line layout, installation drawing or site observation. Keep this group at software level until that evidence is attached.`
-        : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
+        : /loom/i.test(group.title)
+          ? `Confirm the installed ${group.title}, registered count ${group.count}, loom make and model, reed or working width, machine envelope, operator and doffing reach, service and escape clearance, yarn and fabric handoff, line staffing and Bangladesh factory placement against a named weaving layout, installation drawing or site observation. Keep this group at software level until that evidence is attached.`
+          : `Confirm the installed ${group.title}, registered count ${group.count}, metric dimensions, materials, placement, operator or user reach, service and escape clearance, process or record handoff, staffing and Bangladesh factory location against a named installation drawing, site observation or approved factory record. Keep this group at software level until that evidence is attached.`;
   return {
     title: group.title,
     review: {
