@@ -821,12 +821,17 @@ textarea {
   #lib-tree-search,
   #ppl-tree-filter,
   .lib-cat-select {
-    height: 44px;
-    min-height: 44px;
+    height: 32px;
+    min-height: 32px;
   }
   .lib-tree .t-row-link,
   .lib-tree a.t-leaf {
-    min-height: 36px;
+    min-height: 28px;
+    padding-block: 1px;
+  }
+  .lib-tree .t-kids {
+    margin-left: 8px;
+    padding-left: 7px;
   }
   .lib-tree .t-twist {
     height: 18px;
@@ -837,12 +842,19 @@ textarea {
   }
   .lib-tree .t-twist::after {
     content: "";
-    inset: -12px -8px;
+    inset: -6px -4px;
     position: absolute;
   }
   .lib-tree .t-kids > .t-branch::before,
   .lib-tree .t-kids > .t-leaf::before {
-    top: 18px;
+    top: 14px;
+  }
+  .lib-side-head {
+    min-height: 34px;
+    padding: 3px 8px;
+  }
+  .lib-side-search {
+    padding: 4px 6px;
   }
 }
 
@@ -1364,20 +1376,20 @@ textarea {
 .lib-rel-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
+  gap: 4px;
+  margin-top: 8px;
 }
 .lib-rel-tag {
   align-items: center;
   background: var(--panel);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 5px;
   color: var(--ink);
   display: inline-flex;
-  font-size: 0.78rem;
-  gap: 5px;
-  min-height: 28px;
-  padding: 2px 10px 2px 7px;
+  font-size: 0.75rem;
+  gap: 4px;
+  min-height: 24px;
+  padding: 1px 7px 1px 5px;
   text-decoration: none;
   transition:
     border-color 0.14s ease,
@@ -2389,18 +2401,30 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
   .lib-mode-pills button,
   .lib-filter-pills button,
   .lib-tool-pill,
-  .lib-post-form.is-compact .lib-inline-input,
-  .lib-icon-btn {
-    height: 44px;
-    min-height: 44px;
-    min-width: 44px;
+  .lib-post-form.is-compact .lib-inline-input {
+    height: 34px;
+    min-height: 34px;
   }
-  .lib-icon-btn {
-    width: 44px;
+  .lib-icon-btn:not(.lib-compose-send) {
+    height: 34px;
+    min-height: 34px;
+    min-width: 34px;
+    width: 34px;
+  }
+  .lib-compose-send {
+    height: 34px;
+    min-height: 34px;
+    min-width: 0;
+    padding: 0 11px;
+    width: auto;
+  }
+  .lib-compose-row {
+    grid-template-rows: minmax(40px, auto) 34px;
+    padding: 5px;
   }
   .lib-compose-row textarea {
-    min-height: 76px;
-    padding-top: 8px;
+    min-height: 40px;
+    padding: 4px 6px;
   }
 }
 
@@ -3408,9 +3432,12 @@ a.lib-cl-title:hover {
   font-size: 12px;
 }
 @media (pointer: coarse) {
-  .lib-avatar-btn,
+  .lib-avatar-btn {
+    height: 34px;
+    min-height: 34px;
+  }
   .lib-avatar-menu :is(button, a) {
-    min-height: 40px;
+    min-height: 38px;
   }
 }
 
@@ -3677,10 +3704,14 @@ a.lib-cl-title:hover {
   .lib-tree-toggle {
     display: grid;
     height: 34px;
+    min-height: 34px;
     width: 34px;
   }
   .lib-nav-menu-btn {
     display: grid;
+    height: 34px;
+    min-height: 34px;
+    width: 34px;
   }
   .lib-search-wrap {
     flex: 1 1 auto;
@@ -3689,14 +3720,24 @@ a.lib-cl-title:hover {
   }
   #lib-search,
   #ppl-search {
+    box-sizing: border-box;
     font-size: 0.82rem;
+    height: 34px;
+    min-height: 34px;
     padding: 0 7px;
   }
   .lib-nav-links a.lib-auth-btn {
+    box-sizing: border-box;
     font-size: 12px;
-    height: 32px;
-    padding: 0 7px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 8px;
     white-space: nowrap;
+  }
+  .lib-bar .wt-admin-bell {
+    height: 34px;
+    min-height: 34px;
+    width: 34px;
   }
   .lib-top-strip {
     flex-wrap: nowrap;
@@ -4131,7 +4172,7 @@ a.lib-proc-node:hover::after {
 .lib-proc-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 .lib-proc-chip {
   align-items: center;
@@ -4140,20 +4181,20 @@ a.lib-proc-node:hover::after {
   border-radius: var(--radius-sm);
   color: var(--ink);
   display: inline-flex;
-  font-size: 0.8rem;
-  gap: 6px;
+  font-size: 0.78rem;
+  gap: 5px;
   max-width: 100%;
-  min-height: 29px;
-  padding: 3px 7px;
+  min-height: 26px;
+  padding: 2px 6px;
   text-decoration: none;
 }
 @media (pointer: coarse) {
   .lib-proc-chip {
-    min-height: 40px;
-    padding: 5px 10px;
+    min-height: 28px;
+    padding: 2px 6px;
   }
   .lib-ov-fold-head {
-    min-height: 42px;
+    min-height: 30px;
   }
 }
 .lib-proc-chip:hover {
@@ -4662,7 +4703,17 @@ a.lib-proc-node:hover::after {
     display: none;
   }
   .lib-avatar-btn {
-    padding: 0 4px;
+    box-sizing: border-box;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 5px;
+    width: 34px;
+    justify-content: center;
+  }
+  .lib-avatar-initial {
+    height: 22px;
+    width: 22px;
+    font-size: 12px;
   }
 }
 .lib-table-scroll,
@@ -5718,8 +5769,55 @@ a.ppl-feed-time:hover {
 }
 .lib-doc-body {
   gap: 8px;
-  max-width: 980px;
+  max-width: none;
   padding: 14px 18px;
+  width: 100%;
+}
+.lib-doc-attach-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.lib-doc-attach-grid {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+}
+.lib-doc-attach-compose {
+  align-items: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+.lib-doc-attach-form input[type="text"],
+.lib-doc-attach-form input[type="url"],
+.lib-doc-attach-form input:not([type]) {
+  background: #061318;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  height: 32px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.lib-doc-attach-btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+}
+.lib-doc-attach-msg {
+  font-size: 0.75rem;
+  margin: 0;
+}
+.lib-doc-attach-msg:empty {
+  display: none;
+}
+@media (max-width: 560px) {
+  .lib-doc-attach-grid {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 640px) {
   .lib-tool-bar input[type="search"] {

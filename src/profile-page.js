@@ -398,18 +398,25 @@ export async function renderPublicProfileView(main, username) {
       grpGrid.append(el("p", "lib-muted ppl-empty-card", "No groups yet."));
     }
 
-    const targetsGrid = el("div", "ppl-grid");
-    for (const t of p.targets || []) {
-      const card = el("div", "ppl-card");
-      card.append(
-        el("span", "lib-code-tag", `${t.badge} · ${t.current}/${t.goal}`),
-        el("h3", "", t.title),
-        pctBar(t.current, t.goal),
+    const earnedBadges = Array.isArray(p.badges)
+      ? p.badges
+      : (p.targets || []).filter(
+          (t) => Number(t.goal) > 0 && Number(t.current) >= Number(t.goal),
+        );
+    const badgesGrid = el("div", "ppl-badge-strip");
+    if (earnedBadges.length) {
+      for (const b of earnedBadges) {
+        const chip = el("span", "lib-rel-tag ppl-earned-badge");
+        chip.append(el("small", "", b.badge), el("span", "", b.title));
+        badgesGrid.append(chip);
+      }
+    } else {
+      badgesGrid.append(
+        el("p", "lib-muted ppl-empty-card", "No badges earned yet."),
       );
-      targetsGrid.append(card);
     }
 
-    // Compact tabbed public profile (always includes Articles, avoids long vertical stack)
+    // Compact tabbed public profile (always includes Articles; hides internal target counters)
     let pubTab = "overview";
     const pubTabs = el("div", "ppl-tabs");
     pubTabs.setAttribute("role", "tablist");
@@ -420,7 +427,7 @@ export async function renderPublicProfileView(main, username) {
       ["certs", `Certificates (${p.certificates?.length ?? 0})`],
       ["edits", `Contributions (${p.contributions?.length ?? 0})`],
       ["groups", `Groups (${p.groups?.length ?? 0})`],
-      ["targets", `Targets (${p.targets?.length ?? 0})`],
+      ["badges", `Badges (${earnedBadges.length})`],
     ];
     const paintPub = () => {
       pubTabs.replaceChildren();
@@ -439,7 +446,7 @@ export async function renderPublicProfileView(main, username) {
       else if (pubTab === "certs") pubBody.replaceChildren(certGrid);
       else if (pubTab === "edits") pubBody.replaceChildren(contribGrid);
       else if (pubTab === "groups") pubBody.replaceChildren(grpGrid);
-      else if (pubTab === "targets") pubBody.replaceChildren(targetsGrid);
+      else if (pubTab === "badges") pubBody.replaceChildren(badgesGrid);
       else {
         const topRow = el("div", "ppl-grid-2");
         const c1 = el("div", "ppl-card");
@@ -456,8 +463,12 @@ export async function renderPublicProfileView(main, username) {
         const tWrap = el("div");
         tWrap.style.marginTop = "8px";
         tWrap.append(
-          el("h2", "lib-section-title", "Targets & Badges"),
-          targetsGrid,
+          el(
+            "h2",
+            "lib-section-title",
+            `Earned Badges (${earnedBadges.length})`,
+          ),
+          badgesGrid.cloneNode(true),
         );
         pubBody.replaceChildren(topRow, tWrap);
       }

@@ -360,7 +360,16 @@ function buildDocAttachmentsFold(slug, initialItems = []) {
         left.append(img);
       }
       const meta = el("span", "lib-product-row-meta");
-      if (p.author) meta.append(el("span", "lib-muted", p.author));
+      if (p.author) {
+        const isSys = String(p.author).toLowerCase() === "system";
+        meta.append(
+          el(
+            "span",
+            isSys ? "lib-status-tag lib-author-system" : "lib-muted",
+            isSys ? "System" : p.author,
+          ),
+        );
+      }
       if (p.proposedChanges?.refUrl) {
         meta.append(
           extSupplierIconLink(
@@ -394,23 +403,55 @@ function buildDocAttachmentsFold(slug, initialItems = []) {
   urlIn.maxLength = 500;
   grid.append(titleIn, urlIn);
 
-  const noteIn = document.createElement("textarea");
-  noteIn.rows = 2;
+  const fileIn = document.createElement("input");
+  fileIn.type = "file";
+  fileIn.className = "sr-only";
+  fileIn.accept =
+    ".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.csv,.doc,.docx,.xlsx,.zip";
+
+  const clipSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  clipSvg.setAttribute("viewBox", "0 0 24 24");
+  clipSvg.setAttribute("aria-hidden", "true");
+  clipSvg.innerHTML =
+    '<path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  const clipBtn = el("button", "lib-icon-btn lib-attach-icon");
+  clipBtn.type = "button";
+  clipBtn.title = "Attach file (max 4 MB)";
+  clipBtn.setAttribute("aria-label", "Attach file");
+  clipBtn.append(clipSvg);
+  clipBtn.onclick = () => fileIn.click();
+
+  const noteIn = document.createElement("input");
+  noteIn.type = "text";
   noteIn.placeholder = "Reference note or citation summary…";
   noteIn.required = true;
   noteIn.maxLength = 2000;
 
-  const fileIn = document.createElement("input");
-  fileIn.type = "file";
-  fileIn.accept =
-    ".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.csv,.doc,.docx,.xlsx,.zip";
-
-  const actRow = el("div", "lib-cta-row");
-  const saveBtn = el("button", "lib-btn", "Add reference / attachment");
+  const saveBtn = el("button", "lib-btn lib-doc-attach-btn", "Add");
   saveBtn.type = "submit";
+  const composeRow = el("div", "lib-doc-attach-compose");
+  composeRow.append(clipBtn, fileIn, noteIn, saveBtn);
+
+  const fileChip = el("button", "lib-tool-pill is-active");
+  fileChip.type = "button";
+  fileChip.hidden = true;
+  fileChip.onclick = () => {
+    fileIn.value = "";
+    fileChip.hidden = true;
+    clipBtn.classList.remove("has-file");
+  };
+  fileIn.onchange = () => {
+    const f = fileIn.files?.[0];
+    if (!f) return;
+    fileChip.textContent = `${f.name.slice(0, 26)} ×`;
+    fileChip.hidden = false;
+    clipBtn.classList.add("has-file");
+  };
+
   const msg = el("p", "lib-doc-attach-msg");
-  actRow.append(saveBtn, msg);
-  form.append(grid, noteIn, fileIn, actRow);
+  const foot = el("div", "lib-cta-row");
+  foot.append(fileChip, msg);
+  form.append(grid, composeRow, foot);
 
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -469,6 +510,8 @@ function buildDocAttachmentsFold(slug, initialItems = []) {
       urlIn.value = "";
       noteIn.value = "";
       fileIn.value = "";
+      fileChip.hidden = true;
+      clipBtn.classList.remove("has-file");
       paintList();
       msg.textContent = "Saved.";
     } catch (err) {

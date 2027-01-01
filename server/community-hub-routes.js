@@ -276,6 +276,12 @@ export function mountCommunityHubRoutes(
         bundle.campusesCompleted = [];
         if (bundle.metrics) bundle.metrics.floorsSeen = 0;
       }
+      bundle.badges = (bundle.targets ?? [])
+        .filter(
+          (t) => Number(t.goal) > 0 && Number(t.current) >= Number(t.goal),
+        )
+        .map(({ badge, title }) => ({ badge, title }));
+      delete bundle.targets;
     }
     return { json: bundle };
   });

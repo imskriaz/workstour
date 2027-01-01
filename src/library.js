@@ -351,7 +351,12 @@ function renderEntity(payload) {
   ];
 
   function appendInlineDiscussion(container) {
-    const tags = buildRelatedTags(type, item);
+    // Curriculum modules already render Lessons & Formulas inside folds above;
+    // omit duplicate FORMULA/LESSON pills here ("say everything once").
+    const tags = buildRelatedTags(type, item).filter(
+      (t) =>
+        type !== "curriculum" || (t.kind !== "Formula" && t.kind !== "Lesson"),
+    );
     if (tags.length) {
       const strip = el("div", "lib-rel-tags");
       strip.setAttribute("aria-label", "Related tags");
