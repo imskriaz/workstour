@@ -2,19 +2,12 @@
 // Lesson, Curriculum module, and Formula pages (zero duplicate summaries,
 // single-row KPI strips, live formula calculator), plus collapsed Academy list.
 import { el, kpiStrip } from "./library-home.js";
+import { makeRefNode } from "./library-doc.js";
 import { cleanMasterText } from "../core/teaching-map.js";
 import { renderFormulaCalculator } from "./library-formula-calc.js";
 
 const cleanSourceText = (value) =>
   cleanMasterText(value).replace(/\s*\|\s*/g, " · ");
-
-function extAnchor(ref) {
-  const a = el("a", "lib-ref-link", ref.title || ref.url);
-  a.href = ref.url;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  return a;
-}
 
 function chipRow(items, hrefOf, codeOf, titleOf, codeKind = "") {
   const wrap = el("div", "lib-proc-chips");
@@ -239,10 +232,14 @@ export function drawLessonOverview(lesson, infoCol) {
   if (lesson.references?.length) {
     const rList = el("ul", "lib-ref-list");
     for (const ref of lesson.references) {
-      const li = el("li");
-      li.append(
-        ref?.url ? extAnchor(ref) : document.createTextNode(String(ref)),
+      const node = makeRefNode(
+        ref?.url || "",
+        typeof ref === "string" ? ref : ref?.title || ref?.url || "",
+        ref?.note || "",
       );
+      if (!node) continue;
+      const li = el("li");
+      li.append(node);
       rList.append(li);
     }
     folds.append(fold(`Sources (${lesson.references.length})`, [rList]));

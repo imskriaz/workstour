@@ -1,159 +1,158 @@
-// Works Tour native interactive Engineering Toolkit (/library/tools).
-// Built-in calculators run client-side from Works Tour formula definitions;
-// external catalogues remain secondary, collapsed footnotes for reference only.
+// Compact native Works Tour Engineering Toolkit list (/library/tools).
+// Each formula calculator opens its dedicated /library/formula/:id page;
+// multi-stage Spinning Waste Cascade opens inline when selected; zero external links.
 import { el } from "./library-home.js";
-import { renderFormulaCalculator } from "./library-formula-calc.js";
 
 const TOOL_SPECS = [
   {
     id: "cotton-count-to-tex",
     cat: "Yarn",
     title: "Ne to Tex Converter",
-    desc: "Convert English cotton count to metric linear density (tex).",
+    href: "/library/formula/cotton-count-to-tex",
   },
   {
     id: "denier-to-tex",
     cat: "Yarn",
     title: "Denier to Tex",
-    desc: "Convert filament denier directly to tex.",
+    href: "/library/formula/denier-to-tex",
   },
   {
     id: "yarn-count-nm",
     cat: "Yarn",
     title: "Metric Count (Nm)",
-    desc: "Calculate Nm from yarn length and mass.",
+    href: "/library/formula/yarn-count-nm",
   },
   {
     id: "twist-multiplier",
     cat: "Yarn",
     title: "Twist Multiplier (TM)",
-    desc: "Check ring-spun TM from turns per inch and Ne.",
+    href: "/library/formula/twist-multiplier",
   },
   {
     id: "fabric-gsm",
     cat: "Fabric",
     title: "Fabric GSM",
-    desc: "Compute areal density (g/m²) from cutter mass and area.",
+    href: "/library/formula/fabric-gsm",
   },
   {
     id: "fabric-cover-factor",
     cat: "Fabric",
     title: "Cover Factor",
-    desc: "Evaluate woven tightness from warp/weft counts and density.",
+    href: "/library/formula/fabric-cover-factor",
   },
   {
     id: "fabric-yield",
     cat: "Fabric",
     title: "Fabric Yield",
-    desc: "Convert GSM and width into linear yield per kg.",
+    href: "/library/formula/fabric-yield",
   },
   {
     id: "fabric-consumption",
     cat: "Garment",
     title: "Fabric Consumption",
-    desc: "Estimate per-garment fabric use from marker plan.",
+    href: "/library/formula/fabric-consumption",
   },
   {
     id: "marker-efficiency",
     cat: "Garment",
     title: "Marker Efficiency",
-    desc: "Compare pattern area against total marker area.",
+    href: "/library/formula/marker-efficiency",
   },
   {
     id: "smv-capacity",
     cat: "Garment",
     title: "Line Capacity (SAM)",
-    desc: "Estimate theoretical shift pieces from operators and SAM.",
+    href: "/library/formula/smv-capacity",
   },
   {
     id: "dyeing-liquor-ratio",
     cat: "Dyeing",
     title: "Dye Liquor Ratio",
-    desc: "Compute bath volume required for a batch mass.",
+    href: "/library/formula/dyeing-liquor-ratio",
   },
   {
     id: "owf-percent",
     cat: "Dyeing",
     title: "% OWF Dose",
-    desc: "Translate percentage-on-weight-of-fibre into grams.",
+    href: "/library/formula/owf-percent",
   },
   {
     id: "chemical-gpl",
     cat: "Dyeing",
     title: "Chemical g/L Dose",
-    desc: "Calculate total chemical mass from bath volume and g/L.",
+    href: "/library/formula/chemical-gpl",
   },
   {
     id: "shade-percent",
     cat: "Dyeing",
     title: "Shade Concentration",
-    desc: "Check dyestuff shade percentage against batch weight.",
+    href: "/library/formula/shade-percent",
   },
   {
     id: "four-point-score",
     cat: "Quality",
     title: "4-Point Fabric Score",
-    desc: "Penalty points per 100 sq yd for woven inspection.",
+    href: "/library/formula/four-point-score",
   },
   {
     id: "aql-defect-rate",
     cat: "Quality",
     title: "AQL Defect Rate",
-    desc: "Calculate sample defect percentage against lot checks.",
+    href: "/library/formula/aql-defect-rate",
   },
   {
     id: "dhu",
     cat: "Quality",
     title: "DHU Check",
-    desc: "Defects per hundred units for sewing floor QA.",
+    href: "/library/formula/dhu",
   },
   {
     id: "dimensional-shrinkage",
     cat: "Quality",
     title: "Shrinkage %",
-    desc: "Measure warp or weft dimensional change after wash.",
+    href: "/library/formula/dimensional-shrinkage",
   },
   {
     id: "titration-concentration",
     cat: "Quality",
     title: "Lab Titration",
-    desc: "Calculate solution concentration from titration endpoint.",
+    href: "/library/formula/titration-concentration",
   },
   {
     id: "line-efficiency",
     cat: "Production",
     title: "Line Efficiency",
-    desc: "Track earned minutes over available operator minutes.",
+    href: "/library/formula/line-efficiency",
   },
   {
     id: "cost-per-piece",
     cat: "Production",
     title: "Cost per Piece",
-    desc: "Unit garment cost across material, CM and overhead.",
+    href: "/library/formula/cost-per-piece",
   },
   {
     id: "waste-percent",
     cat: "Waste",
     title: "Waste %",
-    desc: "Measure stage material loss as a share of input.",
+    href: "/library/formula/waste-percent",
   },
   {
     id: "waste-cost-per-kg",
     cat: "Waste",
     title: "Waste Cost / kg",
-    desc: "Quantify financial loss per kg of recoverable waste.",
+    href: "/library/formula/waste-cost-per-kg",
   },
   {
     id: "energy-per-kg",
     cat: "Waste",
     title: "Energy / kg",
-    desc: "Specific kWh consumption per kg of output.",
+    href: "/library/formula/energy-per-kg",
   },
   {
     id: "water-per-kg",
     cat: "Waste",
     title: "Water / kg",
-    desc: "Wet-processing water intensity per kg of fabric.",
+    href: "/library/formula/water-per-kg",
   },
 ];
 
@@ -165,21 +164,13 @@ const CASCADE_STAGES = [
   { key: "winding", label: "Winding", loss: 1.2 },
 ];
 
-function buildWasteCascadeCard() {
-  const card = el("article", "lib-card lib-tool-card lib-tool-cascade");
-  card.id = "waste-cascade";
-  const head = el("div", "lib-card-head");
-  head.append(
-    el("span", "lib-code-tag is-formula", "INTERACTIVE"),
-    el("span", "lib-status-tag", "Spinning · Waste"),
+function buildWasteCascadePanel() {
+  const details = el("details", "lib-ov-fold lib-tool-cascade-fold");
+  details.id = "waste-cascade";
+  details.append(
+    el("summary", "lib-ov-fold-head", "Spinning Waste Cascade (Interactive)"),
   );
-  const title = el("h3", "", "Spinning Waste Cascade");
-  const desc = el(
-    "p",
-    "",
-    "Native Works Tour stage-by-stage yield & material-loss estimator from opening through winding.",
-  );
-
+  const body = el("div", "lib-ov-fold-body");
   const topRow = el("div", "lib-calc-grid");
   const state = { mass: 1000, rate: 2.6 };
   const makeTop = (lbl, key, step) => {
@@ -221,7 +212,6 @@ function buildWasteCascadeCard() {
   const losses = Object.fromEntries(CASCADE_STAGES.map((s) => [s.key, s.loss]));
   const rows = CASCADE_STAGES.map((s) => {
     const tr = el("tr");
-    const tdName = el("td", "", s.label);
     const tdPct = el("td");
     const inp = document.createElement("input");
     inp.type = "number";
@@ -239,7 +229,7 @@ function buildWasteCascadeCard() {
     const tdIn = el("td", "num");
     const tdLoss = el("td", "num");
     const tdOut = el("td", "num");
-    tr.append(tdName, tdPct, tdIn, tdLoss, tdOut);
+    tr.append(el("td", "", s.label), tdPct, tdIn, tdLoss, tdOut);
     tbody.append(tr);
     return { key: s.key, tdIn, tdLoss, tdOut };
   });
@@ -247,8 +237,7 @@ function buildWasteCascadeCard() {
   const paint = () => {
     let cur = state.mass;
     for (const r of rows) {
-      const pct = losses[r.key] ?? 0;
-      const lossKg = (cur * pct) / 100;
+      const lossKg = (cur * (losses[r.key] ?? 0)) / 100;
       const next = cur - lossKg;
       r.tdIn.textContent = cur.toFixed(1);
       r.tdLoss.textContent = lossKg.toFixed(1);
@@ -261,30 +250,17 @@ function buildWasteCascadeCard() {
     costEl.textContent = `Loss: ${totalLoss.toFixed(1)} kg ($${(totalLoss * state.rate).toFixed(0)})`;
   };
   paint();
-  card.append(head, title, desc, topRow, tableWrap, summary);
-  return card;
+  body.append(topRow, tableWrap, summary);
+  details.append(body);
+  return details;
 }
 
 const AI_CARDS = [
-  {
-    id: "ai-textile-tutor",
-    title: "AI Textile Tutor",
-    desc: "Explain any formula, process or floor record using Works Tour Library context.",
-  },
-  {
-    id: "ai-source-reviewer",
-    title: "AI Source & Model Reviewer",
-    desc: "Compare named sources, spot missing evidence and draft a review checklist.",
-  },
+  { id: "ai-textile-tutor", title: "AI Textile Tutor" },
+  { id: "ai-source-reviewer", title: "AI Source & Model Reviewer" },
 ];
 
-export function renderEngineeringToolkit({
-  tools = [],
-  calculatorCatalog = [],
-  drawCrumbs,
-  main,
-  infobox,
-}) {
+export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   document.title = "Engineering Toolkit — Works Tour Library";
   drawCrumbs([
     { label: "Library", href: "/library" },
@@ -296,11 +272,11 @@ export function renderEngineeringToolkit({
   const copy = el("div", "lib-hero-copy");
   copy.append(
     el("span", "lib-kicker", "WORKS TOUR TOOLKIT"),
-    el("h1", "", "Engineering Toolkit & Calculators"),
+    el("h1", "", "Engineering Toolkit"),
     el(
       "p",
       "",
-      "Run built-in textile, dyeing, garment, quality and waste calculators right here. External catalogues are kept collapsed below as reference notes.",
+      "Compact list of Works Tour calculators, interactive waste cascade and AI assistants. Open any formula to calculate.",
     ),
   );
   hero.append(copy);
@@ -324,37 +300,15 @@ export function renderEngineeringToolkit({
   pills.setAttribute("aria-label", "Tool categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter built-in tools…";
-  qIn.setAttribute("aria-label", "Filter built-in tools");
+  qIn.placeholder = "Filter tools…";
+  qIn.setAttribute("aria-label", "Filter tools");
   const countBadge = el("span", "lib-code-tag", "0");
   bar.append(pills, qIn, countBadge);
 
-  const cascadeHost = el("div", "lib-tool-featured");
-  const cascadeCard = buildWasteCascadeCard();
-  cascadeHost.append(cascadeCard);
-
-  const grid = el("div", "lib-grid lib-tool-grid");
-
-  const buildAiCard = (item) => {
-    const card = el("article", "lib-card lib-tool-card is-ai");
-    card.id = item.id;
-    const h = el("div", "lib-card-head");
-    h.append(
-      el("span", "lib-code-tag is-curriculum", "AI"),
-      el("span", "lib-status-tag", "Guided"),
-    );
-    const btn = el(
-      "button",
-      "lib-btn quiet lib-tool-ai-btn",
-      "Ask AI assistant",
-    );
-    btn.type = "button";
-    btn.dataset.toolAction = "open-ai-assistant";
-    btn.onclick = () =>
-      document.dispatchEvent(new CustomEvent("library-ai-tool"));
-    card.append(h, el("h3", "", item.title), el("p", "", item.desc), btn);
-    return card;
-  };
+  const cascadeFold = buildWasteCascadePanel();
+  const listCard = el("div", "lib-dossier-card");
+  const list = el("ul", "lib-ref-list");
+  listCard.append(list);
 
   const paint = () => {
     const q = qIn.value.trim().toLowerCase();
@@ -364,12 +318,12 @@ export function renderEngineeringToolkit({
     const showCascade =
       (activeCat === "All" || activeCat === "Waste") &&
       (!q ||
-        "spinning waste cascade opening carding drawing combing winding loss cost".includes(
+        "spinning waste cascade opening carding drawing combing winding".includes(
           q,
         ));
-    cascadeHost.hidden = !showCascade;
+    cascadeFold.hidden = !showCascade;
 
-    grid.replaceChildren();
+    list.replaceChildren();
     let shown = showCascade ? 1 : 0;
 
     if (activeCat !== "AI") {
@@ -377,40 +331,51 @@ export function renderEngineeringToolkit({
         if (activeCat !== "All" && spec.cat !== activeCat) continue;
         if (
           q &&
-          !`${spec.title} ${spec.cat} ${spec.desc} ${spec.id}`
-            .toLowerCase()
-            .includes(q)
+          !`${spec.title} ${spec.cat} ${spec.id}`.toLowerCase().includes(q)
         )
           continue;
-        const calc = renderFormulaCalculator(spec.id);
-        if (!calc) continue;
-        const card = el("article", "lib-card lib-tool-card");
-        card.id = spec.id;
-        const h = el("div", "lib-card-head");
-        const fLink = el("a", "lib-tool-flink", "Formula →");
-        fLink.href = `/library/formula/${encodeURIComponent(spec.id)}`;
-        h.append(el("span", "lib-code-tag is-formula", spec.cat), fLink);
-        card.append(h, el("h3", "", spec.title), el("p", "", spec.desc), calc);
-        grid.append(card);
+        const li = el("li", "lib-product-row lib-tool-card");
+        const a = el("a", "lib-ref-link", spec.title);
+        a.href = spec.href;
+        const meta = el("span", "lib-product-row-meta");
+        meta.append(
+          el("span", "lib-code-tag is-formula", spec.cat),
+          el("span", "lib-muted", "Open calculator →"),
+        );
+        li.append(a, meta);
+        list.append(li);
         shown++;
       }
     }
 
     if (activeCat === "All" || activeCat === "AI") {
       for (const ai of AI_CARDS) {
-        if (
-          q &&
-          !`${ai.title} ${ai.desc} ai assistant`.toLowerCase().includes(q)
-        )
+        if (q && !`${ai.title} ai assistant`.toLowerCase().includes(q))
           continue;
-        grid.append(buildAiCard(ai));
+        const li = el("li", "lib-product-row lib-tool-card");
+        const btn = el("button", "lib-ref-link lib-tool-link-btn", ai.title);
+        btn.type = "button";
+        btn.dataset.toolAction = "open-ai-assistant";
+        btn.setAttribute("aria-label", `Ask AI assistant: ${ai.title}`);
+        btn.onclick = () =>
+          document.dispatchEvent(new CustomEvent("library-ai-tool"));
+        const meta = el("span", "lib-product-row-meta");
+        meta.append(
+          el("span", "lib-code-tag is-curriculum", "AI"),
+          el("span", "lib-muted", "Launch"),
+        );
+        li.append(btn, meta);
+        list.append(li);
         shown++;
       }
     }
 
     countBadge.textContent = String(shown);
-    if (!shown)
-      grid.append(el("p", "lib-muted", "No matching built-in tools."));
+    listCard.hidden = !list.children.length;
+    if (!shown) {
+      listCard.hidden = false;
+      list.append(el("li", "lib-muted", "No matching tools."));
+    }
   };
 
   for (const cat of cats) {
@@ -427,65 +392,5 @@ export function renderEngineeringToolkit({
   qIn.oninput = paint;
   paint();
 
-  // Secondary collapsed reference-only footnotes (never framed as Works Tour tools)
-  const extLinks = tools.filter((t) => /^https?:\/\//.test(t.sourceUrl || ""));
-  const catalog = el("details", "lib-tool-catalog");
-  catalog.dataset.calculatorCount = String(calculatorCatalog.length);
-  catalog.append(
-    el(
-      "summary",
-      "lib-section-title",
-      `External reference index (${calculatorCatalog.length} topics · reference only)`,
-    ),
-  );
-  const note = el(
-    "p",
-    "lib-muted lib-tool-ref-note",
-    "Third-party references kept strictly as reading/checking footnotes while native Works Tour calculators are expanded.",
-  );
-  catalog.append(note);
-  if (extLinks.length) {
-    const extRow = el("div", "lib-tool-ext-row");
-    for (const ref of extLinks) {
-      const a = el("a", "lib-tool-index-link", `${ref.title} ↗`);
-      a.href = ref.sourceUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      extRow.append(a);
-    }
-    catalog.append(extRow);
-  }
-  const refSearch = el("input", "lib-tool-ref-search");
-  refSearch.type = "search";
-  refSearch.placeholder = "Search reference index…";
-  refSearch.setAttribute("aria-label", "Search external reference index");
-  const catalogList = el("div", "lib-tool-index");
-  const paintRefs = () => {
-    const q = refSearch.value.trim().toLowerCase();
-    catalogList.replaceChildren();
-    const matches = q
-      ? calculatorCatalog.filter((c) => c.title.toLowerCase().includes(q))
-      : calculatorCatalog.slice(0, 60);
-    for (const calculator of matches) {
-      const link = el("a", "lib-tool-index-link", calculator.title);
-      link.href = calculator.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      catalogList.append(link);
-    }
-    if (!q && calculatorCatalog.length > 60) {
-      catalogList.append(
-        el(
-          "span",
-          "lib-muted lib-tool-ref-more",
-          `Showing 60 of ${calculatorCatalog.length} — type to search all.`,
-        ),
-      );
-    }
-  };
-  refSearch.oninput = paintRefs;
-  paintRefs();
-  catalog.append(refSearch, catalogList);
-
-  main.replaceChildren(hero, bar, cascadeHost, grid, catalog);
+  main.replaceChildren(hero, bar, cascadeFold, listCard);
 }

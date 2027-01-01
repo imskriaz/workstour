@@ -1,6 +1,7 @@
 // Compact 2-column Process Overview renderer for /library/process/:id,
 // horizontal From → To bar, single KPI strip, zero duplicated summary rail.
 import { el, kpiStrip } from "./library-home.js";
+import { makeRefNode } from "./library-doc.js";
 import { renderProcessFlowTree } from "./library-process-tree.js";
 
 function floorCard(roleLabel, ref, fallbackId, kind) {
@@ -72,20 +73,14 @@ function objectFold(title, objects, total, floorRef) {
 function renderRefsList(refs = []) {
   const ul = el("ul", "lib-ref-list");
   for (const ref of refs) {
+    const node = makeRefNode(
+      typeof ref === "object" ? ref?.url || "" : "",
+      typeof ref === "string" ? ref : ref?.title || ref?.url || "",
+      typeof ref === "object" ? ref?.note || "" : "",
+    );
+    if (!node) continue;
     const li = el("li");
-    if (typeof ref === "object" && ref?.url && /^https?:\/\//i.test(ref.url)) {
-      const a = el("a", "lib-ref-link", ref.title || ref.url);
-      a.href = ref.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      li.append(a);
-    } else {
-      li.append(
-        document.createTextNode(
-          typeof ref === "string" ? ref : ref?.title || ref?.url || "",
-        ),
-      );
-    }
+    li.append(node);
     ul.append(li);
   }
   return ul;

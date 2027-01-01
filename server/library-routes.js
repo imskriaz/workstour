@@ -11,6 +11,8 @@ import {
   tags,
 } from "../core/curriculum-directory.js";
 import { randomUUID } from "node:crypto";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { relative, resolve, sep } from "node:path";
 import { freeFloorsOf } from "./config.js";
 import { fail } from "./router.js";
 import { SECTOR_CLUSTER } from "./library-cache.js";
@@ -19,6 +21,58 @@ import { searchLibraryEntries } from "./library-search.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
+import { withProductModels } from "../core/product-models.js";
+
+const productIndexCache = new WeakMap();
+function buildProductIndex(lib) {
+  let cached = productIndexCache.get(lib);
+  if (cached) return cached;
+  const byId = new Map();
+  const seenTitles = new Map();
+  for (const e of lib.objectById.values()) {
+    const titleKey = `${e.object.category}::${e.object.title}`;
+    let variants = seenTitles.get(titleKey);
+    if (!variants) {
+      variants = withProductModels(e.object).variants ?? [];
+      seenTitles.set(titleKey, variants);
+    }
+    for (const v of variants) {
+      if (!v?.id) continue;
+      let rec = byId.get(v.id);
+      if (!rec) {
+        rec = {
+          product: {
+            id: v.id,
+            name: v.name,
+            source: v.source || "",
+            url: v.url || "",
+            note: v.note || "",
+            match: v.match || "alternative",
+            level: v.level || "reference",
+            subjectTitle: e.object.title,
+            category: e.object.category,
+          },
+          siblingIds: new Set(
+            variants.map((s) => s.id).filter((x) => x && x !== v.id),
+          ),
+          linkedObjects: [],
+        };
+        byId.set(v.id, rec);
+      }
+      if (rec.linkedObjects.length < 40) {
+        rec.linkedObjects.push({
+          id: e.object.id,
+          title: e.object.title,
+          code: e.object.objectCode || e.floorCode || e.clusterCode || "",
+          location: [e.clusterCode, e.floorCode].filter(Boolean).join(" · "),
+        });
+      }
+    }
+  }
+  cached = byId;
+  productIndexCache.set(lib, cached);
+  return cached;
+}
 
 const ALLOWED_TYPES = new Set([
   "cluster",
@@ -134,6 +188,128 @@ export function mountLibraryRoutes(
     const lib = await getLibrary();
     const url = new URL(req.url, "http://localhost");
     return { json: searchLibraryEntries(lib, url) };
+  });
+
+  router.get("/api/library/products", async () => {
+    const lib = await getLibrary();
+    const index = buildProductIndex(lib);
+    const products = [...index.values()]
+      .map((r) => ({ ...r.product, linkedCount: r.linkedObjects.length }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { json: { products, total: products.length } };
+  });
+
+  const DOCS_ROOT = resolve("docs");
+
+  function humanizeDocSlug(slug) {
+    const leaf = slug.split("/").pop() || slug;
+    const spaced = leaf.replace(/[-_]+/g, " ").trim();
+    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  }
+
+  async function listMarkdownDocs(dir = DOCS_ROOT) {
+    const out = [];
+    const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+    for (const ent of entries) {
+      if (ent.name.startsWith(".")) continue;
+      const full = resolve(dir, ent.name);
+      if (!full.startsWith(DOCS_ROOT + sep)) continue;
+      if (ent.isDirectory()) {
+        out.push(...(await listMarkdownDocs(full)));
+      } else if (ent.isFile() && ent.name.toLowerCase().endsWith(".md")) {
+        const rel = relative(DOCS_ROOT, full)
+          .replace(/\\/g, "/")
+          .replace(/\.md$/i, "");
+        const folder = rel.includes("/")
+          ? rel.split("/").slice(0, -1).join(" / ")
+          : "General";
+        const text = await readFile(full, "utf8").catch(() => "");
+        const h1 = text.match(/^#\s+(.+)$/m)?.[1]?.trim();
+        out.push({
+          slug: rel,
+          title: h1 || humanizeDocSlug(rel),
+          folder,
+        });
+      }
+    }
+    return out.sort(
+      (a, b) =>
+        a.folder.localeCompare(b.folder) || a.title.localeCompare(b.title),
+    );
+  }
+
+  function resolveSafeDoc(rawPath) {
+    const clean = String(rawPath ?? "")
+      .replace(/\\/g, "/")
+      .replace(/^\/+/, "")
+      .replace(/^docs\//i, "")
+      .replace(/#.*$/, "")
+      .replace(/\.md$/i, "")
+      .trim();
+    if (
+      !clean ||
+      clean.includes("..") ||
+      clean.includes("\0") ||
+      clean.split("/").some((p) => !p || p.startsWith(".")) ||
+      !/^[a-z0-9/_-]+$/i.test(clean)
+    )
+      return null;
+    const target = resolve(DOCS_ROOT, `${clean}.md`);
+    if (!target.startsWith(DOCS_ROOT + sep)) return null;
+    return { slug: clean, target };
+  }
+
+  router.get("/api/library/docs", async () => {
+    const docs = await listMarkdownDocs();
+    return { json: { docs, total: docs.length } };
+  });
+
+  router.get("/api/library/doc", async ({ req }) => {
+    const url = new URL(req.url, "http://localhost");
+    const safe = resolveSafeDoc(url.searchParams.get("path"));
+    if (!safe) throw fail(400, "Invalid document path.");
+    let content;
+    let st;
+    try {
+      [content, st] = await Promise.all([
+        readFile(safe.target, "utf8"),
+        stat(safe.target),
+      ]);
+    } catch {
+      throw fail(404, "Document not found.");
+    }
+    const h1 = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    const folder = safe.slug.includes("/")
+      ? safe.slug.split("/").slice(0, -1).join(" / ")
+      : "General";
+    return {
+      json: {
+        slug: safe.slug,
+        title: h1 || humanizeDocSlug(safe.slug),
+        folder,
+        markdown: content,
+        updatedAt: st.mtime.toISOString(),
+      },
+    };
+  });
+
+  router.get("/api/library/product/:id", async ({ params }) => {
+    const pid = decodeURIComponent(params.id);
+    const lib = await getLibrary();
+    const index = buildProductIndex(lib);
+    const rec = index.get(pid);
+    if (!rec) throw fail(404, "Product or model not found.");
+    const siblings = [...rec.siblingIds]
+      .map((sid) => index.get(sid)?.product)
+      .filter(Boolean);
+    return {
+      json: {
+        product: rec.product,
+        siblings,
+        linkedObjects: rec.linkedObjects,
+        totalLinked: rec.linkedObjects.length,
+      },
+    };
   });
 
   router.get(

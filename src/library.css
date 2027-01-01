@@ -1449,23 +1449,28 @@ a.lib-rel-tag:hover {
   padding: 0 5px;
 }
 .lib-ov-folds {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+@media (min-width: 780px) {
+  .lib-ov-folds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lib-ov-folds > .lib-ov-fold:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.lib-ov-fold {
+  align-self: start;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 4px;
-  display: grid;
-  gap: 0;
-  margin-top: 8px;
-  overflow: hidden;
-}
-.lib-ov-fold {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
   overflow: hidden;
   transition: background-color 0.14s ease;
 }
-.lib-ov-fold + .lib-ov-fold {
-  border-top: 1px solid var(--line);
+.lib-ov-fold.is-nested {
+  border-radius: 3px;
 }
 .lib-ov-fold[open] {
   background: rgba(16, 38, 46, 0.28);
@@ -5056,6 +5061,62 @@ a.ppl-feed-time:hover {
   align-self: center;
   font-size: 12px;
   padding: 2px 4px;
+}
+/* Compact Products & models list (matching Docs/Refs list) & /product/:id */
+.lib-product-row {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  justify-content: space-between;
+}
+.lib-product-row > .lib-ref-link {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.lib-product-env {
+  color: var(--ink-soft);
+  flex: 1 1 180px;
+  font-size: 0.82rem;
+  min-width: 0;
+}
+.lib-product-row-meta {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  flex-wrap: nowrap;
+  font-size: 12px;
+  gap: 7px;
+  white-space: nowrap;
+}
+.lib-product-match {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lib-product-match.is-closest {
+  color: var(--good);
+}
+.lib-product-dl {
+  margin-bottom: 4px;
+}
+.lib-product-sibs {
+  margin-top: 8px;
+}
+.lib-tool-link-btn {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+.lib-tool-cascade-fold {
+  margin-bottom: 8px;
+}
+.lib-doc-body {
+  gap: 8px;
+  max-width: 980px;
+  padding: 14px 18px;
 }
 @media (max-width: 640px) {
   .lib-tool-bar input[type="search"] {

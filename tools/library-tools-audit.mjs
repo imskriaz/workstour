@@ -20,40 +20,35 @@ await audit("library-tools", async ({ page, mark }) => {
       await main
         .getByRole("heading", { name: /Engineering Toolkit/i })
         .waitFor();
-      const cards = main.locator(".lib-tool-card");
-      assert.ok((await cards.count()) >= 20, "Expected built-in toolkit cards");
+      const rows = main.locator(".lib-tool-card");
+      assert.ok((await rows.count()) >= 20, "Expected compact tool list rows");
 
-      // Native Spinning Waste Cascade calculator runs right on the page
+      // Expand native Spinning Waste Cascade inline tool
       const cascade = main.locator("#waste-cascade");
-      await cascade.waitFor();
+      await cascade.locator("summary").click();
       const initialOut = await cascade.locator(".lib-calc-out").textContent();
       assert.match(initialOut || "", /yield/i);
       await cascade.getByLabel("Blowroom loss percent").fill("10");
       const updatedOut = await cascade.locator(".lib-calc-out").textContent();
       assert.notEqual(updatedOut, initialOut);
 
-      // AI assistant buttons still wire into the support drawer
-      const aiButton = cards.getByRole("button", { name: /Ask AI assistant/i });
+      // AI assistant buttons launch support drawer
+      const aiButton = rows.getByRole("button", { name: /Ask AI assistant/i });
       assert.ok((await aiButton.count()) >= 2);
       await aiButton.first().click();
       await p.locator(".wt-support-card").waitFor({ state: "visible" });
       await p.getByRole("button", { name: "Close live support" }).click();
 
-      // Secondary collapsed reference-only footnote index
-      const catalog = main.locator(".lib-tool-catalog");
-      assert.equal(await catalog.getAttribute("data-calculator-count"), "569");
-      assert.equal(await catalog.evaluate((el) => el.open), false);
-      await catalog.locator("summary").click();
-      await catalog.locator(".lib-tool-ref-search").fill("fabric consumption");
-      await catalog
-        .getByRole("link", {
-          name: "Fabric Consumption per Garment Calculator",
-        })
-        .waitFor();
+      // Zero external references rendered on /library/tools
+      assert.equal(
+        await main.locator('a[href*="textileschool.com"]').count(),
+        0,
+      );
+      assert.equal(await main.locator(".lib-tool-catalog").count(), 0);
 
-      const search = main.getByPlaceholder("Filter built-in tools…");
+      const search = main.getByPlaceholder("Filter tools…");
       await search.fill("waste");
-      assert.ok((await cards.count()) >= 1 && (await cards.count()) <= 5);
+      assert.ok((await rows.count()) >= 1 && (await rows.count()) <= 5);
       await search.fill("");
 
       const layout = await main.evaluate((el) => ({
@@ -66,7 +61,7 @@ await audit("library-tools", async ({ page, mark }) => {
         animations: "disabled",
       });
       assert.deepEqual(errors, []);
-      mark(`${width}x${height} native engineering toolkit passed`);
+      mark(`${width}x${height} compact toolkit list passed`);
     } finally {
       await p.context().close();
     }

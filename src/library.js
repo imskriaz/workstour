@@ -9,6 +9,9 @@ import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
 import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
 import { renderLibraryListing } from "./library-listings.js";
+import { renderProductDetail, renderProductsList } from "./library-product.js";
+import { renderDocViewer, renderDocsList } from "./library-doc.js";
+import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar } from "./share-bar.js";
 import { createClusterPicker } from "./cluster-picker.js";
 import {
@@ -53,6 +56,14 @@ function parseRoute(pathname) {
     .replace(/\/+$/, "");
   if (!clean || clean === "/library") return { type: "home", id: "" };
   const parts = clean.split("/").filter(Boolean);
+  if (parts[0] === "products" && !parts[1]) return { type: "products", id: "" };
+  if (parts[0] === "product")
+    return parts[1]
+      ? { type: "product", id: decodeURIComponent(parts.slice(1).join("/")) }
+      : { type: "products", id: "" };
+  if (parts[0] === "docs" && !parts[1]) return { type: "docs", id: "" };
+  if (parts[0] === "doc" && parts[1])
+    return { type: "doc", id: decodeURIComponent(parts.slice(1).join("/")) };
   if (parts[0] !== "library") return { type: "home", id: "" };
   const type = parts[1];
   const id = decodeURIComponent(parts.slice(2).join("/"));
@@ -107,7 +118,16 @@ document.addEventListener("click", (event) => {
   const a = event.target.closest("a[href]");
   if (!a) return;
   const href = a.getAttribute("href");
-  if (!href || !href.startsWith("/library")) return;
+  if (
+    !href ||
+    !(
+      href.startsWith("/library") ||
+      href.startsWith("/product") ||
+      href.startsWith("/docs") ||
+      href.startsWith("/doc/")
+    )
+  )
+    return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
     return;
   event.preventDefault();
@@ -706,6 +726,57 @@ async function loadRoute(pathname) {
         if (target?.tagName === "DETAILS") target.open = true;
         target?.scrollIntoView({ block: "start" });
       });
+    return;
+  }
+  if (currentRoute.type === "products" || currentRoute.type === "product") {
+    main.replaceChildren(el("p", "lib-loading", "Loading product…"));
+    try {
+      stopViewer();
+      if (currentRoute.type === "products")
+        await renderProductsList({
+          drawCrumbs,
+          main,
+          infobox: $("#lib-infobox"),
+        });
+      else
+        await renderProductDetail({
+          id: currentRoute.id,
+          drawCrumbs,
+          main,
+          infobox: $("#lib-infobox"),
+        });
+    } catch (err) {
+      if (serial !== routeSerial) return;
+      main.replaceChildren(
+        el("div", "lib-gate-card", err.message || "Could not load product."),
+      );
+    }
+    return;
+  }
+  if (currentRoute.type === "docs" || currentRoute.type === "doc") {
+    main.replaceChildren(el("p", "lib-loading", "Loading document…"));
+    try {
+      stopViewer();
+      if (currentRoute.type === "docs")
+        await renderDocsList({
+          drawCrumbs,
+          main,
+          infobox: $("#lib-infobox"),
+        });
+      else
+        await renderDocViewer({
+          slug: currentRoute.id,
+          drawCrumbs,
+          main,
+          infobox: $("#lib-infobox"),
+          renderArticleBlocks,
+        });
+    } catch (err) {
+      if (serial !== routeSerial) return;
+      main.replaceChildren(
+        el("div", "lib-gate-card", err.message || "Could not load document."),
+      );
+    }
     return;
   }
   main.replaceChildren(el("p", "lib-loading", "Loading entry…"));

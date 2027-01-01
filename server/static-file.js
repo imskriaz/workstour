@@ -15,7 +15,13 @@ export async function serveStaticFile({
   const isAsset = /\.(js|css|svg|png|jpg|ico|glb|lod|html)$/i.test(path);
   const mappedPath =
     pages[path] ??
-    (!isAsset && path.startsWith("/library/")
+    (!isAsset &&
+    (path.startsWith("/library/") ||
+      path === "/product" ||
+      path === "/products" ||
+      path.startsWith("/product/") ||
+      path === "/docs" ||
+      path.startsWith("/doc/"))
       ? "/library.html"
       : !isAsset &&
           (path.startsWith("/people/") ||

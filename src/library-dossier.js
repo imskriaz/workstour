@@ -7,6 +7,13 @@ import { recordPageFor, PRACTICE_MARK } from "../core/record-pages.js";
 import { noteFor } from "../core/notes/index.js";
 import { cleanMasterText } from "../core/teaching-map.js";
 import { makeFramedImage } from "./share-bar.js";
+import { makeRefNode } from "./library-doc.js";
+
+const headingSlug = (txt) =>
+  String(txt || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -505,17 +512,23 @@ export function renderArticleBlocks(host, text) {
     if (line.startsWith("### ")) {
       flushAll();
       const h = el("h4", "lib-mat-h3");
-      appendInline(h, line.slice(4));
+      const raw = line.slice(4);
+      h.id = headingSlug(raw);
+      appendInline(h, raw);
       host.append(h);
     } else if (line.startsWith("## ")) {
       flushAll();
       const h = el("h3", "lib-mat-h2");
-      appendInline(h, line.slice(3));
+      const raw = line.slice(3);
+      h.id = headingSlug(raw);
+      appendInline(h, raw);
       host.append(h);
     } else if (line.startsWith("# ")) {
       flushAll();
       const h = el("h2", "lib-mat-h1");
-      appendInline(h, line.slice(2));
+      const raw = line.slice(2);
+      h.id = headingSlug(raw);
+      appendInline(h, raw);
       host.append(h);
     } else if (line.startsWith("> ")) {
       flushList();
@@ -640,44 +653,50 @@ export function buildDossier(type, item) {
       (k) => k.category === obj.category && k.registeredAs.includes(obj.title),
     );
   const renderable = new Set(variantModels(obj).map((model) => model.modelId));
-  const products = (obj.variants ?? []).map((variant) => {
-    const row = el("div", "lib-ref-item lib-product");
-    const match = variant.match === "closest" ? "Closest match" : "Alternative";
-    const heading = el("div", "lib-product-heading");
-    heading.append(
-      el("strong", "", variant.name),
-      el("code", "lib-product-id", variant.id),
-      el("span", "lib-product-match", match),
+  const productItems = (obj.variants ?? []).map((variant) => {
+    const li = el("li", "lib-product-row");
+    const link = el("a", "lib-ref-link", variant.name);
+    link.href = `/product/${encodeURIComponent(variant.id)}`;
+    link.title = variant.note || `${variant.name} (${variant.id})`;
+    const meta = el("span", "lib-product-row-meta");
+    const match = el(
+      "span",
+      `lib-product-match${variant.match === "closest" ? " is-closest" : ""}`,
+      variant.match === "closest" ? "Closest match" : "Alternative",
     );
-    const links = el("div", "lib-product-links");
-    if (variant.url) links.append(extLink(variant.url, variant.source));
+    meta.append(match);
+    if (variant.url) {
+      const src = extLink(variant.url, "Source ↗");
+      src.title = variant.source || variant.url;
+      meta.append(src);
+    }
     if (renderable.has(variant.id)) {
-      const view = el("a", "lib-ref-link", "View 3D");
+      const view = el("a", "lib-ref-link", "3D");
       view.href = `/library/object/${encodeURIComponent(obj.id)}?model=${encodeURIComponent(variant.id)}`;
       view.setAttribute("aria-label", "View 3D reference for " + variant.name);
-      links.append(view);
+      meta.append(view);
     }
-    row.append(heading);
-    if (variant.note) row.append(el("div", "lib-muted", variant.note));
-    row.append(links);
-    return row;
+    li.append(link, meta);
+    return li;
   });
   for (const k of kinds) {
-    const row = el("div", "lib-ref-item");
+    const li = el("li", "lib-product-row");
     const label =
       typeof k.basis === "object" && k.basis?.model
         ? k.basis.model
         : `${k.name} (design envelope)`;
-    row.append(
-      el("strong", "", label),
-      el("span", "lib-muted", ` ${k.size.join(" × ")} m · ${k.use}`),
+    li.append(
+      el("span", "lib-product-env", label),
+      el("span", "lib-muted lib-product-row-meta", `${k.size.join(" × ")} m`),
     );
-    products.push(row);
+    productItems.push(li);
   }
+  const prodUl = el("ul", "lib-ref-list");
+  prodUl.append(...productItems);
   const productCard = addCard(
     "Products & models",
-    products.length
-      ? products
+    productItems.length
+      ? [prodUl]
       : [el("p", "lib-muted lib-mat-p", "No product or model is linked yet.")],
   );
   productCard.id = "products-models";
@@ -694,16 +713,16 @@ export function buildDossier(type, item) {
   }
   if (samples.length) addCard("Samples & practice records", samples);
   const extLinks = [];
-  const seenUrl = new Set();
+  const seenKey = new Set();
   const pushRef = (url, text, noteText) => {
+    const node = makeRefNode(url, text, noteText);
+    if (!node) return;
+    const key = node.getAttribute?.("href") || node.textContent;
+    if (seenKey.has(key)) return;
+    seenKey.add(key);
     const li = el("li");
-    if (url && /^https?:\/\//i.test(url)) {
-      if (seenUrl.has(url)) return;
-      seenUrl.add(url);
-      li.append(extLink(url, text || url));
-      if (noteText) li.append(el("span", "lib-muted", ` — ${noteText}`));
-    } else if (text) li.append(el("span", "", text));
-    if (li.childNodes.length) extLinks.push(li);
+    li.append(node);
+    extLinks.push(li);
   };
   for (const k of kinds) {
     if (k.basis?.citation)
