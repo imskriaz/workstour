@@ -85,6 +85,7 @@ const ALLOWED_TYPES = new Set([
   "lesson",
   "curriculum",
   "formula",
+  "doc",
 ]);
 const ALLOWED_ATTACH_RE =
   /^data:(image\/(png|jpe?g|webp|gif)|application\/pdf|text\/(plain|csv)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/(x-)?zip(-compressed)?);base64,[A-Za-z0-9+/=]+$/;
@@ -219,11 +220,54 @@ export function mountLibraryRoutes(
   });
 
   const DOCS_ROOT = resolve("docs");
+  const docFileCache = new Map();
 
   function humanizeDocSlug(slug) {
     const leaf = slug.split("/").pop() || slug;
     const spaced = leaf.replace(/[-_]+/g, " ").trim();
     return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  }
+
+  function extractHeadings(lines) {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^(#{1,4})\s+(.+?)\s*$/);
+      if (m) out.push({ level: m[1].length, text: m[2].trim(), line: i + 1 });
+    }
+    return out;
+  }
+
+  async function readIndexedDoc(fullPath, slug) {
+    const st = await stat(fullPath);
+    const cached = docFileCache.get(fullPath);
+    if (cached && cached.mtimeMs === st.mtimeMs) return cached;
+    const content = await readFile(fullPath, "utf8");
+    const lines = content.split(/\r?\n/);
+    const headings = extractHeadings(lines);
+    const title =
+      headings.find((h) => h.level === 1)?.text || humanizeDocSlug(slug);
+    const folder = slug.includes("/")
+      ? slug.split("/").slice(0, -1).join(" / ")
+      : "General";
+    const entry = {
+      mtimeMs: st.mtimeMs,
+      updatedAt: st.mtime.toISOString(),
+      slug,
+      title,
+      folder,
+      totalLines: lines.length,
+      headings,
+      lines,
+      lowerLines: lines.map((l) => l.toLowerCase()),
+      lowerTitle: title.toLowerCase(),
+      lowerSlug: slug.toLowerCase(),
+      lowerFolder: folder.toLowerCase(),
+      lowerHeadings: headings.map((h) => h.text.toLowerCase()).join(" \n "),
+      lowerBody: content.toLowerCase(),
+      content,
+    };
+    docFileCache.set(fullPath, entry);
+    return entry;
   }
 
   async function listMarkdownDocs(dir = DOCS_ROOT) {
@@ -239,22 +283,128 @@ export function mountLibraryRoutes(
         const rel = relative(DOCS_ROOT, full)
           .replace(/\\/g, "/")
           .replace(/\.md$/i, "");
-        const folder = rel.includes("/")
-          ? rel.split("/").slice(0, -1).join(" / ")
-          : "General";
-        const text = await readFile(full, "utf8").catch(() => "");
-        const h1 = text.match(/^#\s+(.+)$/m)?.[1]?.trim();
-        out.push({
-          slug: rel,
-          title: h1 || humanizeDocSlug(rel),
-          folder,
-        });
+        try {
+          out.push(await readIndexedDoc(full, rel));
+        } catch {
+          // Ignore unreadable/raced files.
+        }
       }
     }
     return out.sort(
       (a, b) =>
         a.folder.localeCompare(b.folder) || a.title.localeCompare(b.title),
     );
+  }
+
+  function compactSnippet(line, term) {
+    const clean = String(line || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (clean.length <= 160) return clean;
+    const idx = clean.toLowerCase().indexOf(term);
+    if (idx < 0) return clean.slice(0, 157) + "…";
+    const start = Math.max(0, idx - 50);
+    const end = Math.min(clean.length, start + 156);
+    return (
+      (start > 0 ? "…" : "") +
+      clean.slice(start, end) +
+      (end < clean.length ? "…" : "")
+    );
+  }
+
+  function searchDocs(allDocs, url) {
+    const qRaw = String(url.searchParams.get("q") || "").trim();
+    const qLower = qRaw.toLowerCase();
+    const terms = qLower.split(/\s+/).filter(Boolean).slice(0, 8);
+    const folderRaw = String(url.searchParams.get("folder") || "")
+      .trim()
+      .replace(/^\/+|\/+$/g, "")
+      .toLowerCase();
+    const limit = Math.min(
+      200,
+      Math.max(
+        1,
+        Number.parseInt(url.searchParams.get("limit") || "100", 10) || 100,
+      ),
+    );
+    const wantSnippets =
+      url.searchParams.get("snippets") === "0"
+        ? false
+        : url.searchParams.get("snippets") === "1" || terms.length > 0;
+
+    const results = [];
+    for (const d of allDocs) {
+      if (folderRaw) {
+        const norm = d.lowerFolder.replace(/\s*\/\s*/g, "/");
+        if (!d.lowerSlug.startsWith(`${folderRaw}/`) && norm !== folderRaw)
+          continue;
+      }
+      if (!terms.length) {
+        results.push({
+          score: 0,
+          item: {
+            slug: d.slug,
+            title: d.title,
+            folder: d.folder,
+            lines: d.totalLines,
+            url: `/doc/${d.slug}`,
+            apiUrl: `/api/library/doc?path=${encodeURIComponent(d.slug)}`,
+          },
+        });
+        continue;
+      }
+      const hay = `${d.lowerTitle} ${d.lowerSlug} ${d.lowerFolder} ${d.lowerBody}`;
+      if (!terms.every((t) => hay.includes(t))) continue;
+
+      let score = 0;
+      if (d.lowerTitle.includes(qLower)) score += 100;
+      else if (terms.every((t) => d.lowerTitle.includes(t))) score += 60;
+      if (terms.some((t) => d.lowerHeadings.includes(t))) score += 25;
+      if (d.lowerBody.includes(qLower)) score += 20;
+
+      const matches = [];
+      let matchCount = 0;
+      for (let i = 0; i < d.lowerLines.length; i++) {
+        const ll = d.lowerLines[i];
+        if (!ll) continue;
+        const hits = terms.filter((t) => ll.includes(t)).length;
+        if (!hits) continue;
+        matchCount += hits;
+        if (wantSnippets && matches.length < 2) {
+          matches.push({
+            line: i + 1,
+            text: compactSnippet(d.lines[i], terms[0]),
+          });
+        }
+      }
+      score += Math.min(matchCount, 30);
+      results.push({
+        score,
+        item: {
+          slug: d.slug,
+          title: d.title,
+          folder: d.folder,
+          lines: d.totalLines,
+          url: `/doc/${d.slug}`,
+          apiUrl: `/api/library/doc?path=${encodeURIComponent(d.slug)}`,
+          matchCount,
+          ...(wantSnippets ? { matches } : {}),
+        },
+      });
+    }
+    if (terms.length)
+      results.sort(
+        (a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title),
+      );
+    const sliced = results.slice(0, limit).map((r) => r.item);
+    return {
+      total: allDocs.length,
+      matched: results.length,
+      returned: sliced.length,
+      ...(qRaw ? { query: qRaw } : {}),
+      ...(folderRaw ? { folder: folderRaw } : {}),
+      docs: sliced,
+    };
   }
 
   function resolveSafeDoc(rawPath) {
@@ -278,36 +428,69 @@ export function mountLibraryRoutes(
     return { slug: clean, target };
   }
 
-  router.get("/api/library/docs", async () => {
+  router.get("/api/library/docs", async ({ req }) => {
+    const url = new URL(req.url, "http://localhost");
     const docs = await listMarkdownDocs();
-    return { json: { docs, total: docs.length } };
+    return { json: searchDocs(docs, url) };
   });
 
-  router.get("/api/library/doc", async ({ req }) => {
+  router.get("/api/library/doc", async ({ req, session }) => {
     const url = new URL(req.url, "http://localhost");
     const safe = resolveSafeDoc(url.searchParams.get("path"));
     if (!safe) throw fail(400, "Invalid document path.");
-    let content;
-    let st;
+    let indexed;
     try {
-      [content, st] = await Promise.all([
-        readFile(safe.target, "utf8"),
-        stat(safe.target),
-      ]);
+      indexed = await readIndexedDoc(safe.target, safe.slug);
     } catch {
       throw fail(404, "Document not found.");
     }
-    const h1 = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
-    const folder = safe.slug.includes("/")
-      ? safe.slug.split("/").slice(0, -1).join(" / ")
-      : "General";
+    const isAdmin = Boolean(admin?.of?.(req));
+    const canMod = Boolean(isAdmin || session?.canModerate);
+    const attachments = postsFor(wiki, "doc", safe.slug, session, canMod);
+    if (url.searchParams.get("headings") === "1") {
+      return {
+        json: {
+          slug: indexed.slug,
+          title: indexed.title,
+          folder: indexed.folder,
+          totalLines: indexed.totalLines,
+          headings: indexed.headings,
+          updatedAt: indexed.updatedAt,
+          attachmentsCount: attachments.length,
+        },
+      };
+    }
+    const lineRange = url.searchParams.get("lines") || "";
+    const rm = lineRange.match(/^(\d+)(?:-(\d+))?$/);
+    if (rm) {
+      const startLine = Math.max(1, Number.parseInt(rm[1], 10));
+      const endLine = Math.min(
+        indexed.totalLines,
+        Math.max(startLine, Number.parseInt(rm[2] || rm[1], 10)),
+      );
+      return {
+        json: {
+          slug: indexed.slug,
+          title: indexed.title,
+          folder: indexed.folder,
+          totalLines: indexed.totalLines,
+          startLine,
+          endLine,
+          markdown: indexed.lines.slice(startLine - 1, endLine).join("\n"),
+          updatedAt: indexed.updatedAt,
+        },
+      };
+    }
     return {
       json: {
-        slug: safe.slug,
-        title: h1 || humanizeDocSlug(safe.slug),
-        folder,
-        markdown: content,
-        updatedAt: st.mtime.toISOString(),
+        slug: indexed.slug,
+        title: indexed.title,
+        folder: indexed.folder,
+        totalLines: indexed.totalLines,
+        headings: indexed.headings,
+        markdown: indexed.content,
+        updatedAt: indexed.updatedAt,
+        attachments,
       },
     };
   });
@@ -390,6 +573,8 @@ export function mountLibraryRoutes(
         throw fail(404, "Curriculum module not found.");
       if (type === "formula" && !lib.formulaById.has(id))
         throw fail(404, "Formula not found.");
+      if (type === "doc" && !resolveSafeDoc(id))
+        throw fail(404, "Document not found.");
       const kind = WIKI_KINDS.has(body.kind) ? body.kind : "discussion";
       const isAdmin = Boolean(admin?.of?.(req));
       const canMod = Boolean(isAdmin || session?.canModerate);
@@ -426,6 +611,10 @@ export function mountLibraryRoutes(
       const replyTo = cleanText(body.replyTo, 32);
       if (replyTo && /^WK-[A-Z0-9]+$/i.test(replyTo))
         baseChanges._replyTo = replyTo;
+      if (type === "doc" && body.refUrl) {
+        const refUrl = cleanText(body.refUrl, 500);
+        if (/^https?:\/\/\S+$/i.test(refUrl)) baseChanges.refUrl = refUrl;
+      }
       let authorName = "";
       if (!session && !isAdmin) {
         authorName = cleanText(body.authorName, 60);

@@ -3,6 +3,7 @@
 // paths (docs/...md) never appear as plain text on any Library page.
 import { el } from "./library-home.js";
 import { createShareBar } from "./share-bar.js";
+import { extSupplierIconLink } from "./library-product.js";
 
 const DOC_PATH_RE =
   /^(?:\.\/)?docs\/([a-z0-9/_-]+?)(?:\.md)?(?:#([a-z0-9_-]+))?$/i;
@@ -139,8 +140,8 @@ export async function renderDocsList({
   pills.setAttribute("aria-label", "Document folders");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter documents…";
-  qIn.setAttribute("aria-label", "Filter documents");
+  qIn.placeholder = "Search titles & content…";
+  qIn.setAttribute("aria-label", "Search documents and content");
   const countBadge = el("span", "lib-code-tag", String(allDocs.length));
   bar.append(pills, qIn, countBadge);
 
@@ -161,8 +162,38 @@ export async function renderDocsList({
 
   const host = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
+  let searchSeq = 0;
+  let searchTimer = 0;
+
+  const paintRows = (rows, hasQuery) => {
+    list.replaceChildren();
+    for (const d of rows) {
+      const li = el("li", "lib-product-row lib-doc-row");
+      const left = el("div", "lib-doc-main");
+      const a = el("a", "lib-ref-link", d.title);
+      a.href = `/doc/${d.slug}`;
+      left.append(a);
+      if (hasQuery && d.matches?.length) {
+        const snips = el("div", "lib-doc-snips");
+        for (const m of d.matches) {
+          const s = el("div", "lib-doc-snip");
+          s.append(el("span", "lib-doc-line", `L${m.line}`), m.text);
+          snips.append(s);
+        }
+        left.append(snips);
+      }
+      const meta = el("span", "lib-muted lib-product-row-meta");
+      meta.textContent = d.lines ? `${d.folder} · ${d.lines}L` : d.folder;
+      li.append(left, meta);
+      list.append(li);
+    }
+    countBadge.textContent = String(rows.length);
+    if (!rows.length)
+      list.append(el("li", "lib-muted", "No matching documents."));
+  };
+
   const draw = () => {
-    const q = qIn.value.trim().toLowerCase();
+    const q = qIn.value.trim();
     for (const b of pills.children)
       b.setAttribute("aria-pressed", String(b.dataset.folder === activeFolder));
     const folderDocs = allDocs.filter((d) => matchesFolder(d, activeFolder));
@@ -185,21 +216,25 @@ export async function renderDocsList({
         : []),
     ]);
 
-    list.replaceChildren();
-    let shown = 0;
-    for (const d of folderDocs) {
-      if (q && !`${d.title} ${d.folder}`.toLowerCase().includes(q)) continue;
-      shown++;
-      const li = el("li", "lib-product-row");
-      const a = el("a", "lib-ref-link", d.title);
-      a.href = `/doc/${d.slug}`;
-      li.append(a, el("span", "lib-muted lib-product-row-meta", d.folder));
-      list.append(li);
+    if (!q) {
+      paintRows(folderDocs, false);
+      return;
     }
-    countBadge.textContent = String(shown);
-    if (!shown) list.append(el("li", "lib-muted", "No matching documents."));
+    const seq = ++searchSeq;
+    const qs = new URLSearchParams({ q, snippets: "1", limit: "100" });
+    if (activeFolder) qs.set("folder", activeFolder);
+    fetch(`/api/library/docs?${qs.toString()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (seq !== searchSeq || !json) return;
+        paintRows(json.docs || [], true);
+      })
+      .catch(() => {});
   };
-  qIn.oninput = draw;
+  qIn.oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(draw, 160);
+  };
   draw();
   host.append(list);
   main.replaceChildren(hero, bar, host);
@@ -274,7 +309,9 @@ export async function renderDocViewer({
 
   const article = el("article", "lib-mat-article lib-doc-body");
   renderArticleBlocks(article, data.markdown || "");
-  main.replaceChildren(hero, article);
+
+  const refFold = buildDocAttachmentsFold(data.slug, data.attachments || []);
+  main.replaceChildren(hero, article, refFold);
 
   const anchor = decodeURIComponent(location.hash.slice(1));
   if (anchor) {
@@ -282,4 +319,164 @@ export async function renderDocViewer({
       document.getElementById(anchor)?.scrollIntoView({ block: "start" }),
     );
   }
+}
+
+function buildDocAttachmentsFold(slug, initialItems = []) {
+  const fold = el("details", "lib-ov-fold lib-doc-attach-fold");
+  fold.open = initialItems.length > 0;
+  const summary = el(
+    "summary",
+    "lib-ov-fold-head",
+    `References & attachments (${initialItems.length})`,
+  );
+  const body = el("div", "lib-ov-fold-body");
+  const ul = el("ul", "lib-ref-list");
+  const items = [...initialItems];
+
+  const paintList = () => {
+    summary.textContent = `References & attachments (${items.length})`;
+    ul.replaceChildren();
+    if (!items.length) {
+      ul.append(
+        el("li", "lib-muted", "No attachments or reference links yet."),
+      );
+      return;
+    }
+    for (const p of items) {
+      const li = el("li", "lib-product-row lib-doc-row");
+      const left = el("div", "lib-doc-main");
+      const titleText = p.title || p.body || "Reference";
+      left.append(el("strong", "", titleText));
+      if (p.body && p.body !== p.title)
+        left.append(el("span", "lib-product-sub", p.body));
+      if (p.mediaData && p.mediaData.startsWith("data:image/")) {
+        const img = document.createElement("img");
+        img.className = "lib-doc-attach-img";
+        img.src = p.mediaData;
+        img.alt = p.mediaCaption || titleText;
+        left.append(img);
+      }
+      const meta = el("span", "lib-product-row-meta");
+      if (p.author) meta.append(el("span", "lib-muted", p.author));
+      if (p.proposedChanges?.refUrl) {
+        meta.append(
+          extSupplierIconLink(
+            p.proposedChanges.refUrl,
+            "Reference link",
+            titleText,
+          ),
+        );
+      }
+      if (p.mediaData && !p.mediaData.startsWith("data:image/")) {
+        const dl = el("a", "lib-ref-link", "Download");
+        dl.href = p.mediaData;
+        dl.download = p.mediaCaption || "attachment";
+        meta.append(dl);
+      }
+      li.append(left, meta);
+      ul.append(li);
+    }
+  };
+  paintList();
+
+  const form = el("form", "lib-doc-attach-form");
+  const grid = el("div", "lib-doc-attach-grid");
+  const titleIn = document.createElement("input");
+  titleIn.placeholder = "Title / source label";
+  titleIn.required = true;
+  titleIn.maxLength = 120;
+  const urlIn = document.createElement("input");
+  urlIn.type = "url";
+  urlIn.placeholder = "https://… reference link (optional)";
+  urlIn.maxLength = 500;
+  grid.append(titleIn, urlIn);
+
+  const noteIn = document.createElement("textarea");
+  noteIn.rows = 2;
+  noteIn.placeholder = "Reference note or citation summary…";
+  noteIn.required = true;
+  noteIn.maxLength = 2000;
+
+  const fileIn = document.createElement("input");
+  fileIn.type = "file";
+  fileIn.accept =
+    ".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.csv,.doc,.docx,.xlsx,.zip";
+
+  const actRow = el("div", "lib-cta-row");
+  const saveBtn = el("button", "lib-btn", "Add reference / attachment");
+  saveBtn.type = "submit";
+  const msg = el("p", "lib-doc-attach-msg");
+  actRow.append(saveBtn, msg);
+  form.append(grid, noteIn, fileIn, actRow);
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    msg.className = "lib-doc-attach-msg";
+    msg.textContent = "Saving…";
+    saveBtn.disabled = true;
+    try {
+      let mediaData = "";
+      let mediaCaption = "";
+      const file = fileIn.files?.[0];
+      if (file) {
+        if (file.size > 4 * 1024 * 1024)
+          throw new Error("Attachment must be under 4 MB.");
+        mediaCaption = file.name.slice(0, 120);
+        mediaData = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Could not read file."));
+          reader.readAsDataURL(file);
+        });
+      }
+      const res = await fetch(
+        `/api/library/item/doc/${encodeURIComponent(slug)}/post`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: mediaData ? "media" : "discussion",
+            title: titleIn.value.trim(),
+            body: noteIn.value.trim(),
+            refUrl: urlIn.value.trim() || undefined,
+            mediaData: mediaData || undefined,
+            mediaCaption: mediaCaption || undefined,
+          }),
+        },
+      );
+      const out = await res.json();
+      if (!res.ok)
+        throw new Error(
+          res.status === 401
+            ? "Sign in first to add references or attachments."
+            : out.error || "Could not save attachment.",
+        );
+      items.unshift(
+        out.post || {
+          title: titleIn.value.trim(),
+          body: noteIn.value.trim(),
+          mediaData,
+          mediaCaption,
+          proposedChanges: urlIn.value.trim()
+            ? { refUrl: urlIn.value.trim() }
+            : null,
+        },
+      );
+      titleIn.value = "";
+      urlIn.value = "";
+      noteIn.value = "";
+      fileIn.value = "";
+      paintList();
+      msg.textContent = "Saved.";
+    } catch (err) {
+      msg.className = "lib-doc-attach-msg is-err";
+      msg.textContent = err.message || "Save failed.";
+    } finally {
+      saveBtn.disabled = false;
+    }
+  };
+
+  body.append(ul, form);
+  fold.append(summary, body);
+  return fold;
 }

@@ -1,4 +1,4 @@
-// Compact native Works Tour Engineering Toolkit list (/library/tools).
+﻿// Compact native Works Tour Engineering Toolkit list (/library/tools).
 // Each formula calculator opens its dedicated /library/formula/:id page;
 // multi-stage Spinning Waste Cascade opens inline when selected; zero external links.
 import { el } from "./library-home.js";
@@ -292,8 +292,8 @@ function buildWasteCascadePanel() {
   tableWrap.append(tbl);
 
   const summary = el("div", "lib-calc-head lib-cascade-sum");
-  const yieldEl = el("strong", "lib-calc-out", "—");
-  const costEl = el("span", "lib-muted", "—");
+  const yieldEl = el("strong", "lib-calc-out", "â€”");
+  const costEl = el("span", "lib-muted", "â€”");
   summary.append(yieldEl, costEl);
 
   const losses = Object.fromEntries(CASCADE_STAGES.map((s) => [s.key, s.loss]));
@@ -333,7 +333,7 @@ function buildWasteCascadePanel() {
     }
     const totalLoss = state.mass - cur;
     const yieldPct = state.mass > 0 ? (cur / state.mass) * 100 : 0;
-    yieldEl.textContent = `${yieldPct.toFixed(1)}% yield · ${cur.toFixed(1)} kg`;
+    yieldEl.textContent = `${yieldPct.toFixed(1)}% yield Â· ${cur.toFixed(1)} kg`;
     costEl.textContent = `Loss: ${totalLoss.toFixed(1)} kg ($${(totalLoss * state.rate).toFixed(0)})`;
   };
   paint();
@@ -368,7 +368,7 @@ const WORKBENCH_DEFS = [
     id: "waste-cascade",
     cat: "Waste",
     title: "Spinning Waste Cascade",
-    desc: "5-stage opening → winding yield & cotton loss cost",
+    desc: "5-stage opening â†’ winding yield & cotton loss cost",
     build: () => {
       const panel = buildWasteCascadePanel();
       panel.open = true;
@@ -389,7 +389,7 @@ const WORKBENCH_DEFS = [
     id: "fault-finder",
     cat: "Quality",
     title: "Textile Fault Diagnostics Finder",
-    desc: "15 factory defects across 5 departments → root cause, fix & lesson link",
+    desc: "15 factory defects across 5 departments â†’ root cause, fix & lesson link",
     build: buildFaultDiagnostics,
   },
 ];
@@ -422,7 +422,7 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
     main.replaceChildren(card);
     return;
   }
-  document.title = `${def.title} — Works Tour Toolkit`;
+  document.title = `${def.title} â€” Works Tour Toolkit`;
   drawCrumbs([
     { label: "Library", href: "/library" },
     { label: "Toolkit", href: "/library/tools" },
@@ -444,7 +444,7 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
     allBtn,
     createShareBar({
       url: location.href,
-      title: `${def.title} — Works Tour`,
+      title: `${def.title} â€” Works Tour`,
     }),
   );
   heroRow.append(el("h1", "", def.title), acts);
@@ -480,7 +480,7 @@ export function renderEngineeringToolkit({
   main,
   infobox,
 }) {
-  document.title = "Engineering Toolkit — Works Tour Library";
+  document.title = "Engineering Toolkit â€” Works Tour Library";
   drawCrumbs([
     { label: "Library", href: "/library" },
     { label: "Toolkit", href: "/library/tools" },
@@ -500,7 +500,7 @@ export function renderEngineeringToolkit({
     el("h1", "", `Engineering Toolkit (${TOOLKIT_COUNT})`),
     createShareBar({
       url: location.href,
-      title: "Engineering Toolkit — Works Tour",
+      title: "Engineering Toolkit â€” Works Tour",
     }),
   );
   hero.append(top, heroRow);
@@ -533,7 +533,7 @@ export function renderEngineeringToolkit({
   pills.setAttribute("aria-label", "Tool categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter tools, formulas, units…";
+  qIn.placeholder = "Filter tools, formulas, unitsâ€¦";
   qIn.setAttribute("aria-label", "Filter tools and formulas");
   const countBadge = el("span", "lib-code-tag", String(TOOLKIT_COUNT));
   bar.append(pills, qIn, countBadge);
@@ -561,7 +561,7 @@ export function renderEngineeringToolkit({
     el(
       "span",
       "lib-tool-legend",
-      "TOOL = dedicated workbench page · F# = formula calculator",
+      "TOOL = dedicated workbench page Â· F# = formula calculator",
     ),
   );
 
