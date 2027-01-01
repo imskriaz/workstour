@@ -9,7 +9,6 @@ import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindWebsiteFeedbackForm } from "./landing-contact.js";
 import { createClusterPicker } from "./cluster-picker.js";
-import { mountAdminBell } from "./admin-notify.js";
 
 const $ = (selector) => document.querySelector(selector);
 const listInEnglish = new Intl.ListFormat("en-GB");
@@ -39,7 +38,6 @@ export function createLanding({ buy, selling }) {
     nav = $("#landing-nav"),
     menuOpen = () => menu.getAttribute("aria-expanded") === "true",
     setMenu = (open) => menu.setAttribute("aria-expanded", String(open));
-  void mountAdminBell(mast, { before: menu });
   menu.onclick = () => setMenu(!menuOpen());
   nav.addEventListener("click", (event) => {
     if (event.target.closest("a")) setMenu(false);

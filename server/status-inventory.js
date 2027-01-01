@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { CAMPUS_PLANS } from "../core/campus-plans.js";
 import { TEMPLATE_NAMES } from "../core/floor-templates.js";
 import { WORLD } from "../core/world.js";
+import { inventoryDescription } from "../core/inventory-writing.js";
 import { FLOORS, PUBLIC_CAMPUSES, divisionOf } from "../shared/campus.js";
 import { readSignoffs } from "./status-acceptance.js";
 import {
@@ -43,12 +44,12 @@ function groupsFor(
         typeof entry === "object" && typeof entry.basis === "string"
           ? entry.basis
           : "register";
-      const detail =
-        typeof entry === "object" && typeof entry.does === "string"
-          ? entry.does
-          : category === "record"
-            ? "Record required by the campus register."
-            : "Registered entry requiring a completion check.";
+      const detail = inventoryDescription(
+        title,
+        category,
+        entry?.does,
+        section,
+      );
       let id = `${scope}-${category}-${slug(title)}`;
       const earlier = used.get(id);
       if (earlier) {
@@ -67,6 +68,7 @@ function groupsFor(
         id,
         title,
         category,
+        sectionId: section.id,
         section: section?.name ?? "Unnamed register section",
         count,
         basis,
@@ -140,6 +142,7 @@ async function readRegister(root, filename, errors) {
       errors.push(`${source} has a malformed section.`);
       return false;
     });
+    for (const section of value.sections) section.register = filename;
     return value;
   } catch (error) {
     errors.push(
@@ -153,12 +156,15 @@ function sectionMap(register) {
     (register?.sections ?? []).map((section) => [section.id, section]),
   );
 }
+function workflow({ id, name, register, in: input, out: output }) {
+  return { id, name, register, input, output };
+}
 function floorGroups(
   floor,
   local,
   standard,
   errors,
-  { doorPostReviews, signoff, targetFor },
+  { doorPostReviews, signoff, targetFor, workflows },
 ) {
   const installed = [...(floor.sections ?? [])].map(({ id }) => ({
     id,
@@ -181,6 +187,7 @@ function floorGroups(
     });
   }
   return installed.flatMap(({ id, section, reviews }) => {
+    if (section) workflows.push(workflow(section));
     if (local && !section)
       errors.push(`${floor.registerSlug}/${id} is missing from its register.`);
     return section
@@ -209,6 +216,7 @@ export async function statusInventory(root, milestones = []) {
     {
       id: "commons",
       title: "Commons",
+      workflows: standardSections.map(workflow),
       objects: standardSections.flatMap((section) =>
         groupsFor(section, `commons-${section.id}`, errors, { reviews }),
       ),
@@ -259,6 +267,7 @@ export async function statusInventory(root, milestones = []) {
           : undefined;
       const targetFor =
         local && !ambiguous ? targetsForFloor?.(floor, building) : undefined;
+      const workflows = [];
       return {
         id: String(floor.id),
         code: floor.code,
@@ -266,7 +275,9 @@ export async function statusInventory(root, milestones = []) {
         building: `${building.code} · ${building.short}`,
         setup: floorSetup(floor, building),
         routeTask: `campus-${floor.registerSlug}-route`,
+        workflows,
         objects: floorGroups(floor, local, standardMap, errors, {
+          workflows,
           doorPostReviews,
           signoff: signoffs.get(floor.registerSlug),
           targetFor,

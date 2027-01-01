@@ -492,6 +492,7 @@ async function boot() {
     brandEl: brandText,
     onBeforeOpenMenu: () => setSide(false),
   });
+  sharedNav.syncAccess?.(access);
   document.body.dataset.route = root;
   if (brandText) brandText.textContent = SITE_BRAND;
 

@@ -134,6 +134,7 @@ test("only the administrator reaches the admin routes, and a coupon's price is t
       "/api/admin/engagement/:name([^/]{1,40})",
       "/api/admin/feedback",
       "/api/admin/feedback/:id",
+      "/api/admin/notifications",
       "/api/admin/payments/:id(P\\d{4,})",
       "/api/admin/presence",
       "/api/admin/presence/messages",

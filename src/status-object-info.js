@@ -1,6 +1,7 @@
 // A register group, a candidate model and an accepted installation are
 // separate facts. Only the selected row supplies installation evidence.
 import { noteFor } from "../core/notes/index.js";
+import { engineeringGuide, guideSections } from "../core/engineering-guides.js";
 import { objectKinds, basisText } from "../core/object-kinds.js";
 import {
   PRACTICE_MARK,
@@ -187,6 +188,36 @@ function modelNotes(object, models = []) {
   ];
 }
 
+function guideNotes(object) {
+  const guide = engineeringGuide(object);
+  if (!guide) return [];
+  const sources = guide.sources.map(({ title, url, supports }) => {
+    const link = node("a", title, "product-source");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return node("li", [link, node("p", supports)]);
+  });
+  return [
+    node(
+      "details",
+      [
+        node("summary", "Engineering guide"),
+        ...guideSections.flatMap(([key, title]) => [
+          heading(title),
+          node("p", guide[key]),
+        ]),
+        node(
+          "details",
+          [node("summary", "Sources and scope"), node("ul", sources)],
+          "product-note",
+        ),
+      ],
+      "product-note",
+    ),
+  ];
+}
+
 export function objectPages(object, location, locations, models = []) {
   const { review, acceptance } = object;
   return [
@@ -196,6 +227,7 @@ export function objectPages(object, location, locations, models = []) {
     }),
     page("Notes", () => [
       node("p", object.detail),
+      ...guideNotes(object),
       ...(models[0]?.reference
         ? [
             node(

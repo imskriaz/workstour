@@ -307,9 +307,8 @@ function renderEntity(payload) {
 
   const reload = () => loadRoute(location.pathname, false);
   let tab =
-    (type === "lesson" && location.hash === "#content") ||
-    (type === "object" &&
-      ["#content", "#products-models"].includes(location.hash))
+    location.hash === "#content" ||
+    (type === "object" && location.hash === "#products-models")
       ? "content"
       : "overview";
   let pageStops = [];
@@ -395,10 +394,16 @@ function renderEntity(payload) {
   appendInlineDiscussion(discussionHost);
 
   function drawTab(next) {
-    if (
-      type === "object" &&
+    if (next === "content" && !location.hash) {
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search + "#content",
+      );
+    } else if (
       next !== "content" &&
-      ["#content", "#products-models"].includes(location.hash)
+      (location.hash === "#content" ||
+        (type === "object" && location.hash === "#products-models"))
     ) {
       history.replaceState(
         history.state,
@@ -953,8 +958,9 @@ document.addEventListener("keydown", (e) => {
 async function syncAccessUi() {
   try {
     const accRes = await fetch("/api/me/access", { cache: "no-store" });
-    if (!accRes.ok) return;
+    if (!accRes.ok) return sharedNav.syncAccess?.(null);
     const acc = await accRes.json();
+    sharedNav.syncAccess?.(acc);
     const statusLink = $("#lib-status-link");
     if (statusLink) statusLink.hidden = false;
     const authLink = $("#lib-account-link");
@@ -976,7 +982,7 @@ async function syncAccessUi() {
       closeAvatarMenu();
     }
   } catch {
-    // keep logged-out defaults
+    sharedNav.syncAccess?.(null);
   }
 }
 

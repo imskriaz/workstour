@@ -94,7 +94,7 @@ export function buildLibraryItemPayload({
       item: {
         ...c,
         processCount: campusProcs.length,
-        processes: campusProcs.slice(0, 24),
+        processes: campusProcs,
       },
       posts,
       changelogs: changelogsFor(lib, "campus", c, posts),
@@ -185,6 +185,7 @@ export function buildLibraryItemPayload({
         buildingCode: f.buildingCode,
         buildingName: f.buildingName,
         sections: f.sections,
+        workflows: f.workflows,
         academicIds: lib.lessonIdsByFloor.get(Number(f.id)),
         stats: f.stats,
         processes,
@@ -194,6 +195,7 @@ export function buildLibraryItemPayload({
           title: o.title,
           category: o.category,
           section: o.section,
+          sectionId: o.sectionId,
           count: o.count,
           basis: o.basis,
           target: o.target || null,
@@ -212,7 +214,7 @@ export function buildLibraryItemPayload({
     lib.sameNameIndex.get(`${e.object.category}::${e.object.title}`) ?? []
   ).filter((l) => l.id !== id);
   const processes = e.floorId
-    ? (lib.processesByFloorId.get(Number(e.floorId)) ?? []).slice(0, 12)
+    ? (lib.processesByFloorId.get(Number(e.floorId)) ?? [])
     : [];
   const crumbs = [libCrumb];
   if (e.clusterSlug !== "commons") {
@@ -235,15 +237,35 @@ export function buildLibraryItemPayload({
     label: e.object.title,
     href: `/library/object/${encodeURIComponent(id)}`,
   });
+  const site = e.floor ?? e.common;
+  const sectionId = e.object.sectionId;
+  const linkedLessons = lib.lessons.filter((l) =>
+    l.linkedObjects.some((o) => o.id === id),
+  );
   return {
     type,
     id,
     breadcrumbs: crumbs,
     item: {
       object: e.object,
-      academicIds: lib.lessons
-        .filter((l) => l.linkedObjects.some((o) => o.id === id))
-        .map((l) => l.id),
+      workflow: site?.workflows?.find((s) => s.id === sectionId),
+      related: sectionId
+        ? site.objects
+            .filter((o) => o.sectionId === sectionId && o.id !== id)
+            .map(({ id, title, category, count, detail }) => ({
+              id,
+              title,
+              category,
+              count,
+              ...(category === "role" ? { duty: detail } : {}),
+            }))
+        : [],
+      academicIds: linkedLessons.map((l) => l.id),
+      academicLessons: linkedLessons.map(({ id, title, code }) => ({
+        id,
+        title,
+        code,
+      })),
       status: objectStatusOf(e.object),
       clusterSlug: e.clusterSlug,
       clusterCode: e.clusterCode,

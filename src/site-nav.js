@@ -76,7 +76,6 @@ export function mountSharedHeaderNav(
 
   if (!header.dataset.mobileNavReady) {
     header.dataset.mobileNavReady = "1";
-    void mountAdminBell(header);
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       setOpen(drawer.hidden);
@@ -98,5 +97,29 @@ export function mountSharedHeaderNav(
     });
   }
 
-  return { closeMenu };
+  const syncAccess = (access) => {
+    // A separate Admin Deck cookie can outlive a visitor login.
+    const allowed =
+      access?.signedIn === true &&
+      Boolean(access.username) &&
+      access.role === "admin" &&
+      access.isAdmin === true;
+    mountAdminBell(header, { isAdmin: allowed });
+  };
+  return { closeMenu, syncAccess };
+}
+
+export function mountSharedFooterLinks(footerEl) {
+  if (!footerEl || footerEl.querySelector("[data-shared-nav]")) return;
+  const wrap = document.createElement("span");
+  wrap.dataset.sharedNav = "1";
+  wrap.style.cssText = "display:inline-flex;gap:10px;align-items:center;";
+  for (const item of SITE_NAV) {
+    const a = document.createElement("a");
+    a.href = item.href;
+    a.textContent = item.label;
+    a.style.cssText = "color:#62cbe0;text-decoration:none;font-size:0.75rem;";
+    wrap.append(a);
+  }
+  footerEl.append(wrap);
 }

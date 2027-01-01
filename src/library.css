@@ -234,6 +234,19 @@ textarea {
 .lib-dossier-card .lib-mat-h2 {
   margin: 0;
 }
+details.lib-dossier-card > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+details.lib-dossier-card .lib-ref-link,
+.lib-mat-article .lib-wiki-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .lib-dossier-card :is(.lib-mat-list, .lib-ref-list) {
   margin: 0;
   padding-inline-start: 18px;
@@ -2732,6 +2745,9 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
   width: 20px;
 }
 .lib-avatar-menu {
+  max-height: calc(100dvh - 58px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #0a1820;
   border: 1px solid rgba(75, 184, 204, 0.36);
   border-top: 2px solid var(--amber);
@@ -2746,7 +2762,8 @@ button.lib-btn.lib-mat-edit-btn[aria-pressed="true"] {
   top: calc(100% + 5px);
   z-index: 60;
 }
-.lib-avatar-menu[hidden] {
+.lib-avatar-menu[hidden],
+.lib-avatar-menu [role="menuitem"][hidden] {
   display: none;
 }
 .lib-avatar-menu :is(button, a) {
@@ -3437,7 +3454,7 @@ a.lib-cl-title:hover {
     min-height: 34px;
   }
   .lib-avatar-menu :is(button, a) {
-    min-height: 38px;
+    min-height: 44px;
   }
 }
 
@@ -3932,7 +3949,7 @@ a.lib-cl-title:hover {
     gap: 5px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lib-nav-links a:not(.lib-auth-btn) {
+  .lib-nav-links > a:not(.lib-auth-btn) {
     display: none;
   }
   .lib-viewer-box {
@@ -5813,6 +5830,11 @@ a.ppl-feed-time:hover {
 }
 .lib-doc-attach-msg:empty {
   display: none;
+}
+.lib-doc-path-ref {
+  border-bottom: 1px dashed rgba(98, 203, 224, 0.45);
+  color: #a9d5e0;
+  cursor: help;
 }
 @media (max-width: 560px) {
   .lib-doc-attach-grid {

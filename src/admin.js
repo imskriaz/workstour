@@ -265,6 +265,7 @@ for (const id of ["refresh", "payments-refresh"])
 
 // --- Signing in and out ---
 function signedOut(message) {
+  mountAdminBell(document.querySelector(".side"), { isAdmin: false });
   community.clearAi();
   if ($("#modal").open) $("#modal").close();
   $("#starting").hidden = true;

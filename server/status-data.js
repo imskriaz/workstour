@@ -97,7 +97,7 @@ export const STATUS_TASKS = Object.freeze([
     "Build the internal textile source, document and tool library",
     "content",
     "in-progress",
-    "The supplied LMS master directory and the researched Bangladesh-first source register are stored in docs. Map every module to internal process, lesson, formula, product, evidence and citation records. Public tool cards use Works Tour routes, while third-party URLs remain folded source citations only.",
+    "The Library connects registered sections to their inputs, outputs, roles, equipment and records. Status and Library share engineering guides with worked examples and scoped citations. Continue machine-by-machine review against Bangladesh sources and named international references. Complete the remaining object, model, lesson, process, formula and tool articles and their reciprocal links. Keep site verification separate from reference research. Public tools stay inside Works Tour.",
     "plan",
   ],
   [

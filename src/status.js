@@ -18,7 +18,7 @@ import {
 } from "./status-view.js";
 import { loadTeachingBoard, refreshTeachingBoard } from "./status-teaching.js";
 import { loadProcessBoard } from "./status-processes.js";
-import { mountAdminBell } from "./admin-notify.js";
+import { mountSharedFooterLinks } from "./site-nav.js";
 
 // Keep the board current while a task is being checked or handed over. The
 // endpoints are read-only and send no-store, so a short poll gives visitors a
@@ -34,7 +34,7 @@ const globalSearch = byId("status-global-search");
 const globalSearchClear = byId("status-search-clear");
 const globalSearchLabel = byId("global-search-label");
 const tabs = [...document.querySelectorAll("[role=tab]")];
-void mountAdminBell(document.querySelector("header.board-bar"));
+mountSharedFooterLinks(document.querySelector("footer.park-version"));
 
 const queries = {
   overview: "",

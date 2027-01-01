@@ -134,6 +134,7 @@ export function buildLibraryCache(snapshot) {
         clusterTitle: campus.title,
         setup: floor.setup,
         sections: [...new Set(floor.objects.map((o) => o.section))],
+        workflows: floor.workflows,
         stats: summarizeObjects(floor.objects),
         objects: floor.objects,
       };
@@ -207,6 +208,7 @@ export function buildLibraryCache(snapshot) {
     for (const obj of common.objects) {
       objectById.set(obj.id, {
         object: obj,
+        common,
         clusterSlug: "commons",
         clusterCode: "GLOBAL",
         clusterTitle: "Global Commons",

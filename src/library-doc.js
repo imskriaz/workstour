@@ -243,6 +243,91 @@ export async function renderDocsList({
   main.replaceChildren(hero, bar, host);
 }
 
+function resolveDocRelSlug(currentSlug, target) {
+  const clean = String(target || "")
+    .trim()
+    .replace(/#.*$/, "")
+    .replace(/\.md$/i, "");
+  if (!clean || /^https?:\/\//i.test(clean) || clean.startsWith("#")) return "";
+  const baseParts = String(currentSlug || "")
+    .split("/")
+    .slice(0, -1);
+  for (const part of clean.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") {
+      if (!baseParts.length) return "";
+      baseParts.pop();
+    } else baseParts.push(part);
+  }
+  const slug = baseParts.join("/");
+  return /^[a-z0-9/_-]+$/i.test(slug) ? slug : "";
+}
+
+function hydrateDocMarkdownLinks(rootEl, currentSlug) {
+  const LINK_RE = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    const parentTag = n.parentElement?.tagName;
+    if (parentTag === "CODE" || parentTag === "PRE" || parentTag === "A")
+      continue;
+    if (n.nodeValue && n.nodeValue.includes("](")) textNodes.push(n);
+  }
+  for (const tn of textNodes) {
+    const src = tn.nodeValue;
+    LINK_RE.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    let m;
+    let changed = false;
+    while ((m = LINK_RE.exec(src))) {
+      changed = true;
+      if (m.index > last)
+        frag.append(document.createTextNode(src.slice(last, m.index)));
+      const label = m[1];
+      const target = m[2];
+      const hashIdx = target.indexOf("#");
+      const hash = hashIdx >= 0 ? target.slice(hashIdx) : "";
+      if (/^https?:\/\//i.test(target)) {
+        const a = el("a", "lib-ref-link", label);
+        a.href = target;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        frag.append(a);
+      } else if (target.startsWith("#")) {
+        const a = el("a", "lib-ref-link", label);
+        a.href = target;
+        frag.append(a);
+      } else if (/\.md(?:#.*)?$/i.test(target) || /^\/?docs\//i.test(target)) {
+        const rel = resolveDocRelSlug(
+          currentSlug,
+          target.replace(/^\/?docs\//i, ""),
+        );
+        if (rel) {
+          const a = el("a", "lib-ref-link", label);
+          a.href = `/doc/${rel}${hash}`;
+          a.title = `${rel}${hash}`;
+          frag.append(a);
+        } else {
+          const s = el("span", "lib-doc-path-ref", label);
+          s.title = target;
+          frag.append(s);
+        }
+      } else {
+        const s = el("span", "lib-doc-path-ref", label);
+        s.title = target;
+        frag.append(s);
+      }
+      last = LINK_RE.lastIndex;
+    }
+    if (!changed) continue;
+    if (last < src.length)
+      frag.append(document.createTextNode(src.slice(last)));
+    tn.replaceWith(frag);
+  }
+}
+
 export async function renderDocViewer({
   slug,
   drawCrumbs,
@@ -312,6 +397,7 @@ export async function renderDocViewer({
 
   const article = el("article", "lib-mat-article lib-doc-body");
   renderArticleBlocks(article, data.markdown || "");
+  hydrateDocMarkdownLinks(article, data.slug);
 
   const refFold = buildDocAttachmentsFold(data.slug, data.attachments || []);
   main.replaceChildren(hero, article, refFold);

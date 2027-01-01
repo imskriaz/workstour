@@ -9,6 +9,8 @@ import { noteFor } from "../core/notes/index.js";
 import { cleanMasterText } from "../core/teaching-map.js";
 import { makeFramedImage } from "./share-bar.js";
 import { makeRefNode } from "./library-doc.js";
+import { engineeringGuide } from "../core/engineering-guides.js";
+import { floorArticle, inventoryArticle } from "./library-inventory-article.js";
 
 const headingSlug = (txt) =>
   String(txt || "")
@@ -38,7 +40,7 @@ function extLink(href, label) {
   return a;
 }
 
-export function defaultArticle(type, item, code = "") {
+export function defaultArticle(type, item) {
   if (type === "cluster")
     return [
       `# ${item.code} · ${item.title}`,
@@ -49,9 +51,10 @@ export function defaultArticle(type, item, code = "") {
       `${item.campusCount} campuses, ${item.buildingCount} buildings, ${item.floorCount} floors and ${item.objectCount.toLocaleString("en")} object groups.`,
       "",
       "## Campuses in Process Order",
-      ...(item.campuses ?? [])
-        .slice(0, 14)
-        .map((c) => `- ${c.code} · ${c.title} (${c.floorCount} floors)`),
+      ...(item.campuses ?? []).map(
+        (c) =>
+          `- [[campus:${c.slug}|${c.code} · ${c.title}]] (${c.floorCount} floors)`,
+      ),
     ].join("\n");
   if (type === "curriculum")
     return [
@@ -80,8 +83,12 @@ export function defaultArticle(type, item, code = "") {
       ...(item.example ? [`Example: ${item.example}`] : []),
       "",
       "## Linked Curriculum & Lessons",
-      ...(item.modules ?? []).map((m) => `- ${m.code} · ${m.title}`),
-      ...(item.lessons ?? []).map((l) => `- ${l.code} · ${l.title}`),
+      ...(item.modules ?? []).map(
+        (m) => `- [[curriculum:${m.id}|${m.code} · ${m.title}]]`,
+      ),
+      ...(item.lessons ?? []).map(
+        (l) => `- [[lesson:${l.id}|${l.code} · ${l.title}]]`,
+      ),
     ].join("\n");
   if (type === "campus")
     return [
@@ -89,12 +96,10 @@ export function defaultArticle(type, item, code = "") {
       `Campus inside CL-01 Textile & Garment covering ${item.buildingCount} buildings, ${item.floorCount} floors and ${item.stats.total} object groups.`,
       "",
       "## Buildings",
-      ...(item.buildings ?? [])
-        .slice(0, 16)
-        .map(
-          (b) =>
-            `- ${b.code} · ${b.name} (${b.floorCount} ${b.floorCount === 1 ? "floor" : "floors"})`,
-        ),
+      ...(item.buildings ?? []).map(
+        (b) =>
+          `- [[building:${b.key}|${b.code} · ${b.name}]] (${b.floorCount} ${b.floorCount === 1 ? "floor" : "floors"})`,
+      ),
     ].join("\n");
   if (type === "building")
     return [
@@ -104,7 +109,7 @@ export function defaultArticle(type, item, code = "") {
       "## Floors",
       ...(item.floors ?? []).map(
         (f) =>
-          `- ${f.code} · ${f.title} (${f.setup} · ${f.stats.total} objects)`,
+          `- [[floor:${f.code}|${f.code} · ${f.title}]] (${f.setup} · ${f.stats.total} objects)`,
       ),
     ].join("\n");
   if (type === "process")
@@ -189,27 +194,7 @@ export function defaultArticle(type, item, code = "") {
           ]
         : []),
     ].join("\n");
-  if (type === "floor")
-    return [
-      `# ${item.code} · ${item.title}`,
-      `${item.clusterCode} ${item.clusterTitle} · ${item.buildingCode} ${item.buildingName} · ${item.setup}.`,
-      "",
-      "## Process Sections",
-      ...(item.sections ?? []).map((s) => `- ${s}`),
-    ].join("\n");
-  const o = item.object;
-  return [
-    `# ${o.title}`,
-    o.detail ||
-      `${o.title} (${o.category}) registered in ${o.section} on ${item.location}.`,
-    "",
-    "## Technical & Material Specification",
-    `- Code: ${o.objectCode || code || "Pending"}`,
-    `- Category: ${o.category}`,
-    `- Registered quantity: ${o.count} (${o.basis})`,
-    `- Section: ${o.section}`,
-    `- Location: ${item.location}`,
-  ].join("\n");
+  return type === "floor" ? floorArticle(item) : inventoryArticle(item);
 }
 
 const WIKI_TYPES = new Set([
@@ -722,8 +707,11 @@ export function buildDossier(type, item) {
     seenKey.add(key);
     const li = el("li");
     li.append(node);
+    if (noteText) li.append(el("p", "lib-mat-p", noteText));
     extLinks.push(li);
   };
+  for (const src of engineeringGuide(obj)?.sources ?? [])
+    pushRef(src.url, src.title, src.supports);
   for (const k of kinds) {
     if (k.basis?.citation)
       pushRef(k.basis.citation, k.basis.model || k.name, basisText(k));
@@ -731,7 +719,12 @@ export function buildDossier(type, item) {
   const note = noteFor(obj.title);
   for (const src of note?.sources ?? []) {
     if (typeof src === "string") pushRef("", src);
-    else pushRef(src.url || src.href, src.title || src.name, src.note);
+    else
+      pushRef(
+        src.url || src.href,
+        src.title || src.name,
+        src.gives || src.note,
+      );
   }
   const reference = obj.review?.reference ?? meterSubject(obj);
   if (reference) {
@@ -752,17 +745,13 @@ export function buildDossier(type, item) {
     );
   const refUl = el("ul", "lib-ref-list");
   refUl.append(...extLinks);
-  addCard(
-    "Docs, external links & references",
-    extLinks.length
-      ? [refUl]
-      : [
-          el(
-            "p",
-            "lib-muted lib-mat-p",
-            "No external citations registered yet.",
-          ),
-        ],
-  );
+  if (extLinks.length) {
+    const citations = el("details", "lib-dossier-card");
+    citations.append(
+      el("summary", "lib-mat-h2", `Sources and scope (${extLinks.length})`),
+      refUl,
+    );
+    box.append(citations);
+  }
   return box;
 }

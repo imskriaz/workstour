@@ -6,16 +6,7 @@ import "./admin-notify.css";
 const BELL_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 
-let accessPromise = null;
-function checkIsAdmin() {
-  if (!accessPromise) {
-    accessPromise = fetch("/api/me/access", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { isAdmin: false }))
-      .then((d) => Boolean(d?.isAdmin))
-      .catch(() => false);
-  }
-  return accessPromise;
-}
+const mounted = new WeakMap();
 
 const fmtWhen = (iso) => {
   const ms = Date.parse(String(iso ?? ""));
@@ -28,13 +19,19 @@ const fmtWhen = (iso) => {
   });
 };
 
-export async function mountAdminBell(
+export function mountAdminBell(
   host,
   { isAdmin, onSelectView = null, before = null } = {},
 ) {
-  if (!host || host.querySelector(".wt-admin-bell-wrap")) return null;
-  const adminOk = typeof isAdmin === "boolean" ? isAdmin : await checkIsAdmin();
-  if (!adminOk || host.querySelector(".wt-admin-bell-wrap")) return null;
+  if (!host) return null;
+  const current = mounted.get(host);
+  if (isAdmin !== true || location.pathname === "/") {
+    current?.destroy();
+    return null;
+  }
+  if (current) return current;
+  const controller = new AbortController();
+  const { signal } = controller;
 
   const wrap = document.createElement("div");
   wrap.className = "wt-admin-bell-wrap";
@@ -61,33 +58,33 @@ export async function mountAdminBell(
   const head = document.createElement("div");
   head.className = "wt-admin-pop-head";
   const hTitle = document.createElement("strong");
-  hTitle.textContent = "Admin notifications";
+  hTitle.textContent = "Notifications";
+  hTitle.setAttribute("aria-live", "polite");
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "wt-admin-pop-btn";
-  closeBtn.style.marginLeft = "auto";
   closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close notifications");
-  head.append(hTitle, closeBtn);
 
   const counts = document.createElement("div");
   counts.className = "wt-admin-pop-counts";
   const list = document.createElement("div");
   list.className = "wt-admin-pop-list";
 
-  const foot = document.createElement("div");
-  foot.className = "wt-admin-pop-foot";
   const refBtn = document.createElement("button");
   refBtn.type = "button";
   refBtn.className = "wt-admin-pop-btn";
-  refBtn.textContent = "Refresh";
+  refBtn.textContent = "↻";
+  refBtn.title = "Refresh notifications";
+  refBtn.setAttribute("aria-label", refBtn.title);
   const openLink = document.createElement("a");
   openLink.className = "wt-admin-pop-link";
   openLink.href = "/admin#feedback";
-  openLink.textContent = "Open Admin Deck →";
-  foot.append(refBtn, openLink);
+  openLink.textContent = "Admin ↗";
+  openLink.setAttribute("aria-label", "Open Admin Deck");
+  head.append(hTitle, refBtn, openLink, closeBtn);
 
-  pop.append(head, counts, list, foot);
+  pop.append(head, counts, list);
   wrap.append(btn);
   document.body.append(pop);
 
@@ -103,13 +100,19 @@ export async function mountAdminBell(
     btn.setAttribute("aria-expanded", "false");
   };
 
+  let busy = false;
   async function refresh() {
+    if (busy || signal.aborted) return;
+    busy = true;
     try {
       const res = await fetch("/api/admin/notifications", {
         cache: "no-store",
+        signal,
       });
-      if (!res.ok) return;
+      if (res.status === 401 || res.status === 403) return destroy();
+      if (!res.ok) throw Error("Notifications unavailable");
       const d = await res.json();
+      if (signal.aborted) return;
       const total = Number(d.total) || 0;
       badge.textContent = total > 99 ? "99+" : String(total);
       badge.hidden = total === 0;
@@ -131,13 +134,9 @@ export async function mountAdminBell(
         }),
       );
       const items = Array.isArray(d.items) ? d.items : [];
-      if (!items.length) {
-        const empty = document.createElement("p");
-        empty.className = "wt-admin-pop-empty";
-        empty.textContent = "No open feedback or pending moderation items.";
-        list.replaceChildren(empty);
-        return;
-      }
+      hTitle.textContent = total ? `${total} pending` : "No notifications";
+      counts.hidden = !total;
+      list.hidden = !items.length;
       list.replaceChildren(
         ...items.map((item) => {
           const a = document.createElement("a");
@@ -174,7 +173,12 @@ export async function mountAdminBell(
         }),
       );
     } catch {
-      // Quietly ignore transient network hiccups.
+      if (signal.aborted) return;
+      hTitle.textContent = "Unavailable";
+      badge.hidden = counts.hidden = list.hidden = true;
+      btn.setAttribute("aria-label", "Admin notifications unavailable");
+    } finally {
+      busy = false;
     }
   }
 
@@ -183,9 +187,29 @@ export async function mountAdminBell(
     const open = pop.hidden;
     pop.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
-    if (open) void refresh();
+    if (open) {
+      const box = btn.getBoundingClientRect();
+      const gap = 6;
+      const left = Math.max(
+        gap,
+        Math.min(
+          innerWidth - pop.offsetWidth - gap,
+          box.right - pop.offsetWidth,
+        ),
+      );
+      pop.style.left = left + "px";
+      pop.style.top =
+        Math.max(
+          gap,
+          Math.min(box.bottom + gap, innerHeight - pop.offsetHeight - gap),
+        ) + "px";
+      void refresh();
+    }
   });
-  closeBtn.onclick = close;
+  closeBtn.onclick = () => {
+    close();
+    btn.focus({ preventScroll: true });
+  };
   refBtn.onclick = () => void refresh();
   if (onSelectView) {
     openLink.onclick = (e) => {
@@ -194,23 +218,38 @@ export async function mountAdminBell(
       onSelectView("feedback");
     };
   }
-  document.addEventListener("click", (e) => {
-    if (!pop.hidden && !pop.contains(e.target) && !wrap.contains(e.target))
-      close();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !pop.hidden) {
-      close();
-      btn.focus({ preventScroll: true });
-    }
-  });
-
-  void refresh();
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!pop.hidden && !pop.contains(e.target) && !wrap.contains(e.target))
+        close();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && !pop.hidden) {
+        close();
+        btn.focus({ preventScroll: true });
+      }
+    },
+    { signal },
+  );
+  window.addEventListener("resize", close, { signal });
+  function destroy() {
+    controller.abort();
+    clearInterval(timer);
+    pop.remove();
+    wrap.remove();
+    mounted.delete(host);
+  }
   const timer = setInterval(() => {
     if (document.visibilityState === "visible") void refresh();
   }, 30_000);
-  window.addEventListener("pagehide", () => clearInterval(timer), {
-    once: true,
-  });
-  return { refresh, close };
+  window.addEventListener("pagehide", close, { signal });
+  const instance = { refresh, close, destroy };
+  mounted.set(host, instance);
+  void refresh();
+  return instance;
 }
