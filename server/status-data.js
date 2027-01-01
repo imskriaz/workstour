@@ -90,7 +90,15 @@ export const STATUS_TASKS = Object.freeze([
     "Finish every process, lesson, reference, inventory and visitor UI surface end to end",
     "delivery",
     "in-progress",
-    "Goal: implement the attached Textile & Garment Engineering LMS master directory end to end. Every registered process and academic lesson must have complete content, valid references and working links; every campus, floor and object must be represented by the shared inventory; and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale or duplicate UI.",
+    "Goal: implement the attached Textile & Garment Engineering LMS master directory as one internal, searchable Works Tour library. Every process, lesson, formula, product variant, role, record, floor and object must use shared data, substantial content, valid source evidence and working internal routes. Bangladesh factory references lead each comparison, named international references fill documented gaps, and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale, duplicate or external tool navigation.",
+  ],
+  [
+    "library-source-plan",
+    "Build the internal textile source, document and tool library",
+    "content",
+    "in-progress",
+    "The supplied LMS master directory and the researched Bangladesh-first source register are stored in docs. Map every module to internal process, lesson, formula, product, evidence and citation records. Public tool cards use Works Tour routes, while third-party URLs remain folded source citations only.",
+    "plan",
   ],
   [
     "visit-preview",
