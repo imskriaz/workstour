@@ -1,18 +1,14 @@
 // Compact landing-page view of the same campus drawing used by the park map.
-// Starts zoomed in at campus level and smoothly auto-pans across every public
-// campus one by one; dragging, zooming, selecting or Reset pauses the tour.
+// Opens on the whole park and takes the same tour of its campuses; dragging,
+// zooming, selecting or Reset pauses it.
 import { PUBLIC_CAMPUSES } from "../shared/campus.js";
+import { clamp } from "../core/math.js";
 import { createParkDrawing } from "./campus-drawing.js";
-import { mapCode, mapName } from "./map-names.js";
-import {
-  campusCenter,
-  campusTourOrder,
-  easeInOutCubic,
-} from "./campus-tour.js";
+import { GLIDE, createGlide, settled, wheelZoom } from "./zoom-input.js";
+import { mapName } from "./map-names.js";
+import { campusCenter, createCampusTour } from "./campus-tour.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const HOLD_MS = 2200;
-const GLIDE_MS = 1800;
 const CAMPUS_MARGIN = 62;
 const DEFAULT_ASPECT = 16 / 9;
 
@@ -28,15 +24,6 @@ function campusViewBox(campus, aspect) {
   const h = w / aspect;
   const [cx, cz] = campusCenter(campus);
   return [cx - w / 2, cz - h / 2, w, h];
-}
-
-function lerpBox(a, b, t) {
-  return [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-    a[3] + (b[3] - a[3]) * t,
-  ];
 }
 
 export function createLiveMapPreview({
@@ -55,26 +42,24 @@ export function createLiveMapPreview({
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const statusPill = document.createElement("span");
   statusPill.className = "cap-map-label";
-  statusPill.setAttribute("aria-live", "polite");
-  root.append(svg, statusPill);
+  statusPill.setAttribute("role", "status");
+  root.append(svg);
 
   const drawing = createParkDrawing();
   const worldBounds = padBounds(drawing.world, 180);
-  const tour = campusTourOrder(PUBLIC_CAMPUSES);
   drawing.mount(svg);
+  // Bind the physical campus hit itself so a primary click remains reliable
+  // even when SVG hit testing returns a label or pin child.
+  for (const target of svg.querySelectorAll("[data-campus]"))
+    target.addEventListener("click", (event) => {
+      event.stopPropagation();
+      choose(target);
+    });
 
   let selected = null;
   let active = false;
   let visible = true;
-  let auto = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let disposed = false;
-  let raf = 0;
-  let lastNow = 0;
-  let stopIndex = 0;
-  let phase = "hold";
-  let phaseMs = 0;
-  let fromBox = null;
-  let toBox = null;
   let currentBox = worldBounds.slice();
   let drag = null;
   let suppressClick = false;
@@ -94,14 +79,44 @@ export function createLiveMapPreview({
     drawing.setView(mpp, "3d", box);
   };
 
-  const setLabel = (campus, index) => {
+  const setLabel = (campus) => {
+    statusPill.replaceChildren();
     if (!campus) {
-      statusPill.textContent = `All ${PUBLIC_CAMPUSES.length} campuses · Drag to pan`;
+      statusPill.textContent = `All ${PUBLIC_CAMPUSES.length} campuses`;
       return;
     }
-    const prefix = index >= 0 ? `${index + 1}/${tour.length} · ` : "";
-    statusPill.textContent = `${prefix}${mapCode(campus)} · ${mapName(campus)}`;
+    const name = document.createElement("span");
+    name.textContent = `${mapName(campus)}, ${campus.floors.length} floors`;
+    const library = document.createElement("a");
+    library.href = `/library/campus/${campus.slug}`;
+    library.textContent = "Library";
+    library.addEventListener("pointerdown", (event) => event.stopPropagation());
+    statusPill.append(name, library);
   };
+  // The whole park, or one campus, as the tour asks for it: [x, z, width].
+  const boxOf = ([x, z, width]) => {
+    const height = width / getAspect();
+    return [x - width / 2, z - height / 2, width, height];
+  };
+  const poseIn = ([x, z, w, h]) => [
+    x + w / 2,
+    z + h / 2,
+    Math.max(w, h * getAspect()),
+  ];
+  const tour = createCampusTour({
+    campuses: PUBLIC_CAMPUSES,
+    poseOf: (c) => poseIn(c ? campusViewBox(c, getAspect()) : worldBounds),
+    now: () => poseIn(currentBox),
+    show: (pose) => applyBox(boxOf(pose)),
+    allowed: () => active && visible && !drag && !disposed,
+    changed: ({ active: going, campus }) => {
+      setLabel(campus);
+      if (going !== auto) onAutoChange((auto = going));
+    },
+    hold: 2200,
+    glide: 1800,
+  });
+  let auto = false;
 
   const clampBox = (box) => {
     const maxW = worldBounds[2];
@@ -120,106 +135,178 @@ export function createLiveMapPreview({
     ];
   };
 
-  const focusStop = (index) => {
-    stopIndex = ((index % tour.length) + tour.length) % tour.length;
-    const campus = tour[stopIndex];
-    const box = campusViewBox(campus, getAspect());
-    phase = "hold";
-    phaseMs = 0;
-    fromBox = box;
-    toBox = box;
-    applyBox(box);
-    setLabel(campus, stopIndex);
-  };
-
-  const pauseTour = () => {
-    if (!auto) return;
-    auto = false;
-    onAutoChange(false);
-  };
+  const pauseTour = () => tour.pause();
 
   const choose = (target) => {
     const slug = target?.dataset.campus;
     if (!slug) return;
     const campus = PUBLIC_CAMPUSES.find((item) => item.slug === slug);
     if (!campus) return;
+    halt();
     pauseTour();
     selected?.classList.remove("is-selected");
     selected = target;
     selected.classList.add("is-selected");
     drawing.select(campus);
-    const idx = tour.findIndex((item) => item.slug === campus.slug);
-    stopIndex = idx >= 0 ? idx : stopIndex;
     applyBox(campusViewBox(campus, getAspect()));
-    setLabel(campus, idx);
+    setLabel(campus);
+    tour.at(campus);
     onSelect(campus);
   };
 
-  svg.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      moved: false,
-      startBox: currentBox.slice(),
-    };
-    suppressClick = false;
-    svg.setPointerCapture?.(event.pointerId);
-  });
-  svg.addEventListener("pointermove", (event) => {
-    if (!drag || drag.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) > 5) {
-      drag.moved = true;
-      suppressClick = true;
-      pauseTour();
-      root.classList.add("is-dragging");
-    }
-    if (!drag.moved) return;
-    const r = root.getBoundingClientRect();
-    const scaleX = drag.startBox[2] / Math.max(1, r.width);
-    const scaleY = drag.startBox[3] / Math.max(1, r.height);
+  // A view moved by hand glides to where it was asked to go, like every map.
+  const still = () =>
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let motion = 0;
+  const halt = () => {
+    if (motion) cancelAnimationFrame(motion);
+    motion = 0;
+    zoomGoal = null;
+  };
+  const run = (step) => {
+    let last = performance.now();
+    motion = requestAnimationFrame(function next(time) {
+      const dt = clamp((time - last) / 1000, 0.001, 0.05);
+      last = time;
+      if (!disposed && step(dt)) motion = requestAnimationFrame(next);
+      else halt();
+    });
+  };
+  // Closer by `factor` about a place on the screen, which stays where it is.
+  const zoomAt = (factor, clientX, clientY) => {
+    const r = root.getBoundingClientRect(),
+      rx = (clientX - r.left) / Math.max(1, r.width),
+      ry = (clientY - r.top) / Math.max(1, r.height),
+      width = clamp(currentBox[2] / factor, 240, worldBounds[2]),
+      height = width / getAspect();
     applyBox(
       clampBox([
-        drag.startBox[0] - dx * scaleX,
-        drag.startBox[1] - dy * scaleY,
-        drag.startBox[2],
-        drag.startBox[3],
+        currentBox[0] + (currentBox[2] - width) * rx,
+        currentBox[1] + (currentBox[3] - height) * ry,
+        width,
+        height,
       ]),
     );
-  });
-  const endDrag = (event) => {
-    if (!drag || drag.id !== event.pointerId) return;
-    svg.releasePointerCapture?.(event.pointerId);
-    drag = null;
-    root.classList.remove("is-dragging");
+    if (width > worldBounds[2] * 0.72) setLabel();
   };
-  svg.addEventListener("pointerup", endDrag);
-  svg.addEventListener("pointercancel", endDrag);
-
+  const panBy = (dx, dy) => {
+    const r = root.getBoundingClientRect();
+    applyBox(
+      clampBox([
+        currentBox[0] - (dx * currentBox[2]) / Math.max(1, r.width),
+        currentBox[1] - (dy * currentBox[3]) / Math.max(1, r.height),
+        currentBox[2],
+        currentBox[3],
+      ]),
+    );
+  };
+  let zoomGoal = null;
   svg.addEventListener(
     "wheel",
     (event) => {
       event.preventDefault();
       pauseTour();
-      const factor = event.deltaY > 0 ? 1.18 : 0.85;
-      const r = root.getBoundingClientRect();
-      const rx = (event.clientX - r.left) / Math.max(1, r.width);
-      const ry = (event.clientY - r.top) / Math.max(1, r.height);
-      const nextW = Math.min(
-        worldBounds[2],
-        Math.max(240, currentBox[2] * factor),
-      );
-      const nextH = nextW / getAspect();
-      const nextX = currentBox[0] + (currentBox[2] - nextW) * rx;
-      const nextZ = currentBox[1] + (currentBox[3] - nextH) * ry;
-      applyBox(clampBox([nextX, nextZ, nextW, nextH]));
-      if (nextW > worldBounds[2] * 0.72) setLabel(null, -1);
+      const { clientX: x, clientY: y } = event,
+        factor = wheelZoom(event, root.clientHeight);
+      if (still()) return zoomAt(factor, x, y);
+      const held = zoomGoal;
+      if (!held) halt();
+      zoomGoal = {
+        width: clamp(
+          (held?.width ?? currentBox[2]) / factor,
+          240,
+          worldBounds[2],
+        ),
+        x,
+        y,
+      };
+      if (held) return;
+      run((dt) => {
+        const left = currentBox[2] / zoomGoal.width,
+          near = Math.abs(Math.log(left)) < 0.002;
+        zoomAt(near ? left : left ** settled(dt), zoomGoal.x, zoomGoal.y);
+        return !near;
+      });
     },
     { passive: false },
   );
+
+  const fingers = new Map(),
+    glide = createGlide();
+  const middle = () => {
+    const [a, b = a] = [...fingers.values()];
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      span: Math.hypot(b.x - a.x, b.y - a.y),
+    };
+  };
+  svg.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || fingers.size >= 2) return;
+    if (!fingers.size) {
+      halt();
+      glide.start();
+      drag = { moved: false, x: event.clientX, y: event.clientY };
+      suppressClick = false;
+    }
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    svg.setPointerCapture?.(event.pointerId);
+  });
+  svg.addEventListener("pointermove", (event) => {
+    const finger = fingers.get(event.pointerId);
+    if (!finger || !drag) return;
+    if (
+      !drag.moved &&
+      fingers.size === 1 &&
+      Math.hypot(event.clientX - drag.x, event.clientY - drag.y) <= 5
+    )
+      return;
+    if (!drag.moved) {
+      drag.moved = true;
+      suppressClick = true;
+      pauseTour();
+      root.classList.add("is-dragging");
+    }
+    const before = middle();
+    finger.x = event.clientX;
+    finger.y = event.clientY;
+    const after = middle();
+    if (fingers.size === 1) glide.add(after.x, after.y, event.timeStamp);
+    else glide.start();
+    if (before.span && after.span)
+      zoomAt(after.span / before.span, before.x, before.y);
+    panBy(after.x - before.x, after.y - before.y);
+  });
+  const endDrag = (event) => {
+    const tapTarget =
+      drag && !drag.moved
+        ? (event.target.closest?.("[data-campus]") ??
+          document
+            .elementFromPoint(event.clientX, event.clientY)
+            ?.closest?.("[data-campus]"))
+        : null;
+    if (!fingers.delete(event.pointerId) || fingers.size) return;
+    const speed =
+      drag?.moved && event.type === "pointerup" && !still()
+        ? glide.end(event.timeStamp)
+        : null;
+    drag = null;
+    root.classList.remove("is-dragging");
+    if (tapTarget) {
+      suppressClick = true;
+      choose(tapTarget);
+    }
+    if (!speed) return;
+    run((dt) => {
+      panBy(speed.x * dt, speed.y * dt);
+      const keep = Math.exp(-GLIDE.fade * dt);
+      speed.x *= keep;
+      speed.y *= keep;
+      return Math.hypot(speed.x, speed.y) > GLIDE.least;
+    });
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
 
   svg.addEventListener("click", (event) => {
     if (suppressClick) {
@@ -237,111 +324,50 @@ export function createLiveMapPreview({
     choose(target);
   });
 
-  const tick = (now) => {
-    if (disposed) return;
-    if (!active || !visible || !auto || document.hidden || drag) {
-      lastNow = now;
-      raf = 0;
-      return;
-    }
-    const dt = lastNow ? Math.min(now - lastNow, 100) : 16;
-    lastNow = now;
-    phaseMs += dt;
-    if (phase === "hold") {
-      if (phaseMs >= HOLD_MS) {
-        const nextIndex = (stopIndex + 1) % tour.length;
-        fromBox = currentBox.slice();
-        toBox = campusViewBox(tour[nextIndex], getAspect());
-        stopIndex = nextIndex;
-        phase = "glide";
-        phaseMs = 0;
-        setLabel(tour[stopIndex], stopIndex);
-      }
-    } else {
-      const t = Math.min(1, phaseMs / GLIDE_MS);
-      applyBox(lerpBox(fromBox, toBox, easeInOutCubic(t)));
-      if (t >= 1) {
-        phase = "hold";
-        phaseMs = 0;
-      }
-    }
-    raf = requestAnimationFrame(tick);
+  const unselect = () => {
+    selected?.classList.remove("is-selected");
+    selected = null;
+    drawing.select();
   };
-
-  const syncLoop = () => {
-    if (disposed) return;
-    if (active && visible && auto && !document.hidden) {
-      if (!raf) {
-        lastNow = 0;
-        raf = requestAnimationFrame(tick);
-      }
-    } else if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }
-  };
-
   const ro = new ResizeObserver(() => {
-    if (!active) return;
-    if (auto && phase === "hold" && tour[stopIndex]) {
-      applyBox(campusViewBox(tour[stopIndex], getAspect()));
-    } else {
-      applyBox(currentBox);
-    }
+    if (active) applyBox(boxOf(poseIn(currentBox)));
   });
   ro.observe(root);
-  document.addEventListener("visibilitychange", syncLoop);
-
-  if (tour.length) focusStop(0);
-  else applyBox(worldBounds);
+  applyBox(boxOf(poseIn(worldBounds)));
+  setLabel();
 
   return {
     element: root,
+    // Its words, for the page to place beside its own controls.
+    label: statusPill,
     setActive(next) {
       active = Boolean(next);
-      if (active) {
-        // Re-fit zoom immediately once the container has real layout width.
-        if (tour.length && !selected) {
-          focusStop(stopIndex);
-        } else {
-          applyBox(currentBox);
-        }
-      }
-      syncLoop();
+      if (active) applyBox(boxOf(poseIn(currentBox)));
+      tour.resume();
     },
     setVisible(next) {
       visible = Boolean(next);
-      syncLoop();
+      tour.resume();
     },
     setAuto(next) {
-      auto = Boolean(next);
-      if (auto && tour.length) {
-        selected?.classList.remove("is-selected");
-        selected = null;
-        drawing.select();
-        fromBox = currentBox.slice();
-        toBox = campusViewBox(tour[stopIndex], getAspect());
-        phase = "glide";
-        phaseMs = 0;
-        setLabel(tour[stopIndex], stopIndex);
-      }
-      syncLoop();
+      halt();
+      if (!next) return void tour.pause();
+      unselect();
+      if (!tour.active) tour.start();
     },
-    isAuto: () => auto,
+    isAuto: () => tour.active,
     reset() {
+      halt();
       pauseTour();
-      selected?.classList.remove("is-selected");
-      selected = null;
-      drawing.select();
-      applyBox(worldBounds.slice());
-      setLabel(null, -1);
-      syncLoop();
+      unselect();
+      tour.at();
+      applyBox(boxOf(poseIn(worldBounds)));
     },
     dispose() {
       disposed = true;
-      if (raf) cancelAnimationFrame(raf);
+      halt();
+      tour.dispose();
       ro.disconnect();
-      document.removeEventListener("visibilitychange", syncLoop);
       root.remove();
     },
   };

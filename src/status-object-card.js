@@ -5,6 +5,7 @@ import { element, openStatusDetail } from "./status-detail.js";
 import { completionIcon } from "./status-lanes.js";
 import { objectProgress, otherLocations } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
+import { loadTeaching } from "./teaching-text.js";
 
 export function viewBadge(extraClass = "") {
   const badge = document.createElement("span");
@@ -53,7 +54,11 @@ export function objectCard(entry, { floor, location, inventory }) {
     status,
     hasModel ? "3D preview available" : "No 3D model yet",
   ].join(" · ");
-  card.addEventListener("click", () => {
+  // Asked for as the press begins, so it is usually there when it ends.
+  card.addEventListener("pointerdown", () => loadTeaching().catch(() => {}));
+  card.addEventListener("click", async () => {
+    // The details still open without the guide.
+    await loadTeaching().catch(() => {});
     const locations = otherLocations(inventory, object, location);
     openStatusDetail({
       kind: "object",

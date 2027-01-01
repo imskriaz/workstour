@@ -109,7 +109,7 @@ body {
 #signin label {
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 12px;
 }
 #signin input {
   background: #061318;
@@ -137,6 +137,7 @@ body {
   flex: 1;
   grid-template-columns: 216px minmax(0, 1fr);
   min-height: 0;
+  align-items: start;
 }
 .side {
   background: #08151b;
@@ -144,6 +145,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  overflow-y: auto;
   padding: 10px 8px;
   position: sticky;
   top: 0;
@@ -172,7 +174,7 @@ body {
 }
 .side nav {
   display: grid;
-  flex: 1;
+  flex: 1 0 auto;
   align-content: start;
   gap: 2px;
   overflow-y: auto;
@@ -526,6 +528,8 @@ td.empty {
 }
 .tools input,
 .tools select {
+  min-width: 0;
+  max-width: 100%;
   background: #08151b;
   border: 1px solid var(--edge);
   border-radius: 4px;
@@ -546,7 +550,7 @@ td.empty {
   color: var(--soft);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 12px;
   min-height: 32px;
   padding: 0 10px;
 }
@@ -665,7 +669,7 @@ form select:focus {
   border-radius: 4px;
   display: flex;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 12px;
   justify-content: space-between;
   padding: 6px 9px;
 }
@@ -762,7 +766,7 @@ dialog#modal::backdrop {
 #modal-body dt {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 12px;
 }
 #modal-body dd {
   margin: 0;
@@ -1174,11 +1178,16 @@ label.fp-heading-only {
     min-width: 0;
   }
   .side {
+    position: relative;
     border-inline-end: 0;
     border-bottom: 1px solid var(--line-hi);
     height: auto;
     padding: 6px 8px;
-    position: static;
+  }
+  .side .wt-admin-bell-wrap {
+    position: absolute;
+    top: 6px;
+    right: 10px;
   }
   .brand {
     margin-bottom: 5px;
@@ -1186,16 +1195,34 @@ label.fp-heading-only {
   }
   .side nav {
     display: flex;
+    flex: none;
     max-width: 100%;
     overflow-x: auto;
     padding-bottom: 3px;
+  }
+  .side nav.before {
+    mask-image: linear-gradient(to right, transparent, black 14px);
+  }
+  .side nav.after {
+    mask-image: linear-gradient(to left, transparent, black 14px);
+  }
+  .side nav.before.after {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 14px,
+      black calc(100% - 14px),
+      transparent
+    );
   }
   .side nav button {
     flex: none;
   }
   .side-links {
     display: flex;
-    flex-wrap: wrap;
+    gap: 2px;
+    overflow-x: auto;
+    white-space: nowrap;
     align-items: center;
     margin-top: 4px;
     padding-top: 4px;
@@ -1260,5 +1287,142 @@ label.fp-heading-only {
   .grid > .fp-field,
   .grid > label:has(textarea) {
     grid-column: 1 / -1;
+  }
+}
+
+.side .wt-admin-bell-wrap {
+  align-self: start;
+}
+.side .wt-admin-bell::after {
+  inset: 0;
+}
+#signin a,
+.side-links a,
+.skip,
+label.tick {
+  display: flex;
+  align-items: center;
+}
+#signin a {
+  justify-content: center;
+}
+input,
+select,
+textarea,
+fieldset,
+.grid > *,
+.support-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+form :is(input, select):focus-visible,
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.badge {
+  white-space: nowrap;
+}
+.feat-chip {
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 520px) and (min-width: 821px) {
+  .side {
+    width: 100%;
+  }
+  .side-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .side-links a {
+    padding: 0 3px;
+  }
+}
+@media (pointer: coarse) {
+  body
+    :is(
+      button,
+      a[href],
+      select,
+      summary,
+      textarea,
+      input:not([type="hidden"], [type="checkbox"]),
+      label:has(input[type="checkbox"]),
+      [role="tab"],
+      [role="button"]
+    ) {
+    min-height: 44px !important;
+  }
+  .wt-admin-bell {
+    min-width: 44px;
+  }
+}
+@media (max-width: 900px) {
+  .savebar {
+    position: static;
+  }
+  .scroll table:has(td.empty:only-child) thead {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .tools > :is(input, select) {
+    flex: 1 1 140px;
+  }
+  #activity-campus {
+    flex-basis: 100%;
+  }
+  .stabs {
+    flex-wrap: wrap;
+  }
+  .stabs [role="tab"] {
+    padding: 0 6px;
+  }
+  .side-links a {
+    padding: 0 5px;
+  }
+  /* The shared row builder supplies a heading for each value on a phone. */
+  .scroll table,
+  .scroll tbody {
+    display: block;
+  }
+  .scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .scroll tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line-hi);
+  }
+  .scroll td {
+    border: 0;
+    max-width: none;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding: 4px;
+  }
+  .scroll td[data-label]:not(.actions) {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 0 6px;
+    text-align: left;
+    align-items: center;
+  }
+  .scroll td[data-label]:not(.actions)::before {
+    content: attr(data-label);
+    color: var(--soft);
+    font: 12px var(--mono);
+    grid-row: 1 / span 6;
+  }
+  .scroll td.actions {
+    justify-content: flex-start;
+  }
+  .scroll .badge {
+    justify-self: start;
   }
 }

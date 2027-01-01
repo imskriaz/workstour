@@ -32,7 +32,7 @@ test("Status is the single owner instruction and progress source", async () => {
   );
   assert.equal(snapshot.summary.archived, 0);
   assert.ok(
-    snapshot.sources.every(({ path }) => path === "server/status-data.js"),
+    snapshot.sources.every(({ path }) => path === "server/status-record.json"),
   );
   assert.ok(snapshot.handover.queue.length > 0);
   assert.ok(isSnapshot(snapshot));

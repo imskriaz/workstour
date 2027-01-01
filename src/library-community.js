@@ -188,7 +188,8 @@ export function renderCommunityTab({
   emailIn.setAttribute("aria-label", "Your email (required, kept private)");
   publicIdRow.append(nameIn, emailIn);
 
-  const fileIn = el("input", "sr-only");
+  const fileIn = el("input");
+  fileIn.hidden = true;
   fileIn.type = "file";
   fileIn.accept =
     "image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip";

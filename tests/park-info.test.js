@@ -80,13 +80,13 @@ test("a new floor survives the old floor leaving, even with the same code", asyn
   assert.deepEqual(tabs(), []);
   info.dispose();
   assert.deepEqual(events, [
-    "overview",
+    "glance",
     "look 1",
     "release 1",
-    "overview",
+    "glance",
     "look 2",
     "release 2",
-    "overview",
+    "glance",
     "look 2",
     "release 2",
   ]);
@@ -101,7 +101,7 @@ test("closing or disposing during a selection prevents a stale reopen", async (t
   const last = info.show(item(3));
   info.dispose();
   await last;
-  assert.deepEqual(events, ["overview", "look 1", "release 1"]);
+  assert.deepEqual(events, ["glance", "look 1", "release 1"]);
 });
 
 test("an old register reply cannot overwrite the same code on another floor", async (t) => {

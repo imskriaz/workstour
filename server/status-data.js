@@ -1,3 +1,10 @@
+// What Status is built from. The tasks and the checks are data of their own, in
+// status-record.json: the server reads that file again whenever it changes and
+// the project MCP writes to it, so progress is live without a restart and every
+// change is kept in the history of the project.
+import { readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 // Object reviews are being rebaselined against the stricter fidelity gates.
 // Source links and model references remain available, but no prior review is
 // allowed to present itself as checked until the new gates are rerun.
@@ -14,185 +21,6 @@ export const STATUS_MILESTONES = Object.freeze([
   ["3d", "3D fidelity and factory acceptance"],
 ]);
 
-export const STATUS_TASKS = Object.freeze([
-  [
-    "release",
-    "Publish the current build and keep Status live",
-    "delivery",
-    "built",
-    "The current build is recorded on Status.",
-  ],
-  [
-    "library",
-    "Keep cluster, campus, floor and object pages on shared Library data",
-    "library",
-    "built",
-    "Shared Library routes and cards are in place.",
-  ],
-  [
-    "lessons",
-    "Provide the textile and garment lesson catalogue with per-lesson pages",
-    "content",
-    "built",
-    "The catalogue contains 45 sourced lessons.",
-  ],
-  [
-    "processes",
-    "Provide process routes, academic links, formulas and object links",
-    "process",
-    "built",
-    "Registered process routes keep their operational links.",
-  ],
-  [
-    "codes",
-    "Display compact Process and Lesson codes such as P1 and L1",
-    "library",
-    "built",
-    "Canonical URLs remain stable.",
-  ],
-  [
-    "tree",
-    "Keep the selected tree branch open with Overview first",
-    "library",
-    "built",
-    "The selected branch and its Overview stay visible.",
-  ],
-  [
-    "viewer",
-    "Keep objects in view and show only controls that work",
-    "interaction",
-    "in-progress",
-    "Check zoom, panning, reset and installation changes in Status and Library. Show camera rotation separately from machine playback only where a mechanism moves. X-ray is available only when a marked shell and separate inner parts exist. Unmeasured geometry is labelled SCHEMATIC · DESIGN GEOMETRY.",
-  ],
-  [
-    "instruction",
-    "Record each new owner instruction on the Status task feed",
-    "delivery",
-    "built",
-    "30 December 2026: finish all non-3D pending work before 3D fidelity and factory acceptance.",
-  ],
-  [
-    "object-review",
-    "Complete named object software reviews one installation at a time",
-    "objects",
-    "in-progress",
-    "Previous reviews are Unverified. Check each object in Status and Library. Under Products & models, list the closest match and alternatives with their sources. Check Bangladesh suppliers and international manufacturers for equipment specifications. Confirm local installation, placement, workflow and staffing separately. Offer a 3D view only for a matching model.",
-  ],
-  [
-    "fidelity",
-    "Complete measured 3D and factory acceptance checks",
-    "3d",
-    "in-progress",
-    "Open gate. Compare each installation with measured drawings and observed factory work before acceptance. Design geometry remains visibly marked and cannot pass this gate.",
-  ],
-  [
-    "all-systems",
-    "Finish every process, lesson, reference, inventory and visitor UI surface end to end",
-    "delivery",
-    "in-progress",
-    "Goal: implement the attached Textile & Garment Engineering LMS master directory as one internal, searchable Works Tour library. Every process, lesson, formula, product variant, role, record, floor and object must use shared data, substantial content, valid source evidence and working internal routes. Bangladesh factory references lead each comparison, named international references fill documented gaps, and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale, duplicate or external tool navigation.",
-  ],
-  [
-    "library-source-plan",
-    "Build the internal textile source, document and tool library",
-    "content",
-    "in-progress",
-    "The Library connects registered sections to their inputs, outputs, roles, equipment and records. Status and Library share engineering guides with worked examples and scoped citations. Continue machine-by-machine review against Bangladesh sources and named international references. Complete the remaining object, model, lesson, process, formula and tool articles and their reciprocal links. Keep site verification separate from reference research. Public tools stay inside Works Tour.",
-    "plan",
-  ],
-  [
-    "visit-preview",
-    "Check all five previews in The visit on the home page",
-    "interaction",
-    "in-progress",
-    "Verify tab switching, camera limits, machine controls, material flow, map selection and crew interaction on desktop and mobile. Compare each preview with the corresponding factory scene.",
-  ],
-  [
-    "curriculum-reference-review",
-    "Check curriculum coverage and references against the master directory",
-    "content",
-    "queued",
-    "Check each registered lesson and process for complete coverage, valid academic references and working links to related records and objects.",
-    "plan",
-  ],
-  [
-    "viewer-interaction-review",
-    "Verify object controls and visitor interactions with mouse, touch and keyboard",
-    "interaction",
-    "queued",
-    "Exercise off-center clicks, direct taps, view dragging and keyboard movement. Check that doors, lifts, machines and people respond consistently on both elevations and in both travel directions where applicable.",
-    "plan",
-  ],
-  [
-    "measured-placement",
-    "Verify measured equipment placement and factory clearances",
-    "3d",
-    "queued",
-    "Check dimensions, counts, spacing, operator reach, service clearance, handling lanes and escape paths against named Bangladesh factory references and installation drawings.",
-    "plan",
-  ],
-  [
-    "staffing-and-handoffs",
-    "Verify staffing, supervision and material handoffs on each floor",
-    "review",
-    "queued",
-    "Compare working headcounts, supervision, process handoffs, reception and floor security with named factory references in process order.",
-    "plan",
-  ],
-  [
-    "factory-visual-checks",
-    "Compare factory visuals and motion across quality tiers",
-    "3d",
-    "queued",
-    "Compare calibrated equipment, materials and lighting with named references. Check still views, slow pans, approach and retreat, and detail transitions at desktop, portrait and landscape sizes.",
-    "plan",
-  ],
-]);
-
-export const STATUS_CHECKS = Object.freeze([
-  {
-    check: "X-ray and schematic disclosure",
-    date: "31 December 2026",
-    result:
-      "The shared viewer exposes X-ray only for a marked shell with separate inner geometry, disables shell depth occlusion while translucent, and labels unmeasured registry geometry as SCHEMATIC · DESIGN GEOMETRY.",
-    report: "src/generic-inspector.js and src/status-viewer.js",
-  },
-  {
-    check: "Shared object viewer",
-    date: "31 December 2026",
-    result:
-      "The C1F1 floor entry register stayed visible during zoom and pan in Status and Library. The C23F3 teaching overlock passed separate playback and camera checks in Library.",
-    report: "tools/viewer-bounds-audit.mjs",
-  },
-  {
-    check: "Status source",
-    date: "30 December 2026",
-    result:
-      "Status records the owner instruction feed, task state and live inventory.",
-    report: "server/status-data.js",
-  },
-  {
-    check: "Library academy",
-    date: "30 December 2026",
-    result: "Library lesson and process browser audit passed.",
-    report: "tools/library-academy-audit.mjs",
-  },
-  {
-    check: "Status dialogs",
-    date: "30 December 2026",
-    result:
-      "Status dialog audit passed at desktop, portrait and landscape sizes.",
-    report: "tools/status-dialogs-audit.mjs",
-  },
-  {
-    check: "Object review",
-    date: "30 December 2026",
-    result:
-      "C1F1 floor-security and main-gate groups have software coverage. Remaining named object groups, 3D fidelity and physical acceptance remain open.",
-    report: "server/status-object-reviews.js",
-  },
-]);
-
 export const STATUS_AUDITS = Object.freeze([
   [
     "viewer-bounds",
@@ -203,6 +31,21 @@ export const STATUS_AUDITS = Object.freeze([
     "viewer-controls",
     "node tools/run-audits.mjs viewer-controls",
     "Machine controls and camera interaction",
+  ],
+  [
+    "controls",
+    "node tools/run-audits.mjs controls",
+    "Zoom, drag and pinch in the park, its map and the object viewer",
+  ],
+  [
+    "app-install",
+    "node tools/run-audits.mjs app-install",
+    "Installing the site as an app and reading without a connection",
+  ],
+  [
+    "ui-sweep",
+    "node tools/run-audits.mjs ui-sweep",
+    "Every page at three sizes for overlap, overflow, small text and targets",
   ],
   [
     "library-academy",
@@ -220,3 +63,155 @@ export const STATUS_AUDITS = Object.freeze([
     "Object Library interaction",
   ],
 ]);
+
+export const STATUS_RECORD = "server/status-record.json";
+export const TASK_STATUSES = Object.freeze([
+  "built",
+  "partly",
+  "in-progress",
+  "queued",
+  "recorded",
+]);
+const TASK_KINDS = ["request", "plan", "archive"];
+const recordFile = fileURLToPath(
+  new URL("./status-record.json", import.meta.url),
+);
+
+const words = (value, name, most) => {
+  if (typeof value !== "string" || !value.trim())
+    throw new Error(`${STATUS_RECORD}: ${name} is missing.`);
+  if (value.length > most)
+    throw new Error(`${STATUS_RECORD}: ${name} is over ${most} characters.`);
+};
+const oneOf = (value, name, allowed) => {
+  if (!allowed.includes(value))
+    throw new Error(
+      `${STATUS_RECORD}: ${name} must be one of ${allowed.join(", ")}.`,
+    );
+};
+
+// A record that breaks a rule is refused whole and says which entry is wrong.
+export function checkStatusRecord(record) {
+  if (!Array.isArray(record?.tasks) || !Array.isArray(record.checks))
+    throw new Error(`${STATUS_RECORD}: tasks and checks must be lists.`);
+  const seen = new Set();
+  for (const task of record.tasks) {
+    const name = `task "${task?.id}"`;
+    if (!/^[a-z0-9-]{2,60}$/.test(task?.id ?? ""))
+      throw new Error(`${STATUS_RECORD}: ${name} needs a short plain id.`);
+    if (seen.has(task.id))
+      throw new Error(`${STATUS_RECORD}: ${name} is listed twice.`);
+    seen.add(task.id);
+    words(task.title, `${name} title`, 200);
+    words(task.detail, `${name} detail`, 3000);
+    words(task.date, `${name} date`, 40);
+    if (task.at !== undefined && !Number.isFinite(Date.parse(task.at)))
+      throw new Error(`${STATUS_RECORD}: ${name} has an unreadable time.`);
+    oneOf(task.status, `${name} status`, TASK_STATUSES);
+    oneOf(task.kind, `${name} kind`, TASK_KINDS);
+    oneOf(
+      task.milestone,
+      `${name} milestone`,
+      STATUS_MILESTONES.map(([id]) => id),
+    );
+  }
+  for (const check of record.checks) {
+    words(check?.check, "a check's name", 120);
+    for (const field of ["date", "result", "report"])
+      words(check[field], `check "${check.check}" ${field}`, 2000);
+  }
+  return record;
+}
+
+let kept = null,
+  keptFile = "",
+  keptStamp = "",
+  problem = "";
+// The record as it stands on disk, read again only after it changed. A change
+// by hand that breaks a rule does not take Status down: the last good record
+// stays, and the page says what is wrong until the file is right again.
+export function statusRecord(file = recordFile) {
+  const { mtimeMs, size } = statSync(file),
+    stamp = `${file}:${mtimeMs}:${size}`;
+  if (stamp !== keptStamp) {
+    try {
+      kept = checkStatusRecord(JSON.parse(readFileSync(file, "utf8")));
+      keptFile = file;
+      problem = "";
+    } catch (error) {
+      if (keptFile !== file) throw error;
+      problem = `The newest change is not shown. ${error.message}`;
+    }
+    keptStamp = stamp;
+  }
+  return kept;
+}
+// What is wrong with the record on disk, in words; empty when it is right.
+export const statusRecordProblem = () => problem;
+
+export const statusRecordAt = (file = recordFile) => statSync(file).mtime;
+
+// Changes the record in one step: a reader sees the old file or the new one.
+export function editStatusRecord(change, file = recordFile) {
+  const record = structuredClone(
+      checkStatusRecord(JSON.parse(readFileSync(file, "utf8"))),
+    ),
+    result = change(record),
+    draft = `${file}.${process.pid}.tmp`;
+  checkStatusRecord(record);
+  writeFileSync(draft, JSON.stringify(record, null, 2) + "\n");
+  renameSync(draft, file);
+  return result;
+}
+
+export const statusDay = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  }).format(now);
+
+export function saveStatusTask(changes, file) {
+  return editStatusRecord((record) => {
+    const given = Object.fromEntries(
+        Object.entries(changes).filter(([, value]) => value !== undefined),
+      ),
+      found = record.tasks.find((task) => task.id === given.id);
+    const at = new Date().toISOString();
+    if (found)
+      return Object.assign(found, { date: statusDay() }, given, { at });
+    const task = {
+      id: given.id,
+      title: given.title,
+      milestone: given.milestone,
+      status: given.status ?? "queued",
+      kind: given.kind ?? "plan",
+      date: given.date ?? statusDay(),
+      detail: given.detail,
+      at,
+    };
+    record.tasks.push(task);
+    return task;
+  }, file);
+}
+
+export function removeStatusTask(id, file) {
+  return editStatusRecord((record) => {
+    const at = record.tasks.findIndex((task) => task.id === id);
+    if (at < 0) throw new Error(`There is no Status task "${id}".`);
+    return record.tasks.splice(at, 1)[0];
+  }, file);
+}
+
+// The newest check of a name stands first and replaces the older one.
+export function saveStatusCheck({ check, result, report, date }, file) {
+  return editStatusRecord((record) => {
+    const entry = { check, date: date ?? statusDay(), result, report };
+    record.checks = [
+      entry,
+      ...record.checks.filter((old) => old.check !== check),
+    ];
+    return entry;
+  }, file);
+}

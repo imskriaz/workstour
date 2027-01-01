@@ -46,7 +46,7 @@ dialog.wt-auth-dialog::backdrop {
   border-radius: 3px;
   color: #071115;
   display: inline-flex;
-  font-size: 0.7rem;
+  font-size: 12px;
   font-weight: 800;
   height: 20px;
   justify-content: center;
@@ -116,13 +116,14 @@ dialog.wt-auth-dialog::backdrop {
   grid-column: 1 / -1;
 }
 .wt-auth-field {
+  min-width: 0;
   display: grid;
   gap: 3px;
 }
 .wt-auth-field label {
   color: #96b2bb;
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 12px;
 }
 .wt-auth-field input {
   background: #071318;
@@ -147,7 +148,7 @@ dialog.wt-auth-dialog::backdrop {
   color: #48b8d0;
   cursor: pointer;
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 600;
   height: 32px;
   padding: 0 8px;
@@ -184,6 +185,10 @@ dialog.wt-auth-dialog::backdrop {
 .wt-auth-submit:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+dialog.wt-auth-dialog :focus-visible {
+  outline: 2px solid #f2b24a;
+  outline-offset: -2px;
 }
 @media (max-width: 440px) {
   .wt-auth-join {

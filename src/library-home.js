@@ -1,15 +1,33 @@
 // Polished, ultra-compact Library home dashboard & shared DOM helpers.
+import { createShareBar } from "./share-bar.js";
 import { renderProcessTree } from "./library-process-tree.js";
 import { objectStatusLabel } from "./status-object.js";
 import { renderCurriculumDirectory } from "./library-curriculum.js";
 import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
-import { PLANNED_CLUSTERS } from "./cluster-picker.js";
+import { SECTORS } from "../core/visit-clusters.js";
+
+const PLANNED = SECTORS.filter((sector) => sector.planned);
 
 export function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
   if (text !== undefined) n.textContent = text;
   return n;
+}
+
+export function pendingView(message, productsHref) {
+  const line = el("p", "lib-viewer-box lib-view-pending");
+  if (message) {
+    line.textContent = message;
+  } else {
+    line.append(el("strong", "", "3D view pending"));
+    if (productsHref) {
+      const link = el("a", "", "Products & models");
+      link.href = productsHref;
+      line.append(link);
+    } else line.append(" \u00b7 Installation evidence pending");
+  }
+  return line;
 }
 
 export function pctBar(done, total) {
@@ -66,79 +84,44 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   const sectorClusters = clusterList(indexData);
 
   const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
-    el("span", "lib-kicker", "PUBLIC REGISTRY & TEACHING LIBRARY"),
-    el("h1", "", "Industrial Cluster Library"),
-    el(
-      "p",
-      "",
-      "Select an industrial cluster to browse its campuses, buildings, floors, objects, processes and teaching library.",
-    ),
-  );
-  hero.append(copy);
-
-  const stats = kpiStrip(
-    [
-      [sectorClusters.length, "Live"],
-      [PLANNED_CLUSTERS.length, "Planned"],
-      [totals.campuses ?? totals.clusters, "Campuses"],
-      [totals.buildings, "Buildings"],
-      [totals.floors, "Floors"],
-      [totals.objects.toLocaleString("en"), "Objects"],
-      [totals.processes ?? processes.length, "Flows"],
-      [totals.curriculum ?? curriculum.length, "Modules"],
-      [totals.lessons ?? academy.length, "Lessons"],
-      [totals.formulas ?? formulas.length, "Formulas"],
-      [totals.checked + totals.accepted, "Reviewed"],
-    ],
-    "lib-home-stats",
-  );
+  hero.append(el("span", "lib-kicker", "Public registry & teaching library"));
+  const row = el("div", "lib-hero-row");
+  row.append(el("h1", "", "Industrial Cluster Library"), createShareBar());
+  hero.append(row);
 
   const clusterGrid = el("div", "lib-cluster-grid");
   for (const sc of sectorClusters) {
     const reviewed = (totals.checked ?? 0) + (totals.accepted ?? 0);
-    const totalObj = totals.objects ?? 0;
+    const totalObj = sc.objectCount ?? totals.objects ?? 0;
     const card = el("article", "lib-cl-card is-live");
     const head = el("div", "lib-card-head");
     head.append(
       el("span", "lib-code-tag", sc.code),
-      el("span", "lib-status-tag is-live", `Live · ${sc.campusCount} campuses`),
+      el("span", "lib-status-tag is-live", "Live"),
     );
-    const title = el("a", "lib-cl-title", sc.title);
-    title.href = `/library/cluster/${sc.slug}`;
+    const title = el("h3", "lib-cl-title", sc.title);
     const desc = el(
       "p",
       "lib-cl-desc",
       sc.description ||
         "End-to-end spinning, weaving, knitting, dyeing, finishing, garmenting, laboratory, depot and office digital twin campuses.",
     );
-    const counts = el("div", "lib-cl-counts");
-    for (const [val, label] of [
-      [sc.campusCount, "Campuses"],
-      [sc.buildingCount, "Buildings"],
-      [sc.floorCount, "Floors"],
-      [totalObj.toLocaleString("en"), "Objects"],
-      [totals.processes ?? processes.length, "Processes"],
-      [totals.curriculum ?? curriculum.length, "Modules"],
-      [totals.lessons ?? academy.length, "Lessons"],
-      [totals.formulas ?? formulas.length, "Formulas"],
-    ]) {
-      const cell = el("div", "lib-cl-stat");
-      cell.append(el("b", "", String(val)), el("span", "", label));
-      counts.append(cell);
-    }
-    const progWrap = el("div", "lib-cl-prog");
-    progWrap.append(
-      el(
-        "span",
-        "lib-muted",
-        `Review progress: ${reviewed} / ${totalObj.toLocaleString("en")} objects`,
-      ),
-      pctBar(reviewed, totalObj),
+    const counts = kpiStrip(
+      [
+        [sc.campusCount, "Campuses"],
+        [sc.buildingCount, "Buildings"],
+        [sc.floorCount, "Floors"],
+        [totalObj.toLocaleString("en"), "Objects"],
+        [totals.processes ?? processes.length, "Processes"],
+        [totals.curriculum ?? curriculum.length, "Modules"],
+        [totals.lessons ?? academy.length, "Lessons"],
+        [totals.formulas ?? formulas.length, "Formulas"],
+        [reviewed, "Reviewed"],
+      ],
+      "lib-home-stats",
     );
     const actions = el("div", "lib-cl-actions");
-    const open = el("a", "lib-btn", "Open cluster →");
+    const open = el("a", "lib-btn", "Open cluster");
     open.href = `/library/cluster/${sc.slug}`;
     const procs = el("a", "lib-btn quiet", "Processes");
     procs.href = `/library/cluster/${sc.slug}#processes`;
@@ -151,10 +134,10 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     const docs = el("a", "lib-btn quiet", "Docs");
     docs.href = "/docs";
     actions.append(open, procs, teach, prods, tools, docs);
-    card.append(head, title, desc, counts, progWrap, actions);
+    card.append(head, title, desc, counts, actions);
     clusterGrid.append(card);
   }
-  for (const p of PLANNED_CLUSTERS) {
+  for (const p of PLANNED) {
     if (sectorClusters.some((c) => c.slug === p.slug || c.code === p.code))
       continue;
     const card = el("article", "lib-cl-card is-planned");
@@ -164,13 +147,13 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       el("span", "lib-status-tag", "Planned"),
     );
     const actions = el("div", "lib-cl-actions");
-    const req = el("a", "lib-btn quiet", "Request cluster");
+    const req = el("a", "lib-btn quiet", "Ask for it");
     req.href = "/#contact";
     actions.append(req);
     card.append(
       head,
       el("h3", "lib-cl-title", p.title),
-      el("p", "lib-cl-desc", p.desc),
+      el("p", "lib-cl-desc", p.description),
       actions,
     );
     clusterGrid.append(card);
@@ -181,43 +164,10 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     el(
       "h2",
       "lib-section-title",
-      `Industrial clusters (${sectorClusters.length} live · ${PLANNED_CLUSTERS.length} planned)`,
-    ),
-    el(
-      "span",
-      "lib-muted lib-sec-note",
-      "Cluster → Campus → Building → Floor → Object · linked with Processes & Teaching",
+      `Industrial clusters (${sectorClusters.length} live · ${PLANNED.length} planned)`,
     ),
   );
-
-  const levels = el("div", "lib-level-strip");
-  for (const [lvl, count, hint] of [
-    ["1 · Cluster", `${sectorClusters.length} live`, "Industry sector"],
-    ["2 · Campus", totals.campuses ?? totals.clusters, "Factory sites"],
-    ["3 · Building", totals.buildings, "Production halls"],
-    ["4 · Floor", totals.floors, "Walkable storeys"],
-    [
-      "5 · Object",
-      totals.objects.toLocaleString("en"),
-      "Machines, roles, docs",
-    ],
-    ["Processes", totals.processes ?? processes.length, "End-to-end flows"],
-    [
-      "Teaching",
-      `${totals.curriculum ?? curriculum.length}M · ${totals.lessons ?? academy.length}L · ${totals.formulas ?? formulas.length}F`,
-      "LMS & formulas",
-    ],
-  ]) {
-    const item = el("div", "lib-level-cell");
-    item.append(
-      el("small", "", lvl),
-      el("b", "", String(count)),
-      el("span", "", hint),
-    );
-    levels.append(item);
-  }
-
-  main.replaceChildren(hero, stats, secHead, clusterGrid, levels);
+  main.replaceChildren(hero, secHead, clusterGrid);
 }
 
 // /library/cluster/<slug> shows everything that belongs to the cluster.
@@ -248,17 +198,10 @@ export function renderClusterHome(
   } = indexData;
 
   const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
-    el("span", "lib-kicker", `${sc.code} · LIVE CLUSTER`),
-    el("h1", "", sc.title),
-    el(
-      "p",
-      "",
-      "Campuses, buildings, floors, objects, merged process flows, LMS curriculum, lessons and formulas.",
-    ),
-  );
-  hero.append(copy);
+  hero.append(el("span", "lib-kicker", sc.code + " · Live cluster"));
+  const row = el("div", "lib-hero-row");
+  row.append(el("h1", "", sc.title), createShareBar());
+  hero.append(row);
 
   const stats = kpiStrip(
     [

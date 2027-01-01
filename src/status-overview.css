@@ -122,16 +122,10 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   font-size: 0.75rem;
-  gap: 14px;
-  overflow-x: auto;
+  gap: 2px 14px;
   padding: 4px 10px;
-  scrollbar-width: none;
-  white-space: nowrap;
-}
-.ov-now::-webkit-scrollbar {
-  display: none;
 }
 
 .ov-now-fact {
@@ -145,7 +139,8 @@
   gap: 5px;
   padding: 1px 0;
   text-align: left;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 button.ov-now-fact {
@@ -155,7 +150,9 @@ button.ov-now-fact {
 }
 
 @media (pointer: coarse) {
+  /* A 44px hit area in the height of its line. */
   button.ov-now-fact {
+    margin-block: -11px;
     min-height: 44px;
   }
 }
@@ -295,9 +292,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ov-bar {
@@ -457,9 +452,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
 
 .ov-ms-title {
   font-size: 0.8125rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ov-ms-num {
@@ -534,9 +527,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
   color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ov-check-date {
@@ -551,9 +542,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
 .ov-check-result {
   color: var(--muted);
   font-size: 0.75rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ov-queue {
@@ -592,9 +581,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
 .ov-queue-text {
   color: var(--muted-strong);
   font-size: 0.8125rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ov-req-strip {
@@ -742,7 +729,7 @@ button.ov-kpi:hover .ov-kpi-arrow {
     white-space: normal;
   }
   button.ov-now-fact {
-    align-items: baseline;
+    align-items: center;
     min-height: 26px;
   }
   .ov-now-value {
@@ -830,17 +817,14 @@ button.ov-kpi:hover .ov-kpi-arrow {
   }
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .ov-chip-btn,
   .ov-link-btn,
-  button.ov-kpi {
+  button.ov-kpi,
+  button.ov-now-fact,
+  .ov-ms-row,
+  .ov-check-row {
     min-height: 44px;
     min-width: 44px;
-  }
-  .ov-ms-row {
-    min-height: 32px;
-  }
-  .ov-check-row {
-    min-height: 36px;
   }
 }

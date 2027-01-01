@@ -380,552 +380,583 @@ try {
     if (i > 80) throw Error("The admin audit's own park did not start");
     await new Promise((done) => setTimeout(done, 250));
   }
-  await audit("admin", async ({ page, mark }) => {
-    const config = async () =>
-        (await (await fetch(origin + "/api/config")).json()).access,
-      modal = page.locator("#modal"),
-      go = (view) => page.locator(`.side nav [data-view="${view}"]`).click(),
-      // The dialog closes and the page says what was done.
-      saved = async (words) => {
-        await modal.waitFor({ state: "hidden" });
-        await says(page, words);
-      },
-      // Prices and wallets are saved from a dialog that lists what changes.
-      saveSettings = async (...listed) => {
-        await page.locator("#settings button[type=submit]").click();
-        await modal.waitFor({ state: "visible" });
-        const list = await modal.locator("dl").innerText();
-        for (const line of listed) assert.match(list, line);
-        await page.locator("#modal-submit").click();
-      },
-      shot = (name) =>
-        page.screenshot({
-          path: resolve(results, `admin-${name}.png`),
-          fullPage: true,
-        }),
-      signs = async (name, word) =>
-        (
-          await fetch(origin + "/api/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: name, password: word }),
-          })
-        ).status;
-    // The browser's own boxes are never used: fail if one appears.
-    page.on("dialog", (dialog) => {
-      throw Error("A browser prompt appeared: " + dialog.message());
-    });
-
-    // Closed to everyone without the password.
-    assert.equal((await fetch(origin + "/api/admin/state")).status, 401);
-    await page.goto(origin + "/admin");
-    await page.locator("#signin").waitFor({ state: "visible" });
-    await checkReleaseFooter(page);
-    assert.equal(await page.locator("#app").isVisible(), false);
-    await page.locator("#password").fill("not-the-password");
-    await page.locator("#signin button").click();
-    await page.locator("#signin-error").waitFor({ state: "visible" });
-    assert.match(
-      await page.locator("#signin-error").innerText(),
-      /not the administrator's password/,
-    );
-    await page.locator("#password").fill(password);
-    await page.locator("#signin button").click();
-    await page.locator("#app").waitFor({ state: "visible" });
-    await page.locator("#stats .stat").first().waitFor({ state: "visible" });
-    await checkReleaseFooter(page);
-    assert.match(
-      await page.locator("#stats").innerText(),
-      /0\s*payments waiting/,
-    );
-    mark("A wrong password was refused; the right one opened the overview.");
-
-    // Prices and wallets.
-    await go("settings");
-    const field = (name) => page.locator(`#settings [name="${name}"]`);
-    assert.equal(await field("PARK_FLOOR_PRICE").inputValue(), "20");
-    assert.equal(await field("PARK_CAMPUS_PRICE").inputValue(), "100");
-    assert.equal(await field("PARK_ALL_PRICE").inputValue(), "500");
-    assert.equal(await field("PARK_BKASH").inputValue(), BKASH);
-    assert.deepEqual(
-      (await config()).wallets.map((wallet) => wallet.name),
-      ["bKash"],
-      "only the wallet with a number is offered",
-    );
-    await field("PARK_FLOOR_PRICE").fill("25");
-    await field("PARK_NAGAD").fill(NAGAD);
-    assert.equal(
-      await page.locator("#settings-state").innerText(),
-      "2 changes not saved.",
-    );
-    // What was written stays while other sections are used and refreshed.
-    await go("overview");
-    await page.locator("#refresh").click();
-    await says(page, /Up to date/);
-    await go("settings");
-    assert.equal(await field("PARK_FLOOR_PRICE").inputValue(), "25");
-    await saveSettings(/Price of one floor\s+BDT 20 → BDT 25/, /Nagad number/);
-    await saved(/saved and in force/);
-    assert.equal(await page.locator("#settings-undo").isVisible(), false);
-    const now = await config();
-    assert.equal(now.plans.find((plan) => plan.id === "floor").price, 25);
-    assert.deepEqual(now.wallets, [
-      { name: "bKash", number: BKASH },
-      { name: "Nagad", number: NAGAD },
-    ]);
-    // An add-on with no price is free and is not on sale. Priced, it is sold,
-    // and a pass can include it.
-    const onSale = async (id) =>
-        (await config()).addons.find((addon) => addon.id === id),
-      cart = page.locator('#addons tr[data-addon="cart"]');
-    assert.equal(await onSale("cart"), undefined, "no price: free, not sold");
-    assert.match(await cart.innerText(), /Campus cart/);
-    await cart.locator('input:not([type="checkbox"])').fill("30");
-    await cart.locator('input[data-plan="campus"]').check();
-    await saveSettings(
-      /Price of Campus cart\s+BDT 0 \(free\) → BDT 30/,
-      /Comes with a campus pass\s+none → Campus cart/,
-    );
-    await saved(/saved and in force/);
-    const sold = await config(),
-      plan = (id) => sold.plans.find((item) => item.id === id);
-    assert.equal((await onSale("cart")).price, 30);
-    assert.deepEqual((await onSale("cart")).includedWith, ["campus"]);
-    assert.deepEqual(plan("campus").includes, ["cart"]);
-    assert.equal(plan("cart").price, 30);
-    assert.equal(
-      await cart.locator('input[data-plan="campus"]').isChecked(),
-      true,
-      "the tick is kept",
-    );
-    await shot("settings");
-    mark(
-      "An add-on with no price was free; given a price and ticked for the campus pass, it went on sale and came with that pass.",
-    );
-    // A wrong value is refused by the name it has on the page, its box takes
-    // the keyboard again, and nothing changes.
-    await field("PARK_ALL_PRICE").fill("lots");
-    await saveSettings(/Price of every campus/);
-    await page.locator("#modal-error").waitFor({ state: "visible" });
-    assert.match(
-      await page.locator("#modal-error").innerText(),
-      /^Price of every campus must be a number/,
-    );
-    await page.keyboard.press("Escape");
-    await modal.waitFor({ state: "hidden" });
-    assert.equal(
-      await field("PARK_ALL_PRICE").evaluate(
-        (box) => box === document.activeElement && box.ariaInvalid,
-      ),
-      "true",
-    );
-    assert.equal((await config()).plans.find((p) => p.id === "all").price, 500);
-    await page.locator("#settings-undo").click();
-    assert.equal(await field("PARK_ALL_PRICE").inputValue(), "500");
-    await page.locator("#settings button[type=submit]").click();
-    await says(page, /nothing to save/);
-    mark(
-      "A price and a wallet set on the page reached the visitors' checkout at once; a wrong value was refused by name.",
-    );
-
-    // A coupon, made and then edited in the dialog.
-    await go("coupons");
-    const couponRow = page.locator('#coupons tr[data-code="EID25"]');
-    await page.locator("#add-coupon").click();
-    await modal.waitFor({ state: "visible" });
-    await modal.locator('[name="code"]').fill("x");
-    await modal.locator('[name="value"]').fill("20");
-    await page.locator("#modal-submit").click();
-    await page.locator("#modal-error").waitFor({ state: "visible" });
-    assert.match(
-      await page.locator("#modal-error").innerText(),
-      /3 to 20 letters and digits/,
-      "a wrong entry is answered in the dialog, which stays open",
-    );
-    await modal.locator('[name="code"]').fill("eid25");
-    await page.locator("#modal-submit").click();
-    await saved(/^EID25 added/);
-    assert.match(
-      await couponRow.innerText(),
-      /EID25\s+20%\s+Every pass\s+0\s+No end\s+On/,
-    );
-    await couponRow.locator("button", { hasText: "Edit" }).click();
-    await modal.waitFor({ state: "visible" });
-    assert.equal(await modal.locator('[name="code"]').isDisabled(), true);
-    assert.equal(await modal.locator('[name="value"]').inputValue(), "20");
-    await modal.locator('[name="value"]').fill("25");
-    await shot("dialog");
-    await page.locator("#modal-submit").click();
-    await saved(/^EID25 saved/);
-    assert.match(await couponRow.innerText(), /EID25\s+25%/);
-    mark(
-      "A coupon was made in the dialog, a wrong code was answered there, and an edit changed it.",
-    );
-
-    // Users: the park's own are only listed; one made here signs in, is
-    // edited and is removed after a confirmation.
-    await go("users");
-    const addressed = siteOf("jute-mill").floors[1];
-    const made = "karim" + randomBytes(2).toString("hex"),
-      madePassword = randomBytes(6).toString("hex"),
-      userRow = page.locator(`#users tr[data-user="${made}"]`);
-    // A built-in account can be edited and removed like any other.
-    const demoRow = page.locator('#users tr[data-user="demo"]');
-    assert.match(
-      await demoRow.innerText(),
-      new RegExp(`demo\\s+—\\s+Built in\\s+visitor\\s+${FLOORS.length}\\b`),
-    );
-    await demoRow.locator("button", { hasText: "Edit" }).click();
-    await modal.waitFor({ state: "visible" });
-    assert.equal(
-      await modal.locator('[name="floors"]').inputValue(),
-      `1-${FLOORS.length}`,
-    );
-    await modal.locator('[name="floors"]').fill("1-2");
-    await modal.locator('[name="password"]').fill("a-new-word");
-    await page.locator("#modal-submit").click();
-    await saved(/^demo saved/);
-    assert.match(
-      await demoRow.innerText(),
-      /demo\s+—\s+Built in\s+visitor\s+2\s/,
-    );
-    assert.equal(await signs("demo", "demo"), 401, "the old password is gone");
-    assert.equal(await signs("demo", "a-new-word"), 200);
-    await demoRow.locator("button", { hasText: "Remove" }).click();
-    await page.locator("#modal-submit").click();
-    await saved(/^demo removed/);
-    assert.equal(await demoRow.count(), 0);
-    assert.equal(await signs("demo", "a-new-word"), 401);
-    await page.locator("#add-user").click();
-    await modal.waitFor({ state: "visible" });
-    await modal.locator('[name="username"]').fill(made);
-    await modal.locator('[name="password"]').fill(madePassword);
-    await modal.locator('[name="email"]').fill("karim@example.com");
-    await modal.locator('[name="phone"]').fill("01812-345678");
-    await modal.locator('[name="floors"]').fill(`1-3,${addressed.address}`);
-    await modal.locator('[name="package"]').selectOption("student");
-    await page.locator("#modal-submit").click();
-    await saved(new RegExp(`^${made} added`));
-    assert.match(await userRow.innerText(), /student\s+4\s+0/);
-    assert.equal(await signs(made, madePassword), 200);
-    await userRow.locator("button", { hasText: "Edit" }).click();
-    await modal.waitFor({ state: "visible" });
-    assert.equal(
-      await modal.locator('[name="floors"]').inputValue(),
-      `1-3,${addressed.id}`,
-      "the named floor is recorded alongside the legacy grants",
-    );
-    assert.equal(
-      await modal.locator('[name="phone"]').inputValue(),
-      "+8801812345678",
-    );
-    await modal.locator('[name="name"]').fill("Karim Uddin");
-    await modal.locator('[name="floors"]').fill("all");
-    await page.locator("#modal-submit").press("Enter");
-    await saved(new RegExp(`^${made} saved`));
-    assert.match(
-      await userRow.innerText(),
-      new RegExp(`student\\s+${FLOORS.length}\\s+0`),
-    );
-    assert.equal(await signs(made, madePassword), 200, "the password is kept");
-    // Searching narrows the list.
-    assert.match(
-      await userRow.innerText(),
-      /Karim Uddin\s+karim@example\.com\s+\+8801812345678/,
-    );
-    const remove = await userRow
-        .locator("button", { hasText: "Remove" })
-        .boundingBox(),
-      table = await page.locator("#users").locator("xpath=..").boundingBox();
-    assert.ok(
-      remove.x + remove.width <= table.x + table.width,
-      "the last button is in view beside the menu",
-    );
-    await page.locator("#user-search").fill("KARIM@");
-    assert.equal(await page.locator("#users tbody tr").count(), 1);
-    await userRow.locator("button", { hasText: "Remove" }).click();
-    await modal.waitFor({ state: "visible" });
-    assert.match(await modal.innerText(), /cannot be undone/);
-    await page.locator("#modal-cancel").click();
-    await modal.waitFor({ state: "hidden" });
-    assert.equal(await userRow.count(), 1, "Cancel removes nothing");
-    assert.equal(await focused(page), "Remove", "and gives the keyboard back");
-    await userRow.locator("button", { hasText: "Remove" }).click();
-    await page.locator("#modal-submit").click();
-    await saved(new RegExp(`^${made} removed`));
-    assert.equal(await userRow.count(), 0);
-    assert.equal(await signs(made, madePassword), 401);
-    await page.locator("#user-search").fill("");
-    mark(
-      "A user made in the dialog signed in, was edited there, and was removed only after confirming.",
-    );
-
-    // A visitor, in a browser of their own, buys the campus pass with the
-    // coupon; it shows on the overview and is verified after a confirmation.
-    const context = await page.context().browser().newContext(),
-      visitor = await context.newPage();
-    await signIn(visitor, "weaver", "shuttle-pass");
-    const bought = await visitor.evaluate(async () => {
-      const response = await fetch("/api/access/purchase", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plan: "campus",
-          floor: 3,
-          coupon: "EID25",
-          mode: "Nagad",
-          transaction: "7K2M9Q4X",
-        }),
+  await audit(
+    "admin",
+    async ({ page, mark }) => {
+      const config = async () =>
+          (await (await fetch(origin + "/api/config")).json()).access,
+        modal = page.locator("#modal"),
+        go = (view) => page.locator(`.side nav [data-view="${view}"]`).click(),
+        // The dialog closes and the page says what was done.
+        saved = async (words) => {
+          await modal.waitFor({ state: "hidden" });
+          await says(page, words);
+        },
+        // Prices and wallets are saved from a dialog that lists what changes.
+        saveSettings = async (...listed) => {
+          await page.locator("#settings button[type=submit]").click();
+          await modal.waitFor({ state: "visible" });
+          const list = await modal.locator("dl").innerText();
+          for (const line of listed) assert.match(list, line);
+          await page.locator("#modal-submit").click();
+        },
+        shot = (name) =>
+          page.screenshot({
+            path: resolve(results, `admin-${name}.png`),
+            fullPage: true,
+          }),
+        signs = async (name, word) =>
+          (
+            await fetch(origin + "/api/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username: name, password: word }),
+            })
+          ).status;
+      // The browser's own boxes are never used: fail if one appears.
+      page.on("dialog", (dialog) => {
+        throw Error("A browser prompt appeared: " + dialog.message());
       });
-      return response.json();
-    });
-    assert.equal(bought.price, 75, "25% off the campus pass");
-    await go("overview");
-    await page.locator("#refresh").click();
-    const waiting = page.locator('#waiting tr[data-id="P0001"]');
-    await waiting.waitFor();
-    assert.match(
-      await page.locator("#stats").innerText(),
-      /1\s*payment waiting/,
-    );
-    assert.match(
-      await page.locator("#count-payments").textContent(),
-      /^1 waiting/,
-    );
-    assert.match(
-      await waiting.innerText(),
-      /P0001\s+weaver\s+A campus\s+Works Tour park\s+BDT 75\s+with EID25\s+Nagad\s+7K2M9Q4X/,
-    );
-    await shot("overview");
-    const grants = () =>
-      visitor.evaluate(
-        async () => (await (await fetch("/api/session")).json()).grants,
+
+      // Closed to everyone without the password.
+      assert.equal((await fetch(origin + "/api/admin/state")).status, 401);
+      await page.goto(origin + "/admin");
+      await page.locator("#signin").waitFor({ state: "visible" });
+      await checkReleaseFooter(page);
+      assert.equal(await page.locator("#app").isVisible(), false);
+      await page.locator("#password").fill("not-the-password");
+      await page.locator("#signin button").click();
+      await page.locator("#signin-error").waitFor({ state: "visible" });
+      assert.match(
+        await page.locator("#signin-error").innerText(),
+        /not the administrator's password/,
       );
-    const local = siteOf("park").floors.map(({ id }) => id);
-    const samples = (await config()).freeFloors;
-    const before = await grants();
-    assert.equal(
-      before.filter((id) => local.includes(id)).length,
-      10,
-      "waiting is not access",
-    );
-    assert.deepEqual(
-      before.filter((id) => !local.includes(id)).sort((a, b) => a - b),
-      samples.filter((id) => !local.includes(id)).sort((a, b) => a - b),
-    );
-    await waiting.locator("button", { hasText: "Verify" }).click();
-    await modal.waitFor({ state: "visible" });
-    assert.match(
-      await modal.innerText(),
-      /Verify only if BDT 75 has arrived in your Nagad[\s\S]*cannot be changed back/,
-    );
-    // Enter pressed twice on Verify must not decide it: Cancel comes first.
-    assert.equal(await focused(page), "Cancel");
-    await page.locator("#modal-submit").click();
-    await saved(/^P0001 verified/);
-    assert.deepEqual(
-      (await grants()).sort((a, b) => a - b),
-      [...new Set([...local, ...samples])].sort((a, b) => a - b),
-      "verified, the campus pass adds its floors to the park's samples",
-    );
-    assert.equal(await page.locator("#count-payments").isVisible(), false);
-    await go("payments");
-    assert.match(
-      await page.locator("#payments tbody").innerText(),
-      /Nothing is waiting/,
-    );
-    await page.locator('#payment-filter [data-state="verified"]').click();
-    assert.match(
-      await page.locator('#payments tr[data-id="P0001"]').innerText(),
-      /Verified\s+until \d{1,2} \w{3,4} \d{4}/,
-    );
-    await shot("payments");
-    await context.close();
-    mark(
-      "A visitor's payment with the coupon appeared at the reduced price. Verification granted every floor at the purchased campus and preserved the sample floors.",
-    );
-
-    // Visitors: two visitors meet on a campus, one writes to the other and
-    // the other reports them. The administrator sees both in the park, finds
-    // the message, moves between the tabs by keyboard and opens the reported
-    // visitor's messages from the report.
-    const met = [];
-    for (const [username, secret, x] of [
-      ["visitor", "loom-pass", 0],
-      ["weaver", "shuttle-pass", 2],
-    ]) {
-      const visitor = await page.context().browser().newContext();
-      met.push(visitor);
-      assert.ok(
-        (
-          await visitor.request.post(origin + "/api/login", {
-            data: { username, password: secret },
-          })
-        ).ok(),
+      await page.locator("#password").fill(password);
+      await page.locator("#signin button").click();
+      await page.locator("#app").waitFor({ state: "visible" });
+      await page.locator("#stats .stat").first().waitFor({ state: "visible" });
+      await checkReleaseFooter(page);
+      assert.match(
+        await page.locator("#stats").innerText(),
+        /0\s*payments waiting/,
       );
-      assert.ok(
-        (
-          await visitor.request.post(origin + "/api/presence", {
-            data: {
-              campus: "spinning",
-              floor: 0,
-              x,
-              y: 0,
-              z: 0,
-              yaw: 0,
-            },
-          })
-        ).ok(),
+      mark("A wrong password was refused; the right one opened the overview.");
+
+      // Prices and wallets.
+      await go("settings");
+      await page.locator('[data-stab="pricing"]').click();
+      const field = (name) => page.locator(`#settings [name="${name}"]`);
+      assert.equal(await field("PARK_FLOOR_PRICE").inputValue(), "20");
+      assert.equal(await field("PARK_CAMPUS_PRICE").inputValue(), "100");
+      assert.equal(await field("PARK_ALL_PRICE").inputValue(), "500");
+      assert.equal(await field("PARK_BKASH").inputValue(), BKASH);
+      assert.deepEqual(
+        (await config()).wallets.map((wallet) => wallet.name),
+        ["bKash"],
+        "only the wallet with a number is offered",
       );
-    }
-    const words = "Meet me at the dye house";
-    assert.ok(
-      (
-        await met[0].request.post(origin + "/api/presence/say", {
-          data: { to: "weaver", kind: "text", text: words },
-        })
-      ).ok(),
-    );
-    assert.ok(
-      (
-        await met[1].request.post(origin + "/api/presence/report", {
-          data: { who: "visitor", text: "Asked me to leave the route" },
-        })
-      ).ok(),
-    );
-    await go("visitors");
-    await page.waitForFunction(() =>
-      /visitor[\s\S]*weaver/.test(
-        document.querySelector("#online tbody").innerText,
-      ),
-    );
-    assert.match(
-      await page.locator("#online").innerText(),
-      new RegExp(
-        `${CAMPUSES.find(({ slug }) => slug === "spinning").name} · Grounds`,
-      ),
-    );
-    await page.locator("#tab-online").focus();
-    await page.keyboard.press("ArrowRight");
-    assert.equal(
-      await page.locator("#tab-messages").getAttribute("aria-selected"),
-      "true",
-    );
-    await page.locator("#messages tbody", { hasText: words }).waitFor();
-    await page.locator("#message-search").fill("no message says this");
-    await page.locator("#messages td.empty").waitFor();
-    await page.locator("#message-search").fill("dye house");
-    await page.locator("#messages tbody", { hasText: words }).waitFor();
-    assert.match(await page.locator("#messages-count").innerText(), /1 in all/);
-    await page.locator("#tab-reports").click();
-    const report = page.locator("#reports tbody tr", {
-      hasText: "Asked me to leave the route",
-    });
-    await report.getByRole("button", { name: "Their messages" }).click();
-    assert.equal(await page.locator("#message-who").inputValue(), "visitor");
-    assert.equal(await page.locator("#pane-messages").isVisible(), true);
-    await shot("visitors");
-    for (const visitor of met) await visitor.close();
-    mark(
-      "Two visitors met; the administrator saw both in the park, found the private message by its words, moved between the tabs with the arrow keys, and opened the reported visitor's messages from the report.",
-    );
-
-    await finish(page.context().browser(), mark);
-
-    // Signed out, it is closed again. If the park does not answer, the page
-    // does not pretend to be.
-    await page.route("**/api/admin/logout", (route) => route.abort());
-    await page.locator("#signout").click();
-    await says(page, /may still be signed in/);
-    assert.equal(await page.locator("#app").isVisible(), true);
-    await page.unroute("**/api/admin/logout");
-    await page.locator("#signout").click();
-    await page.locator("#signin").waitFor({ state: "visible" });
-    await page.reload();
-    await page.locator("#signin").waitFor({ state: "visible" });
-    assert.equal(await page.locator("#app").isVisible(), false);
-    mark("Signed out, the page was closed again.");
-
-    const { page: phone, errors } = await openPage(page.context().browser(), {
-      touch: true,
-      viewport: { width: 320, height: 720 },
-    });
-    try {
-      await phone.goto(origin + "/admin");
-      await checkReleaseFooter(phone);
-      await phone.locator("#password").fill(password);
-      await phone.locator("#signin button").tap();
-      await phone.locator('.side [data-view="users"]').tap();
-      await checkReleaseFooter(phone);
-      await phone.locator("#add-user").tap();
+      await field("PARK_FLOOR_PRICE").fill("25");
+      await field("PARK_NAGAD").fill(NAGAD);
       assert.equal(
-        await phone.evaluate(() => document.documentElement.scrollWidth),
-        320,
-        "wide tables must scroll inside their panel",
+        await page.locator("#settings-state").innerText(),
+        "2 changes not saved.",
       );
-      const submit = phone.locator("#modal-submit");
-      const box = await submit.boundingBox();
-      assert.ok(
-        box &&
-          box.x >= 0 &&
-          box.x + box.width <= 320 &&
-          box.y >= 0 &&
-          box.y + box.height <= 720,
-        "the form actions stay onscreen",
+      // What was written stays while other sections are used and refreshed.
+      await go("overview");
+      await page.locator("#refresh").click();
+      await says(page, /Up to date/);
+      await go("settings");
+      await page.locator('[data-stab="pricing"]').click();
+      assert.equal(await field("PARK_FLOOR_PRICE").inputValue(), "25");
+      await saveSettings(
+        /Price of one floor\s+BDT 20 → BDT 25/,
+        /Nagad number/,
       );
-      await phone.screenshot({
-        path: resolve(results, "admin-phone-form.png"),
-      });
-      const touchUser = made + "phone";
-      await phone.locator('[name="username"]').fill(touchUser);
-      await phone.locator('#modal [name="password"]').fill(madePassword);
-      await phone.locator('[name="floors"]').tap();
-      await phone.locator('[name="floors"]').fill(addressed.address);
-      await submit.tap();
-      await phone.locator(`#users tr[data-user="${touchUser}"]`).waitFor();
-      const login = await phone.request.post(origin + "/api/login", {
-        data: { username: touchUser, password: madePassword },
-      });
-      assert.ok(login.ok());
-      const floor = await phone.request.get(
-        `${origin}/api/floors/${addressed.address}`,
+      await saved(/saved and in force/);
+      assert.equal(await page.locator("#settings-undo").isVisible(), false);
+      const now = await config();
+      assert.equal(now.plans.find((plan) => plan.id === "floor").price, 25);
+      assert.deepEqual(now.wallets, [
+        { name: "bKash", number: BKASH },
+        { name: "Nagad", number: NAGAD },
+      ]);
+      // An add-on with no price is free and is not on sale. Priced, it is sold,
+      // and a pass can include it.
+      const onSale = async (id) =>
+          (await config()).addons.find((addon) => addon.id === id),
+        cart = page.locator('#addons tr[data-addon="cart"]');
+      assert.equal(await onSale("cart"), undefined, "no price: free, not sold");
+      assert.match(await cart.innerText(), /Campus cart/);
+      await cart.locator('input:not([type="checkbox"])').fill("30");
+      await cart.locator('input[data-plan="campus"]').check();
+      await saveSettings(
+        /Price of Campus cart\s+BDT 0 \(free\) → BDT 30/,
+        /Comes with a campus pass\s+none → Campus cart/,
       );
-      assert.ok(floor.ok());
-      assert.equal((await floor.json()).id, addressed.id);
-      // Under a finger every section and control keeps its size.
-      for (const view of VIEWS) {
-        await phone.locator(`.side [data-view="${view}"]`).tap();
-        await phone.waitForFunction(
-          () =>
-            ![...document.querySelectorAll("[aria-busy]")].some((table) =>
-              table.checkVisibility(),
-            ),
-        );
-        assert.deepEqual(await phone.evaluate(faults), [], view + " by touch");
-      }
-      // The Visitors tabs fit the phone, and a tap chooses one.
-      await phone.locator('.side [data-view="visitors"]').tap();
-      await phone.locator("#tab-reports").tap();
+      await saved(/saved and in force/);
+      const sold = await config(),
+        plan = (id) => sold.plans.find((item) => item.id === id);
+      assert.equal((await onSale("cart")).price, 30);
+      assert.deepEqual((await onSale("cart")).includedWith, ["campus"]);
+      assert.deepEqual(plan("campus").includes, ["cart"]);
+      assert.equal(plan("cart").price, 30);
       assert.equal(
-        await phone.locator("#tab-reports").getAttribute("aria-selected"),
+        await cart.locator('input[data-plan="campus"]').isChecked(),
+        true,
+        "the tick is kept",
+      );
+      await shot("settings");
+      mark(
+        "An add-on with no price was free; given a price and ticked for the campus pass, it went on sale and came with that pass.",
+      );
+      // A wrong value is refused by the name it has on the page, its box takes
+      // the keyboard again, and nothing changes.
+      await field("PARK_ALL_PRICE").fill("lots");
+      await saveSettings(/Price of every campus/);
+      await page.locator("#modal-error").waitFor({ state: "visible" });
+      assert.match(
+        await page.locator("#modal-error").innerText(),
+        /^Price of every campus must be a number/,
+      );
+      await page.keyboard.press("Escape");
+      await modal.waitFor({ state: "hidden" });
+      assert.equal(
+        await field("PARK_ALL_PRICE").evaluate(
+          (box) => box === document.activeElement && box.ariaInvalid,
+        ),
         "true",
       );
       assert.equal(
-        await phone.evaluate(() => document.documentElement.scrollWidth),
-        320,
-        "the visitor tabs and tables stay inside the phone",
+        (await config()).plans.find((p) => p.id === "all").price,
+        500,
       );
-      await phone.screenshot({
-        path: resolve(results, "admin-phone-visitors.png"),
-      });
-      assert.deepEqual(errors, []);
+      await page.locator("#settings-undo").click();
+      assert.equal(await field("PARK_ALL_PRICE").inputValue(), "500");
+      await page.locator("#settings button[type=submit]").click();
+      await says(page, /nothing to save/);
       mark(
-        "On a 320 px touch viewport, every section fitted a finger, the user form fit and a floor granted by address opened through the protected API.",
+        "A price and a wallet set on the page reached the visitors' checkout at once; a wrong value was refused by name.",
       );
-    } finally {
-      await phone.context().close();
-    }
-  });
+
+      // A coupon, made and then edited in the dialog.
+      await go("coupons");
+      const couponRow = page.locator('#coupons tr[data-code="EID25"]');
+      await page.locator("#add-coupon").click();
+      await modal.waitFor({ state: "visible" });
+      await modal.locator('[name="code"]').fill("x");
+      await modal.locator('[name="value"]').fill("20");
+      await page.locator("#modal-submit").click();
+      await page.locator("#modal-error").waitFor({ state: "visible" });
+      assert.match(
+        await page.locator("#modal-error").innerText(),
+        /3 to 20 letters and digits/,
+        "a wrong entry is answered in the dialog, which stays open",
+      );
+      await modal.locator('[name="code"]').fill("eid25");
+      await page.locator("#modal-submit").click();
+      await saved(/^EID25 added/);
+      assert.match(
+        await couponRow.innerText(),
+        /EID25\s+20%\s+Every pass\s+0\s+No end\s+On/,
+      );
+      await couponRow.locator("button", { hasText: "Edit" }).click();
+      await modal.waitFor({ state: "visible" });
+      assert.equal(await modal.locator('[name="code"]').isDisabled(), true);
+      assert.equal(await modal.locator('[name="value"]').inputValue(), "20");
+      await modal.locator('[name="value"]').fill("25");
+      await shot("dialog");
+      await page.locator("#modal-submit").click();
+      await saved(/^EID25 saved/);
+      assert.match(await couponRow.innerText(), /EID25\s+25%/);
+      mark(
+        "A coupon was made in the dialog, a wrong code was answered there, and an edit changed it.",
+      );
+
+      // Users: the park's own are only listed; one made here signs in, is
+      // edited and is removed after a confirmation.
+      await go("users");
+      const addressed = siteOf("jute-mill").floors[1];
+      const made = "karim" + randomBytes(2).toString("hex"),
+        madePassword = randomBytes(6).toString("hex"),
+        userRow = page.locator(`#users tr[data-user="${made}"]`);
+      // A built-in account can be edited and removed like any other.
+      const demoRow = page.locator('#users tr[data-user="demo"]');
+      assert.match(
+        await demoRow.innerText(),
+        new RegExp(`demo\\s+—\\s+Built in\\s+visitor\\s+${FLOORS.length}\\b`),
+      );
+      await demoRow.locator("button", { hasText: "Edit" }).click();
+      await modal.waitFor({ state: "visible" });
+      assert.equal(
+        await modal.locator('[name="floors"]').inputValue(),
+        `1-${FLOORS.length}`,
+      );
+      await modal.locator('[name="floors"]').fill("1-2");
+      await modal.locator('[name="password"]').fill("a-new-word");
+      await page.locator("#modal-submit").click();
+      await saved(/^demo saved/);
+      assert.match(
+        await demoRow.innerText(),
+        /demo\s+—\s+Built in\s+visitor\s+2\s/,
+      );
+      assert.equal(
+        await signs("demo", "demo"),
+        401,
+        "the old password is gone",
+      );
+      assert.equal(await signs("demo", "a-new-word"), 200);
+      await demoRow.locator("button", { hasText: "Remove" }).click();
+      await page.locator("#modal-submit").click();
+      await saved(/^demo removed/);
+      assert.equal(await demoRow.count(), 0);
+      assert.equal(await signs("demo", "a-new-word"), 401);
+      await page.locator("#add-user").click();
+      await modal.waitFor({ state: "visible" });
+      await modal.locator('[name="username"]').fill(made);
+      await modal.locator('[name="password"]').fill(madePassword);
+      await modal.locator('[name="email"]').fill("karim@example.com");
+      await modal.locator('[name="phone"]').fill("01812-345678");
+      await modal.locator('[name="floors"]').fill(`1-3,${addressed.address}`);
+      await modal.locator('[name="package"]').selectOption("student");
+      await page.locator("#modal-submit").click();
+      await saved(new RegExp(`^${made} added`));
+      assert.match(await userRow.innerText(), /student\s+4\s+0/);
+      assert.equal(await signs(made, madePassword), 200);
+      await userRow.locator("button", { hasText: "Edit" }).click();
+      await modal.waitFor({ state: "visible" });
+      assert.equal(
+        await modal.locator('[name="floors"]').inputValue(),
+        `1-3,${addressed.id}`,
+        "the named floor is recorded alongside the legacy grants",
+      );
+      assert.equal(
+        await modal.locator('[name="phone"]').inputValue(),
+        "+8801812345678",
+      );
+      await modal.locator('[name="name"]').fill("Karim Uddin");
+      await modal.locator('[name="floors"]').fill("all");
+      await page.locator("#modal-submit").press("Enter");
+      await saved(new RegExp(`^${made} saved`));
+      assert.match(
+        await userRow.innerText(),
+        new RegExp(`student\\s+${FLOORS.length}\\s+0`),
+      );
+      assert.equal(
+        await signs(made, madePassword),
+        200,
+        "the password is kept",
+      );
+      // Searching narrows the list.
+      assert.match(
+        await userRow.innerText(),
+        /Karim Uddin\s+karim@example\.com\s+\+8801812345678/,
+      );
+      const remove = await userRow
+          .locator("button", { hasText: "Remove" })
+          .boundingBox(),
+        table = await page.locator("#users").locator("xpath=..").boundingBox();
+      assert.ok(
+        remove.x + remove.width <= table.x + table.width,
+        "the last button is in view beside the menu",
+      );
+      await page.locator("#user-search").fill("KARIM@");
+      assert.equal(await page.locator("#users tbody tr").count(), 1);
+      await userRow.locator("button", { hasText: "Remove" }).click();
+      await modal.waitFor({ state: "visible" });
+      assert.match(await modal.innerText(), /cannot be undone/);
+      await page.locator("#modal-cancel").click();
+      await modal.waitFor({ state: "hidden" });
+      assert.equal(await userRow.count(), 1, "Cancel removes nothing");
+      assert.equal(
+        await focused(page),
+        "Remove",
+        "and gives the keyboard back",
+      );
+      await userRow.locator("button", { hasText: "Remove" }).click();
+      await page.locator("#modal-submit").click();
+      await saved(new RegExp(`^${made} removed`));
+      assert.equal(await userRow.count(), 0);
+      assert.equal(await signs(made, madePassword), 401);
+      await page.locator("#user-search").fill("");
+      mark(
+        "A user made in the dialog signed in, was edited there, and was removed only after confirming.",
+      );
+
+      // A visitor, in a browser of their own, buys the campus pass with the
+      // coupon; it shows on the overview and is verified after a confirmation.
+      const context = await page.context().browser().newContext(),
+        visitor = await context.newPage();
+      await signIn(visitor, "weaver", "shuttle-pass");
+      const bought = await visitor.evaluate(async () => {
+        const response = await fetch("/api/access/purchase", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plan: "campus",
+            floor: 3,
+            coupon: "EID25",
+            mode: "Nagad",
+            transaction: "7K2M9Q4X",
+          }),
+        });
+        return response.json();
+      });
+      assert.equal(bought.price, 75, "25% off the campus pass");
+      await go("overview");
+      await page.locator("#refresh").click();
+      const waiting = page.locator('#waiting tr[data-id="P0001"]');
+      await waiting.waitFor();
+      assert.match(
+        await page.locator("#stats").innerText(),
+        /1\s*payment waiting/,
+      );
+      assert.match(
+        await page.locator("#count-payments").textContent(),
+        /^1 waiting/,
+      );
+      assert.match(
+        await waiting.innerText(),
+        /P0001\s+weaver\s+A campus\s+Works Tour park\s+BDT 75\s+with EID25\s+Nagad\s+7K2M9Q4X/,
+      );
+      await shot("overview");
+      const grants = () =>
+        visitor.evaluate(
+          async () => (await (await fetch("/api/session")).json()).grants,
+        );
+      const local = siteOf("park").floors.map(({ id }) => id);
+      const samples = (await config()).freeFloors;
+      const before = await grants();
+      assert.equal(
+        before.filter((id) => local.includes(id)).length,
+        10,
+        "waiting is not access",
+      );
+      assert.deepEqual(
+        before.filter((id) => !local.includes(id)).sort((a, b) => a - b),
+        samples.filter((id) => !local.includes(id)).sort((a, b) => a - b),
+      );
+      await waiting.locator("button", { hasText: "Verify" }).click();
+      await modal.waitFor({ state: "visible" });
+      assert.match(
+        await modal.innerText(),
+        /Verify only if BDT 75 has arrived in your Nagad[\s\S]*cannot be changed back/,
+      );
+      // Enter pressed twice on Verify must not decide it: Cancel comes first.
+      assert.equal(await focused(page), "Cancel");
+      await page.locator("#modal-submit").click();
+      await saved(/^P0001 verified/);
+      assert.deepEqual(
+        (await grants()).sort((a, b) => a - b),
+        [...new Set([...local, ...samples])].sort((a, b) => a - b),
+        "verified, the campus pass adds its floors to the park's samples",
+      );
+      assert.equal(await page.locator("#count-payments").isVisible(), false);
+      await go("payments");
+      assert.match(
+        await page.locator("#payments tbody").innerText(),
+        /Nothing is waiting/,
+      );
+      await page.locator('#payment-filter [data-state="verified"]').click();
+      assert.match(
+        await page.locator('#payments tr[data-id="P0001"]').innerText(),
+        /Verified\s+until \d{1,2} \w{3,4} \d{4}/,
+      );
+      await shot("payments");
+      await context.close();
+      mark(
+        "A visitor's payment with the coupon appeared at the reduced price. Verification granted every floor at the purchased campus and preserved the sample floors.",
+      );
+
+      // Visitors: two visitors meet on a campus, one writes to the other and
+      // the other reports them. The administrator sees both in the park, finds
+      // the message, moves between the tabs by keyboard and opens the reported
+      // visitor's messages from the report.
+      const met = [];
+      for (const [username, secret, x] of [
+        ["visitor", "loom-pass", 0],
+        ["weaver", "shuttle-pass", 2],
+      ]) {
+        const visitor = await page.context().browser().newContext();
+        met.push(visitor);
+        assert.ok(
+          (
+            await visitor.request.post(origin + "/api/login", {
+              data: { username, password: secret },
+            })
+          ).ok(),
+        );
+        assert.ok(
+          (
+            await visitor.request.post(origin + "/api/presence", {
+              data: {
+                campus: "spinning",
+                floor: 0,
+                x,
+                y: 0,
+                z: 0,
+                yaw: 0,
+              },
+            })
+          ).ok(),
+        );
+      }
+      const words = "Meet me at the dye house";
+      assert.ok(
+        (
+          await met[0].request.post(origin + "/api/presence/say", {
+            data: { to: "weaver", kind: "text", text: words },
+          })
+        ).ok(),
+      );
+      assert.ok(
+        (
+          await met[1].request.post(origin + "/api/presence/report", {
+            data: { who: "visitor", text: "Asked me to leave the route" },
+          })
+        ).ok(),
+      );
+      await go("visitors");
+      await page.waitForFunction(() =>
+        /visitor[\s\S]*weaver/.test(
+          document.querySelector("#online tbody").innerText,
+        ),
+      );
+      assert.match(
+        await page.locator("#online").innerText(),
+        new RegExp(
+          `${CAMPUSES.find(({ slug }) => slug === "spinning").name} · Grounds`,
+        ),
+      );
+      await page.locator("#tab-online").focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(
+        await page.locator("#tab-messages").getAttribute("aria-selected"),
+        "true",
+      );
+      await page.locator("#messages tbody", { hasText: words }).waitFor();
+      await page.locator("#message-search").fill("no message says this");
+      await page.locator("#messages td.empty").waitFor();
+      await page.locator("#message-search").fill("dye house");
+      await page.locator("#messages tbody", { hasText: words }).waitFor();
+      assert.match(
+        await page.locator("#messages-count").innerText(),
+        /1 in all/,
+      );
+      await page.locator("#tab-reports").click();
+      const report = page.locator("#reports tbody tr", {
+        hasText: "Asked me to leave the route",
+      });
+      await report.getByRole("button", { name: "Their messages" }).click();
+      assert.equal(await page.locator("#message-who").inputValue(), "visitor");
+      assert.equal(await page.locator("#pane-messages").isVisible(), true);
+      await shot("visitors");
+      for (const visitor of met) await visitor.close();
+      mark(
+        "Two visitors met; the administrator saw both in the park, found the private message by its words, moved between the tabs with the arrow keys, and opened the reported visitor's messages from the report.",
+      );
+
+      await finish(page.context().browser(), mark);
+
+      // Signed out, it is closed again. If the park does not answer, the page
+      // does not pretend to be.
+      await page.route("**/api/admin/logout", (route) => route.abort());
+      await page.locator("#signout").click();
+      await says(page, /may still be signed in/);
+      assert.equal(await page.locator("#app").isVisible(), true);
+      await page.unroute("**/api/admin/logout");
+      await page.locator("#signout").click();
+      await page.locator("#signin").waitFor({ state: "visible" });
+      await page.reload();
+      await page.locator("#signin").waitFor({ state: "visible" });
+      assert.equal(await page.locator("#app").isVisible(), false);
+      mark("Signed out, the page was closed again.");
+
+      const { page: phone, errors } = await openPage(page.context().browser(), {
+        touch: true,
+        viewport: { width: 320, height: 720 },
+      });
+      try {
+        await phone.goto(origin + "/admin");
+        await checkReleaseFooter(phone);
+        await phone.locator("#password").fill(password);
+        await phone.locator("#signin button").tap();
+        await phone.locator('.side [data-view="users"]').tap();
+        await checkReleaseFooter(phone);
+        await phone.locator("#add-user").tap();
+        assert.equal(
+          await phone.evaluate(() => document.documentElement.scrollWidth),
+          320,
+          "wide tables must scroll inside their panel",
+        );
+        const submit = phone.locator("#modal-submit");
+        const box = await submit.boundingBox();
+        assert.ok(
+          box &&
+            box.x >= 0 &&
+            box.x + box.width <= 320 &&
+            box.y >= 0 &&
+            box.y + box.height <= 720,
+          "the form actions stay onscreen",
+        );
+        await phone.screenshot({
+          path: resolve(results, "admin-phone-form.png"),
+        });
+        const touchUser = made + "phone";
+        await phone.locator('[name="username"]').fill(touchUser);
+        await phone.locator('#modal [name="password"]').fill(madePassword);
+        await phone.locator('[name="floors"]').tap();
+        await phone.locator('[name="floors"]').fill(addressed.address);
+        await submit.tap();
+        await phone.locator(`#users tr[data-user="${touchUser}"]`).waitFor();
+        const login = await phone.request.post(origin + "/api/login", {
+          data: { username: touchUser, password: madePassword },
+        });
+        assert.ok(login.ok());
+        const floor = await phone.request.get(
+          `${origin}/api/floors/${addressed.address}`,
+        );
+        assert.ok(floor.ok());
+        assert.equal((await floor.json()).id, addressed.id);
+        // Under a finger every section and control keeps its size.
+        for (const view of VIEWS) {
+          await phone.locator(`.side [data-view="${view}"]`).tap();
+          await phone.waitForFunction(
+            () =>
+              ![...document.querySelectorAll("[aria-busy]")].some((table) =>
+                table.checkVisibility(),
+              ),
+          );
+          assert.deepEqual(
+            await phone.evaluate(faults),
+            [],
+            view + " by touch",
+          );
+        }
+        // The Visitors tabs fit the phone, and a tap chooses one.
+        await phone.locator('.side [data-view="visitors"]').tap();
+        await phone.locator("#tab-reports").tap();
+        assert.equal(
+          await phone.locator("#tab-reports").getAttribute("aria-selected"),
+          "true",
+        );
+        assert.equal(
+          await phone.evaluate(() => document.documentElement.scrollWidth),
+          320,
+          "the visitor tabs and tables stay inside the phone",
+        );
+        await phone.screenshot({
+          path: resolve(results, "admin-phone-visitors.png"),
+        });
+        assert.deepEqual(errors, []);
+        mark(
+          "On a 320 px touch viewport, every section fitted a finger, the user form fit and a floor granted by address opened through the protected API.",
+        );
+      } finally {
+        await phone.context().close();
+      }
+    },
+    { asTyped: true },
+  );
 } finally {
   server.kill();
 }

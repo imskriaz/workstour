@@ -1,0 +1,318 @@
+{
+  "tasks": [
+    {
+      "id": "release",
+      "title": "Publish the current build and keep Status live",
+      "milestone": "delivery",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "The current build is recorded on Status."
+    },
+    {
+      "id": "library",
+      "title": "Keep cluster, campus, floor and object pages on shared Library data",
+      "milestone": "library",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Shared Library routes and cards are in place."
+    },
+    {
+      "id": "lessons",
+      "title": "Provide the textile and garment lesson catalogue with per-lesson pages",
+      "milestone": "content",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "The catalogue contains 45 sourced lessons."
+    },
+    {
+      "id": "processes",
+      "title": "Provide process routes, academic links, formulas and object links",
+      "milestone": "process",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Registered process routes keep their operational links."
+    },
+    {
+      "id": "codes",
+      "title": "Display compact Process and Lesson codes such as P1 and L1",
+      "milestone": "library",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Canonical URLs remain stable."
+    },
+    {
+      "id": "tree",
+      "title": "Keep the selected tree branch open with Overview first",
+      "milestone": "library",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "The selected branch and its Overview stay visible."
+    },
+    {
+      "id": "viewer",
+      "title": "Keep objects in view and show only controls that work",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Check zoom, panning, reset and installation changes in Status and Library. Show camera rotation separately from machine playback only where a mechanism moves. X-ray is available only when a marked shell and separate inner parts exist. Unmeasured geometry is labelled SCHEMATIC · DESIGN GEOMETRY."
+    },
+    {
+      "id": "instruction",
+      "title": "Record each new owner instruction on the Status task feed",
+      "milestone": "delivery",
+      "status": "built",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "30 December 2026: finish all non-3D pending work before 3D fidelity and factory acceptance."
+    },
+    {
+      "id": "object-review",
+      "title": "Complete named object software reviews one installation at a time",
+      "milestone": "objects",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Previous reviews are Unverified. Next is the hand-held metal detector, C23F3E216. For each object, list the closest match and alternatives with sources under Products & models, and offer a 3D view only for a matching model. Confirm local installation, placement, workflow and staffing separately.",
+      "at": "2027-01-01T08:29:21.692Z"
+    },
+    {
+      "id": "fidelity",
+      "title": "Complete measured 3D and factory acceptance checks",
+      "milestone": "3d",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Owner's goal, 1 January 2027: every 3D object in high fidelity, with take-apart and X-ray views that show the real machine's own parts. Three sewing-machine families have this today, out of 1,784 equipment names in the register. The first batch is being built from makers' documents: ring frame, carding machine, air-jet loom and circular knitting machine. Factory acceptance still needs measured site evidence.",
+      "at": "2027-01-01T09:09:28.610Z"
+    },
+    {
+      "id": "all-systems",
+      "title": "Finish every process, lesson, reference, inventory and visitor UI surface end to end",
+      "milestone": "delivery",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Goal: implement the attached Textile & Garment Engineering LMS master directory as one internal, searchable Works Tour library. Every process, lesson, formula, product variant, role, record, floor and object must use shared data, substantial content, valid source evidence and working internal routes. Bangladesh factory references lead each comparison, named international references fill documented gaps, and the Proc, Mach, Equip, Role, Rec and Lessons surfaces must pass desktop, portrait and landscape browser audits without stale, duplicate or external tool navigation."
+    },
+    {
+      "id": "library-source-plan",
+      "title": "Build the internal textile source, document and tool library",
+      "milestone": "content",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "The Library connects registered sections to their inputs, outputs, roles, equipment and records. Status and Library share engineering guides with worked examples and scoped citations across dyeing, spinning, weaving, knitting, sewing, finishing, laboratories, garment tools, utility systems, security and synthetic or viscose process equipment. Overview groups related records, people, equipment and routes. Content holds instruction, worked examples and sources. Continue machine-by-machine review against Bangladesh sources and named international references. Complete the remaining object, model, lesson, process, formula and tool articles and their reciprocal links. Keep site verification separate from reference research. Public tools stay inside Works Tour."
+    },
+    {
+      "id": "visit-preview",
+      "title": "Check all five previews in The visit on the home page",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "30 December 2026",
+      "detail": "Verify tab switching, camera limits, machine controls, material flow, map selection and crew interaction on desktop and mobile. Compare each preview with the corresponding factory scene."
+    },
+    {
+      "id": "curriculum-reference-review",
+      "title": "Check curriculum coverage and references against the master directory",
+      "milestone": "content",
+      "status": "queued",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "Check each registered lesson and process for complete coverage, valid academic references and working links to related records and objects."
+    },
+    {
+      "id": "viewer-interaction-review",
+      "title": "Verify object controls and visitor interactions with mouse, touch and keyboard",
+      "milestone": "interaction",
+      "status": "queued",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "Exercise off-center clicks, direct taps, view dragging and keyboard movement. Check that doors, lifts, machines and people respond consistently on both elevations and in both travel directions where applicable."
+    },
+    {
+      "id": "measured-placement",
+      "title": "Verify measured equipment placement and factory clearances",
+      "milestone": "3d",
+      "status": "queued",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "Check dimensions, counts, spacing, operator reach, service clearance, handling lanes and escape paths against named Bangladesh factory references and installation drawings."
+    },
+    {
+      "id": "staffing-and-handoffs",
+      "title": "Verify staffing, supervision and material handoffs on each floor",
+      "milestone": "review",
+      "status": "queued",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "Compare working headcounts, supervision, process handoffs, reception and floor security with named factory references in process order."
+    },
+    {
+      "id": "factory-visual-checks",
+      "title": "Compare factory visuals and motion across quality tiers",
+      "milestone": "3d",
+      "status": "queued",
+      "kind": "plan",
+      "date": "31 December 2026",
+      "detail": "Compare calibrated equipment, materials and lighting with named references. Check still views, slow pans, approach and retreat, and detail transitions at desktop, portrait and landscape sizes."
+    },
+    {
+      "id": "live-visit-address",
+      "title": "Open the visit address on the public site",
+      "milestone": "delivery",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "workstour.com/visit/CL-01 answers with data instead of the page because the running server is older than the published pages. The corrected server was checked on a private port: the page opens, and an unknown address now shows a page with the ways on. Remaining: restart the public server and check the address there."
+    },
+    {
+      "id": "home-page",
+      "title": "Rebuild the home page: clean, compact and interactive",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Done, not released: a short opening with the live park beside it, one large stage with five tabs, industries from the shared list, compact passes with their four steps, tighter spacing on phones. The page is about a third shorter. The touch audit passed end to end, including sign in and entering the park. Remaining: finish the mouse audit, join the new presentations, release."
+    },
+    {
+      "id": "home-presentations",
+      "title": "Make the five home presentations show full working scenes",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "All five now show full working scenes: a real sewing hall with its crew, answers from the crew, a machine to run and open, material through seven steps, and the whole park. Mouse and touch checks pass at three screen sizes. Waiting for release.",
+      "at": "2027-01-01T08:16:49.125Z"
+    },
+    {
+      "id": "certificate",
+      "title": "Redesign the certificate page to a professional standard",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Done, not released: a light A4 landscape certificate with the name large, a seal drawn from its number, the true date it was earned and the address to check it. It fits one screen and prints on one page. The pattern follows the industry. Remaining: release."
+    },
+    {
+      "id": "logo-3d",
+      "title": "Make the logo three-dimensional and animated",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Done, not released: three solid works rise and the material threads between them. One shared file is used on the home, Library, Community, Status and admin pages. It rests after half a minute and stays still for visitors who reduce motion."
+    },
+    {
+      "id": "sectors",
+      "title": "Keep every page generic for other industries",
+      "milestone": "library",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Industries are one shared list that the home page, the picker, the Library and certificates read. Done, not released. Remaining: review page texts that still assume textile."
+    },
+    {
+      "id": "speed-and-app",
+      "title": "Make pages open and move smoothly on every device",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Done, not released: on a slowed phone the home page opens in 2.8 s instead of 5.0 s and its longest pause fell from 4.1 s to 1.5 s. The app can be installed and opens without a connection. Zoom, drag and touch were checked on maps and viewers. Remaining: measure scrolling again after the home page is complete."
+    },
+    {
+      "id": "ui-compact",
+      "title": "Compact and polish every page on phone, tablet and desktop",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "All pages pass the layout sweep at three screen sizes: 105 views, no faults. The industry chooser and the Status strip are tidied. Browser checks of every feature are running. Waiting for release.",
+      "at": "2027-01-01T08:26:54.908Z"
+    },
+    {
+      "id": "features-end-to-end",
+      "title": "Check every feature end to end on desktop and phone",
+      "milestone": "interaction",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "Every main feature is being run in a real browser at three sizes. Fixed so far: broken letters in names and the curriculum, usernames shown in capitals, Library rows that only opened from the title, and object tabs that had become the same for everything. A Codex helper is checking the campus and office paths. Not released yet.",
+      "at": "2027-01-01T08:53:04.952Z"
+    },
+    {
+      "id": "world-screens",
+      "title": "Review the 3D world screens at three sizes",
+      "milestone": "interaction",
+      "status": "queued",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "The information panel, map, lift, cards and guide inside the visit at 1152 x 720, 390 x 844 and 844 x 390."
+    },
+    {
+      "id": "agent-access",
+      "title": "Let agents read, answer and update every part of the project",
+      "milestone": "delivery",
+      "status": "in-progress",
+      "kind": "request",
+      "date": "1 January 2027",
+      "detail": "Agents read a short list of open tasks, open one in full, and change only the fields they send. The open Status page follows within seconds. Waiting for release.",
+      "at": "2027-01-01T08:16:50.134Z"
+    },
+    {
+      "id": "machine-guides",
+      "title": "Write the missing machine guides",
+      "milestone": "content",
+      "status": "queued",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "259 of 1,130 machine titles have a full guide. 871 remain."
+    }
+  ],
+  "checks": [
+    {
+      "check": "X-ray and schematic disclosure",
+      "date": "31 December 2026",
+      "result": "The shared viewer exposes X-ray only for a marked shell with separate inner geometry, disables shell depth occlusion while translucent, and labels unmeasured registry geometry as SCHEMATIC · DESIGN GEOMETRY.",
+      "report": "src/generic-inspector.js and src/status-viewer.js"
+    },
+    {
+      "check": "Shared object viewer",
+      "date": "31 December 2026",
+      "result": "The C1F1 floor entry register stayed visible during zoom and pan in Status and Library. The C23F3 teaching overlock passed separate playback and camera checks in Library.",
+      "report": "tools/viewer-bounds-audit.mjs"
+    },
+    {
+      "check": "Status source",
+      "date": "30 December 2026",
+      "result": "Status records the owner instruction feed, task state and live inventory.",
+      "report": "server/status-data.js"
+    },
+    {
+      "check": "Library academy",
+      "date": "30 December 2026",
+      "result": "Library lesson and process browser audit passed.",
+      "report": "tools/library-academy-audit.mjs"
+    },
+    {
+      "check": "Status dialogs",
+      "date": "30 December 2026",
+      "result": "Status dialog audit passed at desktop, portrait and landscape sizes.",
+      "report": "tools/status-dialogs-audit.mjs"
+    },
+    {
+      "check": "Object review",
+      "date": "30 December 2026",
+      "result": "C1F1 floor-security and main-gate groups have software coverage. Remaining named object groups, 3D fidelity and physical acceptance remain open.",
+      "report": "server/status-object-reviews.js"
+    }
+  ]
+}

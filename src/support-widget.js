@@ -191,7 +191,8 @@ export function mountSupportWidget({ platform, onFeedback } = {}) {
       bubble.append(img);
     }
     log.append(bubble);
-    log.scrollTop = log.scrollHeight;
+    // Asking for the height of a closed chat would lay out the whole page.
+    if (!card.hidden) log.scrollTop = log.scrollHeight;
     return bubble;
   };
   pushMsg(

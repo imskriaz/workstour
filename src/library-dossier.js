@@ -5,11 +5,10 @@ import { extSupplierIconLink } from "./library-product.js";
 // sample records, external citations and merged academic/content dossier for /library.
 import { objectKinds, basisText } from "../core/object-kinds.js";
 import { recordPageFor, PRACTICE_MARK } from "../core/record-pages.js";
-import { noteFor } from "../core/notes/index.js";
 import { cleanMasterText } from "../core/teaching-map.js";
 import { makeFramedImage } from "./share-bar.js";
 import { makeRefNode } from "./library-doc.js";
-import { engineeringGuide } from "../core/engineering-guides.js";
+import { engineeringGuide, noteFor } from "./teaching-text.js";
 import { floorArticle, inventoryArticle } from "./library-inventory-article.js";
 
 const headingSlug = (txt) =>
@@ -50,11 +49,6 @@ export function defaultArticle(type, item) {
       "## Scope & Documentation",
       `${item.campusCount} campuses, ${item.buildingCount} buildings, ${item.floorCount} floors and ${item.objectCount.toLocaleString("en")} object groups.`,
       "",
-      "## Campuses in Process Order",
-      ...(item.campuses ?? []).map(
-        (c) =>
-          `- [[campus:${c.slug}|${c.code} · ${c.title}]] (${c.floorCount} floors)`,
-      ),
     ].join("\n");
   if (type === "curriculum")
     return [
@@ -82,35 +76,18 @@ export function defaultArticle(type, item) {
       `Units: ${item.units || "—"}`,
       ...(item.example ? [`Example: ${item.example}`] : []),
       "",
-      "## Linked Curriculum & Lessons",
-      ...(item.modules ?? []).map(
-        (m) => `- [[curriculum:${m.id}|${m.code} · ${m.title}]]`,
-      ),
-      ...(item.lessons ?? []).map(
-        (l) => `- [[lesson:${l.id}|${l.code} · ${l.title}]]`,
-      ),
     ].join("\n");
   if (type === "campus")
     return [
       `# ${item.code} · ${item.title}`,
       `Campus inside CL-01 Textile & Garment covering ${item.buildingCount} buildings, ${item.floorCount} floors and ${item.stats.total} object groups.`,
       "",
-      "## Buildings",
-      ...(item.buildings ?? []).map(
-        (b) =>
-          `- [[building:${b.key}|${b.code} · ${b.name}]] (${b.floorCount} ${b.floorCount === 1 ? "floor" : "floors"})`,
-      ),
     ].join("\n");
   if (type === "building")
     return [
       `# ${item.code} · ${item.name}`,
       `${item.clusterCode} ${item.clusterTitle} · ${item.floors.length} floors · ${item.stats.total} object groups.`,
       "",
-      "## Floors",
-      ...(item.floors ?? []).map(
-        (f) =>
-          `- [[floor:${f.code}|${f.code} · ${f.title}]] (${f.setup} · ${f.stats.total} objects)`,
-      ),
     ].join("\n");
   if (type === "process")
     return [
@@ -139,6 +116,9 @@ export function defaultArticle(type, item) {
             "## Checks & release controls",
             ...item.content.checks.map((c) => `- [ ] ${c}`),
           ]
+        : []),
+      ...(item.formulas?.length
+        ? ["", "## Formulas", ...item.formulas.map(formulaLine)]
         : []),
       ...(item.content?.references?.length
         ? [
@@ -173,14 +153,7 @@ export function defaultArticle(type, item) {
         ? ["", "## Checks", ...item.checks.map((c) => `- [ ] ${c}`)]
         : []),
       ...(item.formulas?.length
-        ? [
-            "",
-            "## Formulas",
-            ...item.formulas.map(
-              (f) =>
-                `:::formula ${f.name} | ${f.expression} | ${f.units || ""}`,
-            ),
-          ]
+        ? ["", "## Formulas", ...item.formulas.map(formulaLine)]
         : []),
       ...(item.references?.length
         ? [
@@ -196,6 +169,10 @@ export function defaultArticle(type, item) {
     ].join("\n");
   return type === "floor" ? floorArticle(item) : inventoryArticle(item);
 }
+
+// A formula's name opens its own page, where its calculator is.
+const formulaLine = (f) =>
+  `:::formula ${f.id ? `[${f.name}](/library/formula/${encodeURIComponent(f.id)})` : f.name} | ${f.expression} | ${f.units || ""}`;
 
 const WIKI_TYPES = new Set([
   "cluster",
@@ -325,10 +302,9 @@ export function renderArticleBlocks(host, text) {
         .split("|")
         .map((s) => s.trim());
       const card = el("div", "lib-wiki-formula");
-      card.append(
-        el("strong", "", parts[0] || "Formula"),
-        el("code", "", parts[1] || ""),
-      );
+      const name = el("strong");
+      appendInline(name, parts[0] || "Formula");
+      card.append(name, el("code", "", parts[1] || ""));
       if (parts[2]) card.append(el("small", "lib-muted", parts[2]));
       host.append(card);
       continue;
@@ -574,62 +550,6 @@ export function buildDossier(type, item) {
     box.append(card);
     return card;
   };
-
-  if (type === "process") {
-    // Guide, sequence, checks and references already live inside the editable
-    // wiki article above; keep only structured cross-links here (no duplicates).
-    if (item.academicLessons?.length) {
-      const chips = el("div", "lib-proc-chips");
-      for (const l of item.academicLessons) {
-        const a = el("a", "lib-proc-chip");
-        a.href = `/library/lesson/${encodeURIComponent(l.id)}`;
-        a.append(
-          el("span", "lib-code-tag is-lesson", l.code ?? l.id),
-          el("span", "lib-proc-chip-name", l.title),
-        );
-        chips.append(a);
-      }
-      addCard("Linked academic lessons", [chips]);
-    }
-    if (item.formulas?.length) {
-      const list = el("ul", "lib-mat-list");
-      for (const f of item.formulas) {
-        const li = el("li");
-        const a = el("a", "lib-ref-link", `${f.code} · ${f.name}`);
-        a.href = `/library/formula/${encodeURIComponent(f.id)}`;
-        li.append(a, el("code", "", ` — ${f.expression} (${f.units})`));
-        list.append(li);
-      }
-      addCard("Formula references", [list]);
-    }
-    return box;
-  }
-
-  if (type === "lesson") {
-    // Steps, checks, formulas and citations are authored directly inside the
-    // editable wiki article above — show only cross-links here to avoid duplication.
-    const chips = el("div", "lib-proc-chips");
-    for (const fl of item.linkedFloors ?? []) {
-      const a = el("a", "lib-proc-chip");
-      a.href = `/library/floor/${encodeURIComponent(fl.code)}`;
-      a.append(
-        el("span", "lib-code-tag is-floor", fl.code),
-        el("span", "lib-proc-chip-name", fl.title),
-      );
-      chips.append(a);
-    }
-    for (const pr of item.processes ?? []) {
-      const a = el("a", "lib-proc-chip");
-      a.href = `/library/process/${encodeURIComponent(pr.id)}`;
-      a.append(
-        el("span", "lib-code-tag is-process", pr.shortId ?? pr.id),
-        el("span", "lib-proc-chip-name", pr.title),
-      );
-      chips.append(a);
-    }
-    if (chips.childElementCount) addCard("Linked floors & processes", [chips]);
-    return box;
-  }
 
   if (type !== "object") return box;
   const obj = item.object;

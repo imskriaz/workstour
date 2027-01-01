@@ -11,7 +11,7 @@ function button(label, text, run, className = "detail-button") {
   return b;
 }
 
-function adjustments(inspection, onSyncRun) {
+function adjustments(inspection, onSyncRun, { page, request }) {
   const strip = node("div", undefined, "viewer-adjustments");
   const slots = inspection.controls().map(({ id, range }) => {
     const caption =
@@ -21,7 +21,7 @@ function adjustments(inspection, onSyncRun) {
             "",
             "",
             () => {
-              inspection.use(id);
+              request(id);
               update();
             },
             "viewer-slider-label",
@@ -38,7 +38,7 @@ function adjustments(inspection, onSyncRun) {
     input.dataset.range = id;
     input.setAttribute("aria-label", range.label);
     input.oninput = () => {
-      inspection.adjust(id, input.valueAsNumber);
+      request(id, input.valueAsNumber);
       update();
     };
     const field = node("div", [caption, input], "viewer-slider-field");
@@ -58,7 +58,9 @@ function adjustments(inspection, onSyncRun) {
               : id === "apart"
                 ? title === "Join"
                   ? "Join"
-                  : "Separate"
+                  : page
+                    ? "Take apart"
+                    : "Separate"
                 : title;
         caption.title = tip;
         caption.setAttribute("aria-label", shortLabel);
@@ -105,7 +107,13 @@ export function mountObjectViewer(
     floorId = null,
     modelKey = null,
   },
-  { onExpand, enforceAccess = true } = {},
+  {
+    onExpand,
+    enforceAccess = true,
+    page = false,
+    guarded = false,
+    demo = false,
+  } = {},
 ) {
   let disposed = false;
   let current = null;
@@ -113,7 +121,8 @@ export function mountObjectViewer(
   const reducedMotion = Boolean(
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   );
-  let autoOrbit = !reducedMotion;
+  let autoOrbit = !page && !reducedMotion;
+  let demonstrating = demo && !reducedMotion;
 
   const floorModels =
     models.length === 0 && specimen?.entityType === "floor"
@@ -205,8 +214,29 @@ export function mountObjectViewer(
           );
         selector.selectedIndex = requestedIndex;
 
+        const feedback = node("div", "", "viewer-feedback");
+        feedback.setAttribute("role", "status");
+        function request(id, value) {
+          const inspection = current?.inspection;
+          if (!inspection) return;
+          demonstrating = false;
+          feedback.textContent = "";
+          if (guarded) {
+            const run = inspection.controls().find((c) => c.id === "run");
+            if (id === "apart" && run?.pressed) {
+              feedback.textContent = "Stop the machine first.";
+              return;
+            }
+            if (id === "run" && run?.disabled) {
+              feedback.textContent = "Join the parts first.";
+              return;
+            }
+          }
+          if (value === undefined) inspection.use(id);
+          else inspection.adjust(id, value);
+        }
         const runBtn = button("Play / Pause", "▶", () => {
-          current?.inspection?.use("run");
+          request("run");
           refreshDeck?.();
         });
         runBtn.dataset.control = "run";
@@ -257,6 +287,9 @@ export function mountObjectViewer(
             : node("span", effectiveModels[0].code, "viewer-code"),
         );
         let schematicBadge = null;
+        const resetBtn = button("Reset view", page ? "Reset" : "↺", () =>
+          current?.reset(),
+        );
         const actions = node(
           "div",
           [
@@ -264,13 +297,14 @@ export function mountObjectViewer(
             orbitBtn,
             button("Zoom out", "−", () => current?.zoom(1.22)),
             button("Zoom in", "+", () => current?.zoom(1 / 1.22)),
-            button("Reset view", "↺", () => current?.reset()),
+            resetBtn,
             ...(expandBtn ? [expandBtn] : []),
           ],
           "viewer-actions",
         );
 
         const tools = node("div", [titleGroup, actions], "viewer-camera");
+        if (page) actions.replaceChildren(runBtn, resetBtn);
         const shell = node("div", undefined, "viewer-body");
         const stage = node("div", undefined, "viewer-canvas-wrap");
         const hint = node("span", "Drag · Scroll", "viewer-hint");
@@ -286,11 +320,13 @@ export function mountObjectViewer(
           const model =
             effectiveModels[selector.selectedIndex] ?? effectiveModels[0];
           const canvas = node("canvas");
+          if (page) canvas.className = "cap-3d-canvas";
           canvas.setAttribute(
             "aria-label",
             (object?.title || "3D preview") + " · " + model.code,
           );
-          stage.replaceChildren(canvas, tools, hint);
+          feedback.textContent = "";
+          stage.replaceChildren(canvas, tools, ...(page ? [feedback] : [hint]));
           shell.replaceChildren(stage);
           container.replaceChildren(shell);
           try {
@@ -326,8 +362,24 @@ export function mountObjectViewer(
               },
               { once: true },
             );
-            current = showModel(canvas, model);
+            current = showModel(canvas, model, { page });
             current.setAutoOrbit?.(autoOrbit);
+            if (demonstrating) current.inspection?.use("xray");
+            const pauseDemo = () => {
+              if (!demonstrating) return;
+              if (current?.inspection?.state().running) request("run");
+              demonstrating = false;
+              refreshDeck?.();
+            };
+            if (demo) {
+              canvas.addEventListener("pointerdown", pauseDemo);
+              canvas.addEventListener("keydown", pauseDemo);
+              selector.onpointerdown = pauseDemo;
+              resetBtn.onclick = () => {
+                pauseDemo();
+                current?.reset();
+              };
+            }
             schematicBadge?.remove();
             schematicBadge = null;
             if (model.reference || current.isSchematic) {
@@ -354,10 +406,15 @@ export function mountObjectViewer(
                 (running, disabled) => {
                   runBtn.textContent = running ? "❚❚" : "▶";
                   runBtn.setAttribute("aria-pressed", String(running));
-                  runBtn.disabled = Boolean(disabled);
+                  runBtn.disabled = !guarded && Boolean(disabled);
                   runBtn.title = running ? "Pause mechanism" : "Run mechanism";
+                  if (page)
+                    runBtn.textContent = runBtn.title = running
+                      ? "Stop"
+                      : "Run";
                   runBtn.setAttribute("aria-label", runBtn.title);
                 },
+                { page, request },
               );
               refreshDeck = deck.update;
               stage.append(deck.strip);
@@ -383,6 +440,7 @@ export function mountObjectViewer(
         }
 
         selector.onchange = () => {
+          demonstrating = false;
           const selected =
             effectiveModels[selector.selectedIndex] ?? effectiveModels[0];
           if (window.location.pathname.startsWith("/library/object/")) {

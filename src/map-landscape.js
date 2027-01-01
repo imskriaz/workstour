@@ -7,6 +7,8 @@ import { campusOverview, campusWorld, cutawayBase } from "./campus-world.js";
 import { regionalGround } from "./map-terrain.js";
 import { disposeGroup } from "./render-kit.js";
 
+// The most time one frame gives to building campuses (ms).
+const PLOT_TURN = 6;
 const DETAIL = { enter: 1.55, leave: 1.95, margin: 32, limit: 2 };
 
 function parcel({ bounds: { x0, x1, z0, z1 }, origin }) {
@@ -107,7 +109,23 @@ export function createMapLandscape(
   }
 
   regionalGround(root, PUBLIC_CAMPUSES.map(parcel));
-  for (const { slug } of PUBLIC_CAMPUSES) addPlot(slug);
+  // The campuses are built a few at a time, one short turn in each frame, and
+  // the one being looked at first.
+  const waiting = new Set(PUBLIC_CAMPUSES.map(({ slug }) => slug));
+  function addWaiting(focus, near) {
+    if (!waiting.size) return false;
+    const began = performance.now(),
+      order = [...waiting].sort((a, b) =>
+        a === focus ? -1 : b === focus ? 1 : near(a) - near(b),
+      );
+    for (const slug of order) {
+      waiting.delete(slug);
+      addPlot(slug);
+      if (performance.now() - began > PLOT_TURN) break;
+    }
+    onChange();
+    return true;
+  }
   const moveTraffic = trucks ? distantTraffic(root) : () => {};
 
   function dropCutaway() {
@@ -192,6 +210,11 @@ export function createMapLandscape(
       detailed = mpp < (detailed ? DETAIL.leave : DETAIL.enter);
       const x = box[0] + box[2] / 2,
         z = box[1] + box[3] / 2;
+      changed =
+        addWaiting(focus, (slug) => {
+          const { origin } = PUBLIC_CAMPUSES.find((c) => c.slug === slug);
+          return Math.hypot(origin.x - x, origin.z - z);
+        }) || changed;
       const distance = ({ box: [x0, z0, w, h] }) =>
         Math.hypot(x0 + w / 2 - x, z0 + h / 2 - z);
       const selected =

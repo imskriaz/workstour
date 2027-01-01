@@ -12,12 +12,15 @@ const LIVE = {
   // What counts as work, and the record that must keep up with it.
   folders: ["core", "shared", "server", "src", "tests", "tools"],
   files: ["index.html", "status.html", "admin.html"],
-  record: "server/status-data.js",
+  record: "server/status-record.json",
   checks: "data/checks.json",
   // The record may trail the work by this long before the board says so.
   behindMs: 20 * 60_000,
-  // Only older checks without a runner ID need an age limit.
+  // A start without a runner's ID says nothing of how it ended.
   longestCheckMs: 20 * 60_000,
+  // One with an ID is over when its runner is gone. Windows gives the number of
+  // an ended program to a new one, so that too is believed only for so long.
+  longestRunMs: 3 * 60 * 60_000,
   // Every visitor's board asks every few seconds: look at the disk once.
   keepMs: 4000,
 };
@@ -115,7 +118,7 @@ async function browserChecks(root, now) {
     .filter((r) =>
       r.pid === undefined
         ? now - Date.parse(r.at) < LIVE.longestCheckMs
-        : runningHere(r.pid),
+        : now - Date.parse(r.at) < LIVE.longestRunMs && runningHere(r.pid),
     )
     .sort(latest)
     .map(({ name, at }) => ({ name, at }));

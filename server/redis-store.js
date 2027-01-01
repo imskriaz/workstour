@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createClient } from "redis";
 import { JOURNALS, recordsOver, TABLES } from "./records.js";
 import { JOURNAL } from "./store.js";
@@ -5,7 +6,49 @@ import { JOURNAL } from "./store.js";
 const encode = JSON.stringify;
 const decode = JSON.parse;
 
-function redisTable(client, def) {
+// Every process holds the records it reads. The park and its MCP server write to
+// the same ones, so each says what it changed and the others read that again:
+// a reply written by one is on the page served by the other at once, and
+// neither writes over the other with what it held before.
+async function createNotices(client, log) {
+  const self = randomUUID(),
+    // Notices reach every numbered database of a server, so each has its own.
+    channel = `park:changed:${client.options?.database ?? 0}`,
+    watchers = new Map(),
+    listener = client.duplicate();
+  listener.on("error", (error) => log(`Redis notices: ${error.message}`));
+  // What was changed while the connection was down was not heard.
+  let connected = false;
+  listener.on("ready", () => {
+    if (connected) for (const reread of watchers.values()) reread();
+    connected = true;
+  });
+  await listener.connect();
+  await listener.subscribe(channel, (text) => {
+    const [from, key] = text.split(" ");
+    if (from !== self) watchers.get(key)?.();
+  });
+  return {
+    tell: (key) => client.publish(channel, `${self} ${key}`),
+    watch: (key, reread) => watchers.set(key, reread),
+    close: () => listener.quit(),
+  };
+}
+
+// Several notices that arrive while a reading waits its turn need one reading.
+function rereader(next, read, log) {
+  let waiting = false;
+  return () => {
+    if (waiting) return;
+    waiting = true;
+    next(() => {
+      waiting = false;
+      return read();
+    }).catch((error) => log(`Redis records not read again: ${error.message}`));
+  };
+}
+
+function redisTable(client, def, notices, log) {
   const key = `table:${def.table}`;
   const held = new Map();
   let turn = Promise.resolve();
@@ -32,6 +75,7 @@ function redisTable(client, def) {
     }
   };
   const ready = next(read);
+  notices.watch(key, rereader(next, read, log));
   const apply = ({ put = [], drop = [] }) =>
     next(async () => {
       if (drop.length) await client.hDel(key, drop);
@@ -41,6 +85,7 @@ function redisTable(client, def) {
         held.set(value[def.key], value);
       }
       for (const id of drop) held.delete(id);
+      await notices.tell(key);
     });
   return {
     ready,
@@ -58,6 +103,7 @@ function redisTable(client, def) {
           return false;
         }
         held.set(value[def.key], value);
+        await notices.tell(key);
         return true;
       }),
     change: (id, turnInto) =>
@@ -68,13 +114,14 @@ function redisTable(client, def) {
         });
         await client.hSet(key, changed[def.key], encode(changed));
         held.set(changed[def.key], changed);
+        await notices.tell(key);
         return changed;
       }),
     settled: () => turn,
   };
 }
 
-function redisJournal(client, def) {
+function redisJournal(client, def, notices, log) {
   const key = `journal:${def.table}`;
   const kept = [];
   let n = 0;
@@ -90,6 +137,7 @@ function redisJournal(client, def) {
     n = kept.reduce((max, entry) => Math.max(max, entry.n ?? 0), 0);
   };
   const ready = next(read);
+  notices.watch(key, rereader(next, read, log));
   const add = (entry) =>
     next(async () => {
       const value = { n: ++n, ...entry };
@@ -99,6 +147,7 @@ function redisJournal(client, def) {
         kept.shift();
         await client.lPop(key);
       }
+      await notices.tell(key);
     });
   return {
     ready,
@@ -109,6 +158,7 @@ function redisJournal(client, def) {
         const values = entries.map((entry) => ({ n: ++n, ...entry }));
         if (values.length) await client.rPush(key, values.map(encode));
         kept.push(...values);
+        await notices.tell(key);
         return values.length;
       }),
     search: async (tests = [], limit = JOURNAL.page) => {
@@ -141,6 +191,7 @@ function redisJournal(client, def) {
         await client.del(key);
         if (fresh.length) await client.rPush(key, fresh.map(encode));
         kept.splice(0, kept.length, ...fresh);
+        await notices.tell(key);
         return old;
       }),
     settled: () => turn,
@@ -159,10 +210,14 @@ export async function openRedisRecords({ url, log = () => {} }) {
       { cause: error },
     );
   }
+  const notices = await createNotices(client, log);
   const records = recordsOver(client, {
-    tableFactory: redisTable,
-    journalFactory: redisJournal,
-    close: () => client.quit(),
+    tableFactory: (db, def) => redisTable(db, def, notices, log),
+    journalFactory: (db, def) => redisJournal(db, def, notices, log),
+    close: async () => {
+      await notices.close();
+      await client.quit();
+    },
   });
   await Promise.all(
     [...Object.keys(TABLES), ...Object.keys(JOURNALS)].map(

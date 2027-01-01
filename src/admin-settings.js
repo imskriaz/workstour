@@ -251,19 +251,17 @@ export function createSettings({ api, openModal, money }) {
   function drawCatalog(list) {
     const body = $("#runtime-settings-table tbody");
     if (!body) return;
-    body.replaceChildren(
-      ...list.map((setting) => {
-        const row = el("tr");
-        row.append(
-          el("td", setting.group),
-          el("td", setting.name),
-          el("td", display(setting.value, setting.private)),
-          el("td", display(setting.default, setting.private)),
-          el("td", setting.restartRequired ? "On next restart" : "Live"),
-        );
-        return row;
-      }),
-    );
+    rows(body, list, "No runtime settings.", (setting) => {
+      const row = el("tr");
+      row.append(
+        el("td", setting.group),
+        el("td", setting.name),
+        el("td", display(setting.value, setting.private)),
+        el("td", display(setting.default, setting.private)),
+        el("td", setting.restartRequired ? "On next restart" : "Live"),
+      );
+      return row;
+    });
   }
   async function loadCatalog() {
     try {

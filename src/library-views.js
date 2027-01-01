@@ -1,6 +1,6 @@
 // Two-column Overview renderers & related tags row for every Library type.
 // Authoritative metadata lives once in the right Infobox rail (no duplicates).
-import { el, kpiStrip, pctBar } from "./library-home.js";
+import { el, kpiStrip, pctBar, pendingView } from "./library-home.js";
 import { drawProcessOverview } from "./library-process-view.js";
 import { drawObjectOverview } from "./library-object-view.js";
 import {
@@ -15,12 +15,16 @@ import { floorSceneModels } from "./status-installations.js";
 
 function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   if (access?.canView3d === false) return;
-  const stage = el("div", "lib-viewer-box is-entity-stage");
-  viewCol.prepend(stage);
   // A floor overview uses the same measured/design hall renderer as the live
   // campus. Keeping one floor scene model here prevents Library from falling
   // back to the generic hierarchy specimen while Status shows the real line.
   const floorModels = type === "floor" ? floorSceneModels(item.code) : [];
+  if (!floorModels.length) {
+    viewCol.append(pendingView());
+    return;
+  }
+  const stage = el("div", "lib-viewer-box is-entity-stage");
+  viewCol.prepend(stage);
   onSetViewer?.(
     mountObjectViewer(
       stage,
@@ -30,7 +34,7 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
           category: type,
           section: type.toUpperCase(),
         },
-        status: floorModels.length ? "Design floor model" : "3D pending",
+        status: "Design floor model",
         lane: "software",
         models: floorModels,
       },
@@ -75,81 +79,25 @@ export function buildRelatedTags(type, item) {
       `/library/building/${encodeURIComponent(`${item.clusterSlug}--${item.buildingCode}`)}`,
     );
   if (type === "object" && item.floorCode)
-    push("Floor", item.floorCode, `/library/floor/${item.floorCode}`);
+    push(
+      "Floor",
+      item.floorCode + " · " + item.floorTitle,
+      `/library/floor/${item.floorCode}`,
+    );
   if (type === "lesson" && item.curriculum)
     push(
       "Module",
       `${item.curriculum.code} · ${item.curriculum.title}`,
       `/library/curriculum/${encodeURIComponent(item.curriculum.id)}`,
     );
-  if (["lesson", "curriculum", "process"].includes(type))
-    for (const f of (item.formulas ?? []).slice(0, 5))
-      if (f.id)
-        push(
-          "Formula",
-          `${f.code ?? "F"} · ${f.name}`,
-          `/library/formula/${encodeURIComponent(f.id)}`,
-        );
-  if (type === "formula") {
-    for (const m of (item.modules ?? []).slice(0, 4))
-      push(
-        "Module",
-        `${m.code} · ${m.title}`,
-        `/library/curriculum/${encodeURIComponent(m.id)}`,
-      );
-    for (const l of (item.lessons ?? []).slice(0, 4))
-      push(
-        "Lesson",
-        `${l.code} · ${l.title}`,
-        `/library/lesson/${encodeURIComponent(l.id)}`,
-      );
-  }
-  if (type === "curriculum")
-    for (const l of (item.lessons ?? []).slice(0, 5))
-      push(
-        "Lesson",
-        `${l.code} · ${l.title}`,
-        `/library/lesson/${encodeURIComponent(l.id)}`,
-      );
   if (type === "process") {
-    for (const m of (item.modules ?? []).slice(0, 3))
+    for (const m of item.modules ?? [])
       push(
         "Module",
         `${m.code} · ${m.title}`,
         `/library/curriculum/${encodeURIComponent(m.id)}`,
       );
-    for (const l of (item.academicLessons ?? []).slice(0, 4))
-      push(
-        "Lesson",
-        `${l.code ?? l.id} · ${l.title}`,
-        `/library/lesson/${encodeURIComponent(l.id)}`,
-      );
-    if (item.fromFloor?.code)
-      push(
-        "From",
-        item.fromFloor.code,
-        `/library/floor/${item.fromFloor.code}`,
-      );
-    if (item.toFloor?.code)
-      push("To", item.toFloor.code, `/library/floor/${item.toFloor.code}`);
   }
-  if (type === "object")
-    for (const loc of (item.otherLocations ?? []).slice(0, 6))
-      push(
-        "Related",
-        `${loc.clusterCode} · ${loc.floorCode} (${loc.count})`,
-        `/library/object/${encodeURIComponent(loc.id)}`,
-      );
-  if (["campus", "floor", "object", "lesson", "curriculum"].includes(type))
-    for (const p of (item.processes ?? []).slice(0, 4))
-      push(
-        "Process",
-        `${p.shortId ?? p.id} · ${p.title}`,
-        `/library/process/${p.id}`,
-      );
-  if (type === "floor")
-    for (const sec of (item.sections ?? []).slice(0, 5))
-      tags.push({ kind: "Section", label: sec, href: "" });
   return tags;
 }
 

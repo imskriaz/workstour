@@ -1293,9 +1293,10 @@ export function campusWorld(scene, site, grants, hooks) {
       floor: 0,
       job: "yard",
       index: i,
-      name: i === 0 ? `Campus liaison officer Â· ${site.name}` : yardRoles[i],
+      name: yardRoles[i],
       site: i === 0 ? "Liaison office" : posts[i].site,
       campus: site.slug,
+      campusName: site.name,
       guide: i === 0,
     };
     v.clock = 0;

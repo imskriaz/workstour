@@ -17,6 +17,7 @@ import { createRideBar } from "./ride-bar.js";
 import { createHud, createMapMarkers } from "./hud.js";
 import { createProfile } from "./profile.js";
 import { createLanding } from "./landing.js";
+import { visitCluster, visitPath } from "../core/visit-clusters.js";
 import { createLandingAccount } from "./landing-account.js";
 import { createObjectMenu } from "./object-menu.js";
 import { bindMinimapTap } from "./minimap-tap.js";
@@ -172,7 +173,10 @@ export function createUI(cb, entrance, preview) {
       request: (id) => cb.payRequest(id),
       session: () => cb.session(),
     },
-    enter: (session) => cb.enterWorld(session),
+    enter: (session) =>
+      visitCluster(location.pathname)
+        ? cb.enterWorld(session)
+        : location.assign(visitPath()),
   });
   const landing = createLanding({
     buy: (plan) => buy.open(plan),
@@ -181,7 +185,6 @@ export function createUI(cb, entrance, preview) {
   });
   const account = createLandingAccount({
     session: cb.session,
-    enter: (session) => cb.enterWorld(session),
     profile: () => {
       location.href = "/profile";
     },
@@ -323,10 +326,9 @@ export function createUI(cb, entrance, preview) {
     try {
       const ask = landing.joining() ? cb.register : cb.login,
         s = await ask(Object.fromEntries(new FormData($("#signin"))));
-      // Keep the user on the website after login/signup so they can choose
-      // to visit a campus, the Object Library or Status.
       account.show(s);
       landing.close();
+      if (visitCluster(location.pathname)) return await cb.enterWorld(s);
       hud.toast(
         `Signed in as ${s.name || s.username}. Choose Visit park, Library or Status.`,
       );

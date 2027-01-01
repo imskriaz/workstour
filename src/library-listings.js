@@ -28,6 +28,16 @@ function inferRequestType() {
   return "object";
 }
 
+function objectRoute({ meta, code, floorCode }) {
+  // Floor codes already identify the campus. Keep the building as context.
+  const parts = (meta || "").split(" · ");
+  if (floorCode && parts.length === 3 && parts.at(-1) === floorCode)
+    parts.shift();
+  return [...new Set(parts)]
+    .filter((part) => part && part !== code)
+    .join(" · ");
+}
+
 function head(title, kicker, _desc, crumbs, drawCrumbs, infobox, code = "") {
   document.title = `${title} — Works Tour Library`;
   drawCrumbs([{ label: "Library", href: "/library" }, ...crumbs]);
@@ -289,7 +299,14 @@ export function renderLibraryListing(
           el(
             "span",
             "lib-muted lib-product-cnt",
-            `${l.stepCount ?? 0}S · ${l.floorCount ?? 0}F · ${l.formulaIds?.length ?? 0}Eq`,
+            [
+              [l.stepCount, "step"],
+              [l.floorCount, "floor"],
+              [l.formulaIds?.length, "formula"],
+            ]
+              .filter(([count]) => count)
+              .map(([count, what]) => `${count} ${what}${count > 1 ? "s" : ""}`)
+              .join(", "),
           ),
         );
         li.append(left, meta);
@@ -412,9 +429,11 @@ export function renderLibraryListing(
   const bar = el("div", "lib-tool-bar");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Search machines, equipment, roles, records…";
+  qIn.placeholder = "Search objects…";
+  qIn.setAttribute("aria-label", "Search objects");
   const catSel = document.createElement("select");
   catSel.className = "lib-filter-select";
+  catSel.setAttribute("aria-label", "Object category");
   for (const [val, lbl] of [
     ["all", "All categories"],
     ["machine", "Machines"],
@@ -424,7 +443,7 @@ export function renderLibraryListing(
   ])
     catSel.add(new Option(lbl, val));
   bar.append(qIn, catSel);
-  const list = el("div", "lib-proc-flat-list");
+  const list = el("div", "lib-proc-flat-list lib-object-list");
   let timer = 0;
   const run = async () => {
     list.replaceChildren(el("p", "lib-muted", "Searching…"));
@@ -443,15 +462,17 @@ export function renderLibraryListing(
       for (const r of data.results) {
         const a = el("a", "lib-card lib-process-card is-row");
         a.href = `/library/${r.type}/${encodeURIComponent(r.id)}`;
+        a.title = [r.title, r.meta].filter(Boolean).join(" · ");
+        const route = objectRoute(r);
         a.append(
+          el("span", "lib-proc-row-title", r.title),
           el(
             "span",
             `lib-code-tag is-${r.type}`,
             r.code || r.type.slice(0, 3).toUpperCase(),
           ),
-          el("span", "lib-proc-row-title", r.title),
-          el("small", "lib-proc-row-route", r.meta || ""),
         );
+        if (route) a.append(el("small", "lib-proc-row-route", route));
         list.append(a);
       }
     } catch {

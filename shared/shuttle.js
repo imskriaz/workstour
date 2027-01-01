@@ -86,7 +86,7 @@ export function createRoads(campus, buildings, gate, locate = () => null) {
     return n;
   }
 
-  function connect(a, b, curved = false) {
+  function measure(a, b, curved) {
     const length = distance(a, b);
     const px = b.x - a.x,
       pz = b.z - a.z;
@@ -124,7 +124,22 @@ export function createRoads(campus, buildings, gate, locate = () => null) {
       weight += distance(samples.at(-1), next);
       samples.push(next);
     }
-    a.edges.push({ to: b, samples, weight });
+    return { samples, weight };
+  }
+  function connect(a, b, curved = false) {
+    // Every campus lays its lanes when the site is made, and most are never
+    // driven: a lane is measured out the first time a trip considers it.
+    let lane;
+    const measured = () => (lane ??= measure(a, b, curved));
+    a.edges.push({
+      to: b,
+      get samples() {
+        return measured().samples;
+      },
+      get weight() {
+        return measured().weight;
+      },
+    });
   }
 
   // Indexed by stop id. Building ids of a later campus do not start at 1, so

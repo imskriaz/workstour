@@ -8,6 +8,10 @@
 //
 // A handler receives { req, params, session, token, body, signal } and returns
 // { status = 200, json } or { status, bytes, type }, or throws fail(status, message).
+// A `tag` naming the present content of a shared answer lets a browser that
+// already holds it keep its copy.
+
+import { sendPacked } from "./compress.js";
 
 export const fail = (status, message) =>
   Object.assign(new Error(message), { status });
@@ -95,13 +99,16 @@ export function createRouter({
         (r) => r.method === method && (params = r.match(path)),
       );
       if (!route) return false;
-      const send = (status, value) => {
-        res.writeHead(status, {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store",
+      const send = (status, value, tag) =>
+        sendPacked(req, res, {
+          status,
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": tag ? "no-cache" : "no-store",
+          },
+          body: () => JSON.stringify(value),
+          ...(tag ? { key: path, tag } : {}),
         });
-        res.end(JSON.stringify(value));
-      };
       try {
         if (route.feature && !features[route.feature])
           throw fail(404, "This feature is switched off on this server.");
@@ -134,13 +141,13 @@ export function createRouter({
             "Cache-Control": "no-store",
           });
           res.end(result.bytes);
-        } else send(result.status ?? 200, result.json ?? {});
+        } else await send(result.status ?? 200, result.json ?? {}, result.tag);
       } catch (error) {
         if (res.headersSent) res.end();
         // A failure raised on purpose carries its own message; anything else
         // is reported without detail.
         else
-          send(error.status || 400, {
+          await send(error.status || 400, {
             error: error.status ? error.message : "Invalid request",
           });
       }

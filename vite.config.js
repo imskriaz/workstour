@@ -1,10 +1,33 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import manifest from "./package.json" with { type: "json" };
 import { fillReleaseVersion } from "./tools/release-version.mjs";
 
 // Authoritative server modules are outside the client import graph. Only dist is served.
 export default defineConfig({
   plugins: [
     { name: "release-version", transformIndexHtml: fillReleaseVersion },
+    {
+      // The app's offline copy is named after everything in this build, so any
+      // change to it starts a fresh one.
+      name: "service-worker",
+      apply: "build",
+      generateBundle(options, bundle) {
+        const release = createHash("sha256")
+          .update([manifest.version, ...Object.keys(bundle).sort()].join("\n"))
+          .digest("hex")
+          .slice(0, 12);
+        this.emitFile({
+          type: "asset",
+          fileName: "sw.js",
+          source: readFileSync("src/service-worker.js", "utf8").replace(
+            "{{release}}",
+            release,
+          ),
+        });
+      },
+    },
     {
       name: "installed-map-stations",
       resolveId(id) {

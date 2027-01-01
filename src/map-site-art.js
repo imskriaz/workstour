@@ -73,21 +73,55 @@ export function riverArt() {
   );
   return river;
 }
+// A campus on the drawn map. It starts as two empty groups in their place;
+// `fill` draws its ground, roads and buildings when they are first looked at,
+// and `shell` the building's own walls and roof, which the live 3D stands in
+// for. All of them at once is over ten thousand shapes.
 export function siteArt(c, detailed, compact) {
-  const b = c.bounds,
-    base = group({
+  const base = group({
       transform: move(c.origin.x, c.origin.z),
       class: "map-campus-art",
-    });
+    }),
+    overlay = group({
+      transform: move(c.origin.x, c.origin.z),
+      class: "map-live-overlay",
+      "pointer-events": "none",
+    }),
+    site = {
+      base,
+      overlay,
+      buildings: new Map(),
+      filled: false,
+      drawn: "",
+      fill() {
+        if (site.filled) return;
+        site.filled = true;
+        drawSite(c, site, compact);
+      },
+      shell(fine) {
+        const level = fine ? "fine" : "plain";
+        if (site.drawn === level || site.drawn === "fine") return;
+        site.fill();
+        site.drawn = level;
+        for (const { art, definition } of site.buildings.values())
+          art.replaceChildren(...buildingArt(definition, fine));
+      },
+    };
+  // Its plot always shows where it is.
+  const { x0, x1, z0, z1 } = c.bounds;
   base.append(
-    rectangle(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, "#14272f", {
+    rectangle(x0, z0, x1 - x0, z1 - z0, "#14272f", {
       stroke: "#3c717e",
       "stroke-width": 1.3,
       class: "map-site-ground",
     }),
   );
-  const pavement = group(),
-    buildings = new Map();
+  if (compact) site.shell(detailed);
+  return site;
+}
+function drawSite(c, { base, buildings }, compact) {
+  const b = c.bounds;
+  const pavement = group();
   for (const z of c.roads?.eastWest ?? [])
     road(pavement, "M" + b.x0 + " " + z + "h" + (b.x1 - b.x0), 10);
   const south = c.roads?.eastWest.at(-1) ?? b.z1;
@@ -102,7 +136,6 @@ export function siteArt(c, detailed, compact) {
       : selectable("building", d.id, d.code + " · " + d.short);
     n.setAttribute("transform", move(d.x, d.z));
     const art = group({ class: "map-building-shell" });
-    art.append(...buildingArt(d, detailed));
     const hit = svgNode("polygon", {
       class: "map-building-hit",
       fill: "transparent",
@@ -135,10 +168,4 @@ export function siteArt(c, detailed, compact) {
     );
     base.append(gate);
   }
-  const overlay = group({
-    class: "map-live-overlay",
-    "pointer-events": "none",
-  });
-  overlay.setAttribute("transform", move(c.origin.x, c.origin.z));
-  return { base, buildings, overlay, detailed };
 }

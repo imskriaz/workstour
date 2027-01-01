@@ -13,6 +13,7 @@ import {
   screenPoint,
   telemetry,
   waitFor,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -188,7 +189,7 @@ await audit(
       render = { ...config.render, quality: touch ? "auto" : "high" };
       await route.fulfill({ response, json: { ...config, render } });
     });
-    const enterPark = async () => {
+    const arrive = async () => {
       const start = interiorOnly ? cutting : spreading;
       await page.goto(`${origin}/?campus=${site.slug}&floor=${start.code}`);
       await logOutFromLanding(page, { touch });
@@ -196,11 +197,12 @@ await audit(
       await page.locator("#username").fill("visitor");
       await page.locator("#password").fill("loom-pass");
       await press(page.locator("#enter"));
+      await enterPark(page, { touch });
       await waitFor(page, (t) => t.campus === "knit-composite" && t.calls > 0);
       await press(page.locator("#go-to-door"));
       await waitFor(page, (t) => t.events["door:arrived"] === 1);
     };
-    await enterPark();
+    await arrive();
     report.render = {
       setting: render.quality,
       ...(await page.evaluate(() => ({

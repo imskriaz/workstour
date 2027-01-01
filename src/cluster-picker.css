@@ -22,14 +22,6 @@
   justify-content: space-between;
   padding: 8px 12px;
 }
-.wt-cp-kicker {
-  color: #48b8d0;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  margin: 0 0 1px;
-}
 .wt-cp-head h2 {
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
   font-size: 1rem;
@@ -76,7 +68,6 @@
 }
 .wt-cp-code {
   color: #f2b24a;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -84,7 +75,6 @@
   border: 1px solid rgba(154, 210, 222, 0.26);
   border-radius: 999px;
   color: #9ab6be;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.75rem;
   padding: 1px 8px;
 }
@@ -152,10 +142,6 @@
   gap: 6px;
   justify-content: space-between;
   padding: 8px 12px;
-}
-.wt-cp-note {
-  color: #84a1ab;
-  font-size: 0.8rem;
 }
 .wt-cp-link {
   color: #48b8d0;

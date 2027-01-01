@@ -65,6 +65,7 @@ test("features are on by default and switch by name", () => {
     library: false,
     feedback: false,
     "live-support": false,
+    "app-install": false,
   });
   assert.ok(Object.values(resolveFeatures("none, all")).every(Boolean));
   // What needs a switched-off feature is off too.
@@ -95,6 +96,7 @@ test("features are on by default and switch by name", () => {
     library: true,
     feedback: true,
     "live-support": true,
+    "app-install": true,
   });
   assert.throws(
     () => resolveFeatures("-teleport"),
@@ -157,6 +159,7 @@ test("the server reads its switches from one setting and refuses a wrong name", 
     library: true,
     feedback: true,
     "live-support": true,
+    "app-install": true,
   });
   assert.throws(
     () => loadConfig({ PARK_FEATURES: "-rocket" }),

@@ -223,6 +223,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
       return {
         status: snapshot.tasks.length || snapshot.milestones.length ? 200 : 503,
         json: snapshot,
+        tag: snapshot.tag,
       };
     },
     { feature: "status" },
@@ -414,7 +415,8 @@ export function app(auth, dir, config = DEFAULTS, park = {}) {
   const root = resolve(dir),
     router = routes(auth, config, park),
     fromWebsite = createWebsiteAccess(websitesFrom(config.server.websites));
-  return createServer(async (req, res) => {
+  const keepAliveTimeout = config.server.keepAliveSeconds * 1000;
+  return createServer({ keepAliveTimeout }, async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
     const json = (status, value) => {

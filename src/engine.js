@@ -1,6 +1,7 @@
 import * as T from "three";
 import { guidance } from "./guidance.js";
 import { createTouchInput } from "./touch-input.js";
+import { settled, wheelZoom } from "./zoom-input.js";
 import "./touch-controls.css";
 import "./together.css";
 import "./together-chat.css";
@@ -316,6 +317,8 @@ export function engine(
     activeLeaf = null,
     avatarLayerReady = false,
     lensTarget = 66,
+    // How many times closer the visitor has brought the view themselves.
+    closer = 1,
     expired = false,
     held = 0,
     anchor = null,
@@ -555,6 +558,7 @@ export function engine(
   const gestures = pointerGestures();
   const touch = createTouchInput(canvas, {
     look: turn,
+    zoom: zoomView,
     tap: pointAtCanvas,
     cancelTap: gestures.reset,
     wake: () => audio.start(),
@@ -620,13 +624,38 @@ export function engine(
     framedObject = null;
     near = false;
     lensTarget = 66;
+    closer = 1;
   }
+  // The same wheel, pinch, key and menu choice bring the view closer without
+  // the visitor taking a step, and back out again.
+  const CLOSEST = 5,
+    CLOSER_STEP = 1.5;
+  function zoomView(factor) {
+    if (paused || radio.active) return;
+    closer = clamp(closer * factor, 1, CLOSEST);
+    // Close to none at all is none: the view comes all the way back out.
+    if (closer < 1.02) closer = 1;
+  }
+  const lensNow = () =>
+    closer === 1
+      ? lensTarget
+      : Math.max(
+          4,
+          T.MathUtils.radToDeg(
+            2 *
+              Math.atan(
+                Math.tan(T.MathUtils.degToRad(lensTarget / 2)) / closer,
+              ),
+          ),
+        );
   function turn(dx, dy) {
     if (paused || radio.active) return;
-    const gain = reading
-      ? Math.tan(T.MathUtils.degToRad(cam.fov * 0.5)) /
-        Math.tan(T.MathUtils.degToRad(33))
-      : 1;
+    // Brought close, the same drag turns less, so the view stays under the hand.
+    const gain =
+      reading || closer > 1
+        ? Math.tan(T.MathUtils.degToRad(cam.fov * 0.5)) /
+          Math.tan(T.MathUtils.degToRad(33))
+        : 1;
     turning = 0;
     p.yaw -= dx * gain;
     p.pitch = clamp(p.pitch - dy * gain, -1.2, 1.22);
@@ -1286,6 +1315,7 @@ export function engine(
                       : "Walk to it",
                 },
               ]),
+          { id: "zoom", label: closer > 1 ? "Zoom out" : "Zoom in" },
         ],
       },
       chooseFromMenu,
@@ -1294,6 +1324,10 @@ export function engine(
   function chooseFromMenu(action) {
     const target = menuTarget;
     menuTarget = null;
+    if (action === "zoom") {
+      zoomView(closer > 1 ? 1 / CLOSEST : CLOSER_STEP ** 2);
+      return;
+    }
     if (!target || !running || !scene.getObjectById(target.anchor.id)) return;
     scene.updateMatrixWorld(true);
     const at = target.anchor.localToWorld(menuPoint.copy(target.local));
@@ -1551,6 +1585,14 @@ export function engine(
       e.preventDefault();
       return;
     }
+    const step =
+      { Equal: CLOSER_STEP, NumpadAdd: CLOSER_STEP }[e.code] ??
+      { Minus: 1 / CLOSER_STEP, NumpadSubtract: 1 / CLOSER_STEP }[e.code];
+    if (step) {
+      e.preventDefault();
+      zoomView(step);
+      return;
+    }
     const accepted = [
       "KeyM",
       "KeyV",
@@ -1640,6 +1682,16 @@ export function engine(
     drag.x = e.clientX;
     drag.y = e.clientY;
   });
+  ev(
+    canvas,
+    "wheel",
+    (e) => {
+      // Also keeps the browser from resizing the page under a trackpad pinch.
+      e.preventDefault();
+      if (e.deltaY) zoomView(wheelZoom(e, canvas.clientHeight));
+    },
+    { passive: false },
+  );
   ev(canvas, "pointerup", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const distance =
@@ -1720,7 +1772,7 @@ export function engine(
       }
       move(p, keys, dt, world, boxes, axes);
       if (from) doorCrossing.walk(from, p, sector.active?.f.id);
-      if ((reading || near) && p.walkSpeed > 0.08) releaseLens();
+      if ((reading || near || closer > 1) && p.walkSpeed > 0.08) releaseLens();
       // Trying to move for three seconds without getting anywhere, or a
       // click-to-walk that found no way through, offers a way out.
       const trying =
@@ -1887,8 +1939,9 @@ export function engine(
       Math.min(raw, 0.09),
       false,
     );
-    if (Math.abs(cam.fov - lensTarget) > 0.001) {
-      cam.fov = T.MathUtils.damp(cam.fov, lensTarget, 16, Math.min(raw, 0.1));
+    const lens = lensNow();
+    if (Math.abs(cam.fov - lens) > 0.001) {
+      cam.fov += (lens - cam.fov) * settled(Math.min(raw, 0.1));
       cam.updateProjectionMatrix();
     }
     // Behind a fully closed door the outdoor park, the other five facades and

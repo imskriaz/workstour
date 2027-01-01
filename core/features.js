@@ -147,6 +147,12 @@ features.define("campus-guide", {
   cost: "One named liaison guide per campus, destination requests and AI answers through the configured crew service",
 });
 
+features.define("app-install", {
+  title: "Install Works Tour as an app and read opened pages offline",
+  default: true,
+  cost: "A copy of the files already downloaded, kept in the visitor's browser. Switched off, browsers remove theirs on their next visit",
+});
+
 features.define("status", {
   title: "Public project status",
   default: true,

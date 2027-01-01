@@ -398,7 +398,13 @@
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
+.ppl-main :is(.lib-code-tag, .lib-status-tag, .ppl-role, .ppl-tag) {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
 .ppl-card {
+  overflow-wrap: anywhere;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -440,7 +446,7 @@
   background: rgba(16, 38, 46, 0.36);
   color: var(--amber);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -484,6 +490,51 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* Stack the secondary counts under each member on narrow screens. */
+@media (max-width: 640px) {
+  .ppl-leaderboard,
+  .ppl-leaderboard :is(thead, tbody) {
+    display: block;
+  }
+  .ppl-leaderboard tr {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding: 2px 4px 6px;
+  }
+  .ppl-leaderboard thead tr {
+    background: var(--panel-2);
+    padding-bottom: 2px;
+  }
+  .ppl-leaderboard :is(td, th) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 2px 4px;
+    border: 0;
+  }
+  .ppl-leaderboard th:nth-child(n + 5) {
+    display: none;
+  }
+  .ppl-leaderboard :is(td, th):nth-child(2),
+  .ppl-leaderboard :is(td, th):nth-child(3) {
+    grid-column: span 4;
+  }
+  .ppl-leaderboard :is(td, th):nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .ppl-leaderboard td[data-label] {
+    color: var(--ink-soft);
+    text-align: right;
+    font-size: 12px;
+  }
+  .ppl-leaderboard td[data-label]::before {
+    content: attr(data-label) " ";
+  }
+}
+.ppl-first-points {
+  margin: 0;
+}
 .ppl-role {
   background: rgba(150, 178, 187, 0.14);
   border: 1px solid rgba(150, 178, 187, 0.35);
@@ -491,7 +542,7 @@
   color: var(--ink-soft);
   display: inline-block;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   text-transform: uppercase;
@@ -565,7 +616,7 @@
   border-radius: 999px;
   color: var(--cyan);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 7px;
 }
 .ppl-comments {
@@ -640,6 +691,7 @@
   padding: 10px;
 }
 .ppl-chat-msg {
+  overflow-wrap: anywhere;
   background: #132b36;
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -662,6 +714,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .ppl-chat-head {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -680,6 +734,7 @@
   padding: 0 7px;
 }
 .ppl-chat-meta {
+  flex-wrap: wrap;
   align-items: center;
   display: flex;
   gap: 8px;
@@ -694,7 +749,7 @@
   border: 0;
   color: var(--muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   padding: 0 3px;
 }
 .ppl-chat-acts button:hover {
@@ -719,7 +774,7 @@
   border-radius: 999px;
   color: #071317;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   margin-left: 4px;
@@ -735,48 +790,6 @@
 .ppl-chat-clip {
   height: 32px;
   padding: 0 8px;
-}
-/* Printable Verified Certificate Card */
-.ppl-cert {
-  background: linear-gradient(155deg, #0b1f27 0%, #071318 65%, #122831 100%);
-  border: 2px solid rgba(242, 178, 74, 0.6);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 6px rgba(72, 184, 208, 0.08);
-  display: grid;
-  gap: 8px;
-  padding: 20px 24px;
-  text-align: center;
-}
-.ppl-cert-id {
-  color: var(--cyan);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-.ppl-cert h2 {
-  color: var(--amber);
-  font-family: var(--display);
-  font-size: clamp(1.2rem, 2.8vw, 1.85rem);
-  margin: 0;
-}
-.ppl-cert-recipient {
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
-  font-weight: 700;
-}
-.ppl-cert-meta {
-  border-top: 1px solid var(--line-strong);
-  color: var(--ink-soft);
-  display: flex;
-  flex-wrap: wrap;
-  font-family: var(--mono);
-  font-size: 12px;
-  gap: 10px 22px;
-  justify-content: center;
-  margin-top: 8px;
-  padding-top: 10px;
 }
 /* Premium Engineering Journal & Groups editorial UI */
 .jrn-hero {
@@ -894,6 +907,7 @@
 }
 .jrn-page-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .jrn-page-editor > .lib-btn {
@@ -924,7 +938,23 @@
 }
 .jrn-editor-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+}
+.jrn-editor-form :is(input, select, textarea, .lib-ed-toolbar, .lib-ed-tools) {
+  min-width: 0;
+  max-width: 100%;
+}
+.jrn-editor-form .lib-ed-toolbar,
+.jrn-editor-form .lib-ed-tools {
+  flex-wrap: wrap;
+}
+.jrn-editor-form .lib-ed-tools {
+  flex-basis: 325px;
+  overflow: visible;
+}
+.jrn-cover-row small {
+  overflow-wrap: anywhere;
 }
 .jrn-editor-form input,
 .jrn-editor-form select:not(.lib-ed-block-menu),
@@ -959,6 +989,7 @@
 }
 .jrn-split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .jrn-split.is-split {
@@ -1156,7 +1187,7 @@
   gap: 10px;
   grid-template-columns: 260px minmax(0, 1fr);
   height: calc(100dvh - 102px);
-  min-height: 360px;
+  min-height: 250px;
   min-width: 0;
   width: 100%;
 }
@@ -1578,10 +1609,20 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.ppl-feed-byline {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.ppl-feed-byline .ppl-avatar-sm {
+  margin-top: 3px;
+}
 .ppl-feed-who {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 1px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 0;
+  gap: 0 10px;
+  min-height: 28px;
   min-width: 0;
 }
 .ppl-feed-who-top {
@@ -1592,6 +1633,7 @@
   min-width: 0;
 }
 .ppl-feed-more-menu {
+  flex: none;
   margin-inline-start: auto;
 }
 .ppl-feed-title-wrap {
@@ -2186,6 +2228,7 @@ a.ppl-feed-title:hover {
 }
 .ppl-modal-body .jrn-page-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .jrn-page-editor > .lib-btn {
@@ -2227,7 +2270,7 @@ a.ppl-feed-title:hover {
     min-height: 0;
   }
   .ppl-chat-side {
-    max-height: 175px;
+    max-height: 32dvh;
     overflow-y: auto;
   }
   .ppl-main {
@@ -2277,7 +2320,7 @@ a.ppl-feed-title:hover {
     flex: none;
     font-size: 0.75rem;
     min-height: 28px;
-    padding: 0 7px;
+    padding: 0 4px;
   }
   .ppl-feed-bar .lib-btn,
   .ppl-hero .lib-btn {
@@ -2328,6 +2371,141 @@ a.ppl-feed-title:hover {
   border-color: rgba(105, 199, 143, 0.45);
   background: rgba(105, 199, 143, 0.1);
 }
+
+.ppl-body .lib-tree .t-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ppl-body
+  :is(
+    .wt-share-chev,
+    .wt-react-more,
+    .wt-react-wrap.is-compact .wt-react-more,
+    .ppl-chat-meta small
+  ) {
+  font-size: 12px;
+}
+.ppl-body :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.ppl-body[data-route="messages"] .ppl-main {
+  padding-bottom: 8px;
+}
+.ppl-chat-main:has(.ppl-chat-empty) :is(.ppl-chat-form, .ppl-chat-head) {
+  display: none;
+}
+@media (min-width: 721px) and (max-height: 500px) {
+  .ppl-chat-empty {
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 640px) {
+  .ppl-tabs {
+    margin-bottom: 6px;
+    /* The last tab in view fades, so it is plain that the row slides. */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .ppl-tabs:has(button:last-child[aria-selected="true"]) {
+    mask-image: none;
+  }
+  .ppl-tabs button {
+    padding: 0 8px;
+  }
+  .jrn-editor-form .lib-ed-modes {
+    border-left: 0;
+    padding: 0;
+  }
+}
+@media (pointer: coarse) {
+  /* Keep the shared bar and joined controls compact while enlarging the actual hit areas. */
+  .ppl-body
+    :is(
+      button,
+      a[href],
+      input:not([type="hidden"], [type="file"]),
+      select,
+      textarea,
+      summary,
+      [role="tab"],
+      [role="button"]
+    ) {
+    min-height: 44px !important;
+  }
+  .ppl-body
+    :is(
+      .lib-wiki-link,
+      .lib-foot-status,
+      .ppl-feed-time,
+      .ppl-feed-title,
+      .ppl-rail-link,
+      .jrn-card-title,
+      .jrn-toc a,
+      .ppl-comment-author
+    ) {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ppl-body .lib-bar {
+    height: 50px;
+  }
+  .ppl-body .lib-mobile-nav {
+    top: 50px;
+  }
+  .ppl-body .lib-footer {
+    padding: 0 10px env(safe-area-inset-bottom, 0px);
+  }
+  .ppl-body
+    :is(
+      .lib-tree-toggle,
+      .lib-nav-menu-btn,
+      .lib-avatar-btn,
+      .ppl-more-btn,
+      .ppl-chat-icon-btn
+    ) {
+    min-width: 44px;
+  }
+  /* A line of text that is a link keeps a 44px hit area, and the space that
+     adds is taken back, so the lines sit as close as on a desktop. */
+  .ppl-body :is(.ppl-feed-time, .ppl-feed-title, .ppl-comment-author) {
+    margin-block: -12px;
+  }
+  .ppl-feed-who {
+    min-height: 32px;
+  }
+  .ppl-feed-byline {
+    align-items: center;
+  }
+  .ppl-feed-byline .ppl-avatar-sm {
+    margin-top: 0;
+  }
+  .ppl-feed-more-menu {
+    margin-block: -7px;
+    margin-inline-end: -7px;
+  }
+  .ppl-feed-more-menu > button {
+    background: transparent;
+    border-color: transparent;
+  }
+  .ppl-feed-foot {
+    margin-bottom: -7px;
+    padding-top: 0;
+  }
+  .ppl-body .ppl-chat-shell {
+    height: calc(100dvh - 114px);
+  }
+  @media (max-width: 720px) {
+    .ppl-body .ppl-chat-shell {
+      height: auto;
+      grid-template-rows: auto minmax(240px, 1fr);
+    }
+    .ppl-body .ppl-chat-main {
+      max-height: 55dvh;
+    }
+  }
+}
 @media print {
   .ppl-bar,
   .lib-footer,
@@ -2339,17 +2517,5 @@ a.ppl-feed-title:hover {
     background: #fff !important;
     color: #111 !important;
     padding: 0 !important;
-  }
-  .ppl-cert {
-    background: #fff !important;
-    border-color: #b47b16 !important;
-    color: #111 !important;
-    box-shadow: none !important;
-  }
-  .ppl-cert h2,
-  .ppl-cert-recipient,
-  .ppl-cert-meta,
-  .ppl-cert-id {
-    color: #111 !important;
   }
 }

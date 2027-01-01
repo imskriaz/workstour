@@ -5,6 +5,12 @@ import { openAuthModal } from "./auth-modal.js";
 import { runModerationAction } from "./library-history.js";
 import { renderGroupsView } from "./community-social.js";
 import { openCommunityModal } from "./community-modal.js";
+import {
+  certificateRow,
+  certificateSheet,
+  shareCertificate,
+} from "./certificate.js";
+import { visitPath } from "../core/visit-clusters.js";
 
 const fmtDate = (iso) => {
   if (!iso) return "—";
@@ -34,72 +40,32 @@ const apiJson = async (url, body) => {
   return json;
 };
 
-function certCard(cert, showActions = true) {
-  const card = el("article", "ppl-cert");
-  card.append(
-    el("div", "ppl-cert-id", cert.verifyId),
-    el("div", "lib-kicker", `${cert.category} Certificate`),
-    el("h2", "", cert.title),
-    el("div", "lib-muted", "Awarded to"),
-    el("div", "ppl-cert-recipient", cert.recipient || cert.username),
-    el("p", "lib-muted", cert.criteria),
-  );
-  const meta = el("div", "ppl-cert-meta");
-  meta.append(
-    el("span", "", `Issuer: ${cert.issuer || "Works Tour"}`),
-    el("span", "", `Issued: ${fmtDate(cert.issuedAt)}`),
-  );
-  card.append(meta);
-  if (showActions) {
-    const acts = el("div", "ppl-row-actions ppl-no-print");
-    acts.style.justifyContent = "center";
-    const verify = el("a", "lib-btn quiet", "Verify");
-    verify.href = `/certificate/${encodeURIComponent(cert.verifyId)}`;
-    const print = el("button", "lib-btn quiet", "Print / PDF");
-    print.type = "button";
-    print.onclick = () => {
-      location.href = `/certificate/${encodeURIComponent(cert.verifyId)}`;
-    };
-    acts.append(
-      verify,
-      print,
-      createShareBar({
-        url: `/certificate/${encodeURIComponent(cert.verifyId)}`,
-        title: `${cert.recipient} earned ${cert.title} on Works Tour`,
-      }),
-    );
-    card.append(acts);
-  }
-  return card;
-}
-
 const roleBadge = (role = "visitor") => el("span", `ppl-role is-${role}`, role);
 
 export async function renderCertificateView(main, certId) {
   document.title = `Certificate ${certId} — Works Tour`;
   try {
-    const { certificate, rank } = await apiJson(
+    const { certificate } = await apiJson(
       `/api/certificates/${encodeURIComponent(certId)}`,
     );
-    const card = certCard(certificate, false);
-    const bar = el("div", "ppl-row-actions ppl-no-print");
-    bar.style.marginTop = "12px";
-    bar.style.justifyContent = "center";
-    const print = el("button", "lib-btn", "Print / Save PDF");
+    const page = el("div", "cert-page"),
+      actions = el("div", "cert-actions ppl-no-print"),
+      valid = el("p", "cert-valid"),
+      tick = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+      print = el("button", "lib-btn", "Print or save as PDF"),
+      who = el("a", "lib-btn quiet", "See profile");
+    tick.setAttribute("viewBox", "0 0 24 24");
+    tick.setAttribute("aria-hidden", "true");
+    tick.innerHTML =
+      '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.5l3 3 5-6"/>';
+    valid.append(tick, el("span", "", "Genuine. Checked with Works Tour."));
     print.type = "button";
     print.onclick = () => window.print();
-    const who = el("a", "lib-btn quiet", `View ${certificate.username}`);
     who.href = `/people/${encodeURIComponent(certificate.username)}`;
-    bar.append(
-      el("span", "lib-status-tag", `Verified · ${rank?.label || "Explorer"}`),
-      print,
-      who,
-      createShareBar({
-        url: location.href,
-        title: `${certificate.recipient} earned ${certificate.title} on Works Tour`,
-      }),
-    );
-    main.replaceChildren(card, bar);
+    actions.append(valid, print, who, shareCertificate(certificate));
+    page.append(certificateSheet(certificate), actions);
+    document.title = `${certificate.recipient}, ${certificate.title} | Works Tour`;
+    main.replaceChildren(page);
   } catch (err) {
     const card = el("div", "ppl-card");
     card.append(
@@ -163,9 +129,9 @@ export async function renderDirectoryView(main, access = {}) {
     }
     if (tab === "leaderboard") {
       const wrap = el("div", "ppl-table-wrap");
-      const table = el("table", "ppl-table");
+      const table = el("table", "ppl-table ppl-leaderboard");
       table.innerHTML =
-        "<thead><tr><th>#</th><th>Member</th><th>Role</th><th>Rank</th><th class='num'>Points</th><th class='num'>Certs</th><th class='num'>Edits</th><th class='num'>Floors</th></tr></thead>";
+        "<thead><tr><th>#</th><th>Member</th><th>Rank</th><th class='num'>Points</th><th>Role</th><th class='num'>Certs</th><th class='num'>Edits</th><th class='num'>Floors</th></tr></thead>";
       const tbody = document.createElement("tbody");
       for (const p of people) {
         const tr = document.createElement("tr");
@@ -178,13 +144,17 @@ export async function renderDirectoryView(main, access = {}) {
         tr.append(
           el("td", "num", String(p.position)),
           who,
-          rTd,
           el("td", "", p.rank?.label || "Explorer"),
           el("td", "num", String(p.points)),
+          rTd,
           el("td", "num", String(p.certificatesCount)),
           el("td", "num", String(p.approvedContributions)),
           el("td", "num", String(p.floorsSeen)),
         );
+        for (const cell of Array.from(tr.cells).slice(5)) {
+          cell.dataset.label =
+            table.tHead.rows[0].cells[cell.cellIndex].textContent;
+        }
         tbody.append(tr);
       }
       table.append(tbody);
@@ -336,7 +306,7 @@ export async function renderPublicProfileView(main, username) {
 
     const certGrid = el("div", "ppl-grid-2");
     if (p.certificates?.length)
-      p.certificates.forEach((c) => certGrid.append(certCard(c, true)));
+      p.certificates.forEach((c) => certGrid.append(certificateRow(c)));
     else
       certGrid.append(
         el("p", "lib-muted ppl-empty-card", "No certificates earned yet."),
@@ -608,23 +578,25 @@ export async function renderSelfProfileView(main, access) {
 
     if (tab === "overview") {
       const bd = bundle.breakdown || {};
-      const stats = kpiStrip([
-        [bd.floors ?? 0, "Floor pts"],
-        [bd.campuses ?? 0, "Campus pts"],
-        [bd.contributions ?? 0, "Edit pts"],
-        [bd.discussions ?? 0, "Social pts"],
-        [bd.certificates ?? 0, "Cert pts"],
-        [bd.targets ?? 0, "Target pts"],
-      ]);
+      const stats = bundle.points
+        ? kpiStrip([
+            [bd.floors ?? 0, "Floor pts"],
+            [bd.campuses ?? 0, "Campus pts"],
+            [bd.contributions ?? 0, "Edit pts"],
+            [bd.discussions ?? 0, "Social pts"],
+            [bd.certificates ?? 0, "Cert pts"],
+            [bd.targets ?? 0, "Target pts"],
+          ])
+        : el(
+            "p",
+            "lib-muted ppl-first-points",
+            "Earn your first points by inspecting a floor in the park.",
+          );
       const quick = el("div", "ppl-row-actions");
       quick.style.margin = "8px 0";
       for (const [href, label] of [
-        ["/#enter", "Enter 3D park"],
-        ["/library", "Browse Library"],
-        ["/feed", "Open Feed"],
+        [visitPath(), "Enter 3D park"],
         ["/articles/new", "Write Article"],
-        ["/groups", "Groups"],
-        ["/messages", "Messages"],
       ]) {
         const a = el("a", "lib-btn quiet", label);
         a.href = href;
@@ -843,7 +815,7 @@ export async function renderSelfProfileView(main, access) {
     } else if (tab === "certificates") {
       const g = el("div", "ppl-grid-2");
       if (bundle.certificates?.length)
-        bundle.certificates.forEach((c) => g.append(certCard(c, true)));
+        bundle.certificates.forEach((c) => g.append(certificateRow(c)));
       else
         g.append(
           el(

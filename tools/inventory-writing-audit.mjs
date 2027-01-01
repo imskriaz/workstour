@@ -61,18 +61,64 @@ try {
     }
     await sources.scrollIntoViewIfNeeded();
     await capture("references");
-    const floorLink = article.locator('a[href="/library/floor/C5F3"]');
+    assert.equal(
+      await page.locator(".lib-rel-tags,.lib-section-directory").count(),
+      0,
+    );
+    await select(page.locator("#lib-tab-overview"));
+    const floorLink = page.locator(
+      '.lib-rel-tags a[href="/library/floor/C5F3"]',
+    );
     await select(floorLink);
     await page.waitForURL("**/library/floor/C5F3");
     await page.locator("#lib-tab-content").click();
     await page.waitForURL("**/library/floor/C5F3#content");
     await page.reload();
-    const back = article.locator(`a[href="/library/object/${pump}"]`);
+    await select(page.locator("#lib-tab-overview"));
+    const back = page.locator(
+      `.lib-reg-table a[href="/library/object/${pump}"]`,
+    );
     await back.waitFor();
     await back.scrollIntoViewIfNeeded();
     await capture("floor");
     await select(back);
     await page.waitForURL("**/library/object/" + pump);
+    const receipt = "C8F1-yarn-receiving-record-goods-receipt-note";
+    await page.goto(origin + "/library/object/" + receipt);
+    const directory = page.locator(".lib-section-directory");
+    await directory.waitFor();
+    assert.equal(await directory.locator("details[open]").count(), 0);
+    await directory.scrollIntoViewIfNeeded();
+    await capture("overview");
+    const roles = directory.locator("summary").filter({ hasText: "People" });
+    if (touch) await roles.tap();
+    else await roles.press("Enter");
+    await directory.getByText("Yarn store keeper", { exact: true }).waitFor();
+    await capture("people");
+    for (const group of await directory.locator("details").all()) {
+      const summary = group.locator("summary");
+      if ((await group.getAttribute("open")) === null) await select(summary);
+      for (const row of await group.locator("summary,a").all()) {
+        const box = await row.boundingBox();
+        assert.ok(
+          box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1,
+          await row.innerText(),
+        );
+      }
+      await select(summary);
+    }
+    await select(page.locator("#lib-tab-content"));
+    await article.getByText("Worked example", { exact: true }).waitFor();
+    assert.equal(await article.locator('a[href^="/library/"]').count(), 0);
+    assert.equal(await article.locator('a[href^="https://"]').count(), 2);
+    await capture("record");
+    await select(page.locator("#lib-tab-overview"));
+    await select(directory.locator("summary").filter({ hasText: "Processes" }));
+    await select(directory.locator('a[href^="/library/process/"]').first());
+    await page.waitForURL("**/library/process/*");
+    await select(page.locator("#lib-tab-content"));
+    await article.waitFor();
+    assert.equal(await page.locator(".lib-rel-tags,.lib-proc-chip").count(), 0);
     await page.goto(origin + "/status#campuses");
     await page.locator('[data-campus-select="woven-fabric-mill"]').click();
     await page.locator('[data-building-select^="D03"]').click();

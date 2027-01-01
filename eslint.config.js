@@ -20,6 +20,7 @@ export default [
   {
     ignores: [
       "dist/",
+      "output/",
       "dist-audit/",
       "dist-dev/",
       "website-dist/",

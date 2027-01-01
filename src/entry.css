@@ -351,12 +351,24 @@
     min-height: 44px;
   }
   #signin-dialog #reveal {
-    min-height: 36px;
-    top: 4px;
+    min-height: 44px;
+    top: 0;
+    inset-inline-end: 0;
   }
   #signin-dialog .with-keyboard {
     display: none;
   }
+}
+
+@media (max-height: 480px) {
+  #signin-dialog .entry-actions {
+    position: static;
+  }
+}
+
+:is(#signin-dialog, #buy-dialog) :focus-visible {
+  outline: 2px solid #f2b24a;
+  outline-offset: 2px;
 }
 
 @media (max-width: 720px) {

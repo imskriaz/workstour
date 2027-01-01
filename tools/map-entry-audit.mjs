@@ -27,6 +27,7 @@ const server = spawn(process.execPath, ["server/start.js"], {
 });
 process.env.PARK_URL = "http://127.0.0.1:" + port;
 const {
+  enterPark,
   audit,
   logOutFromLanding,
   openPage,
@@ -477,6 +478,7 @@ try {
         await screen.locator("#username").fill("visitor");
         await screen.locator("#password").fill("loom-pass");
         await press(screen.locator("#enter"));
+        await enterPark(screen, { touch });
         await screen.waitForFunction(
           () => document.querySelector("#world canvas")?.dataset.telemetry,
         );
@@ -561,6 +563,7 @@ try {
         await fresh.page.locator("#username").fill("visitor");
         await fresh.page.locator("#password").fill("loom-pass");
         await fresh.page.locator("#enter").click();
+        await enterPark(fresh.page);
         const skip = fresh.page.locator("#guide-skip");
         await skip.waitFor({ state: "visible" });
         await skip.click({ position: { x: 7, y: 6 } });

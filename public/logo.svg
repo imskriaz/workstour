@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Works Tour">
+  <!-- The mark of favicon.svg as solid blocks: three works stand up, and the
+       material is woven between them, over one and behind the next. It plays
+       when the page opens, runs for half a minute and then rests. -->
+  <style>
+    .works { animation: rise .7s cubic-bezier(.2, .9, .3, 1.15) both }
+    .works:nth-of-type(2) { animation-delay: .12s }
+    .works:nth-of-type(3) { animation-delay: .24s }
+    .web { animation: thread .8s .55s ease-out both }
+    .load { animation: flow 1.5s linear 20 }
+    @keyframes rise { from { transform: translateY(40px) } }
+    @keyframes thread { from { transform: translateX(-48px) } }
+    @keyframes flow { to { stroke-dashoffset: -12 } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+  </style>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#1d5666"/><stop offset="1" stop-color="#0c2a34"/>
+    </linearGradient>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e2d5b0"/>
+    </linearGradient>
+    <clipPath id="in"><rect width="48" height="48" rx="10"/></clipPath>
+    <clipPath id="over"><path d="M0 12H18V27H0ZM29.500 12H48V27H29.500ZM17.500 27H30V40H17.500Z"/></clipPath>
+    <g id="block">
+      <path fill="#94845c" d="M13.500 10 16.500 7.500V39.500L13.500 42Z"/>
+      <path fill="#fff" d="M7 16.500 10 14 16.500 7.500 13.500 10Z"/>
+      <path fill="url(#face)" d="M7 16.500 13.500 10V42H7Z"/>
+    </g>
+    <g id="web">
+      <path fill="#ffdc9b" d="M-4 19 0 16H52L48 19ZM-4 31 0 28H52L48 31Z"/>
+      <path fill="#ee9f35" d="M-4 19H48V24.500H-4ZM-4 31H48V36.500H-4Z"/>
+      <path fill="#8d560f" d="M-4 24.500H48V25.700H-4ZM-4 36.500H48V37.700H-4Z"/>
+      <path class="load" fill="none" stroke="#fff3d0" stroke-width="2" stroke-dasharray="4 8" d="M-4 21.700H48M-4 33.700H48"/>
+    </g>
+  </defs>
+  <g clip-path="url(#in)">
+    <path fill="url(#tile)" d="M0 0H48V48H0Z"/>
+    <path fill="#071d25" opacity=".55" d="M0 42H48V48H0Z"/>
+    <g class="web"><use href="#web"/></g>
+    <svg width="48" height="48">
+      <g class="works"><use href="#block"/></g>
+      <g class="works"><use href="#block" x="12"/></g>
+      <g class="works"><use href="#block" x="24"/></g>
+    </svg>
+    <g clip-path="url(#over)"><g class="web"><use href="#web"/></g></g>
+    <path fill="none" stroke="#7fc4d4" stroke-opacity=".35" d="M10 .5H38"/>
+  </g>
+</svg>

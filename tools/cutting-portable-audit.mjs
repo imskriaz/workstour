@@ -16,6 +16,7 @@ import {
   screenPoint,
   telemetry,
   waitFor,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -284,6 +285,7 @@ await audit(
     await page.locator("#username").fill("visitor");
     await page.locator("#password").fill("loom-pass");
     await press(page.locator("#enter"));
+    await enterPark(page, { touch });
     await waitFor(
       page,
       (t, slug) => t.campus === slug && t.calls > 0,

@@ -14,7 +14,10 @@ import {
 } from "./community-social.js";
 import { renderJournalView } from "./community-journal.js";
 import { makeTreeBranch, makeTreeLeaf } from "./library-tree.js";
+import { bindAuthLinks } from "./auth-modal.js";
 import { SITE_BRAND, mountSharedHeaderNav } from "./site-nav.js";
+import { visitPath } from "../core/visit-clusters.js";
+import { offerInstall } from "./install-app.js";
 
 const main = document.querySelector("#ppl-main");
 const loginEl = document.querySelector("#ppl-login");
@@ -28,12 +31,12 @@ const navEl = document.querySelector(".ppl-nav");
 
 function setupAvatarMenu(access) {
   if (!avatarBtn || !avatarMenu) return;
+  document.querySelector("#ppl-menu-visit").href = visitPath();
   const close = () => {
     avatarMenu.hidden = true;
     avatarBtn.setAttribute("aria-expanded", "false");
   };
-  avatarBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
+  avatarBtn.addEventListener("click", () => {
     const open = !avatarMenu.hidden;
     avatarMenu.hidden = open;
     avatarBtn.setAttribute("aria-expanded", String(!open));
@@ -42,7 +45,10 @@ function setupAvatarMenu(access) {
     if (!accountWrap?.contains(e.target)) close();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape" && !avatarMenu.hidden) {
+      close();
+      avatarBtn.focus({ preventScroll: true });
+    }
   });
   const pubLink = document.querySelector("#ppl-menu-public");
   if (pubLink && access.username) {
@@ -58,6 +64,7 @@ function setupAvatarMenu(access) {
       location.href = "/";
     });
   }
+  return close;
 }
 
 function setupSearch() {
@@ -423,15 +430,17 @@ async function boot() {
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}));
   const signedIn = Boolean(access.signedIn && access.username);
+  bindAuthLinks(() => location.reload());
   if (loginEl) loginEl.hidden = signedIn;
   if (accountWrap) accountWrap.hidden = !signedIn;
   let unreadMessages = 0;
+  let closeAccount;
   if (signedIn) {
     const init = document.querySelector("#ppl-avatar-initial");
     const name = document.querySelector("#ppl-avatar-name");
     if (init) init.textContent = access.username.charAt(0).toUpperCase();
     if (name) name.textContent = access.username;
-    setupAvatarMenu(access);
+    closeAccount = setupAvatarMenu(access);
     const u = await fetch("/api/social/unread", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
@@ -490,7 +499,10 @@ async function boot() {
   const sub = decodeURIComponent(parts.slice(1).join("/"));
   sharedNav = mountSharedHeaderNav(navEl, "community", {
     brandEl: brandText,
-    onBeforeOpenMenu: () => setSide(false),
+    onBeforeOpenMenu: () => {
+      setSide(false);
+      closeAccount?.();
+    },
   });
   sharedNav.syncAccess?.(access);
   document.body.dataset.route = root;
@@ -542,3 +554,4 @@ async function boot() {
 }
 
 boot();
+offerInstall();

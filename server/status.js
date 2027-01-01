@@ -1,17 +1,21 @@
 import { createHash } from "node:crypto";
+import { readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   STATUS_AUDITS,
-  STATUS_CHECKS,
   STATUS_MILESTONES,
-  STATUS_TASKS,
+  STATUS_RECORD,
+  statusRecord,
+  statusRecordAt,
+  statusRecordProblem,
 } from "./status-data.js";
 import { statusInventory } from "./status-inventory.js";
 import { liveReader } from "./status-live.js";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
-function records() {
+function records(list) {
   const milestones = STATUS_MILESTONES.map(([id, title]) => ({
     id,
     title,
@@ -23,21 +27,25 @@ function records() {
   const byId = new Map(
     milestones.map((milestone) => [milestone.id, milestone]),
   );
-  const tasks = STATUS_TASKS.map(
-    ([id, title, milestoneId, status, detail, kind = "request"], index) => {
+  const tasks = list.map(
+    (
+      { id, title, milestone: milestoneId, status, detail, kind, date, at },
+      index,
+    ) => {
       const milestone = byId.get(milestoneId);
       const task = {
         id: "status-" + id,
         kind,
         request: index + 1,
         label: "S" + String(index + 1).padStart(2, "0"),
-        date: kind === "plan" ? "31 December 2026" : "30 December 2026",
+        date,
+        updatedAt: at ?? null,
         title,
         detail,
         status,
         milestoneId,
         milestone: milestone?.title ?? milestoneId,
-        source: { path: "server/status-data.js" },
+        source: { path: STATUS_RECORD },
         reference: "PT-" + String(index + 1).padStart(3, "0"),
         sequence: index + 1,
       };
@@ -54,8 +62,40 @@ function records() {
   return { milestones, tasks };
 }
 
-export async function statusSnapshot(root = projectRoot) {
-  const { milestones, tasks } = records();
+// The inventory of every campus takes over a second to read and changes only
+// with the registers and their evidence, while the board asks every few
+// seconds. How often to look for a change in those files:
+const INVENTORY_KEEP_MS = 60_000;
+const INVENTORY_SOURCES = ["docs/campus-register", "docs/evidence"];
+
+// Names the state of every file the inventory is read from.
+async function inventorySources(root) {
+  const marks = await Promise.all(
+    INVENTORY_SOURCES.map(async (folder) => {
+      const entries = await readdir(join(root, folder), {
+        recursive: true,
+        withFileTypes: true,
+      });
+      return Promise.all(
+        entries
+          .filter((entry) => entry.isFile())
+          .map(async (entry) => {
+            const path = join(entry.parentPath, entry.name),
+              { mtimeMs, size } = await stat(path);
+            return `${path}:${mtimeMs}:${size}`;
+          }),
+      );
+    }),
+  );
+  return marks.flat().sort().join("\n");
+}
+
+export async function statusSnapshot(
+  root = projectRoot,
+  readInventory = statusInventory,
+) {
+  const record = statusRecord(),
+    { milestones, tasks } = records(record.tasks);
   const planOutline = milestones
     .map(({ title, tasks }) => ({
       title,
@@ -68,7 +108,8 @@ export async function statusSnapshot(root = projectRoot) {
     inventory,
     revision: inventoryRevision,
     errors,
-  } = await statusInventory(root, milestones);
+  } = await readInventory(root, milestones);
+  const problem = statusRecordProblem();
   const byStatus = {
     built: 0,
     partly: 0,
@@ -80,21 +121,22 @@ export async function statusSnapshot(root = projectRoot) {
   const revision = createHash("sha256")
     .update(
       JSON.stringify({
-        STATUS_CHECKS,
-        STATUS_TASKS,
+        record,
+        problem,
         STATUS_MILESTONES,
         inventoryRevision,
       }),
     )
     .digest("hex")
     .slice(0, 16);
-  const now = new Date().toISOString();
+  const now = new Date().toISOString(),
+    changed = statusRecordAt().toISOString();
   return {
     generatedAt: now,
     revision,
-    sourceState: errors.length ? "incomplete" : "current",
-    latestSourceAt: now,
-    errors,
+    sourceState: errors.length || problem ? "incomplete" : "current",
+    latestSourceAt: changed,
+    errors: problem ? [problem, ...errors] : errors,
     summary: {
       tasks: tasks.length,
       current: tasks.filter(({ kind }) => kind === "request").length,
@@ -103,11 +145,11 @@ export async function statusSnapshot(root = projectRoot) {
       planTasks: tasks.filter(({ kind }) => kind !== "archive").length,
       byStatus,
     },
-    sources: [{ path: "server/status-data.js", modifiedAt: now }],
+    sources: [{ path: STATUS_RECORD, modifiedAt: changed }],
     milestones,
     tasks,
     planOutline,
-    checks: STATUS_CHECKS,
+    checks: record.checks,
     testCatalog: STATUS_AUDITS.map(([name, command, covers]) => ({
       name,
       command,
@@ -124,14 +166,50 @@ export async function statusSnapshot(root = projectRoot) {
   };
 }
 
+function inventoryReader() {
+  let kept = null,
+    at = 0,
+    sources = "";
+  // The last reading again while its files are as they were.
+  async function read(root, milestones, last) {
+    const now =
+      (await inventorySources(root).catch(() => "")) +
+      JSON.stringify(milestones.map(({ tasks }) => tasks.map((t) => t.title)));
+    if (last && now === sources) return last;
+    const reading = await statusInventory(root, milestones);
+    sources = now;
+    return reading;
+  }
+  return (root, milestones) => {
+    if (!kept || Date.now() - at > INVENTORY_KEEP_MS) {
+      at = Date.now();
+      const reading = read(root, milestones, kept);
+      // The last full reading is shown while the next one is made.
+      const last = kept;
+      kept = last ?? reading;
+      reading.then(
+        () => (kept = reading),
+        () => (kept = last),
+      );
+    }
+    return kept;
+  };
+}
+
 export function statusReader(build) {
-  const present = liveReader(projectRoot, build);
+  const present = liveReader(projectRoot, build),
+    inventory = inventoryReader();
   let pending = null;
   return async () => {
-    pending ??= statusSnapshot().finally(() => {
+    pending ??= statusSnapshot(projectRoot, inventory).finally(() => {
       pending = null;
     });
     const [record, live] = await Promise.all([pending, present()]);
-    return { ...record, live };
+    // Names everything a visitor would see change.
+    const tag = createHash("sha256")
+      .update(record.revision + JSON.stringify(live))
+      .digest("hex")
+      .slice(0, 20);
+    return { ...record, live, tag };
   };
 }

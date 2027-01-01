@@ -18,7 +18,7 @@ The C23F3 floor-post scene builds and selects the registered floor-entry registe
 
 The C23F3 floor-security group `Hand-held metal detector, floor` now has its own exact review entry. The floor-post scene and Status tests build the registered detector at installation `C23F3E216`, keep the desk-mounted target selectable and resolve it to the C23F3 subject. The software review uses the shared Garrett Super Scanner V envelope already recorded in the guard-post notes.
 
-The installed model, measured 420 Ã— 83 Ã— 41.3 mm envelope, desk placement, guard reach, screening procedure and staffing still require a Bangladesh teaching-block schedule or site observation. No factory acceptance is claimed.
+The installed model, measured 420 × 83 × 41.3 mm envelope, desk placement, guard reach, screening procedure and staffing still require a Bangladesh teaching-block schedule or site observation. No factory acceptance is claimed.
 
 ## 30 December 2026 - C23F3 floor-security torch and whistle software review
 

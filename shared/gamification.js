@@ -1,5 +1,6 @@
 // Pure gamification, points, ranks, targets and certificate logic shared by
 // the server, browser pages and tests. Zero Node-only imports.
+import { SECTOR_CLUSTER } from "../core/visit-clusters.js";
 import { PUBLIC_CAMPUSES } from "./campus.js";
 import { canModerate } from "../core/identity.js";
 
@@ -112,6 +113,8 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Visit",
     title: "First Steps Industrial Explorer",
     criteria: "Visit at least 1 factory floor in Works Tour.",
+    earned: "For visiting a first factory floor in Works Tour.",
+    after: Object.freeze({ floors: 1 }),
     threshold: (s) => s.floorsSeen >= 1,
   }),
   Object.freeze({
@@ -119,6 +122,8 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Visit",
     title: "Five-Floor Operations Specialist",
     criteria: "Visit 5 distinct factory floors.",
+    earned: "For visiting five different factory floors.",
+    after: Object.freeze({ floors: 5 }),
     threshold: (s) => s.floorsSeen >= 5,
   }),
   Object.freeze({
@@ -126,6 +131,8 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Visit",
     title: "Senior Industrial Floor Inspector",
     criteria: "Visit 25 distinct factory floors across the cluster.",
+    earned: "For visiting 25 different factory floors across the park.",
+    after: Object.freeze({ floors: 25 }),
     threshold: (s) => s.floorsSeen >= 25,
   }),
   Object.freeze({
@@ -133,6 +140,9 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Contribution",
     title: "Verified Library Contributor",
     criteria: "Author 1 approved Library edit, suggestion or media entry.",
+    earned:
+      "For a Library edit, suggestion or photo that was reviewed and approved.",
+    after: Object.freeze({ contributions: 1 }),
     threshold: (s) => s.approvedContributions >= 1,
   }),
   Object.freeze({
@@ -140,6 +150,8 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Contribution",
     title: "Lead Engineering Curator",
     criteria: "Author 5 approved Library contributions.",
+    earned: "For five Library contributions that were reviewed and approved.",
+    after: Object.freeze({ contributions: 5 }),
     threshold: (s) => s.approvedContributions >= 5,
   }),
   Object.freeze({
@@ -147,6 +159,7 @@ export const CERTIFICATE_CATALOG = Object.freeze([
     category: "Stewardship",
     title: "Community Steward & Moderator",
     criteria: "Hold moderator or administrator stewardship role.",
+    earned: "For looking after the community as a moderator.",
     threshold: (s) => canModerate(s.role),
   }),
 ]);
@@ -210,6 +223,7 @@ export function completedCampusesOf(
         slug: campus.slug,
         name: campus.name,
         floorCount: campus.floors.length,
+        floorIds: campus.floors,
       });
     }
   }
@@ -231,6 +245,15 @@ export function computeTargets(metrics = {}) {
   });
 }
 
+// The day a certificate was earned: when the floor or the contribution that
+// completed it came in. `null` where the park kept no date for it.
+const dayOf = (at) => {
+  const ms = at ? Date.parse(at) : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+};
+const nth = (dates, n) =>
+  dates.length < n ? null : (dates.toSorted()[n - 1] ?? null);
+
 export function computeCertificates({
   username,
   displayName,
@@ -238,11 +261,19 @@ export function computeCertificates({
   floorsSeen = 0,
   campusesCompleted = [],
   approvedContributions = 0,
-  issuedAt = null,
+  // When each floor was first visited ([id, date]), and each contribution.
+  floorDates = [],
+  contributionDates = [],
+  // The industry it was earned in.
+  sector = SECTOR_CLUSTER.slug,
 }) {
   const safeUser = String(username ?? "").toLowerCase();
   const recipient = String(displayName || safeUser || "Visitor");
-  const stamp = issuedAt || null;
+  const firstOn = new Map(
+      floorDates.map(([id, at]) => [Number(id), dayOf(at)]),
+    ),
+    visits = [...firstOn.values()].filter(Boolean),
+    contributions = contributionDates.map(dayOf).filter(Boolean);
   const state = { role, floorsSeen, approvedContributions };
   const certs = [];
   for (const def of CERTIFICATE_CATALOG) {
@@ -253,23 +284,32 @@ export function computeCertificates({
       title: def.title,
       category: def.category,
       criteria: def.criteria,
+      earned: def.earned,
       username: safeUser,
       recipient,
-      issuedAt: stamp,
+      sector,
+      issuedAt: def.after?.floors
+        ? nth(visits, def.after.floors)
+        : def.after
+          ? nth(contributions, def.after.contributions)
+          : null,
       issuer: "Works Tour Industrial Cluster Library",
     });
   }
   for (const campus of campusesCompleted) {
-    const certId = `campus-${campus.slug}`;
+    const certId = `campus-${campus.slug}`,
+      days = (campus.floorIds ?? [null]).map((id) => firstOn.get(Number(id)));
     certs.push({
       id: certId,
       verifyId: buildVerifyId(safeUser, certId),
-      title: `${campus.name} Completion Certificate`,
+      title: `${campus.name} completed`,
       category: "Campus",
       criteria: `Complete all ${campus.floorCount} floors of ${campus.name}.`,
+      earned: `For visiting all ${campus.floorCount} floors of ${campus.name}.`,
       username: safeUser,
       recipient,
-      issuedAt: stamp,
+      sector,
+      issuedAt: days.every(Boolean) ? days.toSorted().at(-1) : null,
       issuer: "Works Tour Industrial Cluster Library",
       campusSlug: campus.slug,
     });
@@ -285,8 +325,8 @@ export function computeProfileStats({
   approvedContributions = 0,
   pendingContributions = 0,
   communityPosts = 0,
-  lastSeenAt = null,
-  madeAt = null,
+  floorDates = [],
+  contributionDates = [],
   campuses = PUBLIC_CAMPUSES,
 }) {
   const uniqueFloors = [...new Set(seenFloorIds.map(Number).filter(Boolean))];
@@ -299,7 +339,8 @@ export function computeProfileStats({
     floorsSeen,
     campusesCompleted,
     approvedContributions,
-    issuedAt: lastSeenAt || madeAt,
+    floorDates,
+    contributionDates,
   });
   const metrics = {
     floorsSeen,

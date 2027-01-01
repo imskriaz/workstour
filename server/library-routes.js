@@ -10,7 +10,7 @@ import {
   formulas,
   tags,
 } from "../core/curriculum-directory.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import { freeFloorsOf } from "./config.js";
@@ -98,6 +98,21 @@ export function mountLibraryRoutes(
     cleanUpload,
   },
 ) {
+  // The same long answer for everyone: put together once for each reading of
+  // the Library, and named, so a browser that has it is sent nothing.
+  const answers = new Map();
+  function shared(name, lib, version, make) {
+    const last = answers.get(name);
+    if (last?.lib === lib && last.version === version) return last.answer;
+    const json = make(),
+      tag = createHash("sha256")
+        .update(JSON.stringify(json))
+        .digest("hex")
+        .slice(0, 20),
+      answer = { json, tag };
+    answers.set(name, { lib, version, answer });
+    return answer;
+  }
   async function countMarkdownDocs(dir = DOCS_ROOT) {
     let total = 0;
     const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
@@ -114,43 +129,41 @@ export function mountLibraryRoutes(
   router.get("/api/library/index", async () => {
     const lib = await getLibrary();
     const docsCount = await countMarkdownDocs();
-    return {
-      json: {
-        revision: lib.revision,
-        totals: {
-          ...lib.totals,
-          products: buildProductIndex(lib).size,
-          docs: docsCount,
-        },
-        sectorClusters: [
-          {
-            ...SECTOR_CLUSTER,
-            campusCount: lib.clusters.length,
-            buildingCount: lib.totals.buildings,
-            floorCount: lib.totals.floors,
-            objectCount: lib.totals.objects,
-          },
-        ],
-        clusters: lib.clusters,
-        commons: lib.commons,
-        processes: lib.processSummaries,
-        academy: lib.lessons.map((lesson, index) =>
-          lessonSummary(lesson, index, lib.formulaRegistry),
-        ),
-        formulas: lib.formulaRegistry,
-        tools: TEXTILE_TOOLS,
-        calculatorCatalog: TEXTILE_CALCULATORS,
-        curriculum: lib.curriculumModules ?? CURRICULUM,
-        curriculumMeta: {
-          folders: FOLDERS,
-          formulas: lib.formulaRegistry ?? formulas,
-          tags,
-          pillars: PILLARS,
-          learningLoop: LEARNING_LOOP,
-          masterDirectory: lib.masterDirectory ?? MASTER_LMS_DIRECTORY,
-        },
+    return shared("index", lib, docsCount, () => ({
+      revision: lib.revision,
+      totals: {
+        ...lib.totals,
+        products: buildProductIndex(lib).size,
+        docs: docsCount,
       },
-    };
+      sectorClusters: [
+        {
+          ...SECTOR_CLUSTER,
+          campusCount: lib.clusters.length,
+          buildingCount: lib.totals.buildings,
+          floorCount: lib.totals.floors,
+          objectCount: lib.totals.objects,
+        },
+      ],
+      clusters: lib.clusters,
+      commons: lib.commons,
+      processes: lib.processSummaries,
+      academy: lib.lessons.map((lesson, index) =>
+        lessonSummary(lesson, index, lib.formulaRegistry),
+      ),
+      formulas: lib.formulaRegistry,
+      tools: TEXTILE_TOOLS,
+      calculatorCatalog: TEXTILE_CALCULATORS,
+      curriculum: lib.curriculumModules ?? CURRICULUM,
+      curriculumMeta: {
+        folders: FOLDERS,
+        formulas: lib.formulaRegistry ?? formulas,
+        tags,
+        pillars: PILLARS,
+        learningLoop: LEARNING_LOOP,
+        masterDirectory: lib.masterDirectory ?? MASTER_LMS_DIRECTORY,
+      },
+    }));
   });
 
   router.get("/api/library/search", async ({ req }) => {
@@ -161,11 +174,12 @@ export function mountLibraryRoutes(
 
   router.get("/api/library/products", async () => {
     const lib = await getLibrary();
-    const index = buildProductIndex(lib);
-    const products = [...index.values()]
-      .map((r) => ({ ...r.product, linkedCount: r.linkedObjects.length }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-    return { json: { products, total: products.length } };
+    return shared("products", lib, 0, () => {
+      const products = [...buildProductIndex(lib).values()]
+        .map((r) => ({ ...r.product, linkedCount: r.linkedObjects.length }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return { products, total: products.length };
+    });
   });
 
   const DOCS_ROOT = resolve("docs");

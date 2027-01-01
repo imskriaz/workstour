@@ -26,15 +26,10 @@ export function subjectView(panel, onClose) {
   head.append(name, libLink, tools);
   element.append(head, body);
   let subject = null,
-    rawTabs = [],
     tabs = [],
-    tab = "overview",
+    tab = "glance",
     stops = [];
-  const PANEL_TABS = [
-    { key: "overview", title: "Overview" },
-    { key: "content", title: "Content" },
-    { key: "history", title: "History" },
-  ];
+  const current = () => tabs.find(({ key }) => key === tab) ?? tabs[0];
 
   // Keep the native input under the pointer throughout a drag, including
   // when an animation updates the value or a control changes its title.
@@ -73,7 +68,9 @@ export function subjectView(panel, onClose) {
   }
   function drawTools() {
     const all = subject?.inspection?.controls() ?? [],
-      controls = tab === "overview" ? all : [];
+      controls = (current()?.controls ?? [])
+        .map((id) => all.find((control) => control.id === id))
+        .filter(Boolean);
     tools.hidden = !controls.length;
     if (subject?.facts) {
       const q = subject.facts.name || subject.facts.code || "";
@@ -113,73 +110,12 @@ export function subjectView(panel, onClose) {
     for (const stop of stops) stop();
     stops = [];
   }
-  function buildContentFolds() {
-    const folds = node("div", undefined, "wt-folds");
-    rawTabs.forEach((section, idx) => {
-      const det = node("details", undefined, "wt-fold");
-      det.append(node("summary", section.title, "wt-fold-head"));
-      const foldBody = node("div", undefined, "wt-fold-body");
-      let loaded = false;
-      const mount = () => {
-        if (loaded) return;
-        loaded = true;
-        const nodes = drawBlocks(section, subject, idx === 0);
-        for (const item of nodes) {
-          if (item?.stop) stops.push(item.stop);
-          item.changed = drawTools;
-        }
-        foldBody.append(...nodes);
-      };
-      det.addEventListener?.("toggle", () => {
-        if (det.open) mount();
-      });
-      if (idx === 0 && rawTabs.length === 1) {
-        det.open = true;
-        mount();
-      }
-      det.append(foldBody);
-      folds.append(det);
-    });
-    return [folds];
-  }
-  function buildHistoryBlocks() {
-    const facts = subject?.facts ?? {};
-    const rows = [
-      ["Code", facts.code],
-      ["Section", facts.section],
-      ["Count", facts.count],
-      ["Status", facts.status],
-      ["Basis", facts.basis],
-    ].filter(([, v]) => v != null && v !== "");
-    const out = [];
-    if (rows.length) {
-      out.push(
-        node(
-          "dl",
-          rows.flatMap(([k, v]) => [node("dt", k), node("dd", String(v))]),
-        ),
-      );
-    }
-    out.push(
-      node(
-        "p",
-        "Check history and wiki revisions are tracked on the Library page (Details ↗).",
-        "info-quiet",
-      ),
-    );
-    return out;
-  }
   function draw() {
     rest();
     if (!subject) return body.replaceChildren();
-    let content = [];
-    if (tab === "content") content = buildContentFolds();
-    else if (tab === "history") content = buildHistoryBlocks();
-    else if (rawTabs[0]) {
-      content = drawBlocks(rawTabs[0], subject, true);
-      stops = content.map((item) => item.stop).filter(Boolean);
-      for (const item of content) item.changed = drawTools;
-    }
+    const content = drawBlocks(current(), subject, current() === tabs[0]);
+    stops = content.map((item) => item.stop).filter(Boolean);
+    for (const item of content) item.changed = drawTools;
     body.replaceChildren(...content);
     element.scrollTop = 0;
     drawTools();
@@ -188,7 +124,6 @@ export function subjectView(panel, onClose) {
     rest();
     subject?.inspection?.release();
     subject = null;
-    rawTabs = [];
     tabs = [];
     body.replaceChildren();
     buildTools([]);
@@ -198,11 +133,13 @@ export function subjectView(panel, onClose) {
     order: 0,
     element,
     tabs: () =>
-      tabs.length ? PANEL_TABS.map(({ key, title }) => ({ key, title })) : [],
+      tabs.length === 1
+        ? [{ key: tabs[0].key, title: subject.facts.name }]
+        : tabs.map(({ key, title }) => ({ key, title })),
     brief: () => ({ title: subject.facts.name }),
     key: () => tab,
     select(key) {
-      tab = PANEL_TABS.some((entry) => entry.key === key) ? key : "overview";
+      tab = tabs.some((entry) => entry.key === key) ? key : tabs[0]?.key;
       draw();
     },
     closed() {
@@ -222,20 +159,19 @@ export function subjectView(panel, onClose) {
         subject?.inspection?.release();
       subject = next;
       subject.inspection?.onProgress?.(drawTools);
-      rawTabs = tabsOf(next);
-      tabs = PANEL_TABS;
+      tabs = tabsOf(next);
       name.textContent = next.facts.name;
-      view.open(
-        PANEL_TABS.some((entry) => entry.key === key) ? key : "overview",
-      );
+      // With a single page its tab already carries the name.
+      name.hidden = tabs.length < 2;
+      view.open(key ?? tabs[0].key);
     },
     // The register entry arrives after the object was selected.
     update(facts) {
       if (!subject || subject.facts.code !== facts.code) return;
       subject = { ...subject, facts: { ...subject.facts, ...facts } };
-      rawTabs = tabsOf(subject);
+      tabs = tabsOf(subject);
       // Only the summary shows them, so a running flow is left alone.
-      if (tab === "overview" && view.showing) draw();
+      if (current() === tabs[0] && view.showing) draw();
     },
     refresh: drawTools,
     get code() {

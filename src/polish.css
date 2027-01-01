@@ -166,6 +166,10 @@ dialog:is(
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+/* A member's name is shown as they typed it. */
+#profile-dialog #profile-title {
+  text-transform: none;
+}
 dialog:is(#buy-dialog, #profile-dialog, #help-dialog) h2 {
   padding-inline-end: var(--control-height);
 }

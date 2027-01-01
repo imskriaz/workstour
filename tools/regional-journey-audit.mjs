@@ -8,6 +8,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 import { juteCamera as aimWithPointer } from "./jute-camera.mjs";
 import { regionalPose, regionalRoute } from "../shared/region-road.js";
@@ -56,6 +57,7 @@ await audit(
     await page.locator("#username").fill("visitor");
     await page.locator("#password").fill("loom-pass");
     await press(page, "#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.position.length === 3);
     const entry = await telemetry(page);
     assert.deepEqual(entry.position, [

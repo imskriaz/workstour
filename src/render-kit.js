@@ -75,8 +75,26 @@ export function paint(surface = "enamel") {
           ? 0.31
           : 0.05,
   });
+  if (surface === "concrete") inMetres(m, 1.2);
   C[surface] = m;
   return m;
+}
+// One grain of a wall's surface is a hand wide when the picture is stretched
+// over a whole floor. A large piece repeats it every `span` metres instead,
+// which leaves a concrete grain about 5 mm wide, as plaster has.
+function inMetres(material, span) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <uv_vertex>",
+      `#include <uv_vertex>
+      #if defined( USE_MAP ) && defined( USE_INSTANCING )
+        vec3 pieceSize = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );
+        vec2 faceSize = abs( normal.y ) > 0.5 ? pieceSize.xz : abs( normal.x ) > 0.5 ? pieceSize.zy : pieceSize.xy;
+        vMapUv *= max( faceSize / ${span.toFixed(1)}, vec2( 1.0 ) );
+      #endif`,
+    );
+  };
+  material.customProgramCacheKey = () => "in-metres-" + span;
 }
 const g = {
   rounded: new RoundedBoxGeometry(1, 1, 1, 2, 0.105),

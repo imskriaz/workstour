@@ -5,7 +5,7 @@ export function offerCampusGuide(guide, contact, actions, entry) {
   }
   guide.setCampus({
     slug: contact.campus,
-    name: contact.name.replace(/^Campus liaison officer Â· /, ""),
+    name: contact.campusName,
   });
   const offer = guide.offer();
   actions.hidden = !offer?.changed;

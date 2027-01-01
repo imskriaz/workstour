@@ -4,17 +4,26 @@ import { el } from "./library-home.js";
 
 export function renderCrumbs(nav, crumbs) {
   nav.replaceChildren();
+  if (crumbs.length > 2) {
+    const toggle = el("button", "lib-crumb-toggle", "…");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", "Earlier levels");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.title = "Earlier levels";
+    toggle.onclick = () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      toggle.textContent = expanded ? "…" : "−";
+    };
+    nav.append(toggle);
+  }
   crumbs.forEach((c, i) => {
-    if (i > 0) nav.append(el("span", "", "›"));
-    if (i === crumbs.length - 1) {
-      const cur = el("span", "", c.label);
-      cur.setAttribute("aria-current", "page");
-      nav.append(cur);
-    } else {
-      const a = el("a", "", c.label);
-      a.href = c.href;
-      nav.append(a);
-    }
+    const current = i === crumbs.length - 1;
+    const node = el(current ? "span" : "a", "", c.label);
+    if (current) node.setAttribute("aria-current", "page");
+    else node.href = c.href;
+    if (i < crumbs.length - 2) node.className = "lib-crumb-earlier";
+    nav.append(node);
   });
 }
 

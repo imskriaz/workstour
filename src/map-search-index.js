@@ -13,9 +13,16 @@ function normalize(value) {
 
 const typeOrder = ["campus", "building", "floor", "equipment"];
 
+const campusResult = (campus) => ({
+  type: "campus",
+  label: mapName(campus),
+  context: `${mapCode(campus)} · ${campus.name}`,
+  campus,
+});
+
 export function createMapSearch(campuses, installed) {
-  const rows = [];
-  const directory = [];
+  let rows;
+  const directory = campuses.map(campusResult);
   // The primary name ranks an exact match highest; a building's is its full
   // name, so a floor named like its building still comes first.
   function add(result, names, parents = [], primary = result.label) {
@@ -26,98 +33,95 @@ export function createMapSearch(campuses, installed) {
       ownWords: fields.flatMap((field) => field.split(" ")),
       parentWords: parents.flatMap((name) => normalize(name).split(" ")),
     });
-    if (result.type === "campus") directory.push(result);
   }
 
-  for (const campus of campuses) {
-    const name = mapName(campus),
-      code = mapCode(campus),
-      campusNames = [name, campus.name, campus.slug, code];
-    add(
-      {
-        type: "campus",
-        label: name,
-        context: `${code} · ${campus.name}`,
-        campus,
-      },
-      campusNames,
-    );
-    for (const buildingId of campus.buildings) {
-      const building = DIVISIONS[buildingId - 1],
-        address = `${campus.slug}/${building.code}`,
-        buildingNames = [building.short, building.code, address],
-        floorParents = [...campusNames, building.name, ...buildingNames];
-      add(
-        {
-          type: "building",
-          label: building.short,
-          context: `${building.code} · ${name}`,
-          campus,
-          building,
-        },
-        buildingNames,
-        campusNames,
-        building.name,
-      );
-      for (let id = building.first; id <= building.last; id++) {
-        const floor = FLOORS[id - 1],
-          context = `${floor.code} · ${building.code} · ${name}`,
-          // A shared shed is found by each of its sections' names too.
-          floorNames = [
-            floor.code,
-            // Within its campus a floor is still found as F7.
-            floor.code.replace(/^C\d+/, ""),
-            floor.address,
-            `Storey ${floor.level + 1}`,
-            ...(floor.sections?.length > 1
-              ? floor.sections.map((s) => s.name)
-              : []),
-          ];
+  // Thousands of machines are indexed at the first search, not at every start.
+  function index() {
+    rows = [];
+    for (const [i, campus] of campuses.entries()) {
+      const name = mapName(campus),
+        code = mapCode(campus),
+        campusNames = [name, campus.name, campus.slug, code];
+      add(directory[i], campusNames);
+      for (const buildingId of campus.buildings) {
+        const building = DIVISIONS[buildingId - 1],
+          address = `${campus.slug}/${building.code}`,
+          buildingNames = [building.short, building.code, address],
+          floorParents = [...campusNames, building.name, ...buildingNames];
         add(
           {
-            type: "floor",
-            label: floor.name,
-            context,
+            type: "building",
+            label: building.short,
+            context: `${building.code} · ${name}`,
             campus,
             building,
-            floor,
           },
-          floorNames,
-          floorParents,
+          buildingNames,
+          campusNames,
+          building.name,
         );
-        const fit = installed?.programmes?.[id]?.name === "fit-out";
-        const stations =
-          installed?.programmes?.[id]?.equipment ??
-          installed?.byTemplate?.[floor.template]?.map(({ title }) => title) ??
-          [];
-        const unique = new Map();
-        for (const label of stations)
-          unique.set(normalize(label), { label, stationTitle: label });
-        for (const label of installed?.registerNames?.[id] ?? []) {
-          const key = normalize(label);
-          if (!unique.has(key)) unique.set(key, { label });
-        }
-        const matches = fit
-          ? installed.programmes[id].stations.map(({ title, id }) => ({
-              label: title,
-              stationTitle: id,
-              code: floor.code + "E" + Number(id),
-            }))
-          : [...unique.values()];
-        for (const { label, stationTitle, code } of matches) {
+        for (let id = building.first; id <= building.last; id++) {
+          const floor = FLOORS[id - 1],
+            context = `${floor.code} · ${building.code} · ${name}`,
+            // A shared shed is found by each of its sections' names too.
+            floorNames = [
+              floor.code,
+              // Within its campus a floor is still found as F7.
+              floor.code.replace(/^C\d+/, ""),
+              floor.address,
+              `Storey ${floor.level + 1}`,
+              ...(floor.sections?.length > 1
+                ? floor.sections.map((s) => s.name)
+                : []),
+            ];
           add(
             {
-              type: "equipment",
-              label,
-              context: `${floor.name} · ${context}${code ? " · " + code : stationTitle ? "" : " · Campus register"}`,
+              type: "floor",
+              label: floor.name,
+              context,
               campus,
               building,
               floor,
-              stationTitle,
             },
-            code ? [code] : [],
-            [...floorParents, floor.name, ...floorNames],
+            floorNames,
+            floorParents,
           );
+          const fit = installed?.programmes?.[id]?.name === "fit-out";
+          const stations =
+            installed?.programmes?.[id]?.equipment ??
+            installed?.byTemplate?.[floor.template]?.map(
+              ({ title }) => title,
+            ) ??
+            [];
+          const unique = new Map();
+          for (const label of stations)
+            unique.set(normalize(label), { label, stationTitle: label });
+          for (const label of installed?.registerNames?.[id] ?? []) {
+            const key = normalize(label);
+            if (!unique.has(key)) unique.set(key, { label });
+          }
+          const matches = fit
+            ? installed.programmes[id].stations.map(({ title, id }) => ({
+                label: title,
+                stationTitle: id,
+                code: floor.code + "E" + Number(id),
+              }))
+            : [...unique.values()];
+          for (const { label, stationTitle, code } of matches) {
+            add(
+              {
+                type: "equipment",
+                label,
+                context: `${floor.name} · ${context}${code ? " · " + code : stationTitle ? "" : " · Campus register"}`,
+                campus,
+                building,
+                floor,
+                stationTitle,
+              },
+              code ? [code] : [],
+              [...floorParents, floor.name, ...floorNames],
+            );
+          }
         }
       }
     }
@@ -145,6 +149,7 @@ export function createMapSearch(campuses, installed) {
     const term = normalize(query);
     if (!term) return [];
     const tokens = term.split(" ");
+    if (!rows) index();
     return rows
       .map((row) => ({ result: row.result, rank: rank(row, term, tokens) }))
       .filter(({ rank }) => rank)

@@ -4,14 +4,15 @@
 // a table. Exits 1 if any audit fails. Reports land in test-results/.
 import { spawn } from "node:child_process";
 import { build } from "vite";
-import { AUDITS } from "./audit-catalog.mjs";
+import { AUDITS } from "../server/audit-catalog.js";
 import { checkEnded, checkStarted } from "./check-feed.mjs";
 import { deskPassword } from "./park-desk.mjs";
 
 // The audits never use the production port (4173) or its build: they serve
 // their own build on their own port, so the park in service is not disturbed.
 const AUDIT_PORT = process.env.PARK_AUDIT_PORT || "4183",
-  AUDIT_BUILD = "dist-audit",
+  // Two runs at once each need a build of their own.
+  AUDIT_BUILD = process.env.PARK_AUDIT_BUILD || "dist-audit",
   // The audits may ask the park's desk what it was told (park-desk.mjs).
   DESK = process.env.PARK_AUDIT_DESK || deskPassword();
 const origin = process.env.PARK_URL || "http://127.0.0.1:" + AUDIT_PORT;

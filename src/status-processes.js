@@ -228,7 +228,7 @@ export async function loadProcessBoard(query = "") {
   if (!host) return;
   if (!cachedIndex) {
     if (!loading) {
-      loading = fetch("/api/library/index", { cache: "no-store" })
+      loading = fetch("/api/library/index", { cache: "no-cache" })
         .then((r) => {
           if (!r.ok) throw new Error("Library index unavailable.");
           return r.json();

@@ -42,8 +42,16 @@ const server = spawn(process.execPath, ["server/start.js"], {
   env,
 });
 process.env.PARK_URL = `http://127.0.0.1:${port}`;
-const { audit, fillPerson, origin, results, signIn, telemetry, waitFor } =
-  await import("./kit.mjs");
+const {
+  enterPark,
+  audit,
+  fillPerson,
+  origin,
+  results,
+  signIn,
+  telemetry,
+  waitFor,
+} = await import("./kit.mjs");
 
 try {
   for (let i = 0; ; i++) {
@@ -75,7 +83,17 @@ try {
         shot = (file) =>
           page.screenshot({ path: resolve(results, `${name}-${file}.png`) });
 
-      // Each pass on the first page can be bought there.
+      // The passes are for members: an account first, then the first page
+      // sells to it.
+      await page.goto(origin + "/?campus=park");
+      await page.locator("#landing-passes").waitFor({ state: "hidden" });
+      await press(".hero [data-join]");
+      await fillPerson(page);
+      await page.locator("#username").fill(username);
+      await page.locator("#password").fill(password);
+      await press("#enter");
+      await enterPark(page, { touch });
+      await waitFor(page, (t) => t.avatarReady, null, 45000);
       await page.goto(origin + "/?campus=park");
       await page.locator("#landing-passes button").first().waitFor();
       const { access } = await (await fetch(origin + "/api/config")).json();
@@ -117,14 +135,7 @@ try {
         "A pass's Buy button opened the checkout with that pass, its price and where to send the money.",
       );
 
-      // An account is made once; a slip in the rest does not make another.
-      await fillPerson(page, "buy");
-      await page.locator("#buy-username").fill(username);
-      await page.locator("#buy-password").fill("short");
-      await page.locator("#buy-transaction").fill("8N7A6D5EE7");
-      await press("#buy-submit");
-      await said("#buy-answer", /at least 8 characters/);
-      await page.locator("#buy-password").fill(password);
+      // The pass goes to the account signed in; a slip is answered there.
       await page.locator("#buy-transaction").fill("12");
       await press("#buy-submit");
       await said("#buy-answer", /6 to 20 letters and digits/);
@@ -138,7 +149,7 @@ try {
       await said("#buy-detail", /bKash transaction 8N7A6D5EE7/);
       await shot("waiting");
       mark(
-        "A too-short password and an impossible transaction ID were each answered; the account was made once and the payment was taken to be checked.",
+        "An impossible transaction ID was answered, and the payment for the signed-in account was taken to be checked.",
       );
 
       // The park verifies it; the page says so; the visitor goes in.
@@ -190,26 +201,16 @@ try {
       );
 
       // The cart has a price here and the campus pass does not include it:
-      // its button is not offered. Signing out from the account menu and
-      // buying the add-on with the same account brings it.
+      // its button is not offered until the account buys the add-on.
       const cartHidden = () =>
         page.locator("#call-cart").evaluate((node) => node.hidden);
       assert.equal(await cartHidden(), true);
-      await press("#id-card");
-      await press("#menu-signout");
+      await page.goto(origin + "/?campus=park");
       await press('#landing-passes li[data-plan="cart"] button');
       await dialog.waitFor({ state: "visible" });
       await page.locator("#buy-form").waitFor({ state: "visible" });
       await said("#buy-price", /The Campus cart add-on: BDT 30 for one month/);
-      assert.equal(await page.locator("#buy-username").inputValue(), username);
-      assert.equal(
-        await page
-          .locator('input[name="buy-account"][value="have"]')
-          .isChecked(),
-        true,
-        "the account just used is the one offered",
-      );
-      await page.locator("#buy-password").fill(password);
+      await said("#buy-signed", new RegExp("Signed in as " + username));
       await page.locator("#buy-transaction").fill("9C8B7A6D5E");
       await press("#buy-submit");
       await said("#buy-state", /Waiting for the park to check/);
@@ -225,7 +226,7 @@ try {
         "The cart, priced as an add-on, was not offered with the pass; bought on the first page with the same account and verified, it was.",
       );
     },
-    { touch },
+    { touch, asTyped: true },
   );
 } finally {
   server.kill();

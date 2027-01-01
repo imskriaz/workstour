@@ -19,6 +19,7 @@ import {
 import { loadTeachingBoard, refreshTeachingBoard } from "./status-teaching.js";
 import { loadProcessBoard } from "./status-processes.js";
 import { mountSharedFooterLinks } from "./site-nav.js";
+import { offerInstall } from "./install-app.js";
 
 // Keep the board current while a task is being checked or handed over. The
 // endpoints are read-only and send no-store, so a short poll gives visitors a
@@ -35,6 +36,7 @@ const globalSearchClear = byId("status-search-clear");
 const globalSearchLabel = byId("global-search-label");
 const tabs = [...document.querySelectorAll("[role=tab]")];
 mountSharedFooterLinks(document.querySelector("footer.park-version"));
+offerInstall();
 
 const queries = {
   overview: "",
@@ -140,7 +142,8 @@ async function loadStatus() {
   const healthPromise = fetchHealth(request.signal);
   try {
     const response = await fetch("/api/status", {
-      cache: "no-store",
+      // Asks each time; the browser keeps its copy when nothing changed.
+      cache: "no-cache",
       signal: request.signal,
     });
     if (!response.ok) throw new Error("The status feed is unavailable.");

@@ -813,7 +813,7 @@ const OBJECT_REVIEWS = new Map([
       software:
         "Touch checks covered the wooden chair, guard movement and register. Contact shadows and lettering need review.",
       comparison:
-        "Measure the installed chair and desk. Compare the backrest, seat height, writing reach and clear passage with the guardâ€™s workstation.",
+        "Measure the installed chair and desk. Compare the backrest, seat height, writing reach and clear passage with the guard’s workstation.",
     },
   ],
   [
@@ -849,7 +849,7 @@ const OBJECT_REVIEWS = new Map([
       software:
         "Desktop and phone routes checked interception, acknowledgement of the practice presentation and seated writing. A scan alone left the register blank.",
       comparison:
-        "Confirm the installed post, staffing, actual pass checks and the guardâ€™s handling of records.",
+        "Confirm the installed post, staffing, actual pass checks and the guard’s handling of records.",
     },
   ],
   [

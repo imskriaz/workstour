@@ -15,6 +15,13 @@ body:has(#world:not([hidden])) .wt-fb-dock.is-web,
 body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   display: none !important;
 }
+/* On a low screen the open panel reaches this height, and its close button
+   would lie under the tab. */
+@media (max-height: 520px) {
+  body:has(#info-panel:not([hidden])) .wt-fb-dock:not(.is-web) {
+    visibility: hidden;
+  }
+}
 .wt-fb-tab {
   align-items: center;
   background: rgba(7, 20, 26, 0.78);

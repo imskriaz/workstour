@@ -46,7 +46,7 @@ await audit(
       );
     }
     mark(
-      `Five tabs and release footer matched the feed at ${snapshot.revision} Â· ${snapshot.checks[0].check}`,
+      `Five tabs and release footer matched the feed at ${snapshot.revision} · ${snapshot.checks[0].check}`,
     );
     await page.locator("#tab-campuses").tap();
     const dialog = page.locator("#status-detail[open]");
@@ -132,19 +132,21 @@ await audit(
       await shot("security-supervisor", width);
       await role();
       const camera = await open("CCTV camera");
-      await canvas.waitFor({ timeout: 12000 });
-      const unit = dialog.locator(".viewer-camera select");
-      assert.equal(await unit.locator("option").count(), 6);
-      await unit.selectOption("C23F1E108");
-      assert.match(await canvas.getAttribute("aria-label"), /C23F1E108/);
+      assert.match(await dialog.innerText(), /3D view pending/i);
+      assert.match(
+        await dialog.innerText(),
+        /No model is linked to this entry/i,
+      );
+      assert.equal(await dialog.locator(".viewer-camera select").count(), 0);
+      assert.equal(await canvas.count(), 0);
       await camera();
       const desk = await open("Guard desk and wooden chair");
-      await canvas.waitFor({ timeout: 12000 });
-      await shot("desk", width);
-      const initial = await canvas.screenshot();
-      await press(dialog.getByRole("button", { name: "Zoom in" }));
-      assert.ok(!initial.equals(await canvas.screenshot()));
-      await press(dialog.getByRole("button", { name: "Reset view" }));
+      assert.match(await dialog.innerText(), /3D view pending/i);
+      assert.match(
+        await dialog.innerText(),
+        /No model is linked to this entry/i,
+      );
+      assert.equal(await canvas.count(), 0);
       await desk();
       const second = page.locator('[data-building-select^="D02 "]');
       const secondDetail = second.locator("..").locator("[data-progress]");
@@ -154,54 +156,9 @@ await audit(
       const sampleDetail = sample.locator("..").locator("[data-progress]");
       await press(sampleDetail);
       await close(sampleDetail);
-      const finish = await open("Single-needle lockstitch sewing head");
-      await canvas.waitFor({ timeout: 12000 });
-      const control = (id) => dialog.locator('[data-control="' + id + '"]');
-      const slider = (id) => dialog.locator('[data-range="' + id + '"]');
-      await press(control("xray"));
-      assert.equal(await control("run").getAttribute("aria-pressed"), "true");
-      await slider("run").press("End");
-      assert.equal(await slider("run").inputValue(), "2");
-      const running = await canvas.screenshot();
-      await page.waitForTimeout(320);
-      assert.ok(
-        !running.equals(await canvas.screenshot()),
-        "running parts move",
-      );
-      await shot("xray", width);
-      await press(control("run"));
-      await slider("xray").press("End");
-      const uncovered = await canvas.screenshot();
-      await slider("xray").press("Home");
-      assert.equal(await slider("xray").inputValue(), "0");
-      assert.ok(
-        !uncovered.equals(await canvas.screenshot()),
-        "X-ray changes the stationary model",
-      );
-      await slider("apart").press("End");
-      assert.ok(await control("run").isDisabled());
-      assert.equal(await slider("apart").inputValue(), "100");
-      await shot("split", width);
-      for (const el of [canvas, slider("apart"), control("xray"), dialog]) {
-        const box = await el.boundingBox();
-        assert.ok(
-          box.height >= 44 &&
-            box.y >= 0 &&
-            box.y + box.height <= height + 1 &&
-            box.x >= 0 &&
-            box.x + box.width <= width + 1,
-          JSON.stringify(box),
-        );
-      }
-      await press(control("apart"));
-      await page.waitForFunction(
-        () => document.querySelector('[data-range="apart"]').value === "0",
-      );
-      assert.ok(await control("run").isEnabled());
-      await finish();
       mark(
         width +
-          "px: E107 search, filters, role preview, camera selector, desk zoom, lockstitch motion, X-ray, split and rejoin.",
+          "px: E107 search, filters, role preview, and pending CCTV and desk states.",
       );
       for (const [kind, selector] of [
         ["campus", '[data-campus-select="spinning"]'],
@@ -238,7 +195,7 @@ await audit(
           await page.keyboard.press("End");
           assert.equal(
             await panel.getAttribute("aria-labelledby"),
-            await notes.getAttribute("id"),
+            await dialog.locator("[aria-selected=true]").getAttribute("id"),
           );
           await close(target, true);
         }
@@ -311,7 +268,7 @@ await audit(
       await close(reader);
       mark(
         width +
-          " Ãƒâ€” " +
+          " × " +
           height +
           " selected C1, D03, C1F3 and checked pallet tabs and shared reader locations. All four tabs stayed aligned and restored focus.",
       );

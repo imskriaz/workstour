@@ -88,8 +88,24 @@ export function roadGap(pieces, x, z) {
 
 // Whether something `radius` metres round stands clear of every carriageway
 // and its verge.
-export const clearOfRoads = (pieces, x, z, radius) =>
-  roadGap(pieces, x, z) >= verge + radius;
+export function clearOfRoads(pieces, x, z, radius) {
+  const least = verge + radius,
+    // A hair more than needed, so that rounding never skips a road here.
+    reach = least + roadWidth / 2 + 1e-6;
+  for (const p of pieces) {
+    // Nearly every road is too far off to matter: its box says so cheaply.
+    const pad = reach + (p.pad ?? 0);
+    if (
+      (p.dx < 0 ? x > p.x + pad : x < p.x - pad) ||
+      (p.dx < 0 ? x < p.x + p.dx - pad : x > p.x + p.dx + pad) ||
+      (p.dz < 0 ? z > p.z + pad : z < p.z - pad) ||
+      (p.dz < 0 ? z < p.z + p.dz - pad : z > p.z + p.dz + pad)
+    )
+      continue;
+    if (pieceDistance(p, x, z) - roadWidth / 2 < least) return false;
+  }
+  return true;
+}
 
 // The grounds of the public campuses, except those named.
 export const campusPlots = (...except) =>

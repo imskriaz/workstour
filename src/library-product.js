@@ -1,7 +1,7 @@
 // Dedicated /product/:id and /products pages following the compact Library
 // object-page pattern (hero + tabs + two-column Overview with live 3D viewer).
 import { makeWikiTabs } from "./library-chrome.js";
-import { el } from "./library-home.js";
+import { el, pendingView } from "./library-home.js";
 import { createShareBar } from "./share-bar.js";
 import { createRequestButton } from "./library-request.js";
 import { modelIndex, viewerModels } from "./status-installations.js";
@@ -82,7 +82,7 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
   ]);
   infobox.hidden = true;
   main.replaceChildren(el("p", "lib-loading", "Loading products & models…"));
-  const res = await fetch("/api/library/products", { cache: "no-store" });
+  const res = await fetch("/api/library/products", { cache: "no-cache" });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Could not load products.");
   const products = data.products || [];
@@ -397,7 +397,6 @@ export async function renderProductDetail({
   const { product, siblings = [], linkedObjects = [] } = data;
 
   const firstObj = linkedObjects[0] || null;
-  let objPayload = null;
   let objLoadPromise = null;
   const loadObjPayload = () => {
     if (!firstObj) return Promise.resolve(null);
@@ -407,11 +406,7 @@ export async function renderProductDetail({
         { cache: "no-store" },
       )
         .then(async (r) => (r.ok ? r.json() : null))
-        .catch(() => null)
-        .then((payload) => {
-          objPayload = payload;
-          return payload;
-        });
+        .catch(() => null);
     }
     return objLoadPromise;
   };
@@ -461,12 +456,12 @@ export async function renderProductDetail({
   const buildViewerColumn = (viewCol, gen) => {
     if (!firstObj) {
       viewCol.append(
-        el(
-          "div",
-          "lib-gate-card is-compact is-side",
-          el("p", "lib-muted", "No registry object is linked to this model."),
-        ),
+        pendingView("No registry object is linked to this model."),
       );
+      return;
+    }
+    if (product.has3d === false) {
+      viewCol.append(pendingView());
       return;
     }
     const stage = el("div", "lib-viewer-box");
@@ -481,9 +476,7 @@ export async function renderProductDetail({
     const mountFromPayload = (payload) => {
       if (!isCurrent() || gen !== viewerGen || !stage.isConnected) return;
       if (!payload?.item?.object) {
-        stage.replaceChildren(
-          el("p", "lib-muted lib-product-vload", "3D view unavailable."),
-        );
+        stage.replaceWith(pendingView("3D view unavailable."));
         return;
       }
       const models = viewerModels(
@@ -491,9 +484,12 @@ export async function renderProductDetail({
         payload.item.floorDescriptor,
       );
       const matchedIdx = modelIndex(models, product.id);
-      const effectiveModelKey = matchedIdx >= 0 ? product.id : undefined;
       const access = payload.access || {};
-      if (access.canView3d === false && matchedIdx >= 0) {
+      if (matchedIdx < 0) {
+        stage.replaceWith(pendingView());
+        return;
+      }
+      if (access.canView3d === false) {
         stage.replaceWith(buildProductGate(payload.item, access));
         return;
       }
@@ -506,15 +502,15 @@ export async function renderProductDetail({
           lane: payload.item.status?.lane || "software",
           models,
           floorId: payload.item.floorId ?? null,
-          modelKey: effectiveModelKey,
+          modelKey: product.id,
         },
         { enforceAccess: false },
       );
       onSetViewer?.(viewer);
     };
 
-    if (objPayload) mountFromPayload(objPayload);
-    else loadObjPayload().then(mountFromPayload);
+    // A cached payload also needs to wait for drawTab to attach the stage.
+    loadObjPayload().then(mountFromPayload);
   };
 
   const drawOverview = () => {

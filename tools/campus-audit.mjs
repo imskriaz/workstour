@@ -10,6 +10,7 @@ import {
   results,
   telemetry,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -101,6 +102,7 @@ async function enter(page, username = "demo", password = "demo") {
     assert.ok(tries < 2, "sign-in stayed refused by the rate limit");
     await page.waitForTimeout(LOGIN_WAIT_MS);
   }
+  await enterPark(page, { touch });
   await viewReady(page);
 }
 
@@ -169,6 +171,8 @@ async function checkGestures(page, map) {
     await page.mouse.down();
     await page.mouse.move(x - 48, y + 30, { steps: 5 });
     await page.mouse.up();
+    // The map runs on a little after it is let go.
+    await settled(map);
     const moved = await camera(map);
     assert.equal(moved.viewBox[2], initial.viewBox[2], "drag preserves scale");
     assert.notDeepEqual(
@@ -185,6 +189,7 @@ async function checkGestures(page, map) {
       const svg = document.querySelector("#atlas-map [data-map-drawing]");
       return svg.viewBox.baseVal.width < width;
     }, moved.viewBox[2]);
+    await settled(map);
     const after = await at();
     assert.ok(
       Math.hypot(after[0] - before[0], after[1] - before[1]) <
@@ -196,10 +201,12 @@ async function checkGestures(page, map) {
   if (await zoomIn.isEnabled()) {
     const before = await camera(map);
     await page.keyboard.press("+");
+    await settled(map);
     assert.ok((await camera(map)).viewBox[2] < before.viewBox[2]);
   }
   const beforeOut = await camera(map);
   await activate(zoomOut);
+  await settled(map);
   assert.ok((await camera(map)).viewBox[2] > beforeOut.viewBox[2]);
   assert.equal(await map.getAttribute("data-level"), "overview");
 }

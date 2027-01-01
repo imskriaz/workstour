@@ -15,6 +15,7 @@ import { siteOf } from "../shared/site.js";
 import { checkedSession, createCampusArrival } from "./campus-arrival.js";
 import { keepPlace, savedPlace } from "./last-place.js";
 import { visitEntry } from "./visit-entry.js";
+import { visitCluster, visitPath } from "../core/visit-clusters.js";
 import { CAMPUSES, FLOORS } from "../shared/campus.js";
 import { adaptRender } from "../core/quality.js";
 import { createFreeWatch } from "./free-watch.js";
@@ -23,6 +24,7 @@ import { createPracticePass } from "./practice-pass.js";
 import { createVisitLog } from "./visit-log.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { mountSupportWidget } from "./support-widget.js";
+import { offerInstall } from "./install-app.js";
 import { api } from "./park-api.js";
 let park = null,
   visitLog = null,
@@ -31,6 +33,7 @@ let park = null,
   tripCheck,
   render = {},
   cards;
+offerInstall();
 const host = document.querySelector("#world");
 const auditEntry = import.meta.env.MODE === "audit";
 const { query, continuing, preview, fixtureEntry, entrance, linkedFloor } =
@@ -302,6 +305,11 @@ const carArrival = createCampusArrival({
   },
 });
 function leave() {
+  if (visitCluster(location.pathname)) {
+    history.replaceState(null, "", "/");
+    document.querySelector('link[rel="canonical"]').href =
+      location.origin + "/";
+  }
   freeWatch.stop();
   place = place?.stop();
   visitLog?.end();
@@ -392,14 +400,20 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted && park) window.location.reload();
 });
 
-const isAppRoute =
-  location.pathname === "/app" || location.pathname === "/app/";
-if (location.hash === "#enter" || isAppRoute) {
-  if (location.hash === "#enter")
-    history.replaceState(null, "", "/app" + location.search);
-  api("session").then(actions.enterWorld, (error) =>
-    error.status === 401 ? ui.askSignIn() : ui.error(error.message),
+if (location.hash === "#enter" || /^\/app\/?$/.test(location.pathname))
+  history.replaceState(null, "", visitPath() + location.search);
+const cluster = visitCluster(location.pathname);
+if (cluster) {
+  document.querySelector('link[rel="canonical"]').href = new URL(
+    visitPath(cluster),
+    location.origin,
   );
+  api("session")
+    .then(actions.enterWorld)
+    .catch((error) => {
+      if (error.status === 401) ui.askSignIn();
+      else ui.error(error.message);
+    });
 } else if (continuing) {
   api("session").then(actions.enterWorld, (error) => {
     if (!auditEntry) return location.replace("/");

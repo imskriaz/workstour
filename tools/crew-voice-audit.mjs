@@ -1,4 +1,10 @@
-import { browserPath, screenPoint, turnTo, logOutFromLanding } from "./kit.mjs";
+import {
+  browserPath,
+  screenPoint,
+  turnTo,
+  logOutFromLanding,
+  enterPark,
+} from "./kit.mjs";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -144,6 +150,7 @@ try {
   await page.locator("#username").fill("visitor");
   await page.locator("#password").fill("loom-pass");
   await page.locator("#enter").click();
+  await enterPark(page);
   await page.waitForFunction(
     () => {
       const state = document.querySelector("#world canvas")?.dataset.telemetry;

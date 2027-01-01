@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { statusRecord } from "../server/status-data.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const source = "server/status-data.js";
 
 function git(...args) {
   const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
@@ -60,15 +60,8 @@ function checkWorktree() {
     return;
   const head = git("rev-parse", "--verify", "--quiet", "HEAD");
   checkVersion(null, head.status === 0 ? "HEAD" : null);
-  const statusData = readFileSync(
-    new URL("../" + source, import.meta.url),
-    "utf8",
-  );
-  if (
-    !statusData.includes("STATUS_TASKS") ||
-    !statusData.includes("STATUS_CHECKS")
-  )
-    throw new Error(`${source}: missing the live Status task feed.`);
+  // Throws and names the entry when the live Status record breaks a rule.
+  statusRecord();
 }
 
 function checkPush(before, after) {

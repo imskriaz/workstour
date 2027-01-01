@@ -7,6 +7,7 @@ import {
   results,
   telemetry,
   waitFor,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger"),
@@ -50,6 +51,7 @@ await audit(
     await page.locator("#username").fill("demo");
     await page.locator("#password").fill("demo");
     await click(page, "#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (state) => state.calls > 0);
     await page.goto(origin + "/?campus=spinning&floor=C1F1&visit=continue");
     await page.locator("#go-to-door").waitFor();

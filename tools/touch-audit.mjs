@@ -1,6 +1,6 @@
 // Real touch-event walkthrough of the served build. CDP supplies independent fingers;
 // the only in-page reads are DOM geometry and the renderer's normal read-only telemetry.
-import { browserPath, logOutFromLanding, screenPoint } from "./kit.mjs";
+import { browserPath, screenPoint, signIn as enterPark } from "./kit.mjs";
 import { chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -49,25 +49,10 @@ function watch(p) {
 }
 async function login(touch) {
   await page.bringToFront();
-  await page.goto(base + (base.includes("?") ? "&" : "?") + "campus=park");
-  // The first page is a landing page; its Sign in button shows the form.
-  await logOutFromLanding(page);
-  if (touch) await page.locator("#open-signin").tap();
-  else await page.locator("#open-signin").click();
-  if (touch) {
-    await page.locator("#username").fill("visitor");
-    await page.locator("#password").fill("loom-pass");
-    await page.locator("#enter").tap();
-  } else {
-    await page.locator("#username").fill("visitor");
-    await page.locator("#password").fill("loom-pass");
-    await page.locator("#enter").click();
-  }
-  await page.waitForFunction(
-    () => !!document.querySelector("#world canvas")?.dataset.telemetry,
-    undefined,
-    { timeout: 45000 },
-  );
+  await enterPark(page, "visitor", "loom-pass", {
+    touch,
+    url: base + (base.includes("?") ? "&" : "?") + "campus=park",
+  });
 }
 async function center(id) {
   const b = await page.locator(id).boundingBox();
@@ -169,8 +154,18 @@ try {
   async function start(dx = 0, dz = -1, run = false) {
     const c = await center("#move-stick");
     await send("touchStart", point(1, c.x, c.y));
-    // Inside the pad walks; past its edge runs.
-    const reach = run ? 62 : 34;
+    // Inside the pad walks; past its edge runs. The cap's own way to the edge
+    // is what the pad measures by (src/touch-pad.js).
+    const travel = await page
+      .locator("#move-stick")
+      .evaluate(
+        (el) =>
+          (el.getBoundingClientRect().width -
+            el.querySelector(".stick-cap").offsetWidth) /
+            2 -
+          3,
+      );
+    const reach = travel * (run ? 1.3 : 0.65);
     const v = point(1, c.x + reach * dx, c.y + reach * dz);
     await send("touchMove", v);
     assert.equal(

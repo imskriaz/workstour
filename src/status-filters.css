@@ -157,33 +157,12 @@
   color: #08171c;
   display: inline-flex;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   height: 16px;
   justify-content: center;
   min-width: 16px;
   padding-inline: 4px;
-}
-
-@media (pointer: coarse) {
-  .cmd-search-group {
-    height: 38px;
-    padding: 2px 4px 2px 10px;
-  }
-  #status-global-search {
-    height: 34px;
-    min-height: 34px;
-  }
-  .cmd-filter-btn {
-    height: 32px;
-    min-height: 32px;
-    min-width: 36px;
-  }
-  .cmd-clear-btn {
-    height: 28px;
-    min-height: 28px;
-    min-width: 28px;
-  }
 }
 
 /* ---- Redesigned Popover Filter Drawer ---- */
@@ -195,7 +174,11 @@
   box-shadow: 0 20px 50px -12px rgb(0 0 0 / 78%);
   display: grid;
   gap: 10px;
-  inset: calc(env(safe-area-inset-top, 0px) + 49px)
+  --drawer-top: calc(env(safe-area-inset-top, 0px) + 56px);
+  max-height: calc(100dvh - var(--drawer-top) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  inset: var(--drawer-top)
     max(8px, env(safe-area-inset-right, 0px), calc((100vw - 104rem) / 2 + 12px))
     auto auto;
   margin: 0;
@@ -298,106 +281,77 @@
   }
 }
 
-@media (max-width: 720px) {
-  .board-bar {
-    position: relative;
-  }
-  #latest-progress {
-    display: none;
-  }
-  .cmd-search-group {
-    flex: none;
-    max-width: 6.2rem;
-  }
-  .cmd-search-group:focus-within {
-    background: #08181f;
-    height: auto;
-    inset: 4px 6px;
-    max-width: none;
-    padding-inline: 10px 4px;
-    position: absolute;
-    width: auto;
-    z-index: 25;
-  }
-  .cmd-search-group:focus-within .cmd-search-ico {
-    display: block;
-  }
-  .cmd-search-group:focus-within #status-global-search {
-    min-height: 36px;
-  }
-}
-
-@media (max-width: 640px) {
-  .board-bar {
-    flex-wrap: wrap;
-    gap: 0;
-    height: auto;
-    padding: 4px 0 0;
-  }
-  .board-brand {
-    display: none;
-  }
-  .tab-home {
-    border-inline-end: 0;
-    flex: none;
-    height: 32px;
-    min-height: 32px;
-    order: 1;
-    padding: 0 8px;
-  }
-  .bar-actions {
-    flex: 1 1 0;
-    gap: 4px;
-    min-width: 0;
-    order: 2;
-    padding: 0 4px 0 2px;
-  }
-  #latest-progress {
-    display: none;
-  }
-  .cmd-search-group {
-    flex: 1 1 auto;
-    height: 30px;
-    max-width: none;
-    min-width: 0;
-    padding: 1px 2px 1px 8px;
-  }
-  .cmd-search-group:focus-within {
-    background: #08181f;
-    inset: auto;
-    position: relative;
-  }
+@media (max-width: 960px) {
+  .board-brand,
   .cmd-filter-text {
     display: none;
   }
-  .cmd-filter-btn {
-    flex: 0 0 28px;
-    height: 26px;
-    min-height: 26px;
-    min-width: 28px;
-    padding-inline: 0;
-    width: 28px;
-  }
-  .tabs {
-    border-top: 1px solid var(--line);
-    display: grid;
-    flex: 1 0 100%;
-    gap: 0;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    order: 3;
-    overflow: hidden;
-    width: 100%;
+  .board-bar {
+    gap: 6px;
   }
   .tab {
-    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .cmd-filter-btn {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 800px) {
+  #latest-progress {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .board-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 6px;
+    padding: calc(env(safe-area-inset-top, 0px) + 4px) 0 0;
+  }
+  .cmd-search-group {
+    max-width: none;
+  }
+  .board-bar .tab-home {
     justify-content: center;
+    padding-inline: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    min-height: 32px;
+    height: auto;
+    color: var(--muted-strong);
+    background: var(--surface);
+  }
+  .tabs {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0;
+    grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  }
+  .tabs .tab {
     min-height: 34px;
-    min-width: 0;
-    overflow: hidden;
-    padding: 0 2px;
-    text-overflow: ellipsis;
+    padding: 0 3px;
+    font-size: 0.75rem;
   }
   .tab[aria-selected="true"]::after {
     inset: auto 4px 0;
+  }
+}
+@media (pointer: coarse) {
+  .cmd-search-group {
+    height: 46px;
+    padding-block: 0;
+    padding-right: 0;
+  }
+  .board-bar .tab,
+  #status-global-search,
+  .cmd-filter-btn,
+  .cmd-clear-btn {
+    min-height: 44px;
+  }
+  .cmd-filter-btn,
+  .cmd-clear-btn {
+    min-width: 44px;
   }
 }

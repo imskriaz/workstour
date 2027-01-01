@@ -5,11 +5,14 @@
 // All agent actions and replies execute strictly as "system" and match the
 // live HTTP/UI schemas identically. Never leaks secrets, hashes, or emails.
 import { randomUUID } from "node:crypto";
+import { roleKey, roleOf } from "../core/identity.js";
 import { buildProductIndex } from "./library-products.js";
 import { buildLibraryCache } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
 import { searchLibraryEntries } from "./library-search.js";
-import { statusSnapshot } from "./status.js";
+import { answerFeedback, createPeopleTools } from "./mcp-people.js";
+import { createProjectTools } from "./mcp-project.js";
+import { statusReader } from "./status.js";
 import {
   listIndexedDocs,
   readIndexedDoc,
@@ -82,12 +85,12 @@ function normalizeReaction(raw) {
   return REACTION_ALIAS.get(key) || REACTION_ALIAS.get(key.toLowerCase()) || "";
 }
 
-function sanitizeAccount(acc, social) {
+function sanitizeAccount(acc, social, settings) {
   const profile = social.getProfile(acc.username);
   return {
     username: acc.username,
     name: acc.name || acc.username,
-    role: acc.role || "member",
+    role: roleOf(settings.get(roleKey(acc.username))?.value ?? acc),
     package: acc.package || null,
     grants: acc.grants || [],
     addons: acc.addons || [],
@@ -102,25 +105,33 @@ const str = (d) => ({ type: "string", description: d });
 const num = (d) => ({ type: "number", description: d });
 const bool = (d) => ({ type: "boolean", description: d });
 
+const isFinished = ({ status }) => status === "built" || status === "recorded";
+
 export function createMcpTools({
   records,
   social,
   readOnly = false,
   dbMode = "memory",
 }) {
-  let snapCache = null;
-  let libCache = null;
+  // Tasks and checks are read from disk each time, so an edit shows at once.
+  // `force` starts a reader of its own and so reads the inventory again too.
+  let readStatus = statusReader(),
+    library = null;
   const getSnapshot = async (force = false) => {
-    if (!snapCache || force) {
-      snapCache = await statusSnapshot();
-      libCache = null;
+    if (force) {
+      readStatus = statusReader();
+      library = null;
     }
-    return snapCache;
+    return readStatus();
   };
   const getLibrary = async (force = false) => {
     const snap = await getSnapshot(force);
-    if (!libCache || force) libCache = buildLibraryCache(snap);
-    return libCache;
+    if (library?.revision !== snap.inventoryRevision)
+      library = {
+        revision: snap.inventoryRevision,
+        cache: buildLibraryCache(snap),
+      };
+    return library.cache;
   };
 
   const guardWrite = () => {
@@ -148,6 +159,22 @@ export function createMcpTools({
       value: JSON.stringify(data),
     });
 
+  // Whatever a visitor flagged, on a post itself or on any other feed entry.
+  const flagsOf = () => [
+    ...social
+      .listPosts()
+      .filter((post) => post.flags?.length)
+      .map(({ id, author, text, flags }) => ({ id, author, text, flags })),
+    ...records.settings
+      .all()
+      .filter(({ name }) => name.startsWith("SOC_ENG:"))
+      .map(({ name }) => {
+        const id = name.slice("SOC_ENG:".length);
+        return { id, flags: getEng(id).flags };
+      })
+      .filter(({ flags }) => flags.length),
+  ];
+
   const makeComment = (text, parentId = "") => ({
     id: `CM-${Date.now().toString(36)}-${randomUUID().slice(0, 4).toLowerCase()}`,
     author: SYSTEM_ACTOR,
@@ -172,6 +199,7 @@ export function createMcpTools({
         toolCount: defs.length,
         hooks: getHookStatus(records.settings),
         groups: {
+          meta: ["mcp_capabilities"],
           docs: [
             "docs_search",
             "docs_headings",
@@ -187,7 +215,20 @@ export function createMcpTools({
             "status_processes",
             "status_teaching",
             "status_note",
+            "status_task_save",
+            "status_task_remove",
+            "status_check_save",
           ],
+          people: [
+            "inbox",
+            "activity_search",
+            "activity_visitors",
+            "world_messages",
+            "payments_list",
+            "payment_decide",
+            "user_set_role",
+          ],
+          project: ["project_state", "audits_list", "audit_run"],
           library: [
             "library_summary",
             "library_search",
@@ -386,7 +427,8 @@ export function createMcpTools({
         return {
           revision: snap.revision,
           sourceState: snap.sourceState,
-          counts: snap.counts,
+          counts: snap.summary,
+          live: snap.live,
           inventoryTotals: {
             campuses: snap.inventory.campuses.length,
             buildings: snap.inventory.campuses.reduce(
@@ -415,11 +457,17 @@ export function createMcpTools({
     },
     {
       name: "status_tasks",
-      description: "List/filter Status board project tasks & milestones.",
+      description:
+        "Open Status tasks, one short line each. Give id for one task in full, all for finished ones too.",
       readOnly: true,
       schema: {
         type: "object",
         properties: {
+          id: str("One task in full, by its id"),
+          all: {
+            type: "boolean",
+            description: "Include finished and recorded tasks",
+          },
           status: str(
             "Optional filter: built|partly|in-progress|queued|recorded",
           ),
@@ -427,22 +475,43 @@ export function createMcpTools({
           q: str("Optional search text"),
         },
       },
-      run: async ({ status, milestoneId, q = "" }) => {
-        const snap = await getSnapshot();
+      run: async ({ id, all = false, status, milestoneId, q = "" }) => {
+        const snap = await getSnapshot(),
+          plain = (task) => task.id.replace(/^status-/, "");
+        if (id) {
+          const task = snap.tasks.find(
+            (t) => plain(t) === id.replace(/^status-/, ""),
+          );
+          if (!task) throw new Error(`There is no Status task "${id}".`);
+          const { title, detail, milestoneId, kind, date, updatedAt } = task;
+          return {
+            id: plain(task),
+            status: task.status,
+            title,
+            detail,
+            milestone: milestoneId,
+            kind,
+            date,
+            updatedAt,
+          };
+        }
         const ql = q.trim().toLowerCase();
         const tasks = snap.tasks.filter((t) => {
-          if (status && t.status !== status) return false;
+          if (status ? t.status !== status : !all && isFinished(t))
+            return false;
           if (milestoneId && t.milestoneId !== milestoneId) return false;
-          if (
-            ql &&
-            !`${t.label} ${t.title} ${t.detail} ${t.milestone}`
+          return (
+            !ql ||
+            `${t.label} ${t.title} ${t.detail} ${t.milestone}`
               .toLowerCase()
               .includes(ql)
-          )
-            return false;
-          return true;
+          );
         });
-        return { total: tasks.length, tasks };
+        // A line a task keeps the list cheap to read; its detail is one call on.
+        return {
+          total: tasks.length,
+          tasks: tasks.map((t) => `${t.status} ${plain(t)}: ${t.title}`),
+        };
       },
     },
     {
@@ -510,7 +579,7 @@ export function createMcpTools({
         const checks = (snap.checks || []).filter(
           (c) => !ql || JSON.stringify(c).toLowerCase().includes(ql),
         );
-        const audits = (snap.audits || []).filter(
+        const audits = snap.testCatalog.filter(
           (a) => !ql || JSON.stringify(a).toLowerCase().includes(ql),
         );
         return {
@@ -631,6 +700,15 @@ export function createMcpTools({
         return entry;
       },
     },
+
+    ...createProjectTools({ guardWrite, getSnapshot }),
+    ...createPeopleTools({
+      records,
+      social,
+      guardWrite,
+      actor: SYSTEM_ACTOR,
+      flagsOf,
+    }),
 
     // Library & Products
     {
@@ -990,7 +1068,7 @@ export function createMcpTools({
         const ql = q.trim().toLowerCase();
         const list = records.accounts
           .all()
-          .map((a) => sanitizeAccount(a, social))
+          .map((a) => sanitizeAccount(a, social, records.settings))
           .filter(
             (u) =>
               !ql ||
@@ -1015,7 +1093,7 @@ export function createMcpTools({
         if (!acc) throw new Error(`User '${username}' not found.`);
         const u = acc.username;
         return {
-          ...sanitizeAccount(acc, social),
+          ...sanitizeAccount(acc, social, records.settings),
           activity: {
             posts: social.listPosts().filter((p) => p.author === u).length,
             articles: social.listArticles().filter((a) => a.author === u)
@@ -1474,7 +1552,19 @@ export function createMcpTools({
           ),
         };
         await records.feedback.put(next);
-        return { ok: true, kind, id, author: SYSTEM_ACTOR, feedback: next };
+        const delivery = await answerFeedback(fb, clean, {
+          social,
+          from: SYSTEM_ACTOR,
+        });
+        return {
+          ok: true,
+          kind,
+          id,
+          author: SYSTEM_ACTOR,
+          state: next.state,
+          note: next.note,
+          ...delivery,
+        };
       },
     },
     {
@@ -1598,7 +1688,7 @@ export function createMcpTools({
     {
       name: "feedback_reply",
       description:
-        "Record a system reply note on a feedback item and optionally transition its triage state.",
+        "Answer a feedback item: the reply is kept on it and sent as a message to the member who wrote it. Says delivered: false when they were not signed in.",
       schema: {
         type: "object",
         required: ["id", "reply"],
@@ -1626,6 +1716,10 @@ export function createMcpTools({
           state: next.state,
           note: next.note,
           repliedBy: SYSTEM_ACTOR,
+          ...(await answerFeedback(prev, String(reply).trim(), {
+            social,
+            from: SYSTEM_ACTOR,
+          })),
         };
       },
     },

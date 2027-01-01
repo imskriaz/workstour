@@ -17,18 +17,12 @@ import {
   PUBLIC_CAMPUSES,
 } from "../shared/campus.js";
 import { createParkDrawing } from "./campus-drawing.js";
-import { mapCode, mapName } from "./map-names.js";
-import {
-  campusCenter,
-  campusTourOrder,
-  easeInOutCubic,
-} from "./campus-tour.js";
+import { mapName } from "./map-names.js";
+import { campusCenter, createCampusTour } from "./campus-tour.js";
 
 // Landing hero map zooms to campus level (~100 m scale bar) and smoothly
 // auto-plays across neighboring campuses until the visitor takes control.
 const HERO_TOUR_MPP = 1.56;
-const HERO_HOLD_MS = 2600;
-const HERO_GLIDE_MS = 2400;
 import { createMapSearch } from "./map-search-index.js";
 import installed from "virtual:map-stations";
 import { mapCamera } from "./map-camera.js";
@@ -131,102 +125,56 @@ export function createCampusExplorer({
     (record) =>
       drawing.select(campus, building, floor, record, equipment?.stationTitle),
   );
-  const tour = campusTourOrder(PUBLIC_CAMPUSES);
   const tourBtn = document.createElement("button");
   tourBtn.type = "button";
   tourBtn.className = "map-tour-pill";
   tourBtn.hidden = true;
   root.append(tourBtn);
-  let tourActive = false;
-  let tourStop = 0;
-  let tourPhase = "hold";
-  let tourMs = 0;
-  let tourFrom = null;
-  let tourTo = null;
-  let tourRaf = 0;
-  let tourLast = 0;
-  const syncTourPill = () => {
-    const c = tour[tourStop];
-    if (!c) return;
-    tourBtn.textContent = `${tourActive ? "⏸" : "▶"} ${tourStop + 1}/${tour.length} · ${mapCode(c)} · ${mapName(c)}`;
-    tourBtn.setAttribute("aria-pressed", String(tourActive));
-    tourBtn.setAttribute(
-      "aria-label",
-      tourActive
-        ? `Pause campus tour (${mapName(c)})`
-        : `Resume campus tour (${mapName(c)})`,
-    );
-  };
-  const stopTour = () => {
-    tourActive = false;
-    if (tourRaf) cancelAnimationFrame(tourRaf);
-    tourRaf = 0;
-    syncTourPill();
-  };
-  const tickTour = (now) => {
-    if (!tourActive || inside || document.hidden) {
-      tourLast = now;
-      tourRaf = 0;
-      return;
-    }
-    const dt = tourLast ? Math.min(now - tourLast, 100) : 16;
-    tourLast = now;
-    tourMs += dt;
-    if (tourPhase === "hold") {
-      if (tourMs >= HERO_HOLD_MS) {
-        tourFrom = campusCenter(tour[tourStop]);
-        tourStop = (tourStop + 1) % tour.length;
-        tourTo = campusCenter(tour[tourStop]);
-        tourPhase = "glide";
-        tourMs = 0;
-        syncTourPill();
-      }
-    } else {
-      const t = Math.min(1, tourMs / HERO_GLIDE_MS);
-      const e = easeInOutCubic(t);
-      const x = tourFrom[0] + (tourTo[0] - tourFrom[0]) * e;
-      const z = tourFrom[1] + (tourTo[1] - tourFrom[1]) * e;
-      cam.setPose(x, z, HERO_TOUR_MPP);
-      if (t >= 1) {
-        tourPhase = "hold";
-        tourMs = 0;
-      }
-    }
-    tourRaf = requestAnimationFrame(tickTour);
-  };
-  const startTour = (resetToStop = false) => {
-    if (inside || !tour.length || !enabled) return;
-    tourActive = true;
-    const [cx, cz] = campusCenter(tour[tourStop]);
-    if (resetToStop) {
-      cam.setPose(cx, cz, HERO_TOUR_MPP);
-      tourPhase = "hold";
-      tourMs = 0;
-    } else {
-      tourFrom = [cx, cz];
-      tourTo = [cx, cz];
-      tourPhase = "hold";
-      tourMs = 0;
-    }
-    syncTourPill();
-    if (!tourRaf && !document.hidden) {
-      tourLast = 0;
-      tourRaf = requestAnimationFrame(tickTour);
-    }
-  };
-  tourBtn.onclick = () => {
-    if (tourActive) stopTour();
-    else startTour(true);
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && tourRaf) {
-      cancelAnimationFrame(tourRaf);
-      tourRaf = 0;
-    } else if (!document.hidden && tourActive && !inside && !tourRaf) {
-      tourLast = 0;
-      tourRaf = requestAnimationFrame(tickTour);
-    }
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const tour = createCampusTour({
+    campuses: PUBLIC_CAMPUSES,
+    poseOf: (c) => (c ? [...campusCenter(c), HERO_TOUR_MPP] : wholePose()),
+    now: () => cam.pose,
+    show: (pose, c) => (c ? cam.setPose(...pose) : showPose(pose)),
+    allowed: () => tourSeen && !inside && enabled,
+    changed: ({ active, stop, campus: c, route }) => {
+      const place = c
+        ? `${stop + 1}/${route.length} ${mapName(c)}`
+        : `All ${route.length} campuses`;
+      tourBtn.textContent = `${active ? "⏸" : "▶"} ${place}`;
+      tourBtn.setAttribute("aria-pressed", String(active));
+      tourBtn.setAttribute(
+        "aria-label",
+        `${active ? "Pause" : "Resume"} campus tour (${c ? mapName(c) : "whole park"})`,
+      );
+    },
   });
+  // The whole park fitted to the map, kept for as long as its size stands.
+  let whole = null,
+    tourSeen = true;
+  function wholePose() {
+    const shown = cam.pose;
+    cam.frame(drawing.world, false, details.insets);
+    whole = cam.pose;
+    if (shown.every(Number.isFinite) && ready) cam.setPose(...shown);
+    return whole;
+  }
+  const showPose = (pose) => {
+    cam.setPose(...pose);
+    if (pose === whole) cam.frame(drawing.world, false, details.insets);
+  };
+  // Scrolled away, the tour waits where it is.
+  new IntersectionObserver((entries) => {
+    tourSeen = entries.at(-1).isIntersecting;
+    tour.resume();
+  }).observe(home);
+  const startTour = (options) => {
+    if (!inside && enabled) tour.start(options);
+  };
+  const stopTour = () => tour.pause();
+  tourBtn.onclick = () => {
+    if (!stopTour()) startTour();
+  };
   home.append(root);
   drawing.mount(svg);
   const cam = mapCamera(
@@ -237,6 +185,7 @@ export function createCampusExplorer({
       minus.disabled = info.min;
       plus.disabled = info.max;
       aerial.show(info.projection, metres);
+      drawing.await3d(aerial.coming());
       drawing.setView(
         metres,
         aerial.live() ? "3d" : "layout",
@@ -254,14 +203,14 @@ export function createCampusExplorer({
         length >= 1000 ? length / 1000 + " km" : +length.toPrecision(3) + " m";
       if (ready && inside)
         onViewChange?.(aerial.mode, metres, info.projection, box);
-      if (ready && info.manual && !tourActive && search.popup.hidden)
+      if (ready && info.manual && !tour.active && search.popup.hidden)
         followZoom(metres, info.point);
     },
     aerial.live,
     elevation,
     details.insets,
     () => {
-      if (tourActive) stopTour();
+      stopTour();
     },
   );
   function display() {
@@ -303,7 +252,8 @@ export function createCampusExplorer({
     );
     if (floorAccess && floor.section) register.load();
     visit.show();
-    content.scrollTop = 0;
+    // Asking for a scroll position lays out the whole map: only when it moved.
+    if (content.childElementCount) content.scrollTop = 0;
   }
   function choose(
     c,
@@ -322,7 +272,7 @@ export function createCampusExplorer({
     if (fit)
       cam.frame(drawing.frame(c?.slug, b?.id, !!f), animate, details.insets);
     else if (aerial.mode === "3d") cam.paint();
-    if (c && tourActive) stopTour();
+    if (c) stopTour();
     if (focus && c) title.focus({ preventScroll: true });
   }
   // A chosen result is selected and brought to the middle of the map at
@@ -437,17 +387,20 @@ export function createCampusExplorer({
       undefined,
       { focus: true },
     );
-  plus.onclick = () => cam.zoom(1.6);
-  minus.onclick = () => cam.zoom(1 / 1.6);
+  plus.onclick = () => cam.zoomTo(1.6);
+  minus.onclick = () => cam.zoomTo(1 / 1.6);
   display();
   cam.resize();
-  const useHeroTour = !preview && tour.length > 0;
+  const useHeroTour = !preview;
+  const openTour = () => {
+    // Standing still, it shows the whole park and waits to be started.
+    startTour({ over: true });
+    if (motion.matches) stopTour();
+  };
   tourBtn.hidden = !useHeroTour;
   if (useHeroTour) {
-    const [cx, cz] = campusCenter(tour[0]);
-    cam.setPose(cx, cz, HERO_TOUR_MPP);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) startTour();
-    else syncTourPill();
+    cam.frame(drawing.world, false, details.insets);
+    openTour();
   } else {
     cam.frame(homeFrame, false, details.insets);
   }
@@ -467,11 +420,7 @@ export function createCampusExplorer({
         choose(undefined, undefined, undefined, { fit: false });
         if (useHeroTour) {
           tourBtn.hidden = false;
-          const [cx, cz] = campusCenter(tour[tourStop]);
-          cam.setPose(cx, cz, HERO_TOUR_MPP);
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            startTour();
-          else syncTourPill();
+          openTour();
         } else {
           cam.frame(homeFrame, false, details.insets);
         }

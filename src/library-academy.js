@@ -260,7 +260,7 @@ export function drawLessonOverview(lesson, infoCol) {
     folds.append(
       fold(`Process routes (${lesson.processes.length})`, [
         chipRow(
-          lesson.processes.slice(0, 24),
+          lesson.processes,
           (p) => `/library/process/${encodeURIComponent(p.id)}`,
           (p) => p.shortId ?? p.id,
           (p) => p.title,
@@ -272,7 +272,7 @@ export function drawLessonOverview(lesson, infoCol) {
     folds.append(
       fold(`Linked objects (${lesson.linkedObjects.length})`, [
         chipRow(
-          lesson.linkedObjects.slice(0, 24),
+          lesson.linkedObjects,
           (o) => `/library/object/${encodeURIComponent(o.id)}`,
           (o) => o.code || "OBJ",
           (o) => o.title,

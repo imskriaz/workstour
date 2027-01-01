@@ -13,13 +13,8 @@ import {
   formulaIdsForLesson,
 } from "../core/teaching-map.js";
 
-export const SECTOR_CLUSTER = Object.freeze({
-  slug: "textile-garment",
-  code: "CL-01",
-  title: "Textile & Garment",
-  description:
-    "21 connected industrial campuses covering fibre, yarn, weaving, dyeing, denim, knit, garments, labs and offices.",
-});
+import { SECTOR_CLUSTER } from "../core/visit-clusters.js";
+export { SECTOR_CLUSTER };
 
 export function summarizeObjects(objects = []) {
   let software = 0,

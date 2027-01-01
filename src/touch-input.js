@@ -1,9 +1,12 @@
 import { TOUCH_TAP_TRAVEL } from "./pad-gesture.js";
 import { createTouchPad } from "./touch-pad.js";
 
-// Fingers on the park: one drags the view or taps a thing, and the pad takes
-// everything else. `pad` holds what the pad asks of the park.
-export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
+// Fingers on the park: one drags the view or taps a thing, a second one on the
+// view pinches it closer, and the pad takes everything else. `pad` holds what the pad asks of the park.
+export function createTouchInput(
+  canvas,
+  { look, zoom, wake, tap, cancelTap, pad },
+) {
   const el = document.getElementById("touch-controls");
   const primary = matchMedia("(pointer: coarse)"),
     fine = matchMedia("(hover: hover) and (pointer: fine)");
@@ -14,6 +17,11 @@ export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
   let active = true,
     seenTouch = false,
     lookId = null,
+    // The second finger of a pinch, where it is and how far apart the two are.
+    pinchId = null,
+    pinchX = 0,
+    pinchY = 0,
+    span = 0,
     lastX = 0,
     lastY = 0,
     downX = 0,
@@ -28,9 +36,12 @@ export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
     if (id !== null && node.hasPointerCapture(id))
       node.releasePointerCapture(id);
   };
+  const apart = () => Math.max(1, Math.hypot(pinchX - lastX, pinchY - lastY));
   const clearLook = () => {
-    const id = lookId;
-    lookId = null;
+    const id = lookId,
+      second = pinchId;
+    lookId = pinchId = null;
+    release(canvas, second);
     release(canvas, id);
     if (id !== null) stick.relook();
   };
@@ -75,14 +86,26 @@ export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
     }
   };
   on(window, "pointerdown", first, { capture: true });
+  const pinch = () => {
+    const now = apart();
+    zoom(now / span);
+    span = now;
+  };
   on(canvas, "pointerdown", (e) => {
-    if (
-      !active ||
-      e.pointerType !== "touch" ||
-      e.button !== 0 ||
-      lookId !== null
-    )
+    if (!active || e.pointerType !== "touch" || e.button !== 0) return;
+    if (lookId !== null) {
+      if (pinchId !== null) return;
+      e.preventDefault();
+      pinchId = e.pointerId;
+      pinchX = e.clientX;
+      pinchY = e.clientY;
+      span = apart();
+      canTap = false;
+      // From here both fingers move the view at once, with no dead travel.
+      tapTravel = TOUCH_TAP_TRAVEL;
+      canvas.setPointerCapture(pinchId);
       return;
+    }
     e.preventDefault();
     wake();
     lookId = e.pointerId;
@@ -94,8 +117,21 @@ export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
     stick.relook();
   });
   on(canvas, "pointermove", (e) => {
+    if (e.pointerId === pinchId) {
+      e.preventDefault();
+      pinchX = e.clientX;
+      pinchY = e.clientY;
+      pinch();
+      return;
+    }
     if (e.pointerId !== lookId) return;
     e.preventDefault();
+    if (pinchId !== null) {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      pinch();
+      return;
+    }
     const shortSide = Math.min(canvas.clientWidth, canvas.clientHeight);
     const gain = Math.min(
       0.009,
@@ -116,7 +152,19 @@ export function createTouchInput(canvas, { look, wake, tap, cancelTap, pad }) {
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
     on(canvas, name, (e) => {
+      if (e.pointerId === pinchId) {
+        pinchId = null;
+        return;
+      }
       if (e.pointerId !== lookId) return;
+      if (pinchId !== null) {
+        // The finger still down carries on turning the view from where it is.
+        lookId = pinchId;
+        pinchId = null;
+        lastX = pinchX;
+        lastY = pinchY;
+        return;
+      }
       const select =
         name === "pointerup" &&
         canTap &&

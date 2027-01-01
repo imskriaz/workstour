@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { audit, origin, results } from "./kit.mjs";
 
-const objectId = "C1F1-floor-security-equipment-floor-entry-register";
-const installation = "C1F1E903";
-const title = "Floor entry register";
+// A paper that has its 3D view in the Library and in Status alike.
+const objectId = "C1F1-floor-security-record-exit-and-aisle-check-sheet";
+const title = "Exit and aisle check sheet";
 
 async function openViewer(page, surface) {
   if (surface === "library") {
@@ -17,7 +17,7 @@ async function openViewer(page, surface) {
   await page.goto(`${origin}/status#campuses`);
   await page.locator('[data-campus-select="spinning"]').click();
   await page.locator('[data-campus-floor="C1F1"]').click();
-  await page.locator("#status-global-search").fill(installation);
+  await page.locator("#status-global-search").fill(title);
   await page.locator(`[data-object-id="${objectId}"]`).click();
   return page.locator("#status-detail[open]");
 }
@@ -34,7 +34,8 @@ async function geometryPixels(page, frame) {
     ctx.drawImage(image, 0, 0);
     const { data } = ctx.getImageData(0, 0, sample.width, sample.height);
     let pixels = 0;
-    for (let y = 3; y < sample.height - 3; y++) {
+    // Below the row of controls, which light up in the same warm colours.
+    for (let y = 44; y < sample.height - 3; y++) {
       for (let x = 3; x < sample.width - 3; x++) {
         const i = (y * sample.width + x) * 4;
         const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
@@ -59,7 +60,7 @@ await audit("viewer-bounds", async ({ page, mark, report }) => {
     await canvas.waitFor();
     assert.match(
       await canvas.getAttribute("aria-label"),
-      new RegExp(installation),
+      new RegExp(title, "i"),
     );
     assert.equal(await orbit.getAttribute("aria-pressed"), "false");
     assert.equal(
@@ -144,7 +145,7 @@ await audit("viewer-bounds", async ({ page, mark, report }) => {
       `${surface} reset did not restore the register's original size`,
     );
     mark(
-      `${surface} ${installation} remained visible during orbit, wheel zoom and extreme pan`,
+      `${surface} ${title} remained visible during orbit, wheel zoom and extreme pan`,
     );
   }
 });

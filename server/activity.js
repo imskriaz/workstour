@@ -21,9 +21,11 @@ const TALLY = `
   min(at) as first, max(at) as last`;
 
 export function createActivity(
-  { activity: kept, db, kept: where },
+  { activity: kept, db: store, kept: where },
   { days = 365, now = Date.now, log = () => {} } = {},
 ) {
+  // Redis keeps a store too, but only the database answers questions in SQL.
+  const db = typeof store?.query === "function" ? store : null;
   // How many entries each visitor has sent in this hour.
   const hours = new Map();
   function note(username, kind, more = {}) {
@@ -117,11 +119,13 @@ export function createActivity(
             floor: e.floor,
             times: 0,
             seconds: 0,
+            first: e.at,
             last: e.at,
           };
           if (e.kind === "floor") seen.times++;
           seen.seconds += e.seconds ?? 0;
           if (e.at > seen.last) seen.last = e.at;
+          if (e.at < seen.first) seen.first = e.at;
           floors.set(e.floor, seen);
         }
         return {
@@ -136,7 +140,8 @@ export function createActivity(
           db.query(`select ${TALLY} from activity where ${whose}`, values),
           db.query(
             `select floor, count(*) filter (where kind = 'floor') as times,
-              coalesce(sum(seconds), 0) as seconds, max(at) as last
+              coalesce(sum(seconds), 0) as seconds, min(at) as first,
+              max(at) as last
              from activity where ${whose} and floor is not null
               and kind in ('floor', 'floor-left')
              group by floor order by floor`,

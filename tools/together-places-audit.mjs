@@ -18,6 +18,7 @@ import {
   turnTo,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 import { juteCamera as aimWithPointer } from "./jute-camera.mjs";
 import { WORLD } from "../core/world.js";
@@ -193,6 +194,7 @@ async function onRoad({ host, guest, mark, report }) {
     await page.locator("#username").fill(user);
     await page.locator("#password").fill(pass);
     await press(page.locator("#enter"));
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.position.length === 3, null, 45000);
   }
   // Both start at the pedestrian approach. The guest goes ahead through the

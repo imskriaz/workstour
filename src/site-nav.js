@@ -84,7 +84,7 @@ export function mountSharedHeaderNav(
       if (e.target.closest("a")) closeMenu();
     });
     document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) closeMenu();
+      if (!drawer.contains(e.target) && !btn.contains(e.target)) closeMenu();
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !drawer.hidden) {

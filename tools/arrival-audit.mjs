@@ -14,6 +14,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 import { juteCamera as aimWithPointer } from "./jute-camera.mjs";
 import { WORLD } from "../core/world.js";
@@ -43,6 +44,7 @@ await audit(
     await page.locator("#username").fill("visitor");
     await page.locator("#password").fill("loom-pass");
     await press(page, "#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.position.length === 3);
     const entry = await telemetry(page);
     assert.equal(entry.campus, site.slug);

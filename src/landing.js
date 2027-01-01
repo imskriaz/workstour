@@ -9,6 +9,7 @@ import { mountSupportWidget } from "./support-widget.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { bindWebsiteFeedbackForm } from "./landing-contact.js";
 import { createClusterPicker } from "./cluster-picker.js";
+import { SECTORS, visitCluster, visitPath } from "../core/visit-clusters.js";
 
 const $ = (selector) => document.querySelector(selector);
 const listInEnglish = new Intl.ListFormat("en-GB");
@@ -28,6 +29,35 @@ const PASSES = {
     covers: "Every public campus and floor across the cluster.",
   },
 };
+
+// One industry: an open one with its ways in, a planned one with a way to ask.
+function sectorRow(sector) {
+  const row = document.createElement("article"),
+    name = document.createElement("h3"),
+    about = document.createElement("p"),
+    ways = document.createElement("div"),
+    way = (text, href, quiet) => {
+      const link = document.createElement("a");
+      link.className = quiet ? "cta quiet" : "cta";
+      link.href = href;
+      link.textContent = text;
+      return link;
+    };
+  row.className = "sector";
+  name.textContent = sector.title;
+  about.textContent = sector.description;
+  ways.className = "sector-ways";
+  if (sector.planned) {
+    row.dataset.planned = "";
+    ways.append(way("Ask for it", "#contact", true));
+  } else
+    ways.append(
+      way("Visit", visitPath(sector)),
+      way("Library", `/library/cluster/${sector.slug}`, true),
+    );
+  row.append(name, about, ways);
+  return row;
+}
 
 // `buy(plan)` opens the checkout for a pass; `selling()` says whether one
 // can be bought here at all.
@@ -57,8 +87,7 @@ export function createLanding({ buy, selling }) {
     setMenu(false),
   );
 
-  const campusCount = $("#public-campus-count");
-  if (campusCount) campusCount.textContent = PUBLIC_CAMPUSES.length;
+  $("#landing-sectors").append(...SECTORS.map(sectorRow));
   const fact = (name) => $(`[data-fact="${name}"]`);
   fact("campuses").textContent = PUBLIC_CAMPUSES.length;
   fact("floors").textContent = PUBLIC_CAMPUSES.reduce(
@@ -73,8 +102,8 @@ export function createLanding({ buy, selling }) {
     { passive: true },
   );
 
-  // Interactive capability specimen tabs (arrow keys, Home/End, instant panel swap)
-  // backed by one lazy-loaded, bounded single-floor 3D preview across all 5 tabs.
+  // The presentations: one 3D stage, loaded when the section comes near, that
+  // moves to the chosen tab. A tab whose feature is switched off is hidden.
   const capSection = $("#capabilities");
   const capTabs = [...document.querySelectorAll("#capabilities [role='tab']")];
   if (capTabs.length) {
@@ -122,18 +151,19 @@ export function createLanding({ buy, selling }) {
       ensurePreview();
       selected.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     };
-    for (const [index, tab] of capTabs.entries()) {
+    for (const tab of capTabs) {
       tab.addEventListener("click", () => activateCap(tab));
       tab.addEventListener("keydown", (event) => {
-        const nextIndex = {
-          ArrowRight: (index + 1) % capTabs.length,
-          ArrowLeft: (index - 1 + capTabs.length) % capTabs.length,
-          Home: 0,
-          End: capTabs.length - 1,
-        }[event.key];
-        if (nextIndex === undefined) return;
+        const shown = capTabs.filter((item) => !item.hidden),
+          at = shown.indexOf(tab),
+          target = {
+            ArrowRight: shown[(at + 1) % shown.length],
+            ArrowLeft: shown.at(at - 1),
+            Home: shown[0],
+            End: shown.at(-1),
+          }[event.key];
+        if (!target) return;
         event.preventDefault();
-        const target = capTabs[nextIndex];
         activateCap(target);
         target.focus();
       });
@@ -165,16 +195,26 @@ export function createLanding({ buy, selling }) {
   const webFeedback = createFeedbackFlyout({
     source: "website",
     className: "is-web",
-    showTab: true,
+    showTab: false,
     getContext: () => ({ page: location.pathname, title: document.title }),
     onTrigger: jumpToContact,
   });
   webFeedback.setInWorld(true);
-  const support = mountSupportWidget({ onFeedback: () => webFeedback.open() });
-  const clusterPicker = createClusterPicker({
-    onEnterCluster: () =>
-      window.dispatchEvent(new CustomEvent("wt:enter-cluster")),
+  // The world mounts its own Support after createLanding. Keep the home
+  // instance separate so its feedback action always returns to Contact.
+  const support = mountSupportWidget({
+    platform: null,
+    onFeedback: () => webFeedback.open(),
   });
+  const homeSupport = $(".wt-support");
+  homeSupport.remove();
+  const popover = homeSupport.querySelector(".wt-support-card");
+  popover.id = "landing-support-popover";
+  homeSupport
+    .querySelector(".wt-support-fab")
+    .setAttribute("aria-controls", popover.id);
+  homeSupport.addEventListener("click", () => setMenu(false));
+  const clusterPicker = createClusterPicker();
   const brandLink = $(".mast .brand");
   if (brandLink) {
     brandLink.setAttribute("aria-haspopup", "dialog");
@@ -261,7 +301,14 @@ export function createLanding({ buy, selling }) {
     mode(tabs[next].id === "signin-switch");
     tabs[next].focus();
   });
-  $("#signin-close").onclick = () => dialog.close();
+  const cancelSignIn = () => {
+    if (visitCluster(location.pathname)) location.replace("/");
+  };
+  $("#signin-close").onclick = () => {
+    dialog.close();
+    cancelSignIn();
+  };
+  dialog.addEventListener("cancel", cancelSignIn);
 
   return {
     open,
@@ -281,9 +328,13 @@ export function createLanding({ buy, selling }) {
         item.hidden = features[item.dataset.feature] !== true;
     },
     setPlatform(platform) {
+      $(".mast-end").prepend(homeSupport);
       support.update(platform);
       webFeedback.setEnabled(platform?.feedbackEnabled !== false);
-      webFeedback.setShowTab(platform?.feedbackEnabled !== false);
+      webFeedback.setShowTab(
+        platform?.supportEnabled === false &&
+          platform.feedbackEnabled !== false,
+      );
     },
     // What is on sale, as the server set it: the three passes and their
     // prices, or a line saying none is on sale.

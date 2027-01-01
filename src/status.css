@@ -124,7 +124,7 @@ h2 {
   color: var(--ink);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  padding: 0 0.7rem;
+  padding: 0 0.75rem;
   cursor: pointer;
   transition:
     border-color 0.14s var(--ease-out),
@@ -161,7 +161,7 @@ h2 {
   display: inline-flex;
   flex: none;
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   height: 24px;
   padding: 0 9px;
@@ -249,25 +249,16 @@ h2 {
 }
 
 .board-mark {
-  align-items: center;
-  background: linear-gradient(135deg, #f8c66c 0%, #e5a133 100%);
-  border-radius: 5px;
-  color: #09181d;
-  display: inline-flex;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 800;
-  height: 24px;
-  justify-content: center;
-  letter-spacing: -0.02em;
-  width: 26px;
-  box-shadow: 0 2px 8px rgba(244, 185, 86, 0.25);
+  border-radius: 6px;
+  display: block;
+  height: 28px;
+  width: 28px;
 }
 
 .board-brand-text {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -325,11 +316,6 @@ h2 {
     color 0.14s var(--ease-out),
     background-color 0.14s var(--ease-out);
 }
-@media (pointer: coarse) {
-  .tab {
-    min-height: 40px;
-  }
-}
 
 .tab:hover {
   background: rgba(154, 210, 222, 0.06);
@@ -383,7 +369,7 @@ h2 {
   display: inline-flex;
   flex: none;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   gap: 7px;
   height: 28px;
   justify-content: center;
@@ -411,8 +397,8 @@ h2 {
 
 @media (pointer: coarse) {
   #latest-progress {
-    height: 36px;
-    min-height: 36px;
+    height: 44px;
+    min-height: 44px;
   }
 }
 
@@ -429,7 +415,7 @@ h2 {
   border-inline-start: 1px solid rgba(154, 210, 222, 0.2);
   color: var(--muted-strong);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   padding-inline-start: 7px;
 }
@@ -702,7 +688,7 @@ h2 {
     display: grid;
     flex: 1 1 auto;
     height: calc(100dvh - 5.3rem);
-    min-height: 22rem;
+    min-height: 0;
   }
   .kanban-column,
   .campus-column,
@@ -749,10 +735,8 @@ h2 {
   letter-spacing: 0.08em;
   line-height: 1.2;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .column-toggle {
@@ -868,7 +852,7 @@ h2 {
   border-radius: 3px;
   display: inline-flex;
   font-family: system-ui, "Segoe UI Symbol", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   height: 18px;
   justify-content: center;
@@ -892,7 +876,7 @@ h2 {
   background: rgba(92, 194, 242, 0.14);
   border-color: rgba(92, 194, 242, 0.36);
   color: var(--info);
-  font: 700 0.6rem/1 var(--mono);
+  font: 700 0.75rem/1 var(--mono);
 }
 
 .completion-completed {
@@ -1005,10 +989,9 @@ h2 {
 
 .campus-card-name,
 .campus-board .card-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
+  padding-block: 4px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .campus-column button:focus-visible {
@@ -1024,7 +1007,7 @@ h2 {
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  padding: 2px 7px;
+  padding: 4px 7px;
   border-color: rgba(154, 210, 222, 0.1);
   border-radius: 3px;
 }
@@ -1054,12 +1037,6 @@ h2 {
   white-space: nowrap;
 }
 
-#task-board .card-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 #task-board .card-date {
   font-family: var(--mono);
   white-space: nowrap;
@@ -1073,10 +1050,6 @@ h2 {
   #task-board .compact-card {
     min-height: 44px;
     padding: 4px 8px;
-  }
-  #task-board .card-title {
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -1204,7 +1177,7 @@ dialog.status-detail:modal {
   color: var(--accent);
   flex: none;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 1px 6px;
   white-space: nowrap;
@@ -1218,9 +1191,8 @@ dialog.status-detail:modal {
   line-height: 1.2;
   margin: 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  padding-block: 4px;
 }
 
 .status-detail-badge {
@@ -1849,7 +1821,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
   color: var(--info);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   list-style: none;
   padding: 2px 0;
@@ -1907,7 +1879,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
   border-radius: 999px;
   color: var(--muted-strong);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1;
   padding: 3px 8px;
 }
@@ -2050,7 +2022,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
 .rec-meta {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .rec-tag {
@@ -2059,7 +2031,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
   border-radius: 999px;
   color: var(--info);
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   line-height: 1;
   padding: 2px 6px;
 }
@@ -2083,7 +2055,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
   color: var(--muted);
   display: block;
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   margin-top: 5px;
 }
 
@@ -2170,7 +2142,7 @@ dialog.status-detail[data-detail-kind="progress"][open] {
     padding: 1px 5px;
   }
   .campus-board .completion-icon {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     height: 16px;
     min-width: 16px;
   }
@@ -2280,6 +2252,25 @@ dialog.status-detail[data-detail-kind="progress"][open] {
     background: transparent;
     border-color: transparent;
     padding-inline: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .shell a[href],
+  .status-detail a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .campus-board .campus-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .campus-board :is(.campus-select, .campus-progress),
+  .compact-card,
+  .column-toggle,
+  .lesson-row,
+  .detail-ext-link {
+    min-height: 44px;
   }
 }
 

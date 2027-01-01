@@ -13,6 +13,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -94,6 +95,7 @@ await audit(
     await page.locator("#username").fill("weaver");
     await page.locator("#password").fill("shuttle-pass");
     await press(page, "#enter");
+    await enterPark(page, { touch });
     await page.locator("#atlas").waitFor({ state: "visible" });
     await page.locator("#links").waitFor({ state: "visible" });
     assert.equal(await page.locator(title).innerText(), sample.name);

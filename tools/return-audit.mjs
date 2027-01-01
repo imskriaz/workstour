@@ -15,6 +15,7 @@ import {
   screenPoint,
   telemetry,
   waitFor,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger"),
@@ -41,6 +42,7 @@ await audit(
         await page.locator("#username").fill(username);
         await page.locator("#password").fill(password);
         await press("#enter");
+        await enterPark(page, { touch });
         await inside();
       };
 
@@ -56,6 +58,7 @@ await audit(
     await page.locator("#username").fill(username);
     await page.locator("#password").fill(password);
     await press("#enter");
+    await enterPark(page, { touch });
     await inside();
     const start = await telemetry(page);
     assert.equal(start.campus, "visitor-centre", "a first visit starts here");
@@ -102,10 +105,14 @@ await audit(
       ) < 0.6,
       `back at ${back.position} instead of ${stood.position}`,
     );
-    assert.equal(page.url(), home, "the address chooses nothing");
+    assert.equal(
+      page.url(),
+      origin + "/visit/CL-01",
+      "the address names only the cluster",
+    );
     await shot("back");
     mark(
-      "Signed out in the park and logged in again: the visitor stood where they stopped, and the address stayed /.",
+      "Signed out in the park and logged in again: the visitor stood where they stopped, and the address named only the cluster.",
     );
 
     // The first page again, still signed in: their name, and its menu.

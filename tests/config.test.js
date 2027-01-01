@@ -23,6 +23,7 @@ test("the default server, rendering and access settings match the park", () => {
     maxJsonBytes: 8192,
     maxAudioBytes: 4194304,
     providerTimeoutSeconds: 30,
+    keepAliveSeconds: 95,
     presenceRadius: 60,
     presenceMax: 200,
     database: "",

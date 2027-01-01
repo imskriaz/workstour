@@ -833,21 +833,37 @@ const PRODUCT_ALIASES = new Map([
   ["sacking loom", "hessian loom"],
 ]);
 
+// The first cited kind under each registered title. Every object of every
+// campus is looked up here, so the titles are sorted out once for each change
+// in the number of kinds.
+const citedKinds = new Map();
+let kindsSorted = -1;
+function citedKind(normalized) {
+  const ids = objectKinds.ids();
+  if (ids.length !== kindsSorted) {
+    kindsSorted = ids.length;
+    citedKinds.clear();
+    for (const kind of objectKinds.all()) {
+      if (
+        typeof kind.basis?.model !== "string" ||
+        !/^https:\/\//.test(kind.basis.citation ?? "")
+      )
+        continue;
+      for (const title of kind.registeredAs ?? []) {
+        const key = title.trim().toLowerCase();
+        if (!citedKinds.has(key)) citedKinds.set(key, kind);
+      }
+    }
+  }
+  return citedKinds.get(normalized);
+}
+
 function citedObjectKindVariant(title) {
-  const normalized = String(title ?? "")
-    .trim()
-    .toLowerCase();
-  const kind = objectKinds
-    .all()
-    .find(
-      (candidate) =>
-        candidate.registeredAs?.some(
-          (registeredTitle) =>
-            registeredTitle.trim().toLowerCase() === normalized,
-        ) &&
-        typeof candidate.basis?.model === "string" &&
-        /^https:\/\//.test(candidate.basis?.citation ?? ""),
-    );
+  const kind = citedKind(
+    String(title ?? "")
+      .trim()
+      .toLowerCase(),
+  );
   if (!kind) return [];
   return [
     {

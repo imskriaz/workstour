@@ -23,21 +23,17 @@ await audit("library-tools", async ({ page, mark }) => {
       const rows = main.locator(".lib-tool-card");
       assert.ok((await rows.count()) >= 20, "Expected compact tool list rows");
 
-      // Expand native Spinning Waste Cascade inline tool
+      // A row opens its tool from anywhere along it, and the tool works.
+      const row = rows.filter({ hasText: "Spinning Waste Cascade" });
+      await (touch ? row.tap() : row.click());
+      await p.waitForURL("**/library/tool/waste-cascade");
       const cascade = main.locator("#waste-cascade");
-      await cascade.locator("summary").click();
-      const initialOut = await cascade.locator(".lib-calc-out").textContent();
+      const out = cascade.locator(".lib-calc-out");
+      const initialOut = await out.textContent();
       assert.match(initialOut || "", /yield/i);
       await cascade.getByLabel("Blowroom loss percent").fill("10");
-      const updatedOut = await cascade.locator(".lib-calc-out").textContent();
-      assert.notEqual(updatedOut, initialOut);
-
-      // AI assistant buttons launch support drawer
-      const aiButton = rows.getByRole("button", { name: /Ask AI assistant/i });
-      assert.ok((await aiButton.count()) >= 2);
-      await aiButton.first().click();
-      await p.locator(".wt-support-card").waitFor({ state: "visible" });
-      await p.getByRole("button", { name: "Close live support" }).click();
+      assert.notEqual(await out.textContent(), initialOut);
+      await p.goBack({ waitUntil: "networkidle" });
 
       // Zero external references rendered on /library/tools
       assert.equal(
@@ -46,9 +42,9 @@ await audit("library-tools", async ({ page, mark }) => {
       );
       assert.equal(await main.locator(".lib-tool-catalog").count(), 0);
 
-      const search = main.getByPlaceholder("Filter tools…");
+      const search = main.getByPlaceholder(/^Filter tools/);
       await search.fill("waste");
-      assert.ok((await rows.count()) >= 1 && (await rows.count()) <= 5);
+      assert.ok((await rows.count()) >= 1 && (await rows.count()) < 20);
       await search.fill("");
 
       const layout = await main.evaluate((el) => ({

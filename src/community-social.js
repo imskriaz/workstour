@@ -114,9 +114,7 @@ export async function renderFeedView(
   const startInput = el(
     "button",
     "ppl-start-input",
-    access.signedIn
-      ? "Share a factory note, finding or update…"
-      : "Log in to share an update…",
+    access.signedIn ? "Share a factory update…" : "Log in to share an update…",
   );
   startInput.type = "button";
   const writeArtLink = el("a", "lib-btn quiet ppl-btn-sm", "Article ↗");
@@ -366,26 +364,27 @@ export async function renderFeedView(
         onSignedIn: () => location.reload(),
       });
     const card = el("article", `ppl-card ppl-feed-card is-${e.eventType}`);
-    const meta = el("div", "ppl-post-meta");
+    const meta = el("div", "ppl-post-meta ppl-feed-byline");
+    const statusEvent = e.eventType === "status";
+    const author = statusEvent ? "Works Tour" : e.author;
     const av = el(
       "span",
       `ppl-avatar-sm is-${e.eventType}`,
-      String(e.author || "S")
+      String(author || "S")
         .charAt(0)
         .toUpperCase(),
     );
     const authEl =
-      e.system || String(e.author || "").toLowerCase() === "system"
+      statusEvent || e.system || String(author).toLowerCase() === "system"
         ? el(
             "span",
             "ppl-author-sys",
-            String(e.author || "").toLowerCase() === "system"
-              ? "System"
-              : e.author,
+            String(author).toLowerCase() === "system" ? "System" : author,
           )
-        : Object.assign(el("a", "lib-wiki-link", e.author), {
-            href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
+        : Object.assign(el("a", "lib-wiki-link", author), {
+            href: "/people/" + encodeURIComponent(String(author).toLowerCase()),
           });
+    if (statusEvent && e.author) authEl.title = e.author;
     const whoStack = el("div", "ppl-feed-who");
     const whoTop = el("div", "ppl-feed-who-top");
     whoTop.append(
@@ -420,8 +419,7 @@ export async function renderFeedView(
       vIco.setAttribute("aria-label", PRIVACY_LABEL[vis]);
       timeMeta.append(el("span", "ppl-comment-dot", "·"), vIco);
     }
-    whoStack.append(whoTop);
-    if (!e.title) whoStack.append(timeMeta);
+    whoStack.append(whoTop, timeMeta);
     meta.append(av, whoStack);
     // LinkedIn-style top-right 3-dot overflow menu for Edit / Delete
     const menuItems = [];
@@ -550,7 +548,7 @@ export async function renderFeedView(
         ? el("a", "ppl-feed-title", e.title)
         : el("h3", "ppl-feed-title", e.title);
       if (e.href) h.href = e.href;
-      titleWrap.append(h, timeMeta);
+      titleWrap.append(h);
       card.append(titleWrap);
     }
     if (e.body) card.append(el("p", "ppl-feed-body", e.body));
@@ -1750,22 +1748,8 @@ export async function renderMessagesView(main, access) {
         ),
       );
       const qRow = el("div", "ppl-row-actions");
-      for (const p of allMembers.slice(0, 3)) {
-        const btn = el(
-          "button",
-          "lib-btn quiet",
-          `Message ${p.name || p.username}`,
-        );
-        btn.type = "button";
-        btn.onclick = () => {
-          activePeer = p.username;
-          activeGroup = "";
-          load(true);
-        };
-        qRow.append(btn);
-      }
       const grpLink = el("a", "lib-btn quiet", "Browse groups");
-      grpLink.href = "/people#groups";
+      grpLink.href = "/groups";
       qRow.append(grpLink);
       emp.append(qRow);
       log.append(emp);

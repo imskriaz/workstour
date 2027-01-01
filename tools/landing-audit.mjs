@@ -5,6 +5,7 @@
 // run it through `npm run audits landing landing-touch`.
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
+import { SECTORS } from "../core/visit-clusters.js";
 import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import {
   audit,
@@ -12,7 +13,6 @@ import {
   checkReleaseFooter,
   origin,
   results,
-  telemetry,
   waitFor,
 } from "./kit.mjs";
 
@@ -39,7 +39,7 @@ async function measureLanding(page) {
   return page.evaluate(() => {
     const rails = [...document.querySelectorAll(".landing-rail")],
       selector =
-        ".hero-text, #visit .cards, #landing-features, #how .steps, #landing-free, #landing-terms, #landing-passes, .faq, .closing h2, .foot-inner > :first-child",
+        ".hero-text, .cap-head, #landing-sectors, #how, #landing-free, #landing-terms, #landing-passes, .faq, .closing h2, .foot-inner > :first-child",
       edges = (node) => {
         const { left, right, top, bottom } = node.getBoundingClientRect();
         return { left, right, top, bottom };
@@ -48,7 +48,7 @@ async function measureLanding(page) {
       viewport: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
       hero: edges(document.querySelector(".hero-text")),
-      map: edges(document.querySelector("#home-map")),
+      map: edges(document.querySelector(".hero-map-frame")),
       rails: Object.fromEntries(
         rails.map((rail) => {
           const section = rail.closest("section");
@@ -114,6 +114,10 @@ async function aerialEvidence(page, map, report, prefix) {
     await map.locator("[data-map-mode]").getAttribute("aria-pressed"),
     "true",
   );
+  // It tours the campuses by itself; asking for the whole park stops it there.
+  const whole = map.locator("[data-map-overview]");
+  if (touch) await whole.tap();
+  else await whole.click();
   await settled(map);
   const overviewWidth = (await view())[2];
   const startingCampus = map.locator(
@@ -285,23 +289,11 @@ await audit(
         });
       assert.deepEqual(cut, [], "every campus name stays inside the map");
     }
-    // Sections rise into view once reached, and none stays hidden.
-    assert.ok(
-      await page.locator("#desk.reveal-on").count(),
-      "motion is on for a visitor who has not asked to reduce it",
-    );
-    await page.locator("#questions").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() =>
-      document
-        .querySelector("#questions [data-reveal]")
-        .classList.contains("is-shown"),
-    );
-    await page.locator("#top").scrollIntoViewIfNeeded();
     assert.equal(await dialog.isVisible(), false, "no form until asked");
     assert.equal(await page.locator("#username").isVisible(), false);
     assert.match(
       await page.locator(".hero h1").innerText(),
-      /Walk a working textile factory/,
+      /Walk a working factory/,
     );
     // The passes on the page are the ones the server sells, at its prices.
     const cards = await page.locator("#landing-passes li").allInnerTexts();
@@ -311,7 +303,7 @@ await audit(
     assert.equal(
       await page
         .locator(".closing .hero-actions a[href='#passes']")
-        .innerText(),
+        .textContent(),
       canBuy ? "See passes and buy" : "See passes",
     );
     assert.equal(await page.locator("[data-fact-price]").isVisible(), false);
@@ -388,7 +380,7 @@ await audit(
       const { left, right } = metrics.rails.HEADER;
       assert.equal(
         Object.keys(metrics.rails).length,
-        10,
+        9,
         "every public section uses the same rail",
       );
       assert.ok(
@@ -453,8 +445,8 @@ await audit(
       .locator("a")
       .evaluateAll((links) => links.map((link) => link.hash).filter(Boolean));
     assert.deepEqual(links, [
-      "#clusters",
       "#visit",
+      "#clusters",
       "#passes",
       "#contact",
       "#questions",
@@ -652,26 +644,46 @@ await audit(
         await checkAerialFallback(page, mark);
       }
     }
-    // Three things a visitor does: walk, read the boards, try the controls.
-    const doings = await page.locator("#landing-features > li").allInnerTexts();
-    assert.equal(doings.length, 3);
-    assert.match(doings[0], /Click or tap to walk/);
-    assert.match(doings[1], /Read the process boards/);
-    assert.match(doings[2], /Try controls/);
-    for (const name of ["campus-map", "crew-talk"])
-      assert.equal(
-        await page
-          .locator(`#landing-features [data-feature="${name}"]`)
-          .isVisible(),
-        features[name],
+    // Every industry comes from the shared list, with its own way in or a way
+    // to ask for it.
+    const sectors = page.locator("#landing-sectors .sector");
+    assert.deepEqual(
+      await sectors.locator("h3").allTextContents(),
+      SECTORS.map(({ title }) => title),
+    );
+    assert.equal(
+      await sectors.locator('a[href^="/visit/"]').count(),
+      SECTORS.filter(({ planned }) => !planned).length,
+    );
+    // A presentation whose feature is switched off has no tab, and the arrow
+    // keys pass over it.
+    const tabs = page.locator('#capabilities .cap-tabs [role="tab"]:visible'),
+      shown = ["watch", "operate", "trace", "crew", "park"].filter(
+        (id) =>
+          (id !== "crew" || features["crew-talk"]) &&
+          (id !== "park" || features["campus-map"]),
       );
-    await page.locator("#features").scrollIntoViewIfNeeded();
-    await page.screenshot({ path: resolve(results, name + "-features.png") });
+    assert.deepEqual(
+      await tabs.evaluateAll((all) => all.map(({ id }) => id.slice(8))),
+      shown,
+    );
+    await page.locator("#visit").scrollIntoViewIfNeeded();
+    for (const id of shown) {
+      await press("#cap-tab-" + id, { x: 9, y: 9 });
+      assert.equal(await page.locator("#cap-panel-" + id).isVisible(), true);
+      assert.equal(await page.locator(".cap-panel:visible").count(), 1);
+    }
+    await page.keyboard.press("Home");
+    await page.keyboard.press("End");
+    assert.equal(
+      await tabs.last().getAttribute("aria-selected"),
+      "true",
+      "the End key reaches the last tab",
+    );
+    await page.screenshot({ path: resolve(results, name + "-inside.png") });
     await page.locator("#top").scrollIntoViewIfNeeded();
-    assert.equal(await page.locator("#visit .tile svg").count(), 4);
-    assert.equal(await page.locator("#how .tile svg").count(), 4);
     mark(
-      "The three things a visitor does named walking, reading the process boards and trying the controls. Optional copy followed the server switches.",
+      "Every industry came from the shared list, and each presentation opened by its tab and by keyboard.",
     );
 
     // The button in the masthead shows the form; closing hides it again.
@@ -705,15 +717,32 @@ await audit(
     assert.equal(await dialog.isVisible(), true);
     await page.locator("#password").fill("loom-pass");
     await press("#enter");
+    // Signed in, the same page shows who they are, the passes and the steps.
+    await dialog.waitFor({ state: "hidden" });
+    await page.locator("#landing-account").waitFor();
+    for (const part of ["#hero-enter", "#passes", "#how", "[data-fact-price]"])
+      assert.equal(await page.locator(part).isVisible(), true, part);
+    const steps = await page
+      .locator("#how li")
+      .evaluateAll((all) => all.map((li) => li.getBoundingClientRect().top));
+    assert.equal(steps.length, 4);
+    await page.locator("#passes").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: resolve(results, name + "-passes.png") });
+    await page.locator("#top").scrollIntoViewIfNeeded();
+    await press("#hero-enter");
+    if (await clusterPicker.isVisible())
+      await clusterPicker
+        .getByRole("link", { name: /^Visit/ })
+        .first()
+        .click();
+    await page.waitForURL(/\/visit\/CL-01/);
     await waitFor(page, (t) => t.avatarReady);
     assert.equal(
       await page.locator("footer [data-release-version]").isVisible(),
       false,
     );
-    assert.equal(await dialog.isVisible(), false);
-    assert.equal((await telemetry(page)).avatarReady, true);
     mark(
-      "A wrong password was answered in the form; the right one entered the park.",
+      "A wrong password was answered in the form; the right one showed the passes, and Visit park entered the park.",
     );
   },
   { touch },

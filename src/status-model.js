@@ -21,6 +21,7 @@ import { buildRegistrySpecimen } from "./registry-specimen.js";
 import { createGenericInspector } from "./generic-inspector.js";
 import { lineHall } from "./line-hall.js";
 import { createLineFloor } from "./line-floor.js";
+import { settled, wheelZoom } from "./zoom-input.js";
 import { WORLD } from "../core/world.js";
 import { cardReader } from "./card-reader.js";
 
@@ -166,7 +167,42 @@ function draw(root, model, frames, people, disposePeople) {
   return null;
 }
 
-export function showModel(canvas, model) {
+// Embedded views leave the wheel to the page until an intentional tap or
+// click. A drag that returns to its starting point is still a drag.
+function pageInput(canvas, signal, onTap) {
+  canvas.style.touchAction = "pan-y";
+  let down,
+    engaged = false;
+  const within = (event) =>
+    down?.pointerId === event.pointerId &&
+    Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) <= 5;
+  const listen = (name, fn) => canvas.addEventListener(name, fn, { signal });
+  listen("pointerdown", (event) => {
+    down = event.isPrimary && event.button === 0 ? event : null;
+  });
+  listen("pointermove", (event) => {
+    if (!within(event)) down = null;
+  });
+  listen("pointercancel", () => {
+    down = null;
+  });
+  listen("pointerup", (event) => {
+    const tap = within(event);
+    down = null;
+    if (!tap) return;
+    engaged = true;
+    canvas.focus({ preventScroll: true });
+    onTap?.(event);
+  });
+  listen("blur", () => {
+    engaged = false;
+  });
+  return () => engaged;
+}
+
+export function showModel(canvas, model, { page = model.page } = {}) {
+  const custom = model.scene;
+  const callbacks = new Set();
   const scene = new T.Scene(),
     root = new T.Group();
   scene.add(root);
@@ -176,6 +212,7 @@ export function showModel(canvas, model) {
     orbit = null,
     renderer = null,
     resize = null,
+    sight = null,
     frame = 0,
     last = 0,
     autoOrbit = false;
@@ -186,6 +223,7 @@ export function showModel(canvas, model) {
     events.abort();
     cancelAnimationFrame(frame);
     resize?.disconnect();
+    sight?.disconnect();
     orbit?.dispose();
     inspection?.release();
     generic?.release();
@@ -195,18 +233,19 @@ export function showModel(canvas, model) {
     renderer?.forceContextLoss();
   }
   try {
-    inspection = draw(
-      root,
-      model,
-      (tick) => {
-        stepFn = tick;
-        return () => {
-          stepFn = null;
-        };
-      },
-      people,
-      disposePeople,
-    );
+    if (!custom)
+      inspection = draw(
+        root,
+        model,
+        (tick) => {
+          stepFn = tick;
+          return () => {
+            stepFn = null;
+          };
+        },
+        people,
+        disposePeople,
+      );
     const bounds = new T.Box3().setFromObject(root);
     // Frame the declared standing envelope while the actual rig loads.
     for (const piece of model.pieces ?? []) {
@@ -219,21 +258,24 @@ export function showModel(canvas, model) {
         ),
       );
     }
-    if (bounds.isEmpty()) throw Error("No model geometry");
+    if (!custom && bounds.isEmpty()) throw Error("No model geometry");
     const modelRadius =
       model.pieces?.reduce(
         (largest, piece) =>
           Math.max(largest, Math.hypot(...(piece.size ?? [0, 0, 0])) / 2),
         0,
       ) ?? 0;
-    const radius = Math.max(
-      bounds.getBoundingSphere(new T.Sphere()).radius,
-      modelRadius,
-      model.doorReader || model.reference ? 0 : 0.4,
-    );
+    const radius =
+      custom?.radius ??
+      Math.max(
+        bounds.getBoundingSphere(new T.Sphere()).radius,
+        modelRadius,
+        // A whistle fills the view as a loom does; nothing smaller is shown.
+        0.03,
+      );
     if (!Number.isFinite(radius) || radius <= 0)
       throw Error("No model geometry");
-    root.position.sub(bounds.getCenter(new T.Vector3()));
+    if (!custom) root.position.sub(bounds.getCenter(new T.Vector3()));
     root.traverse((mesh) => {
       if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
     });
@@ -257,27 +299,40 @@ export function showModel(canvas, model) {
     sun.addEventListener("removed", () => sun.shadow.dispose());
     scene.add(sun);
 
-    const floorY = -bounds.getSize(new T.Vector3()).y / 2 - radius * 0.003;
-    const ground = new T.Mesh(
-      new T.PlaneGeometry(radius * 40, radius * 40),
-      new T.ShadowMaterial({ opacity: 0.2 }),
+    if (!custom || custom.ground) {
+      const floorY = custom
+        ? -radius * 0.001
+        : -bounds.getSize(new T.Vector3()).y / 2 - radius * 0.003;
+      const ground = new T.Mesh(
+        new T.PlaneGeometry(radius * 40, radius * 40),
+        new T.ShadowMaterial({ opacity: 0.2 }),
+      );
+      ground.userData.owned = true;
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = floorY;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const grid = new T.GridHelper(radius * 7, 14, 0x73929b, 0xb8c8cd);
+      grid.position.y = floorY + 0.001;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.42;
+      grid.userData.owned = true;
+      scene.add(grid);
+    }
+
+    const camera = new T.PerspectiveCamera(
+      custom?.fov ?? 34,
+      1,
+      custom?.near ?? radius / 100,
+      radius * 80,
     );
-    ground.userData.owned = true;
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = floorY;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const grid = new T.GridHelper(radius * 7, 14, 0x73929b, 0xb8c8cd);
-    grid.position.y = floorY + 0.001;
-    grid.material.transparent = true;
-    grid.material.opacity = 0.42;
-    scene.add(grid);
-
-    const camera = new T.PerspectiveCamera(34, 1, radius / 100, radius * 80);
     renderer = new T.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    const phone =
+      page &&
+      window.matchMedia("(pointer: coarse), (max-width: 900px)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 2));
+    renderer.shadowMap.enabled = custom?.shadows ?? true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     orbit = new OrbitControls(camera, canvas);
     orbit.minDistance = radius * 0.4;
@@ -289,6 +344,13 @@ export function showModel(canvas, model) {
     orbit.screenSpacePanning = true;
     orbit.autoRotate = false;
     orbit.autoRotateSpeed = 1.6;
+    const wheelEnabled =
+      page &&
+      pageInput(canvas, events.signal, (event) => custom?.onTap?.(event));
+    if (custom) {
+      orbit.enablePan = false;
+      orbit.maxPolarAngle = custom.maxPolarAngle ?? Math.PI * 0.49;
+    }
     const direction = new T.Vector3(0.62, 0.36, 1);
     if (model.meter) direction.set(0.45, 0.55, 1);
     if (people.length) direction.set(0.28, 0.16, 1);
@@ -307,14 +369,54 @@ export function showModel(canvas, model) {
       direction
         .set(0.14, 2.9, 1)
         .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
-    let distance, zoomGoal;
+    let distance,
+      fittedReach = 1,
+      zoomGoal,
+      // The visitor has turned or zoomed the model since it was last fitted.
+      ownView = false;
+    let cameraChanged = true;
     const render = () => renderer.render(scene, camera);
+    const frameView = (eye, target) => {
+      orbit.target.copy(target);
+      camera.position.copy(eye);
+      orbit.update();
+    };
+    const point = (v) => (Array.isArray(v) ? new T.Vector3(...v) : v);
+    if (custom) {
+      custom.build({
+        root,
+        scene,
+        camera,
+        canvas,
+        renderer,
+        frameView,
+        onFrame(fn) {
+          callbacks.add(fn);
+          return () => callbacks.delete(fn);
+        },
+        onDispose(fn) {
+          disposePeople.push(fn);
+        },
+        invalidate() {
+          cameraChanged = true;
+        },
+      });
+    }
     function reset() {
       zoomGoal = undefined;
+      ownView = false;
       // Flush drag inertia before restoring the fitted camera.
       orbit.enableDamping = false;
       orbit.update();
       orbit.enableDamping = true;
+      if (custom) {
+        const target = point(custom.target);
+        frameView(
+          point(custom.eye).clone().sub(target).setLength(distance).add(target),
+          target,
+        );
+        return render();
+      }
       orbit.target.set(0, 0, 0);
       camera.position.copy(direction).setLength(distance).add(orbit.target);
       orbit.update();
@@ -322,33 +424,31 @@ export function showModel(canvas, model) {
     }
     function zoomBy(factor) {
       if (!Number.isFinite(factor) || factor <= 0) return;
+      ownView = true;
       zoomGoal = T.MathUtils.clamp(
         (zoomGoal ?? orbit.getDistance()) * factor,
         orbit.minDistance,
         orbit.maxDistance,
       );
     }
-    // Wheel deltas may be pixels, lines or pages. Consume them before the
-    // native OrbitControls handler so each input changes distance only once.
+    // Consumed before the native OrbitControls handler, so each input changes
+    // the distance only once.
     canvas.addEventListener(
       "wheel",
       (event) => {
+        if (page && !wheelEnabled()) {
+          event.stopImmediatePropagation();
+          return;
+        }
         if (!event.deltaY) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        const unit =
-          event.deltaMode === 2
-            ? canvas.clientHeight
-            : event.deltaMode === 1
-              ? 16
-              : 1;
-        zoomBy(
-          Math.exp(T.MathUtils.clamp(event.deltaY * unit * 0.0018, -1, 1)),
-        );
+        zoomBy(1 / wheelZoom(event, canvas.clientHeight));
       },
       { capture: true, passive: false, signal: events.signal },
     );
     orbit.addEventListener("start", () => {
+      ownView = true;
       zoomGoal = undefined;
     });
     orbit.listenToKeyEvents(canvas);
@@ -357,6 +457,7 @@ export function showModel(canvas, model) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
+      let fitted = distance;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -381,16 +482,35 @@ export function showModel(canvas, model) {
       // any subsequent orbit, including a zoom straight to the near limit.
       orbit.maxTargetRadius = orbit.minDistance * Math.sin(half) * 0.8;
       orbit.maxDistance = Math.max(distance * 2.5, radius * 2.2);
-      reset();
+      if (custom) {
+        const start = point(custom.eye).distanceTo(point(custom.target));
+        distance = custom.distance?.(camera, start) ?? start;
+        // The scene may look at another place by now. Only what the new shape
+        // of the canvas asks for may move the camera.
+        if (fitted) fitted = start * fittedReach;
+        fittedReach = distance / start;
+        orbit.minDistance = custom.minDistance ?? start * 0.45;
+        orbit.maxDistance = custom.maxDistance ?? distance * 2;
+        orbit.maxTargetRadius = Infinity;
+      }
+      if (!fitted || (!ownView && !custom)) return reset();
+      // A phone's address bar coming or going resizes the canvas. The visitor
+      // keeps the side they turned to and how close they came.
+      zoomGoal = undefined;
+      camera.position
+        .sub(orbit.target)
+        .multiplyScalar(distance / fitted)
+        .add(orbit.target);
+      orbit.update();
+      render();
     }
     resize = new ResizeObserver(fit);
     resize.observe(canvas);
     fit();
-    let cameraChanged = true;
     orbit.addEventListener("change", () => {
       cameraChanged = true;
     });
-    if (!inspection && !model.reference && !people.length)
+    if (!custom && !inspection && !model.reference && !people.length)
       generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 
@@ -399,6 +519,13 @@ export function showModel(canvas, model) {
       canvas.dataset.figure = "loading";
       canvas.dispatchEvent(new Event("figureloading"));
     }
+    // A breathing person is drawn all the time, but not while scrolled away.
+    let onScreen = !page;
+    sight = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      cameraChanged = true;
+    });
+    sight.observe(canvas);
     let previous;
     function animate(now) {
       const dt = Math.min((now - last) / 1000, 0.1);
@@ -415,17 +542,24 @@ export function showModel(canvas, model) {
           canvas.dispatchEvent(new Event("figureready"));
         }
       }
+      if ((!onScreen || document.hidden) && !awaitingPeople) {
+        frame = requestAnimationFrame(animate);
+        return;
+      }
       if (stepFn) stepFn(dt);
+      for (const tick of callbacks) {
+        if (tick(dt) !== false) cameraChanged = true;
+      }
       const genericMoved = generic?.step(dt) ?? false;
       if (zoomGoal !== undefined) {
         const from = orbit.getDistance();
-        const next = T.MathUtils.damp(from, zoomGoal, 18, dt);
-        const settled = Math.abs(next - zoomGoal) < zoomGoal * 0.0001;
+        const next = from + (zoomGoal - from) * settled(dt);
+        const arrived = Math.abs(next - zoomGoal) < zoomGoal * 0.0001;
         camera.position
           .sub(orbit.target)
-          .setLength(settled ? zoomGoal : next)
+          .setLength(arrived ? zoomGoal : next)
           .add(orbit.target);
-        if (settled) zoomGoal = undefined;
+        if (arrived) zoomGoal = undefined;
       }
       orbit.update(dt);
       const state = activeInspector?.state();

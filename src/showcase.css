@@ -1,0 +1,168 @@
+#desk .cap-media:has(.cap-3d-stage[data-mode]) {
+  aspect-ratio: auto;
+  width: 100%;
+  min-width: 0;
+  background: #dce6e9;
+}
+#desk .cap-media:has(.cap-3d-stage[data-mode]) img {
+  display: none;
+}
+#desk .cap-3d-stage[data-mode] {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #123640;
+  font:
+    500 13px/1.3 system-ui,
+    sans-serif;
+}
+#desk .cap-3d-stage[data-mode] :is(button, select, input, a) {
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+  text-transform: none;
+  font:
+    600 12px/1.2 system-ui,
+    sans-serif;
+  accent-color: #116761;
+}
+#desk .cap-3d-stage[data-mode] :is(button, select, a) {
+  padding: 4px 8px;
+  color: #143743;
+  background: #f8fbfc;
+  border: none;
+  border-radius: 0;
+}
+#desk
+  .cap-3d-stage[data-mode]
+  :is(button, select, input, a, canvas):focus-visible {
+  outline: 3px solid #c2640c;
+  outline-offset: -3px;
+}
+#desk .cap-3d-stage[data-mode] button[aria-pressed="true"] {
+  background: #125f5c;
+  color: #fff;
+}
+#desk .cap-3d-stage[data-mode] canvas {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: 0;
+  flex: 1;
+}
+#desk
+  .cap-3d-stage[data-mode]
+  :is(.viewer-camera, .viewer-actions, .viewer-adjustments, .showcase-row) {
+  display: flex;
+  gap: 1px;
+  background: #bdced3;
+}
+#desk
+  .cap-3d-stage[data-mode]
+  :is(.viewer-title-group, .viewer-slider-field, .showcase-row > *) {
+  flex: 1;
+  min-width: 0;
+}
+#desk .cap-3d-stage[data-mode] :is(.viewer-body, .viewer-canvas-wrap) {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+#desk .cap-3d-stage[data-mode] .viewer-camera {
+  order: -1;
+}
+#desk .cap-3d-stage[data-mode] :is(select, input, .viewer-slider-label) {
+  width: 100%;
+  display: block;
+}
+#desk .cap-3d-stage[data-mode] .viewer-slider-field {
+  padding: 0 4px;
+  background: #f8fbfc;
+}
+#desk .cap-3d-stage[data-mode] .viewer-slider-label {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px;
+  gap: 2px;
+  font-size: 12px;
+}
+#desk .cap-3d-stage[data-mode] .viewer-feedback {
+  min-height: 24px;
+  padding: 3px 8px;
+  text-align: center;
+  color: #862c06;
+  font-weight: 650;
+}
+#desk .cap-3d-stage[data-mode] .showcase-row {
+  flex: none;
+}
+#desk .cap-3d-stage[data-mode] .showcase-row .showcase-caption {
+  display: grid;
+  place-items: center;
+  padding: 4px 8px;
+  flex: 5;
+  text-align: center;
+  background: #e5eff0;
+}
+#desk .cap-3d-stage[data-mode] .showcase-steps {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#desk .cap-3d-stage[data-mode] .showcase-steps button {
+  flex: 1 0 auto;
+}
+#desk .cap-3d-stage[data-mode] .cap-map-label a {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 4px;
+  background: none;
+  color: #0d5b57;
+  text-decoration: underline;
+}
+#desk .cap-3d-stage[data-mode] .showcase-caption.cap-map-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#desk .cap-3d-stage[data-mode] .showcase-row > button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+#desk .cap-live-map {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b2028;
+}
+#desk .cap-live-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* One finger up or down scrolls the page; two, or a sideways one, the map. */
+  touch-action: pan-y;
+}
+#desk .cap-live-map.is-dragging .cap-live-map-svg {
+  cursor: grabbing;
+}
+#desk .cap-live-map-svg .map-campus-target {
+  cursor: pointer;
+}
+/* A short answer and the longest keep the scene the same height. */
+#desk .cap-3d-stage[data-mode="crew"] .showcase-caption {
+  min-height: 52px;
+  text-wrap: pretty;
+}
+@media (max-width: 560px) {
+  #desk .cap-3d-stage[data-mode="crew"] .showcase-caption {
+    min-height: 78px;
+  }
+  #desk .cap-3d-stage[data-mode] .showcase-row > button {
+    padding-inline: 6px;
+  }
+}

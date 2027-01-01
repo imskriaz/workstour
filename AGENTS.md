@@ -12,18 +12,26 @@ Follow this order for every change:
 4. **Ship small slices:** Commit small, complete units and push directly to `main`.
 5. **Verify live & production:** Confirm the live `/status` view reflects the update, then verify production at `https://workstour.com/status` (including the built footer version). If production is stale or unavailable, investigate, report the exact blocker, and keep the task open until verified.
 
+**Status is the one record of progress, for agents and people alike:**
+
+- Save it (`status_task_save`, or `npm run status -- save <id> status=… detail="…"`) whenever a piece is started, changed or finished, before the next one. The open page shows it within seconds, without a restart.
+- Keep no plan, progress, handover or report file of your own. A helper returns its report as its answer, and the lead saves what matters.
+- Spend few tokens: start from the list of open tasks (`status_tasks`, or `npm run status`), open one in full only when working on it, and send only the fields that change.
+- Write two or three short, plain sentences: what is done, what remains, and whether it is released.
+
 **Delegation (when used):**
 
 - The lead agent owns planning, running tests, inspecting evidence, and final sign-off.
-- Delegate only to **Astra 6.3** or **GPT-6.2 Sol** with high reasoning.
-- On interruption or usage limits, check running commands and prior output before retrying, preserve progress in the session report, continue independent work, and resume the same worker when capacity returns.
+- **Who does what:** A subagent does every piece it can do perfectly. The lead does the pieces that need the lead: design decisions, performance, the shared code other parts depend on, putting the pieces together, and checking every result.
+- **Choosing the model:** The lead picks the best model and reasoning level for each piece from the results it has seen, and changes the choice when a result falls short. No model is fixed to a kind of work. Run helpers through Codex Manager by default, which saves the owner's Claude usage; quality comes first, so redo or take back a piece that is not good enough.
+- On interruption or usage limits, check running commands and prior output before retrying, preserve progress on Status, continue independent work, and resume the same worker when capacity returns.
 - Use parallel subagents by default whenever work can be separated safely. Use as many concurrent workers as the available quota can support, while keeping each task bounded to one clear deliverable and avoiding conflicting edits.
 - When the owner asks for parallel work, the lead must inspect the available quota at the start of the slice, launch the maximum safe set of bounded workers, and record each worker's scope, model, reasoning level, tests and unresolved gaps before integrating the result.
 - Delegated work must cover completion, correction, quality, content accuracy, source references, edge cases, optimisation, accessibility, responsive layout, interaction, and release readiness within its assigned scope. A worker must report tests and unresolved gaps, and the lead must integrate, re-check, and sign off the complete end-to-end result.
 - Do not declare a slice complete from a partial implementation or a passing narrow test. Resolve discovered defects, verify the affected paths and dependent pages, and keep the work open when required evidence or a real-world check is missing.
 - Coordinate delegated work through the lead's shared plan. Reconcile overlapping edits, dependencies, evidence, test results, and release state before each commit so the combined result is one coherent end-to-end change.
 - Choose the model and reasoning level deliberately for each task. Use the strongest available specialist for architecture, real-world evidence, safety, content correctness, interaction, visual quality, and release verification. Use a lighter suitable worker only for bounded mechanical work, and have the lead review every result at the same quality bar.
-- For task routing, send architecture, 3D, spatial fidelity, safety, and factory-evidence work to Astra 6.3 with high reasoning. Send content, curriculum, source-link, UI polish, responsive, and browser-audit work to GPT-6.2 Sol with high reasoning. When a task crosses these areas, split it into coordinated specialist slices and keep final integration with the lead.
+- When a task crosses several kinds of work, split it into coordinated slices and keep final integration with the lead.
 
 ## 2. Visitor Interaction
 
@@ -84,6 +92,8 @@ Enforce strict layer boundaries:
 | `server`         | Config, routes, accounts, floor catalog, crew conversation          | `core`, `shared` |
 | `tests`, `tools` | Unit tests, browser audits, generators, shared harnesses            | Anything         |
 
+- **Shared parts, variants only:** Before writing anything new, find the part that already does it and use that. Where two places need the same thing (a viewer, map, control, card, scene, style, text or helper), keep one shared source and give each place a variant through data or options. Never copy a source to change it, and merge duplicates when they are found.
+- **Generic by sector:** Works Tour will hold many industries. Keep every page, panel, certificate, viewer and text free of one industry; what belongs to a sector (name, wording, motif, campuses, processes) comes from its entry in the `SECTORS` list in `core/visit-clusters.js`, so a new sector needs data and not code.
 - **Single source of truth:** Put shared helpers in `core`. Define each machine kind (type, sound, sourced model facts), each server route (one route-table entry using shared session, size-limit, and error handling), and every campus, building, storey, and road grid as data—never edit engine code to add content. Look up floor contents and behavior by `template` or `group`; use floor `id` only for access, loading, and saving.
 - **Decoupled & per-site:** Announce engine events on the hub and subscribe from features instead of hard-wiring them. Build all campus-dependent systems via factory functions taking the campus (never compute site state at module import) in campus-local coordinates. Run subsystems as kernel-managed services declaring dependencies—no globals.
 - **Constants & fail-fast validation:** Give every number one home (server config with default, range, and env var; world model for site dimensions; one named constant object beside its owner)—no duplicated literals. Validate definitions on registration and settings at startup, throwing errors that name the exact campus, service, or variable.

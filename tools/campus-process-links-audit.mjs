@@ -10,6 +10,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger"),
@@ -34,6 +35,7 @@ async function enter(page, username, password) {
   await page.locator("#username").fill(username);
   await page.locator("#password").fill(password);
   await press(page.locator("#enter"));
+  await enterPark(page, { touch });
   await waitFor(page, (t) => t.position.length === 3);
   await press(page.locator("#open-minimap"));
 }

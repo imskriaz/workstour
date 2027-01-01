@@ -489,10 +489,7 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
   );
   const heroRow = el("div", "lib-hero-row");
   const acts = el("div", "lib-cta-row");
-  const allBtn = el("a", "lib-btn quiet", "All tools");
-  allBtn.href = "/library/tools";
   acts.append(
-    allBtn,
     createRequestButton({ defaultType: "tool", label: "Request" }),
     createShareBar({
       url: location.href,

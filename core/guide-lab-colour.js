@@ -56,7 +56,7 @@ const visualColour = {
 
 const rubTest = {
   title: "ISO 105-X12 · Colourfastness to rubbing",
-  url: "https://www.iso.org/standard/65207.html/",
+  url: "https://www.iso.org/standard/65207.html",
   supports:
     "Defines resistance to colour transfer by rubbing and provides for tests with dry and wet rubbing cloths.",
 };
@@ -94,13 +94,38 @@ const phMeter = {
   sources: [esquireLab, localChemistry, textilePH],
 };
 
+export const effluentPhGuide = {
+  principle:
+    "The meter measures the potential difference between a glass electrode in the wastewater and a reference electrode. Calibration against buffers relates that voltage to pH. A reading describes the hydrogen ion activity at the sampling point and time.",
+  control:
+    "A sample from the equalisation tank can differ from one at the treatment outlet. Temperature affects electrode response, and deposits on the glass can slow it. Sampling location, collection time and a check against a known buffer help distinguish a process change from measurement drift.",
+  example:
+    "Two hypothetical samples at the same temperature read pH 8.2 and 7.7. Hydrogen ion activity in the second is 10^(8.2 − 7.7) ≈ 3.16 times that in the first. The readings alone cannot predict the pH of a mixture because the samples may differ in buffering capacity.",
+  handoff:
+    "The treatment log pairs each result with its sample identifier, location, collection and measurement times, temperature and buffer check. A comparison with a continuous monitor also needs the monitor location and the matching time interval.",
+  sources: [
+    {
+      title: "Roy and colleagues · Textile industrial effluents in Bangladesh",
+      url: "https://www.banglajol.info/index.php/BJSIR/article/view/5187/4112#page=2",
+      supports:
+        "Reports glass-electrode pH measurements on textile wastewater samples and records temperature at collection.",
+    },
+    {
+      title: "US EPA · Method 150.2, continuous pH monitoring",
+      url: "https://www.epa.gov/sites/default/files/2015-08/documents/method_150-2_1982.pdf",
+      supports:
+        "Describes the electrode pair, representative flow and effects of deposits on sensor response. Its scope is continuous water and wastewater monitoring.",
+    },
+  ],
+};
+
 const reflectance = {
   principle:
     "A textile reflectance spectrophotometer measures the fraction of incident light returned by a swatch at successive wavelengths. Software combines that curve with a defined illuminant and standard observer to calculate colour coordinates. Keeping the curve enables comparison under additional viewing conditions when the measurement settings support it.",
   control:
     "Verify instrument calibration and use the same aperture, measurement geometry, ultraviolet setting, backing and fold thickness for the standard and trial. Align the face and control pile direction. On patterned or uneven fabric, take readings from defined comparable areas and retain the spread alongside the average.",
   example:
-    "A trial differs from the standard by +0.6 in L*, −0.8 in a* and zero in b*. The CIELAB Euclidean difference ΔE*ab is √(0.6² + 0.8²) = 1.0. The trial is lighter and greener along the specified axes. A contract using ΔE00 requires its own calculation and tolerance.",
+    "A trial differs from the standard by +0.6 in `L*`, −0.8 in `a*` and zero in `b*`. The CIELAB Euclidean difference `ΔE*ab` is √(0.6² + 0.8²) = 1.0. The trial is lighter and greener along the specified axes. A contract using `ΔE00` requires its own calculation and tolerance.",
   handoff:
     "Send the lot and swatch identifiers, the standard revision, reflectance curves, measurement settings and the required colour-difference result. Pair them with visual observations in the agreed light booth if fluorescence, surface texture or a change of apparent match with lighting affects approval.",
   sources: [dysinColour, textileColour],
@@ -130,8 +155,6 @@ const crockmeter = {
   sources: [
     dysinFastness,
     rubTest,
-    localFastnessEquipment,
-    pressureRack,
     {
       title: "James Heal · CrockMaster operator guide",
       url: "https://customercare.pptgroup.com/hubfs/CrockMaster%20680%20-%20Operators%20Guide%20-%20English.pdf#page=4",
@@ -151,6 +174,69 @@ const launderometer = {
   handoff:
     "Record the procedure option and the grades for colour change and each adjacent fibre. When a red specimen changes very little but stains a nylon stripe, send the separate outcomes to the dyehouse with the specimen and adjacent strip so corrective work addresses transfer.",
   sources: [dysinFastness, washTest],
+};
+
+const waterFastness = {
+  principle:
+    "Water can mobilise colour at the textile surface. After immersion, a pressure rack holds the damp specimen against adjacent fabric between plates. The original may change shade and the neighbouring fibres may pick up colour even when the original looks unchanged.",
+  control:
+    "The water quality, degree of wetting and pressure across the contact area influence transfer. A fold can interrupt contact and leave a pale patch in an otherwise stained stripe. Assessment after drying separates shade change from the darkening caused by wetting.",
+  example:
+    "For three specimens each paired with a six-fibre strip, the assessment yields 3 × 6 = 18 staining grades plus three colour-change grades. A single average would conceal which fibre picked up the most colour.",
+  handoff:
+    "The water-immersion report links each dried specimen to its own adjacent strip, fibre-by-fibre staining grades and original shade reference. The lot record keeps laundering results separate because detergent and agitation change the exposure.",
+  sources: [
+    localFastnessEquipment,
+    pressureRack,
+    {
+      title: "ISO 105-E01 · Colour fastness to water",
+      url: "https://www.iso.org/standard/57962.html",
+      supports:
+        "Defines the test as resistance of textile colour to immersion in water.",
+    },
+  ],
+};
+
+const seaWaterFastness = {
+  principle:
+    "The sea-water test exposes a textile and adjacent fabric to a specified salt solution. Dissolved ions can change the attraction between a dye and a fibre. The plates maintain contact while mobile colour can migrate from the specimen to the adjacent fabric.",
+  control:
+    "Solution identity matters even when the pressure rack and incubation conditions are shared with other tests. Fresh water, simulated sea water and chlorinated pool water represent different exposures. A paired comparison needs equivalent specimens and matching adjacent fibres.",
+  example:
+    "In a paired study, four of six sea-water specimens stain a nylon stripe below an illustrative buyer grade of 4. Only one of six fresh-water specimens does so. The difference is (4 − 1) ÷ 6 × 100 = 50 percentage points in this small sample.",
+  handoff:
+    "The report associates the sea-water method and solution batch with each specimen, colour-change grade and staining result. A comparison with fresh water retains the paired specimen numbers so a difference can be traced to the same area of cloth.",
+  sources: [
+    localFastnessEquipment,
+    pressureRack,
+    {
+      title: "ISO 105-E02 · Colour fastness to sea water",
+      url: "https://www.iso.org/standard/52231.html",
+      supports:
+        "Identifies immersion in sea water as the exposure used to assess colour resistance.",
+    },
+  ],
+};
+
+const perspirationFastness = {
+  principle:
+    "Artificial perspiration exposes matched specimens to acidic and alkaline conditions separately. Changes in acidity can alter the electrical charge of dye or fibre groups. Close contact under pressure allows released colour to stain neighbouring fibres during incubation.",
+  control:
+    "Separate plates and clearly identified test assemblies preserve the two exposure conditions. Residual solution from the other condition could change the pH. Each dried assembly gives a colour-change result and a staining result for each adjacent fibre.",
+  example:
+    "Two garment panels in each of three shades give 2 × 3 = 6 panel and shade combinations. Testing each in both acidic and alkaline media requires 6 × 2 = 12 separate assemblies before any repeat tests.",
+  handoff:
+    "The garment report keeps the acidic and alkaline results side by side for each panel. If only the alkaline specimen stains a lining fibre, the two retained strips show which condition produced the transfer.",
+  sources: [
+    localFastnessEquipment,
+    pressureRack,
+    {
+      title: "ISO 105-E04 · Colour fastness to perspiration",
+      url: "https://www.iso.org/standard/57973.html",
+      supports:
+        "Defines the purpose of assessing textile colour resistance to human perspiration.",
+    },
+  ],
 };
 
 const xenonCabinet = {
@@ -174,9 +260,63 @@ const xenonCabinet = {
   ],
 };
 
+const lampOutput = {
+  title: "Q-Lab · Controlled irradiance in laboratory testing",
+  url: "https://www.q-lab.com/sites/default/files/Technical%20Bulletins/LU-8010_Controlled_Irradiance_in_Testing_Technical_Bulletin.pdf#page=2",
+  supports:
+    "Compares the spectral output of exposure sources and explains how consumption of carbon rods affects irradiance.",
+};
+
+const carbonArcCabinet = {
+  principle:
+    "An electric arc between carbon electrodes emits intense light. In an enclosed carbon-arc tester, light passes through the enclosing globe before reaching the textile. The spectrum reaching the sample influences which colourants fade and how quickly they change.",
+  control:
+    "Carbon rods are consumed as the arc burns. Variations in lamp output and in the transmission of the globe can affect repeatability. AATCC TM16.2 distinguishes continuous exposure from alternating light and dark periods, so elapsed time alone is ambiguous.",
+  example:
+    "An illustrative exposure log contains four cycles of three hours in light followed by one hour in darkness. The cabinet elapsed time is 4 × 4 = 16 hours. The specimen receives 4 × 3 = 12 hours of light, or 75% of the elapsed time.",
+  handoff:
+    "The exposure record links the specimen grade to the carbon-arc method option, lamp history and duration of light and dark periods. Any prediction of service life needs independent evidence relating that exposure to use.",
+  sources: [
+    {
+      ...dysinFastness,
+      supports:
+        "Documents light-fastness testing in Bangladesh using a xenon instrument. It establishes the local testing context only. The carbon-arc equipment remains unconfirmed.",
+    },
+    {
+      title: "AATCC TM16.2 · Colourfastness to light by carbon arc",
+      url: "https://members.aatcc.org/store/tm16-2/958/",
+      supports:
+        "Identifies enclosed carbon-arc options for continuous light or alternating periods of light and darkness.",
+    },
+    lampOutput,
+  ],
+};
+
+const lightFastnessCabinet = {
+  principle:
+    "A light-fastness cabinet exposes a textile to radiation over time. Colourants absorb particular wavelengths, and the absorbed energy can alter their molecular structure. A comparison with an unexposed portion or matching control reveals the colour change.",
+  control:
+    "The cabinet name leaves the light source unspecified. The lamp, filters, exposure band and method determine which results can be compared. Two sources can deliver equal total energy with different distributions across wavelengths and produce different fading.",
+  example:
+    "Suppose a specimen receives 25 W/m² for two hours and 20 W/m² for another three hours in the same measured band. Exposure is (25 × 2) + (20 × 3) = 110 Wh/m². The colour-change grade still requires an assessment of the textile.",
+  handoff:
+    "The report pairs the specimen and comparison sample with the recorded source type, method, exposure and assessment. Where lamp identity is missing, the result remains unassigned to a specific lamp method.",
+  sources: [
+    dysinFastness,
+    {
+      title: "AATCC · Everything the Light Touches Can Fade",
+      url: "https://www.aatcc.org/news-read/insights/everything-the-light-touches-can-fade",
+      supports:
+        "Distinguishes outdoor, carbon-arc and xenon-arc light-fastness methods by their exposure source.",
+    },
+    lampOutput,
+  ],
+};
+
 export const labColourGuides = {
   "pH meter": phMeter,
   "pH meter, teaching": phMeter,
+  "Effluent pH meter": effluentPhGuide,
   Spectrophotometer: reflectance,
   "Spectrophotometer, colour": reflectance,
   "Spectrophotometer, colour measurement": reflectance,
@@ -191,7 +331,10 @@ export const labColourGuides = {
   "Crock meter (rubbing fastness)": crockmeter,
   "Wash fastness tester": launderometer,
   "Washing fastness tester, launder-ometer": launderometer,
+  "Water fastness tester": waterFastness,
+  "Sea water fastness tester": seaWaterFastness,
+  "Perspiration fastness tester": perspirationFastness,
   "Xenon arc light fastness cabinet": xenonCabinet,
-  "Carbon-arc light fastness cabinet": xenonCabinet,
-  "Light fastness cabinet": xenonCabinet,
+  "Carbon-arc light fastness cabinet": carbonArcCabinet,
+  "Light fastness cabinet": lightFastnessCabinet,
 };

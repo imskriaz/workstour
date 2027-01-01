@@ -8,6 +8,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 import { PUBLIC_CAMPUSES, FLOORS, divisionOf } from "../shared/campus.js";
 import {
@@ -83,6 +84,7 @@ await audit(
     await page.locator("#username").fill("visitor");
     await page.locator("#password").fill("loom-pass");
     await button("#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.position.length === 3, null, 45000);
     mark("Signed in with the visitor pass on the Jute mill campus.");
     await page.locator("#go-to-door").waitFor();

@@ -37,6 +37,10 @@ export const ROLE_LABELS = Object.freeze({
 });
 export const DEFAULT_ROLE = "visitor";
 
+// The name under which an account's role is kept.
+export const roleKey = (username) =>
+  `USER_ROLE:${String(username ?? "").toLowerCase()}`;
+
 export function cleanRole(value) {
   const role = String(value ?? DEFAULT_ROLE)
     .trim()

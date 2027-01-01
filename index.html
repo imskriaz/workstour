@@ -24,6 +24,7 @@
     <title>Works Tour — Interactive 3D Industrial Clusters &amp; Library</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link
       rel="sitemap"
       type="application/xml"
@@ -181,51 +182,8 @@
           <path d="M4 5h16v11H10l-5 4v-4H4z" />
           <path d="M8 9h8M8 12.5h5" />
         </symbol>
-        <symbol id="i-pointer" viewBox="0 0 24 24">
-          <path d="M5 3l14 7-6 2-2 6z" />
-          <path d="M14 15l5 5" />
-        </symbol>
-        <symbol id="i-cart" viewBox="0 0 24 24">
-          <path d="M5 5h12M6 5v6M16 5l2 6M3 15v-3l3-1h12l3 2v2z" />
-          <circle cx="7.5" cy="17" r="2" />
-          <circle cx="17" cy="17" r="2" />
-        </symbol>
-        <symbol id="i-factory" viewBox="0 0 24 24">
-          <path d="M3 21V10l6 4v-4l6 4V5h4v16zM2 21h20M8 17h2M13 17h2" />
-        </symbol>
         <symbol id="i-map" viewBox="0 0 24 24">
           <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />
-        </symbol>
-        <symbol id="i-card" viewBox="0 0 24 24">
-          <rect x="5" y="8" width="14" height="13" rx="2" />
-          <path d="M9 8l3-6 3 6M9 13h6M9 17h4" />
-        </symbol>
-        <symbol id="i-person" viewBox="0 0 24 24">
-          <circle cx="12" cy="7" r="3.5" />
-          <path d="M5 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2" />
-        </symbol>
-        <symbol id="i-devices" viewBox="0 0 24 24">
-          <rect x="2" y="5" width="13" height="10" rx="1.5" />
-          <path d="M5 19h7M8.5 15v4" />
-          <rect x="17" y="9" width="5" height="11" rx="1.5" />
-        </symbol>
-        <symbol id="i-ticket" viewBox="0 0 24 24">
-          <path
-            d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM14 6v12"
-          />
-        </symbol>
-        <symbol id="i-send" viewBox="0 0 24 24">
-          <rect x="6" y="2" width="12" height="20" rx="2.5" />
-          <path d="M9 12h6M12.5 9.5L15 12l-2.500 2.5" />
-        </symbol>
-        <symbol id="i-check" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 12.5l3 3 5-6" />
-        </symbol>
-        <symbol id="i-door" viewBox="0 0 24 24">
-          <path
-            d="M3 21h18M6 21V4a1 1 0 0 1 1-1h8v18M15 6l3 1v14M11.500 12v.5"
-          />
         </symbol>
         <symbol id="i-menu" viewBox="0 0 24 24">
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -236,12 +194,11 @@
           <a class="brand" href="#top" aria-label="Works Tour, top of page">
             <img
               class="brand-mark"
-              src="/favicon.svg"
-              width="24"
-              height="24"
+              src="/logo.svg"
+              width="30"
+              height="30"
               alt=""
             /><span>Works Tour</span>
-            <span class="brand-chip">LIVE</span>
           </a>
           <button
             class="mast-menu"
@@ -254,13 +211,13 @@
             <svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg>
           </button>
           <nav class="mast-nav" id="landing-nav" aria-label="On this page">
-            <a href="#clusters">Clusters</a>
             <a href="#visit">Explore</a>
+            <a href="#clusters">Industries</a>
             <a href="/library" class="nav-pill">Library</a>
             <a href="/feed">Community</a>
             <a href="#passes">Passes</a>
             <a href="#contact">Contact</a>
-            <a href="#questions">FAQ</a>
+            <a href="#questions">Questions</a>
           </nav>
           <div class="mast-end">
             <button
@@ -302,66 +259,198 @@
 
       <section class="hero landing-rail" id="top" tabindex="-1">
         <div class="hero-text">
-          <div class="hero-top">
-            <p class="eyebrow">
-              <i aria-hidden="true"></i>SYS // Multi-campus industrial clusters
-            </p>
-            <h1>Walk a working textile factory campus in your browser.</h1>
-            <p class="lead">
-              Connected factory campuses grouped by industry cluster — starting
-              live with <strong>Textile &amp; Garment</strong>.
-            </p>
-            <div class="hero-actions">
-              <button type="button" class="cta" data-join hidden></button>
-              <button type="button" class="cta" id="hero-enter">
-                Visit park
+          <h1>Walk a working factory in your browser</h1>
+          <p class="lead">
+            A whole industrial park in live 3D. Walk its floors, run its
+            machines and ask its crew.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="cta" data-join hidden></button>
+            <button type="button" class="cta" id="hero-enter">
+              Visit park
+            </button>
+            <a class="cta quiet" href="/library">Library</a>
+          </div>
+          <dl class="hero-facts">
+            <div>
+              <dt>campuses</dt>
+              <dd id="public-campus-count" data-fact="campuses"></dd>
+            </div>
+            <div>
+              <dt>floors</dt>
+              <dd data-fact="floors"></dd>
+            </div>
+            <div data-fact-price hidden>
+              <dt>passes from</dt>
+              <dd data-fact="price"></dd>
+            </div>
+          </dl>
+        </div>
+        <div class="hero-map-frame"><div id="home-map"></div></div>
+      </section>
+
+      <section
+        class="band tint"
+        id="visit"
+        aria-labelledby="visit-title"
+        tabindex="-1"
+      >
+        <div class="landing-rail" id="capabilities">
+          <div class="cap-head">
+            <h2 id="visit-title">See how it works inside</h2>
+            <div class="cap-tabs" role="tablist" aria-labelledby="visit-title">
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-watch"
+                aria-selected="true"
+                aria-controls="cap-panel-watch"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-eye" /></svg
+                ><span>Watch</span>
               </button>
-              <a class="cta quiet" href="/library">Library</a>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-operate"
+                aria-selected="false"
+                aria-controls="cap-panel-operate"
+                tabindex="-1"
+              >
+                <svg class="ico" aria-hidden="true">
+                  <use href="#i-sliders" /></svg
+                ><span>Operate</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-trace"
+                aria-selected="false"
+                aria-controls="cap-panel-trace"
+                tabindex="-1"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-route" /></svg
+                ><span>Trace</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-crew"
+                aria-selected="false"
+                aria-controls="cap-panel-crew"
+                tabindex="-1"
+                data-feature="crew-talk"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-chat" /></svg
+                ><span>Ask</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="cap-tab-park"
+                aria-selected="false"
+                aria-controls="cap-panel-park"
+                tabindex="-1"
+                data-feature="campus-map"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-map" /></svg
+                ><span>Whole park</span>
+              </button>
             </div>
           </div>
-          <div class="hero-bottom">
-            <dl class="hero-facts">
-              <div>
-                <dt>Campuses</dt>
-                <dd id="public-campus-count" data-fact="campuses"></dd>
-              </div>
-              <div>
-                <dt>Floors</dt>
-                <dd data-fact="floors"></dd>
-              </div>
-              <div data-fact-price hidden>
-                <dt>Passes from</dt>
-                <dd data-fact="price"></dd>
-              </div>
-            </dl>
-            <p class="hero-meta-note">
-              Free grounds &amp; sample floor · Live 3D &amp; Layout · Public
-              wiki
+          <div
+            class="cap-panel"
+            role="tabpanel"
+            id="cap-panel-watch"
+            aria-labelledby="cap-tab-watch"
+          >
+            <p>
+              Stand on a working line: operators at their machines, carts
+              moving, supervisors walking the row.
             </p>
+            <div class="cap-media">
+              <img
+                src="/landing/plate-sew.jpg"
+                loading="lazy"
+                alt="Rows of seated operators at their machines along the line"
+              />
+            </div>
           </div>
-        </div>
-        <div class="hero-map-frame">
-          <div class="map-monitor-bar">
-            <strong
-              ><span class="led" aria-hidden="true"></span>CL-01 TEXTILE CLUSTER
-              // 21 CAMPUSES</strong
-            >
-            <span>3D · LAYOUT</span>
-          </div>
-          <div id="home-map"></div>
-          <div class="map-monitor-foot">
-            <ul class="map-stage-key" aria-label="Campus stages">
-              <li><i data-dot="fibre"></i>Fibre</li>
-              <li><i data-dot="fabric"></i>Fabric</li>
-              <li><i data-dot="garment"></i>Garment</li>
-              <li><i data-dot="service"></i>Service</li>
-            </ul>
-            <p class="map-caption">
-              <span class="map-cap-desk"
-                >Drag to pan · Scroll to zoom · Click a pin</span
-              >
-              <span class="map-cap-mob">Drag · Pinch · Tap pin</span>
+          <div
+            class="cap-panel"
+            role="tabpanel"
+            id="cap-panel-operate"
+            aria-labelledby="cap-tab-operate"
+            hidden
+          >
+            <p>
+              Start a machine, change its speed, look inside it and take it
+              apart. An unsafe order is refused.
             </p>
+            <div class="cap-media">
+              <img
+                src="/landing/plate-loom.jpg"
+                loading="lazy"
+                alt="A machine with its guards and front control panel"
+              />
+            </div>
+          </div>
+          <div
+            class="cap-panel"
+            role="tabpanel"
+            id="cap-panel-trace"
+            aria-labelledby="cap-tab-trace"
+            hidden
+          >
+            <p>
+              Follow one batch from raw material to the packed product, machine
+              by machine.
+            </p>
+            <div class="cap-media">
+              <img
+                src="/landing/plate-dye.jpg"
+                loading="lazy"
+                alt="A process vessel with piping and operators beside it"
+              />
+            </div>
+          </div>
+          <div
+            class="cap-panel"
+            role="tabpanel"
+            id="cap-panel-crew"
+            aria-labelledby="cap-tab-crew"
+            hidden
+          >
+            <p>
+              Tap anyone at work and ask what they do, what comes in and how
+              they stay safe.
+            </p>
+            <div class="cap-media">
+              <img
+                src="/landing/plate-spin.jpg"
+                loading="lazy"
+                alt="Operators standing between long machines"
+              />
+            </div>
+          </div>
+          <div
+            class="cap-panel"
+            role="tabpanel"
+            id="cap-panel-park"
+            aria-labelledby="cap-tab-park"
+            hidden
+          >
+            <p>
+              See every campus at once, then go down to one building and one
+              floor.
+            </p>
+            <div class="cap-media">
+              <img
+                src="/landing/plate-campus.jpg"
+                loading="lazy"
+                alt="Aerial view of the factory blocks"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -373,448 +462,9 @@
         tabindex="-1"
       >
         <div class="landing-rail">
-          <div class="band-head">
-            <div>
-              <p class="eyebrow">Multi-sector platform</p>
-              <h2 id="clusters-title">Industrial Clusters</h2>
-            </div>
-            <a class="cta quiet" href="/library">Browse full wiki library →</a>
-          </div>
-          <div class="cluster-grid">
-            <a
-              class="cluster-card is-live"
-              href="/library/cluster/textile-garment"
-            >
-              <div class="cluster-card-top">
-                <span class="cluster-code">CL-01</span>
-                <span class="cluster-badge live">Live · 21 campuses</span>
-              </div>
-              <h3>Textile &amp; Garment</h3>
-              <p>
-                21 connected campuses covering spinning, weaving, wet
-                processing, denim, jute, knitting, labs, utilities and garments.
-              </p>
-              <small>Open cluster wiki →</small>
-            </a>
-            <div class="cluster-card">
-              <div class="cluster-card-top">
-                <span class="cluster-code">CL-02</span>
-                <span class="cluster-badge">Planned</span>
-              </div>
-              <h3>Food &amp; Beverage</h3>
-              <p>
-                Clean-room processing, cold-chain bays, bottling lines and QA
-                inspection rooms on the same cluster engine.
-              </p>
-            </div>
-            <div class="cluster-card">
-              <div class="cluster-card-top">
-                <span class="cluster-code">CL-03</span>
-                <span class="cluster-badge">Planned</span>
-              </div>
-              <h3>Pharmaceuticals</h3>
-              <p>
-                GMP production suites, airlocks, granulation lines, stability
-                labs and traceable batch registers.
-              </p>
-            </div>
-            <div class="cluster-card">
-              <div class="cluster-card-top">
-                <span class="cluster-code">CL-04</span>
-                <span class="cluster-badge">Planned</span>
-              </div>
-              <h3>Custom Sector Cluster</h3>
-              <p>
-                Need your own factory or industrial park modelled as a cluster?
-                Reach out via the contact form below.
-              </p>
-            </div>
-          </div>
-          <div class="library-promo">
-            <div>
-              <h3>Library</h3>
-              <p>
-                Browse every cluster, campus, building, floor, section, machine,
-                role and record with discussions, media uploads, edit proposals
-                and pass-gated 3D inspection.
-              </p>
-            </div>
-            <a class="cta" href="/library">Open Library</a>
-          </div>
-        </div>
-      </section>
-
-      <section
-        class="band tint"
-        id="visit"
-        aria-labelledby="visit-title"
-        tabindex="-1"
-      >
-        <div class="landing-rail">
-          <div class="band-head">
-            <div>
-              <p class="eyebrow">The visit</p>
-              <h2 id="visit-title">Inspect each system four ways</h2>
-            </div>
-          </div>
-          <div class="cards four">
-            <article>
-              <div class="card-row-head">
-                <span class="tile"
-                  ><svg class="ico" aria-hidden="true">
-                    <use href="#i-eye" /></svg
-                ></span>
-              </div>
-              <h3>Watch</h3>
-              <p>
-                Stand beside running equipment with operators at their stations.
-              </p>
-            </article>
-            <article>
-              <div class="card-row-head">
-                <span class="tile"
-                  ><svg class="ico" aria-hidden="true">
-                    <use href="#i-sliders" /></svg
-                ></span>
-              </div>
-              <h3>Operate</h3>
-              <p>
-                Use real controls and X-ray views. Unsafe orders are refused by
-                interlocks.
-              </p>
-            </article>
-            <article>
-              <div class="card-row-head">
-                <span class="tile"
-                  ><svg class="ico" aria-hidden="true">
-                    <use href="#i-route" /></svg
-                ></span>
-              </div>
-              <h3>Trace</h3>
-              <p>
-                Follow inputs, outputs and transfers from floor to floor across
-                clusters.
-              </p>
-            </article>
-            <article>
-              <div class="card-row-head">
-                <span class="tile"
-                  ><svg class="ico" aria-hidden="true">
-                    <use href="#i-chat" /></svg
-                ></span>
-              </div>
-              <h3>Collaborate</h3>
-              <p>
-                Ask floor crew in 3D or discuss, upload media and propose edits
-                in the wiki library.
-              </p>
-            </article>
-          </div>
-          <div class="cap-showcase" id="capabilities">
-            <div
-              class="cap-tabs"
-              role="tablist"
-              aria-label="Platform capabilities"
-            >
-              <button
-                type="button"
-                role="tab"
-                id="cap-tab-watch"
-                aria-selected="true"
-                aria-controls="cap-panel-watch"
-              >
-                <span>01</span> Watch live
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="cap-tab-operate"
-                aria-selected="false"
-                aria-controls="cap-panel-operate"
-                tabindex="-1"
-              >
-                <span>02</span> Operate safely
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="cap-tab-trace"
-                aria-selected="false"
-                aria-controls="cap-panel-trace"
-                tabindex="-1"
-              >
-                <span>03</span> Trace the flow
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="cap-tab-park"
-                aria-selected="false"
-                aria-controls="cap-panel-park"
-                tabindex="-1"
-              >
-                <span>04</span> 21-campus cluster
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="cap-tab-crew"
-                aria-selected="false"
-                aria-controls="cap-panel-crew"
-                tabindex="-1"
-              >
-                <span>05</span> Meet the crew
-              </button>
-            </div>
-
-            <div class="cap-panels">
-              <div
-                class="cap-panel"
-                role="tabpanel"
-                id="cap-panel-watch"
-                aria-labelledby="cap-tab-watch"
-              >
-                <div class="cap-media">
-                  <img
-                    src="/landing/plate-sew.jpg"
-                    width="720"
-                    height="720"
-                    loading="lazy"
-                    alt="Rows of seated garment operators running sewing machines along the line"
-                  />
-                </div>
-                <div class="cap-copy">
-                  <p class="eyebrow">Live production lines</p>
-                  <h3>Real quantities, running in process order</h3>
-                  <p>
-                    Walk beside full rows of seated operators, handling carts
-                    and floor supervisors instead of isolated textbook diagrams.
-                  </p>
-                  <ul class="cap-specs">
-                    <li>Working counts</li>
-                    <li>Process aisles</li>
-                    <li>Mouse &amp; touch</li>
-                  </ul>
-                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
-                </div>
-              </div>
-
-              <div
-                class="cap-panel"
-                role="tabpanel"
-                id="cap-panel-operate"
-                aria-labelledby="cap-tab-operate"
-                hidden
-              >
-                <div class="cap-media">
-                  <img
-                    src="/landing/plate-loom.jpg"
-                    width="1080"
-                    height="1200"
-                    loading="lazy"
-                    alt="A jacquard rapier loom with lifted warp threads and front control panel"
-                  />
-                </div>
-                <div class="cap-copy">
-                  <p class="eyebrow">Controls &amp; X-ray</p>
-                  <h3>Operate, isolate, split and inspect inside</h3>
-                  <p>
-                    Run machine switches, open X-ray layers to watch internal
-                    motion, slide housings apart, and hit real interlocks on
-                    unsafe orders.
-                  </p>
-                  <ul class="cap-specs">
-                    <li>Run &amp; speed</li>
-                    <li>Live X-ray</li>
-                    <li>Split sliders</li>
-                  </ul>
-                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
-                </div>
-              </div>
-
-              <div
-                class="cap-panel"
-                role="tabpanel"
-                id="cap-panel-trace"
-                aria-labelledby="cap-tab-trace"
-                hidden
-              >
-                <div class="cap-media">
-                  <img
-                    src="/landing/plate-dye.jpg"
-                    width="720"
-                    height="720"
-                    loading="lazy"
-                    alt="Wet-processing vessel with piping and operators in the dyeing hall"
-                  />
-                </div>
-                <div class="cap-copy">
-                  <p class="eyebrow">Material flow</p>
-                  <h3>Follow every batch from floor to floor</h3>
-                  <p>
-                    Read process boards, trace inputs and outputs across wet
-                    processing, testing labs, stores and packing halls in one
-                    connected atlas.
-                  </p>
-                  <ul class="cap-specs">
-                    <li>Input → Output</li>
-                    <li>Process boards</li>
-                    <li>3D &amp; Layout map</li>
-                  </ul>
-                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
-                </div>
-              </div>
-
-              <div
-                class="cap-panel"
-                role="tabpanel"
-                id="cap-panel-park"
-                aria-labelledby="cap-tab-park"
-                hidden
-              >
-                <div class="cap-media">
-                  <img
-                    src="/landing/plate-campus.jpg"
-                    width="1080"
-                    height="810"
-                    loading="lazy"
-                    alt="Aerial view of single-storey sheds and multi-storey factory blocks"
-                  />
-                </div>
-                <div class="cap-copy">
-                  <p class="eyebrow">Continuous world</p>
-                  <h3>One park connecting spinning, weaving &amp; garments</h3>
-                  <p>
-                    Zoom seamlessly from the riverside regional map into any
-                    campus, building or floor—and travel between sites by road.
-                  </p>
-                  <ul class="cap-specs">
-                    <li>21 campuses</li>
-                    <li>489 floors</li>
-                    <li>Shuttle roads</li>
-                  </ul>
-                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
-                </div>
-              </div>
-
-              <div
-                class="cap-panel"
-                role="tabpanel"
-                id="cap-panel-crew"
-                aria-labelledby="cap-tab-crew"
-                hidden
-              >
-                <div class="cap-media">
-                  <img
-                    src="/landing/plate-spin.jpg"
-                    width="720"
-                    height="720"
-                    loading="lazy"
-                    alt="Operators standing between long ring spinning frames"
-                  />
-                </div>
-                <div class="cap-copy">
-                  <p class="eyebrow">People on post</p>
-                  <h3>Ask guards, operators and supervisors directly</h3>
-                  <p>
-                    Click any visible person on the floor to ask about their
-                    station, safety checks or records, and visit together with
-                    other visitors.
-                  </p>
-                  <ul class="cap-specs">
-                    <li>Floor crew</li>
-                    <li>RFID gate entry</li>
-                    <li>Multiplayer</li>
-                  </ul>
-                  <a class="cap-link" href="#top">Explore on the live map ↑</a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="feature-groups" id="features" tabindex="-1">
-            <h2 class="visually-hidden">What you can do</h2>
-            <ul id="landing-features">
-              <li>
-                <svg class="ico" aria-hidden="true">
-                  <use href="#i-pointer" />
-                </svg>
-                Click or tap to walk; drag to look around.
-              </li>
-              <li>
-                <svg class="ico" aria-hidden="true"><use href="#i-map" /></svg>
-                <span data-feature="campus-map" hidden
-                  >Zoom from the park to one floor.</span
-                >
-                Read the process boards.
-              </li>
-              <li>
-                <svg class="ico" aria-hidden="true">
-                  <use href="#i-factory" />
-                </svg>
-                Try controls on floors your pass covers.
-                <span data-feature="crew-talk" hidden>Ask the crew.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="how" aria-labelledby="how-title" tabindex="-1">
-        <div class="landing-rail">
-          <div class="band-head">
-            <p class="eyebrow">How it works</p>
-            <h2 id="how-title">From this page to the factory floor</h2>
-          </div>
-          <ol class="steps">
-            <li>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true">
-                  <use href="#i-ticket" /></svg
-              ></span>
-              <div>
-                <h3>Choose a pass</h3>
-                <p>
-                  One floor, a whole campus, or every campus. Each lasts
-                  <span data-pass-duration>one month</span>.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg
-              ></span>
-              <div>
-                <h3>Send the money</h3>
-                <p>
-                  By Send Money from your mobile wallet, then give the
-                  transaction ID.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true">
-                  <use href="#i-check" /></svg
-              ></span>
-              <div>
-                <h3>The park confirms</h3>
-                <p>
-                  The pass goes on your ID card. You can look around while you
-                  wait.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span class="tile"
-                ><svg class="ico" aria-hidden="true"><use href="#i-door" /></svg
-              ></span>
-              <div>
-                <h3>Walk in</h3>
-                <p>Present your card at a floor's reader and the door opens.</p>
-              </div>
-            </li>
-          </ol>
+          <h2 id="clusters-title">Industries</h2>
+          <!-- Filled from the list of sectors by src/landing.js. -->
+          <div class="sectors" id="landing-sectors"></div>
         </div>
       </section>
 
@@ -825,37 +475,44 @@
         tabindex="-1"
       >
         <div class="landing-rail">
-          <div class="band-head">
-            <p class="eyebrow">Passes</p>
-            <h2 id="passes-title">Pay for what you want to see</h2>
-          </div>
+          <h2 id="passes-title">Pay for what you want to see</h2>
           <p id="landing-free"></p>
           <ul id="landing-passes"></ul>
           <p id="landing-terms"></p>
+          <ol class="steps" id="how" aria-label="How a pass works">
+            <li>
+              <h3>Choose a pass</h3>
+              <p>Here, or at a floor's card reader.</p>
+            </li>
+            <li>
+              <h3>Send the money</h3>
+              <p>From your mobile wallet. Keep the transaction ID.</p>
+            </li>
+            <li>
+              <h3>The park confirms</h3>
+              <p>Look around while you wait.</p>
+            </li>
+            <li>
+              <h3>Walk in</h3>
+              <p>Hold your card at a floor's reader.</p>
+            </li>
+          </ol>
         </div>
       </section>
 
       <section
-        class="band tint"
+        class="band"
         id="contact"
         aria-labelledby="contact-title"
         tabindex="-1"
       >
         <div class="landing-rail contact-layout">
           <div class="contact-meta">
-            <p class="eyebrow">Feedback &amp; inquiries</p>
-            <h2 id="contact-title">Send feedback or request a cluster</h2>
+            <h2 id="contact-title">Write to us</h2>
             <p class="lead">
-              Report an issue, share reference drawings, suggest a feature or
-              ask about adding your industry sector as a new cluster.
+              Report a fault, correct a detail, send a drawing or ask for your
+              own industry.
             </p>
-            <div class="meta-tile">
-              <strong>DIRECT SUPPORT</strong>
-              <span
-                >Use the live chat button in the bottom-right corner whenever
-                online.</span
-              >
-            </div>
           </div>
           <form
             class="contact-form wt-fb-form"
@@ -882,10 +539,10 @@
             </div>
             <select name="category" aria-label="Category">
               <option value="general">General feedback</option>
-              <option value="bug">Bug / defect report</option>
-              <option value="accuracy">Factory accuracy note</option>
-              <option value="feature">Feature suggestion</option>
-              <option value="sales">New cluster / enterprise inquiry</option>
+              <option value="bug">Report a fault</option>
+              <option value="accuracy">Correct a factory detail</option>
+              <option value="feature">Suggest a feature</option>
+              <option value="sales">Ask for a new industry</option>
             </select>
             <div class="wt-fb-compose">
               <label
@@ -945,16 +602,13 @@
       </section>
 
       <section
-        class="band"
+        class="band tint"
         id="questions"
         aria-labelledby="questions-title"
         tabindex="-1"
       >
         <div class="landing-rail faq-split">
-          <div class="band-head">
-            <p class="eyebrow">FAQ</p>
-            <h2 id="questions-title">Before you visit</h2>
-          </div>
+          <h2 id="questions-title">Before you visit</h2>
           <div class="faq">
             <details>
               <summary>What do I need?</summary>
@@ -1015,16 +669,9 @@
         </div>
       </section>
 
-      <section class="band dark closing" aria-labelledby="closing-title">
+      <section class="band closing" aria-labelledby="closing-title">
         <div class="landing-rail">
-          <div>
-            <h2 id="closing-title">The gate is open.</h2>
-            <p class="lead">
-              Go in now<span data-pay-only
-                >, and choose a pass when you want one</span
-              >.
-            </p>
-          </div>
+          <h2 id="closing-title">The gate is open</h2>
           <div class="hero-actions">
             <button type="button" class="cta" data-join hidden></button>
             <a class="cta quiet" href="#passes">See passes</a>
@@ -1053,7 +700,7 @@
       aria-labelledby="signin-title"
     >
       <aside class="entry-side">
-        <img src="/favicon.svg" width="36" height="36" alt="" />
+        <img src="/logo.svg" width="36" height="36" alt="" />
         <p class="entry-brand">Works Tour</p>
         <p class="entry-pitch">
           A working textile park, open to visit from your browser.
@@ -1167,9 +814,7 @@
           <p id="error" role="alert" hidden></p>
           <!-- Pinned to the foot of the form, so the way in is always in sight. -->
           <div class="entry-actions">
-            <button class="enter" id="enter" type="submit">
-              Log in and enter <span aria-hidden="true">→</span>
-            </button>
+            <button class="enter" id="enter" type="submit">Log in</button>
           </div>
           <p class="entry-note">
             Walk by clicking or tapping the ground; drag to look.
@@ -1578,9 +1223,7 @@
           >
             ×
           </button>
-          <button type="button" id="access-checkout">
-            Get access · Checkout
-          </button>
+          <button type="button" id="access-checkout">Get access</button>
         </footer>
       </div>
       <form id="access-order" hidden>

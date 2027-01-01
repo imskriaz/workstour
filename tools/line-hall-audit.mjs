@@ -13,6 +13,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 
 // The spinning shed, where the ring frames have their band: in through the floor door by card and along the
@@ -82,6 +83,7 @@ await audit(
     await page.locator("#username").fill("demo");
     await page.locator("#password").fill("demo");
     await press(page, "#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.calls > 0);
     await page.goto(
       `${origin}/?campus=spinning&floor=${floor.code}&visit=continue`,

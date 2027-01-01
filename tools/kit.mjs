@@ -53,7 +53,10 @@ export const openBrowser = (options = {}) =>
   });
 
 // A page sized like a desktop, or like a phone held sideways for touch audits.
-export async function openPage(browser, { touch = false, viewport } = {}) {
+export async function openPage(
+  browser,
+  { touch = false, viewport, asTyped = false } = {},
+) {
   const page = await browser.newPage({
     ...(touch ? devices["Pixel 7"] : {}),
     viewport:
@@ -61,6 +64,16 @@ export async function openPage(browser, { touch = false, viewport } = {}) {
       (touch ? { width: 844, height: 390 } : { width: 1152, height: 720 }),
     deviceScaleFactor: 1,
   });
+  // A check of what is said, and not of how it looks, reads the words as they
+  // are written and not in the capitals a heading may be shown in.
+  if (asTyped)
+    await page.addInitScript(() =>
+      addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "*{text-transform:none!important}";
+        document.head.append(style);
+      }),
+    );
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   return { page, errors };
@@ -119,6 +132,14 @@ export async function signIn(
   await page.locator("#password").fill(password);
   if (touch) await page.locator("#enter").tap();
   else await page.locator("#enter").click();
+  await enterPark(page, { touch, url });
+}
+
+// From the first page, signed in, into the park.
+export async function enterPark(
+  page,
+  { touch = false, url = page.url() } = {},
+) {
   // Login intentionally leaves the visitor on the public website so they can
   // choose a campus, the Object Library or Status. Enter the park explicitly
   // through the signed-in account menu before waiting for the live canvas.
@@ -260,10 +281,14 @@ export async function checkCloseIcon(button) {
   assert.ok(box && box.width === 44 && box.height === 44, JSON.stringify(box));
 }
 
-export async function audit(name, checks, { touch = false } = {}) {
+export async function audit(
+  name,
+  checks,
+  { touch = false, asTyped = false } = {},
+) {
   mkdirSync(results, { recursive: true });
   const browser = await openBrowser();
-  const { page, errors } = await openPage(browser, { touch });
+  const { page, errors } = await openPage(browser, { touch, asTyped });
   const report = { browser: browser.version(), steps: [], errors };
   const mark = (step) => {
     report.steps.push(step);

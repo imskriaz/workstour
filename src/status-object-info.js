@@ -1,7 +1,6 @@
 // A register group, a candidate model and an accepted installation are
 // separate facts. Only the selected row supplies installation evidence.
-import { noteFor } from "../core/notes/index.js";
-import { engineeringGuide, guideSections } from "../core/engineering-guides.js";
+import { engineeringGuide, guideSections, noteFor } from "./teaching-text.js";
 import { objectKinds, basisText } from "../core/object-kinds.js";
 import {
   PRACTICE_MARK,
@@ -203,7 +202,7 @@ function guideNotes(object) {
       "details",
       [
         node("summary", "Engineering guide"),
-        ...guideSections.flatMap(([key, title]) => [
+        ...guideSections().flatMap(([key, title]) => [
           heading(title),
           node("p", guide[key]),
         ]),

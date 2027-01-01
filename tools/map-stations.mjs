@@ -5,6 +5,7 @@ import { FLOORS } from "../shared/campus.js";
 import { stationSpec } from "../shared/station-forms.js";
 import { FORMS } from "../src/machines.js";
 import { stationLayout } from "../src/process-board.js";
+import { PRESENTATIONS } from "../src/presentations.js";
 
 // Read the installed envelopes by running the same model recipes with drawing
 // calls suppressed. This runs in Vite's Node process, never in the map.
@@ -78,5 +79,9 @@ export function mapStationData() {
       }),
     );
   }
-  return { byTemplate, programmes, registerNames };
+  // The halls the home page shows, so it opens them without asking the server.
+  const halls = Object.fromEntries(
+    Object.values(PRESENTATIONS).map(({ hall }) => [hall, floorDetail(hall)]),
+  );
+  return { byTemplate, programmes, registerNames, halls };
 }

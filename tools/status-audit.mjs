@@ -39,8 +39,9 @@ async function checkTaskBoard(page, snapshot, press, touch = false) {
     assert.ok(cardHeight >= 44, `touch card height ${cardHeight} < 44`);
     assert.equal(titleWrap, "normal");
   } else {
-    assert.ok(cardHeight <= 34, `desktop card height ${cardHeight} > 34`);
-    assert.equal(titleWrap, "nowrap");
+    // One line, or two when the title needs them: it is never cut short.
+    assert.ok(cardHeight <= 46, `desktop card height ${cardHeight} > 46`);
+    assert.equal(titleWrap, "normal");
   }
   await press(card);
   assert.equal(

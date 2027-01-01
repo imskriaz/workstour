@@ -26,7 +26,7 @@ const hint = {
   },
 };
 
-export function createLandingAccount({ session, enter, profile, logout }) {
+export function createLandingAccount({ session, profile, logout }) {
   const desk = $("#desk"),
     box = $("#landing-account"),
     chip = $("#account-open"),
@@ -82,28 +82,11 @@ export function createLandingAccount({ session, enter, profile, logout }) {
   document.addEventListener("pointerdown", (event) => {
     if (!box.contains(event.target)) shut();
   });
-  // One press enters once, however quickly it is pressed again.
-  let entering = false;
-  const go = async () => {
-    shut();
-    if (!current) {
-      document.querySelector("#open-signin")?.click();
-      return;
-    }
-    if (entering) return;
-    entering = true;
-    try {
-      await enter(current);
-    } finally {
-      entering = false;
-    }
-  };
   const openPicker = () => {
     shut();
     if (!current) return;
     window.dispatchEvent(new CustomEvent("wt:open-cluster-picker"));
   };
-  window.addEventListener("wt:enter-cluster", go);
   $("#account-enter").onclick = openPicker;
   $("#hero-enter").onclick = openPicker;
   $("#account-profile").onclick = () => {

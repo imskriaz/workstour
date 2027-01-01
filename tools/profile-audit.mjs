@@ -215,7 +215,7 @@ await audit(
       username,
     );
     await desk.locator("#activity-kind").selectOption("floor");
-    await counted(/^1 of 1 entries$/);
+    await counted(/^1 of 1 entry$/);
     assert.match(await log.innerText(), new RegExp(`Entered .*${floor.name}`));
     await shot("admin", desk);
     const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString(
@@ -225,7 +225,7 @@ await audit(
     await counted(/^0 of 0 entries$/);
     assert.match(await log.innerText(), /Nothing matches/);
     await desk.locator("#activity-from").fill("");
-    await counted(/^1 of 1 entries$/);
+    await counted(/^1 of 1 entry$/);
 
     // More than a page, then the next one; and all of it in a file.
     await page.evaluate(async (floor) => {
@@ -270,5 +270,5 @@ await audit(
       "The administrator saw the visitor's visits, floors and time, opened their log, narrowed it by kind and day, read the next page and saved every matching entry as a file.",
     );
   },
-  { touch },
+  { touch, asTyped: true },
 );

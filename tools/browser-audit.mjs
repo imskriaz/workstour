@@ -4,13 +4,13 @@ import {
   padFinger,
   chooseFloor,
   listedFloors,
-  logOutFromLanding,
   mapHome,
   browserPath,
   screenPoint as kitScreenPoint,
   pressCarMap,
   waitFor,
   openMore,
+  signIn as enterPark,
 } from "./kit.mjs";
 import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -91,22 +91,8 @@ async function waitForLift(height) {
     { timeout: 30000 },
   );
 }
-async function signIn(username, password) {
-  await page.goto(parkUrl);
-  await logOutFromLanding(page, { touch: byTouch });
-  // The first page is a landing page; its Sign in button shows the form.
-  if (byTouch) await page.locator("#open-signin").tap();
-  else await page.locator("#open-signin").click();
-  await page.locator("#username").fill(username);
-  await page.locator("#password").fill(password);
-  if (byTouch) await page.locator("#enter").tap();
-  else await page.locator("#enter").click();
-  await page.waitForFunction(
-    () => document.querySelector("#world canvas")?.dataset.telemetry,
-    {},
-    { timeout: 45000 },
-  );
-}
+const signIn = (username, password) =>
+  enterPark(page, username, password, { touch: byTouch, url: parkUrl });
 async function direction(yaw, pitch = 0) {
   const s = await data(),
     dyaw = Math.atan2(Math.sin(yaw - s.heading), Math.cos(yaw - s.heading));

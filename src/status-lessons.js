@@ -94,7 +94,7 @@ export async function loadLessonBoard(query = "") {
   if (!host) return;
   if (!index) {
     if (!loading) {
-      loading = fetch("/api/library/index", { cache: "no-store" })
+      loading = fetch("/api/library/index", { cache: "no-cache" })
         .then((response) => {
           if (!response.ok) throw Error("Library index unavailable.");
           return response.json();

@@ -1,4 +1,5 @@
 import { clamp } from "../core/math.js";
+import { GLIDE, createGlide, settled, wheelZoom } from "./zoom-input.js";
 import { centreFor, clearMiddle, mapProjection } from "./map-projection.js";
 
 // The single camera is measured in world metres per CSS pixel at every scale.
@@ -60,9 +61,12 @@ export function mapCamera(
       max: mpp <= minimum + 0.00001,
     });
   }
+  // Where a run of wheel turns or button presses is heading, until it is there.
+  let goal = null;
   function stop() {
     if (animation) cancelAnimationFrame(animation);
     animation = 0;
+    goal = null;
     svg.dataset.moving = "false";
   }
   function frame(box = world, animate = true, insets = null) {
@@ -294,6 +298,53 @@ export function mapCamera(
     mpp = next;
     paint();
   }
+  // The same zoom, drawn as a short glide that further turns or presses extend.
+  function zoomTo(factor, screenX, screenY) {
+    if (!mpp) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return zoom(factor, screenX, screenY);
+    const held = goal;
+    if (!held) stop();
+    goal = {
+      mpp: limit((held?.mpp ?? mpp) / factor),
+      x: screenX,
+      y: screenY,
+    };
+    if (held) return;
+    svg.dataset.moving = "true";
+    let last = performance.now();
+    animation = requestAnimationFrame(function step(time) {
+      const to = goal,
+        part = settled(clamp((time - last) / 1000, 0.001, 0.05));
+      last = time;
+      const near = Math.abs(Math.log(to.mpp / mpp)) < 0.002;
+      // Zooming ends any motion, so this one is taken up again after each step.
+      zoom(near ? mpp / to.mpp : Math.pow(mpp / to.mpp, part), to.x, to.y);
+      if (near) return;
+      goal = to;
+      svg.dataset.moving = "true";
+      animation = requestAnimationFrame(step);
+    });
+  }
+  // The map runs on a little after a finger lets go of it, and comes to rest.
+  function runOn(speed) {
+    if (!speed || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    let last = performance.now(),
+      { x, y } = speed;
+    svg.dataset.moving = "true";
+    animation = requestAnimationFrame(function step(time) {
+      const dt = clamp((time - last) / 1000, 0.001, 0.05),
+        keep = Math.exp(-GLIDE.fade * dt);
+      last = time;
+      pan(x * dt, y * dt);
+      x *= keep;
+      y *= keep;
+      if (Math.hypot(x, y) < GLIDE.least) return;
+      svg.dataset.moving = "true";
+      animation = requestAnimationFrame(step);
+    });
+  }
   function pan(dx, dy, px = width / 2, py = height / 2) {
     if (!mpp) return;
     userMove();
@@ -315,13 +366,12 @@ export function mapCamera(
     "wheel",
     (e) => {
       e.preventDefault();
-      let delta =
-        e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
-      zoom(Math.exp(clamp(-delta * 0.0021, -1.4, 1.4)), e.clientX, e.clientY);
+      zoomTo(wheelZoom(e, height), e.clientX, e.clientY);
     },
     { passive: false },
   );
-  const pointers = new Map();
+  const pointers = new Map(),
+    glide = createGlide();
   let dragged = false,
     blockClick = false;
   function snapshot() {
@@ -340,6 +390,7 @@ export function mapCamera(
       dragged = false;
       blockClick = false;
       stop();
+      glide.start();
     }
     pointers.set(e.pointerId, {
       x: e.clientX,
@@ -363,6 +414,9 @@ export function mapCamera(
     dragged = true;
     if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId);
     const after = snapshot();
+    // Two fingers set the scale: only one leaves the map running on.
+    if (pointers.size === 1) glide.add(after.x, after.y, e.timeStamp);
+    else glide.start();
     if (before.span && after.span)
       zoom(after.span / before.span, before.x, before.y);
     if (after.x !== before.x || after.y !== before.y) {
@@ -378,7 +432,9 @@ export function mapCamera(
   }
   function end(e) {
     if (!pointers.delete(e.pointerId)) return;
-    if (!pointers.size) blockClick = dragged || e.type === "pointercancel";
+    if (pointers.size) return;
+    blockClick = dragged || e.type === "pointercancel";
+    if (dragged && e.type === "pointerup") runOn(glide.end(e.timeStamp));
   }
   window.addEventListener("pointermove", move, { passive: false });
   window.addEventListener("pointerup", end);
@@ -402,7 +458,7 @@ export function mapCamera(
     };
     if (directions[e.key]) pan(...directions[e.key]);
     else if (["+", "=", "-"].includes(e.key))
-      zoom(e.key === "-" ? 1 / 1.55 : 1.55);
+      zoomTo(e.key === "-" ? 1 / 1.55 : 1.55);
     else if (e.key === "Home") frame(world);
     else return;
     e.preventDefault();
@@ -416,10 +472,14 @@ export function mapCamera(
     paint,
     redraw,
     zoom,
+    zoomTo,
     stop,
     setPose,
     get mpp() {
       return mpp;
+    },
+    get pose() {
+      return [cx, cz, mpp];
     },
   };
 }

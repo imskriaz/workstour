@@ -1,6 +1,28 @@
 import { modelIndex } from "./status-installations.js";
 import { mountObjectViewer } from "./status-viewer.js";
-import { el } from "./library-home.js";
+import { el, pendingView } from "./library-home.js";
+import { inventoryLinks } from "./library-inventory-article.js";
+
+function sectionDirectory(item) {
+  const directory = el("div", "lib-ov-folds lib-section-directory");
+  for (const { heading, kind, entries } of inventoryLinks(item)) {
+    const fold = el("details", "lib-ov-fold");
+    const summary = el("summary", "lib-ov-fold-head", heading);
+    summary.append(el("span", "lib-directory-count", entries.length));
+    fold.append(summary);
+    const body = el("div", "lib-ov-fold-body");
+    for (const entry of entries) {
+      const link = el("a", "lib-directory-link");
+      link.href = "/library/" + kind + "/" + encodeURIComponent(entry.id);
+      link.append(el("span", "", entry.label));
+      if (entry.note) link.append(el("span", "lib-muted", entry.note));
+      body.append(link);
+    }
+    fold.append(body);
+    directory.append(fold);
+  }
+  return directory;
+}
 
 export function drawObjectOverview({
   item,
@@ -26,11 +48,10 @@ export function drawObjectOverview({
       ),
     );
   if (inlinePages.length) {
-    const stack = el("div", "lib-ov-folds");
+    const stack = el("div", "lib-ov-folds lib-section-actions");
     for (const page of inlinePages) {
       const det = el("details", "lib-ov-fold");
-      if (page.title === "About" || (!hasAbout && page.title === "Actions"))
-        det.open = true;
+      if (page.title === "About") det.open = true;
       det.append(el("summary", "lib-ov-fold-head", page.title));
       const body = el("div", "info-body lib-ov-fold-body");
       const nodes = page.draw();
@@ -41,7 +62,14 @@ export function drawObjectOverview({
     }
     infoCol.append(stack);
   }
-  if (access.canView3d !== false || modelIndex(models, modelKey) < 0) {
+  if (modelIndex(models, modelKey) < 0) {
+    const productsHref = obj.variants?.length
+      ? location.pathname + "#products-models"
+      : undefined;
+    const line = pendingView(undefined, productsHref);
+    if (modelKey) line.title = "No 3D view matches this selection.";
+    viewCol.append(line);
+  } else if (access.canView3d !== false) {
     const stage = el("div", "lib-viewer-box");
     viewCol.append(stage);
     onSetViewer(
@@ -95,6 +123,8 @@ export function drawObjectOverview({
     }
     viewCol.append(gate);
   }
+  const directory = sectionDirectory(item);
+  if (directory.childElementCount) infoCol.append(directory);
   split.append(infoCol, viewCol);
   return split;
 }

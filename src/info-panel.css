@@ -31,10 +31,10 @@
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   text-transform: uppercase;
   min-height: 30px;
-  padding: 0 8px;
+  padding: 0 6px;
   transition: color 0.14s ease;
 }
 #info-panel .talk-tabs button:only-child {
@@ -97,7 +97,21 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* The name and the way to its full page share one line; controls go below. */
+.info-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+.info-head[hidden] {
+  display: none;
+}
+.info-head .info-tools {
+  flex: 1 0 100%;
+}
 .info-head h2 {
+  flex: 1 1 0;
   margin: 4px 0 3px;
   font-family:
     "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
@@ -257,7 +271,8 @@
   }
 }
 @media (max-height: 520px) {
-  #info-panel:has(.info-tools:not([hidden]) input) {
+  /* All of an object's controls in sight on a phone held sideways. */
+  #info-panel:has(#info-object:not([hidden]) .info-tools:not([hidden]) input) {
     height: min(320px, calc(100% - 82px));
   }
 }

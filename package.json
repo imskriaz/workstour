@@ -1,6 +1,6 @@
 {
   "name": "tour-factory",
-  "version": "1.2.240",
+  "version": "1.2.241",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "payments": "node server/verify.js",
     "move-data": "node server/move-data.js",
     "mcp": "node server/mcp-server.js",
+    "status": "node tools/status.mjs",
     "audit:browser": "node tools/browser-audit.mjs",
     "audit:operators": "node tools/browser-audit.mjs --operators",
     "audit:circulation": "node tools/circulation-audit.mjs",

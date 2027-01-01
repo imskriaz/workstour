@@ -54,6 +54,10 @@ export const SETTINGS = Object.freeze({
       32 * 1024 * 1024,
     ),
     providerTimeoutSeconds: number("PARK_PROVIDER_TIMEOUT", 30, 1, 300),
+    // How long a quiet connection is kept. Node drops it after 5 seconds,
+    // even with an answer still on its way to a phone on a weak signal; the
+    // public tunnel keeps its own for 90.
+    keepAliveSeconds: number("PARK_KEEP_ALIVE", 95, 5, 600),
     // Visiting together: how far, in metres, a visitor sees others, and how
     // many visitors the park holds at once. Design values until measured.
     presenceRadius: number("PARK_PRESENCE_RADIUS", 60, 10, 500),

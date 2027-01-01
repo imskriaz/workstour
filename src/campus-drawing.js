@@ -2,7 +2,8 @@ import { riverArt, road, selectable, siteArt } from "./map-site-art.js";
 import { CAMPUSES, DIVISIONS, H, PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { regionalRoads } from "../shared/region-road.js";
 import { regionalDesign } from "../core/park-region.js";
-import { buildingArt, fallbackHall, landscapeArt, svgNode } from "./map-art.js";
+import { fallbackHall, landscapeArt, svgNode } from "./map-art.js";
+import { whenIdle } from "./when-idle.js";
 import { drawMapFloor } from "./map-floor.js";
 import { outline, projectVolume } from "./map-targets.js";
 
@@ -60,7 +61,12 @@ export function createParkDrawing() {
     metres = 1,
     mode = "3d",
     view = world,
-    projection;
+    projection,
+    // Nothing is drawn for a view before the camera has given one.
+    viewed = false,
+    fields = null,
+    // The live 3D is on its way, and will stand in for the flat buildings.
+    awaiting3d = false;
   function frame(slug, id, floor) {
     const c = CAMPUSES.find((c) => c.slug === slug);
     if (!c) return world;
@@ -91,7 +97,13 @@ export function createParkDrawing() {
       ? expanded(groundBounds(compactCampus), 120)
       : expanded(world, 1000);
     const terrain = group({ "aria-hidden": "true", class: "map-terrain" });
-    landscapeArt(terrain, extent, "park-map-" + ++sequence);
+    // Fields and trees are thousands of shapes, which the live 3D has of its
+    // own: they are drawn when the flat map is the one being looked at.
+    fields = () => {
+      landscapeArt(terrain, extent, "park-map-" + ++sequence);
+      fields = null;
+    };
+    if (compact) fields();
     svg.append(terrain);
     if (!compactCampus) svg.append(riverArt());
     const network = group({
@@ -155,7 +167,33 @@ export function createParkDrawing() {
     }
     for (const { hit } of labels.values()) svg.append(hit);
     for (const rec of sites.values()) svg.append(rec.overlay);
-    setView(metres, mode, view);
+    if (compact || viewed) setView(metres, mode, view);
+  }
+  // The flat map of the whole park fills in a campus at a time, between the
+  // browser's other work, so that it opens at once on any phone.
+  let drawing = 0;
+  function drawRest() {
+    if (drawing) return;
+    if (fields) {
+      drawing = whenIdle(() => {
+        drawing = 0;
+        if (projection || awaiting3d) return;
+        fields?.();
+        drawRest();
+      });
+      return;
+    }
+    const next = [...sites].find(
+      ([slug, rec]) =>
+        !rec.drawn && intersects(frame(slug), projection?.footprint ?? view),
+    );
+    if (!next) return;
+    drawing = whenIdle(() => {
+      drawing = 0;
+      if (projection || awaiting3d) return;
+      next[1].shell(false);
+      drawRest();
+    });
   }
   function setOverlay(slug, node) {
     if (!node) return;
@@ -178,7 +216,7 @@ export function createParkDrawing() {
   function select(c, b, f, record, stationTitle) {
     selected = c;
     selectedFloor = f;
-    if (c) ensureSite(c.slug);
+    if (c) ensureSite(c.slug)?.fill();
     cutaway?.remove();
     cutaway = null;
     for (const [slug, rec] of sites) {
@@ -200,10 +238,11 @@ export function createParkDrawing() {
       cutaway.classList.add("map-floor-cutaway");
       sites.get(c.slug).buildings.get(b.id).node.append(cutaway);
     }
-    if (svg) setView(metres, mode, view, projection);
+    if (viewed) setView(metres, mode, view, projection);
   }
   function setView(mpp, nextMode = "3d", bounds = view, projected = null) {
     if (!svg) return;
+    viewed = true;
     metres = mpp;
     mode = nextMode;
     view = bounds;
@@ -233,11 +272,8 @@ export function createParkDrawing() {
       if (!compact && rec.base.style.display !== (relevant ? "" : "none"))
         rec.base.style.display = relevant ? "" : "none";
       if (!relevant) continue;
-      if (!projection && detailed && !rec.detailed) {
-        for (const d of rec.buildings.values())
-          d.art.replaceChildren(...buildingArt(d.definition, true));
-        rec.detailed = true;
-      }
+      if (!projection && !awaiting3d && detailed) rec.shell(true);
+      else if (!overview || selected?.slug === slug) rec.fill();
       if (compact) continue;
       const c = CAMPUSES.find((campus) => campus.slug === slug);
       const nearby = !overview && (selected?.slug === slug || metres <= 1.8);
@@ -286,6 +322,7 @@ export function createParkDrawing() {
       }
     }
     if (compact) return;
+    if (!projection && !awaiting3d) drawRest();
     const occupied = [],
       named = [];
     for (const [slug, node] of labels) {
@@ -401,6 +438,9 @@ export function createParkDrawing() {
     frame,
     setOverlay,
     setView,
+    await3d(value) {
+      awaiting3d = value;
+    },
     select,
     get selectedFloor() {
       return selectedFloor;

@@ -16,6 +16,7 @@ import {
   waitFor,
   PERSON,
   fillPerson,
+  enterPark,
 } from "./kit.mjs";
 import { siteOf } from "../shared/site.js";
 
@@ -54,7 +55,7 @@ await audit(
     );
     const start = page.locator(".hero [data-join]");
     await start.waitFor({ state: "visible" });
-    assert.equal(await start.innerText(), "Start free for 1 day");
+    assert.match(await start.innerText(), /^Start free for 1 day$/i);
     assert.match(
       await page.locator("#landing-free").innerText(),
       /A new account also opens every floor free for 1 day\.$/,
@@ -69,7 +70,7 @@ await audit(
       await page.locator("#signin-intro").innerText(),
       /^Every floor of every campus is free for 1 day from now\./,
     );
-    assert.match(await enter.innerText(), /^Create account and enter/);
+    assert.match(await enter.innerText(), /^Create account/i);
     assert.equal(await page.locator("#person-contact").isVisible(), true);
     // Two tabs: Log in shows the short form, Create account the long one.
     await press("#signin-tab");
@@ -79,7 +80,7 @@ await audit(
       await page.locator("#signin-tab").getAttribute("aria-selected"),
       "true",
     );
-    assert.match(await enter.innerText(), /^Log in and enter/);
+    assert.match(await enter.innerText(), /^Log in/i);
     await press("#signin-switch");
     assert.equal(
       await page.locator("#signin-switch").getAttribute("aria-selected"),
@@ -116,9 +117,10 @@ await audit(
       .waitFor();
     await page.locator("#person-email").fill(PERSON.email);
     assert.equal(await title.innerText(), "Create your account");
-    assert.match(await enter.innerText(), /^Create account and enter/);
+    assert.match(await enter.innerText(), /^Create account/i);
     await page.locator("#username").fill(newName());
     await press("#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.avatarReady, null, 45000);
     assert.equal(await dialog.isVisible(), false);
     assert.match(await card.innerText(), /All floors free until \d+ \w+/);
@@ -179,5 +181,5 @@ await audit(
       "When the free time ended during a visit, the card changed to the sample floors and the park said so.",
     );
   },
-  { touch },
+  { touch, asTyped: true },
 );

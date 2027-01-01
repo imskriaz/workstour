@@ -11,6 +11,7 @@ import {
   telemetry,
   waitFor,
   logOutFromLanding,
+  enterPark,
 } from "./kit.mjs";
 
 const touch = process.argv.includes("--finger");
@@ -88,6 +89,7 @@ await audit(
     await page.locator("#username").fill("demo");
     await page.locator("#password").fill("demo");
     await press(page, "#enter");
+    await enterPark(page, { touch });
     await waitFor(page, (t) => t.calls > 0);
     await stride(page, lookAt, site, side, workshop.z + 38);
     await lookAt(workshop.x, 4.7, workshop.z + 5);

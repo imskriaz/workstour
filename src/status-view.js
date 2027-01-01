@@ -1,3 +1,4 @@
+import { relativeTime } from "./status-figures.js";
 import { lanes, laneByStatus } from "./status-lanes.js";
 import { buildBrowserCard } from "./status-cards.js";
 import { projectRecords } from "./status-records.js";
@@ -117,6 +118,7 @@ function taskCard(task) {
           plain(milestoneTitles.get(task.milestoneId) ?? task.milestone),
         ],
         ["Date", task.date],
+        ["Updated", task.updatedAt && relativeTime(task.updatedAt)],
         ["Source", sourceLabel(task.source)],
       ],
       description: description === title ? undefined : description,
@@ -215,7 +217,10 @@ export function renderTasks() {
   let replacement;
   for (const [key, label] of lanes) {
     if (selected !== "all" && selected !== key) continue;
-    const tasks = groups.get(key);
+    // What was saved last comes first, so a change is seen as it happens.
+    const tasks = groups
+      .get(key)
+      .sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
     const column = element("section", "kanban-column");
     column.dataset.state = key;
     column.tabIndex = 0;

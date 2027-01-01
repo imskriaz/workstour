@@ -16,6 +16,7 @@ import {
   cardOf,
   cleanRole,
   roleOf as roleFromAccount,
+  roleKey,
 } from "../core/identity.js";
 import { floorIdOfGrant } from "../core/floor-grants.js";
 import { ADDON_IDS, addonList } from "../shared/addons.js";
@@ -118,7 +119,6 @@ export function auth(
   } = {},
 ) {
   const { accounts: signups, sessions, settings: roleStore } = kept;
-  const roleKey = (name) => `USER_ROLE:${String(name ?? "").toLowerCase()}`;
   const getRole = (a) => {
     if (!a) return "visitor";
     const row = roleStore?.get?.(roleKey(a.username));

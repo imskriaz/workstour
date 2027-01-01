@@ -2,7 +2,12 @@
 // library-chrome.js, Home view in library-home.js, Overview layouts in
 // library-views.js, Content/References in library-materials.js, Discussion &
 // History in library-community.js.
-import { modelIndex, viewerModels, shortCode } from "./status-installations.js";
+import {
+  floorHas3dScene,
+  modelIndex,
+  viewerModels,
+  shortCode,
+} from "./status-installations.js";
 import { withProductModels } from "../core/product-models.js";
 import { globalRegister, objectProgress } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
@@ -13,6 +18,8 @@ import { renderProductDetail, renderProductsList } from "./library-product.js";
 import { renderDocViewer, renderDocsList } from "./library-doc.js";
 import { renderToolDetail } from "./library-toolkit.js";
 import { renderArticleBlocks } from "./library-dossier.js";
+import { loadTeaching } from "./teaching-text.js";
+import { offerInstall } from "./install-app.js";
 import { createShareBar } from "./share-bar.js";
 import { createClusterPicker } from "./cluster-picker.js";
 import {
@@ -350,25 +357,6 @@ function renderEntity(payload) {
   ];
 
   function appendInlineDiscussion(container) {
-    // Curriculum modules already render Lessons & Formulas inside folds above;
-    // omit duplicate FORMULA/LESSON pills here ("say everything once").
-    const tags = buildRelatedTags(type, item).filter(
-      (t) =>
-        type !== "curriculum" || (t.kind !== "Formula" && t.kind !== "Lesson"),
-    );
-    if (tags.length) {
-      const strip = el("div", "lib-rel-tags");
-      strip.setAttribute("aria-label", "Related tags");
-      for (const t of tags) {
-        const node = t.href
-          ? el("a", "lib-rel-tag")
-          : el("span", "lib-rel-tag");
-        if (t.href) node.href = t.href;
-        node.append(el("small", "", t.kind), el("span", "", t.label));
-        strip.append(node);
-      }
-      container.append(strip);
-    }
     const disc = el("section", "lib-inline-discussion");
     disc.id = "lib-discussion";
     disc.append(
@@ -461,6 +449,18 @@ function renderEntity(payload) {
         onSetViewer: (v) => (activeViewer = v),
       }),
     );
+    const tags = buildRelatedTags(type, item);
+    if (tags.length) {
+      const strip = el("div", "lib-rel-tags");
+      strip.setAttribute("aria-label", "Related tags");
+      for (const t of tags) {
+        const node = el(t.href ? "a" : "span", "lib-rel-tag");
+        if (t.href) node.href = t.href;
+        node.append(el("small", "", t.kind), el("span", "", t.label));
+        strip.append(node);
+      }
+      bodyHost.append(strip);
+    }
   }
 
   const hero = el("section", "lib-hero");
@@ -608,7 +608,14 @@ function renderEntity(payload) {
         ["Sections", item.sections.length],
         ["Objects", item.stats.total],
         ["Processes", item.processes?.length ?? 0],
-        ["3D", access.canView3d ? "Open" : access.accessReason],
+        [
+          "3D",
+          !floorHas3dScene(item.code)
+            ? "Pending"
+            : access.canView3d
+              ? "Open"
+              : access.accessReason,
+        ],
       ],
       [
         {
@@ -733,6 +740,26 @@ function renderEntity(payload) {
 
 async function loadRoute(pathname) {
   const serial = ++routeSerial;
+  const main = $("#lib-main");
+  // Keep both live widgets across route replacements, including async loads.
+  const docks = document.querySelectorAll(".wt-fb-dock, .wt-support");
+  main.before(...docks);
+  await renderRoute(pathname, serial);
+  if (serial !== routeSerial) return;
+  const row = main.querySelector(".lib-hero-row");
+  let actions = row?.querySelector(".lib-cta-row");
+  if (!actions) {
+    actions = el("div", "lib-cta-row");
+    if (row) {
+      const share = row.querySelector(".wt-share-wrap");
+      if (share) actions.append(share);
+      row.append(actions);
+    } else main.prepend(actions);
+  }
+  actions.append(...docks);
+}
+
+async function renderRoute(pathname, serial) {
   currentRoute = parseRoute(pathname);
   renderTree({
     indexData,
@@ -848,10 +875,14 @@ async function loadRoute(pathname) {
   }
   main.replaceChildren(el("p", "lib-loading", "Loading entry…"));
   try {
-    const res = await fetch(
-      `/api/library/item/${encodeURIComponent(currentRoute.type)}/${encodeURIComponent(currentRoute.id)}`,
-      { cache: "no-store" },
-    );
+    const [res] = await Promise.all([
+      fetch(
+        `/api/library/item/${encodeURIComponent(currentRoute.type)}/${encodeURIComponent(currentRoute.id)}`,
+        { cache: "no-store" },
+      ),
+      // The entry still opens without its guide.
+      currentRoute.type === "object" && loadTeaching().catch(() => {}),
+    ]);
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Entry not found.");
     if (serial !== routeSerial) return;
@@ -906,11 +937,7 @@ if (catSelect) {
   });
 }
 
-const clusterPicker = createClusterPicker({
-  onEnterCluster: () => {
-    location.href = "/#enter";
-  },
-});
+const clusterPicker = createClusterPicker();
 
 const avatarWrap = $("#lib-account-wrap");
 const avatarBtn = $("#lib-avatar-btn");
@@ -1000,7 +1027,7 @@ async function boot() {
   libFeedback.setInWorld(true);
   const support = mountSupportWidget({
     platform: null,
-    onFeedback: () => libFeedback.open(),
+    onFeedback: () => setTimeout(() => libFeedback.open(), 0),
   });
   document.addEventListener("library-ai-tool", () => {
     // Open after the originating card click has finished bubbling so the
@@ -1021,7 +1048,7 @@ async function boot() {
     });
   try {
     const [idxRes] = await Promise.all([
-      fetch("/api/library/index", { cache: "no-store" }),
+      fetch("/api/library/index", { cache: "no-cache" }),
       syncAccessUi(),
     ]);
     if (!idxRes.ok) throw new Error("Library unavailable.");
@@ -1039,3 +1066,4 @@ async function boot() {
   }
 }
 boot();
+offerInstall();

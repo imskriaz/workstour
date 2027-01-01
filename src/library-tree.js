@@ -41,7 +41,9 @@ export function makeTreeBranch({
   const main = href ? el("a", "t-row-link") : el("button", "t-row-link");
   if (href) main.href = href;
   else main.type = "button";
-  main.title = title || (code ? `${code} · ${label}` : label);
+  main.title = title?.includes(label)
+    ? title
+    : [code, label, title].filter(Boolean).join(" · ");
   if (active) main.setAttribute("aria-current", "page");
   if (code)
     main.append(el("span", `t-code${codeKind ? ` is-${codeKind}` : ""}`, code));
@@ -89,7 +91,9 @@ export function makeTreeLeaf({
 }) {
   const a = el("a", `t-leaf${className ? ` ${className}` : ""}`);
   a.href = href;
-  a.title = title || (code ? `${code} · ${label}` : label);
+  a.title = title?.includes(label)
+    ? title
+    : [code, label, title].filter(Boolean).join(" · ");
   if (code)
     a.append(el("span", `t-code${codeKind ? ` is-${codeKind}` : ""}`, code));
   a.append(el("span", "t-label", label));

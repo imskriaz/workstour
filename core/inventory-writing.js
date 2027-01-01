@@ -64,6 +64,8 @@ export function inventoryDescription(title, category, duty, section) {
   const note = noteFor(title);
   if (note) return note.what;
   const record = category === "record";
+  if (record && title === "Goods receipt note")
+    return "The store records the quantity received against a purchase order, including shortages, damage and any material held for inspection.";
   const matching = (record ? records : equipment).find(([pattern]) =>
     pattern.test(title),
   );

@@ -11,10 +11,10 @@ await audit("library-academy", async ({ page, mark }) => {
   const curriculumBranch = tree
     .locator(".t-group")
     .filter({ hasText: "Teaching" });
-  assert.ok(await processBranch.count());
-  assert.ok(await curriculumBranch.count());
+  await processBranch.first().waitFor();
+  await curriculumBranch.first().waitFor();
   assert.ok(
-    await curriculumBranch.locator('a[href="/library#curriculum"]').count(),
+    await curriculumBranch.locator('a[href="/library/modules"]').count(),
   );
   assert.ok(
     (await curriculumBranch.locator('a[href^="/library/lesson/"]').count()) > 0,
@@ -45,13 +45,13 @@ await audit("library-academy", async ({ page, mark }) => {
   await page.goto(origin + "/library/lessons", { waitUntil: "networkidle" });
   const lessonTitle = "Pattern engineering, grading and marker efficiency";
   const lessonPath = "/library/lesson/pattern-cad-marker";
-  const lessonCards = page.locator(".lib-academy-card");
+  const lessonCards = page.locator("#lib-main .lib-product-row");
   const lessonLink = lessonCards.filter({ hasText: lessonTitle });
   await lessonCards.first().waitFor();
   await page.getByPlaceholder("Filter lessons…").fill(lessonTitle);
   await lessonLink.waitFor();
   assert.equal(await lessonCards.count(), 1);
-  assert.equal(await lessonLink.getAttribute("href"), lessonPath);
+  assert.equal(await lessonLink.locator("a").getAttribute("href"), lessonPath);
   await lessonLink.click();
   await page.waitForURL(origin + lessonPath);
   const main = page.locator("#lib-main");
@@ -84,12 +84,8 @@ await audit("library-academy", async ({ page, mark }) => {
   await main
     .getByRole("heading", { level: 1, name: "Marker efficiency" })
     .waitFor();
-  const formulaSource = main.getByRole("link", { name: /Source ·/ });
-  await formulaSource.waitFor();
-  assert.equal(
-    new URL(await formulaSource.getAttribute("href")).hostname,
-    "www.textileschool.com",
-  );
+  // Textile School was a source of wording only: nothing links to it.
+  assert.equal(await main.locator('a[href*="textileschool"]').count(), 0);
   const markerArea = main.getByRole("spinbutton", { name: /^Marker/ });
   await main.getByRole("spinbutton", { name: /^Pattern/ }).fill("10");
   await markerArea.fill("20");
@@ -101,7 +97,9 @@ await audit("library-academy", async ({ page, mark }) => {
 
   await page.goBack({ waitUntil: "networkidle" });
   await main.getByRole("tab", { name: "Content", exact: true }).click();
-  const lessonProcesses = content.locator('a[href^="/library/process/"]');
+  // The box beside the lesson lists the routes it belongs to.
+  const related = page.locator("#lib-infobox");
+  const lessonProcesses = related.locator('a[href^="/library/process/"]');
   await lessonProcesses.first().waitFor();
   const processPaths = await lessonProcesses.evaluateAll((links) =>
     links.map((link) => link.getAttribute("href")),
@@ -112,16 +110,17 @@ await audit("library-academy", async ({ page, mark }) => {
     "/library/process/P0960",
   ]);
   for (const processPath of processPaths) {
-    const routeLink = content.locator(`a[href="${processPath}"]`);
-    const routeTitle = await routeLink
-      .locator(".lib-proc-chip-name")
-      .innerText();
+    const routeLink = related.locator(`a[href="${processPath}"]`);
+    const routeTitle = (await routeLink.innerText()).replace(/^P\d+ · /, "");
     await routeLink.click();
     await page.waitForURL(origin + processPath);
     await main.getByRole("heading", { level: 1, name: routeTitle }).waitFor();
     await main.getByRole("tab", { name: "Content", exact: true }).click();
     await content.getByRole("heading", { name: "Working sequence" }).waitFor();
-    await content.locator(`a[href="${lessonPath}"]`).waitFor();
+    await page
+      .locator(`:is(#lib-main, #lib-infobox) a[href="${lessonPath}"]`)
+      .first()
+      .waitFor();
     await page.goBack({ waitUntil: "networkidle" });
     await main.getByRole("tab", { name: "Content", exact: true }).click();
   }

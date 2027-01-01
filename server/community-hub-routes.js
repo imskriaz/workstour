@@ -12,7 +12,7 @@ import {
 } from "../shared/gamification.js";
 import { fail } from "./router.js";
 import { createSocialStore, slugify } from "./social-store.js";
-import { STATUS_CHECKS, STATUS_TASKS } from "./status-data.js";
+import { statusRecord } from "./status-data.js";
 import { emitMcpEvent } from "./mcp-hooks.js";
 
 function toFeedIso(dateText, fallback = "2026-12-30T00:00:00.000Z") {
@@ -131,8 +131,8 @@ export function mountCommunityHubRoutes(
         communityPosts +
         social.listPosts().filter((p) => p.author === username).length +
         publishedArticles.length,
-      lastSeenAt: act?.last ?? null,
-      madeAt: account.made ?? null,
+      floorDates: (act?.seen ?? []).map((f) => [f.floor, f.first]),
+      contributionDates: approvedContribs.map((p) => p.at),
     });
 
     return {
@@ -562,7 +562,8 @@ export function mountCommunityHubRoutes(
           at: w.at,
         });
       }
-      for (const c of STATUS_CHECKS) {
+      const record = statusRecord();
+      for (const c of record.checks) {
         events.push({
           id: `CHK-${slugify(c.check, "check")}`,
           eventType: "status",
@@ -576,16 +577,18 @@ export function mountCommunityHubRoutes(
           at: toFeedIso(c.date),
         });
       }
-      const builtTasks = STATUS_TASKS.filter((t) => t[3] === "built");
+      const builtTasks = record.tasks.filter(
+        ({ status }) => status === "built",
+      );
       builtTasks.forEach((t, idx) => {
         events.push({
-          id: `TSK-${t[0]}`,
+          id: `TSK-${t.id}`,
           eventType: "status",
           system: true,
           author: "Works Tour",
-          title: t[1],
-          body: t[4],
-          tags: ["status", t[2]],
+          title: t.title,
+          body: t.detail,
+          tags: ["status", t.milestone],
           status: "built",
           href: "/status#tasks",
           at: new Date(
