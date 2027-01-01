@@ -3,7 +3,7 @@
 // Teaching → Curriculum (M00–M08) → Lesson (L1–L45) → Formula (F1–F9)
 // Processes → Flow Type → Process (P1–P960)
 import { el } from "./library-home.js";
-import { TOOLKIT_COUNT } from "./library-toolkit.js";
+import { TOOLKIT_COUNT, TOOLKIT_WORKBENCHES } from "./library-toolkit.js";
 import { loadFloorObjects } from "./library-tree-objects.js";
 import { floorHas3dScene } from "./status-installations.js";
 import { viewBadge } from "./status-object-card.js";
@@ -239,11 +239,10 @@ export function renderTree({
     const procActive =
       currentRoute?.type === "process" ||
       (currentRoute?.type === "home" && hash === "#processes");
-    const toolsActive = currentRoute?.type === "list:tools";
+    const toolsActive =
+      currentRoute?.type === "list:tools" || currentRoute?.type === "tool";
     const productsActive =
       currentRoute?.type === "products" || currentRoute?.type === "product";
-    const docsActive =
-      currentRoute?.type === "docs" || currentRoute?.type === "doc";
     const campusRouteActive =
       ["campus", "building", "floor", "object"].includes(currentRoute?.type) ||
       (currentRoute?.type === "home" && hash === "#campus-scope-note");
@@ -287,13 +286,45 @@ export function renderTree({
         label: "Toolkit",
         href: "/library/tools",
         countText: String(TOOLKIT_COUNT),
-        title: "Works Tour calculators, waste cascade and AI assistants",
+        title: "Works Tour engineering workbenches and formula calculators",
         open: Boolean(q || toolsActive),
-        active: toolsActive,
+        active: currentRoute?.type === "list:tools",
         className: "t-group t-tools",
       });
+      for (const wb of TOOLKIT_WORKBENCHES) {
+        if (
+          q &&
+          !`${wb.title} ${wb.cat} ${wb.id} tool`.toLowerCase().includes(q)
+        )
+          continue;
+        toolsBranch.kids.append(
+          makeTreeLeaf({
+            code: "TOOL",
+            codeKind: "process",
+            label: wb.title,
+            href: wb.href,
+            active: currentRoute?.type === "tool" && currentRoute.id === wb.id,
+          }),
+        );
+      }
+      if (!q || "formulas calculators equations".includes(q)) {
+        toolsBranch.kids.append(
+          makeTreeLeaf({
+            code: "FRM",
+            codeKind: "formula",
+            label: "Formula calculators",
+            href: "/library/formulas",
+            active: currentRoute?.type === "list:formulas",
+          }),
+        );
+      }
       if (!q && toolsActive) toolsBranch.style.order = "-1";
-      clusterBranch.kids.append(toolsBranch);
+      if (
+        !q ||
+        toolsBranch.kids.childElementCount ||
+        "tools toolkit".includes(q)
+      )
+        clusterBranch.kids.append(toolsBranch);
     }
 
     if (!showProcOnly && !showTeachingOnly) {
@@ -354,47 +385,6 @@ export function renderTree({
       if (!q && productsActive) prodBranch.style.order = "-1";
       if (!q || prodBranch.kids.childElementCount || "products".includes(q))
         clusterBranch.kids.append(prodBranch);
-
-      const docsCount = t.docs ? String(t.docs) : "";
-      const docFolder = (
-        prodActiveParams.get("folder") ||
-        (currentRoute?.type === "docs" ? currentRoute.id : "")
-      )
-        .replace(/^\/+|\/+$/g, "")
-        .toLowerCase();
-      const docsBranch = makeTreeBranch({
-        code: "DOCS",
-        codeKind: "curriculum",
-        label: "Docs",
-        href: "/docs",
-        countText: docsCount,
-        title: "Documentation, review guides and evidence repository",
-        open: Boolean(q || docsActive),
-        active: currentRoute?.type === "docs" && !docFolder,
-        className: "t-group t-docs",
-      });
-      for (const [code, label, folderKey] of [
-        ["EVD", "Evidence", "evidence"],
-        ["RW", "Real-world", "evidence/real-world"],
-        ["RES", "Campus research", "evidence/campus-research"],
-        ["REG", "Campus register", "campus-register"],
-        ["GEN", "General", "general"],
-      ]) {
-        if (q && !`${code} ${label} docs evidence`.toLowerCase().includes(q))
-          continue;
-        docsBranch.kids.append(
-          makeTreeLeaf({
-            code,
-            codeKind: "curriculum",
-            label,
-            href: `/docs?folder=${encodeURIComponent(folderKey)}`,
-            active: currentRoute?.type === "docs" && docFolder === folderKey,
-          }),
-        );
-      }
-      if (!q && docsActive) docsBranch.style.order = "-1";
-      if (!q || docsBranch.kids.childElementCount || "docs".includes(q))
-        clusterBranch.kids.append(docsBranch);
     }
 
     if (!showTeachingOnly && !showProcOnly) {
