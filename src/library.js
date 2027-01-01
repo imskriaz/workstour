@@ -11,6 +11,7 @@ import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
 import { renderLibraryListing } from "./library-listings.js";
 import { renderProductDetail, renderProductsList } from "./library-product.js";
 import { renderDocViewer, renderDocsList } from "./library-doc.js";
+import { renderToolDetail } from "./library-toolkit.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar } from "./share-bar.js";
 import { createClusterPicker } from "./cluster-picker.js";
@@ -93,6 +94,7 @@ function parseRoute(pathname) {
     "lesson",
     "curriculum",
     "formula",
+    "tool",
   ].includes(type) && id
     ? { type, id }
     : { type: "home", id: "" };
@@ -760,6 +762,16 @@ async function loadRoute(pathname) {
         el("div", "lib-gate-card", err.message || "Could not load product."),
       );
     }
+    return;
+  }
+  if (currentRoute.type === "tool") {
+    stopViewer();
+    renderToolDetail({
+      id: currentRoute.id,
+      drawCrumbs,
+      main,
+      infobox: $("#lib-infobox"),
+    });
     return;
   }
   if (currentRoute.type === "docs" || currentRoute.type === "doc") {

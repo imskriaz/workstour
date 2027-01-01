@@ -5613,6 +5613,15 @@ a.ppl-feed-time:hover {
   font-size: 12px;
   margin: 0;
 }
+.lib-wb-others {
+  margin-top: 10px;
+}
+.lib-wb-page-card {
+  padding: 0;
+}
+.lib-wb-page-card .lib-ov-fold-body {
+  padding: 10px;
+}
 @media (max-width: 820px) {
   .lib-wb-split {
     grid-template-columns: minmax(0, 1fr);

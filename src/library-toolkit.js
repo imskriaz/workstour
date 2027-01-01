@@ -37,16 +37,8 @@ export function calcIconBadge() {
 export function toolIconBadge() {
   return svgBadge(
     "tool",
-    "Interactive inline tool",
+    "Interactive workbench",
     '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/><circle cx="6" cy="4.5" r="1.5" fill="currentColor"/><circle cx="10.5" cy="8" r="1.5" fill="currentColor"/><circle cx="5.5" cy="11.5" r="1.5" fill="currentColor"/>',
-  );
-}
-
-export function aiIconBadge() {
-  return svgBadge(
-    "ai",
-    "AI assistant",
-    '<path d="M8 2l1.4 4.1L13.5 7.5l-4.1 1.4L8 13l-1.4-4.1L2.5 7.5l4.1-1.4L8 2z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>',
   );
 }
 
@@ -350,11 +342,6 @@ function buildWasteCascadePanel() {
   return details;
 }
 
-const AI_CARDS = [
-  { id: "ai-textile-tutor", title: "AI Textile Tutor" },
-  { id: "ai-source-reviewer", title: "AI Source & Model Reviewer" },
-];
-
 const WORKBENCH_DEFS = [
   {
     id: "fabric-advisor",
@@ -382,7 +369,14 @@ const WORKBENCH_DEFS = [
     cat: "Waste",
     title: "Spinning Waste Cascade",
     desc: "5-stage opening → winding yield & cotton loss cost",
-    build: null,
+    build: () => {
+      const panel = buildWasteCascadePanel();
+      panel.open = true;
+      const sum = panel.querySelector("summary");
+      if (sum) sum.remove();
+      panel.classList.remove("lib-ov-fold", "lib-tool-cascade-fold");
+      return panel;
+    },
   },
   {
     id: "carbon-estimator",
@@ -400,8 +394,85 @@ const WORKBENCH_DEFS = [
   },
 ];
 
-export const TOOLKIT_COUNT =
-  TOOL_SPECS.length + WORKBENCH_DEFS.length + AI_CARDS.length;
+export const TOOLKIT_COUNT = TOOL_SPECS.length + WORKBENCH_DEFS.length;
+
+export const TOOLKIT_WORKBENCHES = WORKBENCH_DEFS.map((w) => ({
+  id: w.id,
+  cat: w.cat,
+  title: w.title,
+  href: `/library/tool/${encodeURIComponent(w.id)}`,
+}));
+
+export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
+  const def = WORKBENCH_DEFS.find((w) => w.id === id);
+  infobox.hidden = true;
+  if (!def) {
+    drawCrumbs([
+      { label: "Library", href: "/library" },
+      { label: "Toolkit", href: "/library/tools" },
+      { label: "Not found", href: "/library/tools" },
+    ]);
+    const card = el("div", "lib-gate-card");
+    card.append(
+      el("p", "lib-muted", "Tool not found."),
+      Object.assign(el("a", "lib-btn", "All tools"), {
+        href: "/library/tools",
+      }),
+    );
+    main.replaceChildren(card);
+    return;
+  }
+  document.title = `${def.title} — Works Tour Toolkit`;
+  drawCrumbs([
+    { label: "Library", href: "/library" },
+    { label: "Toolkit", href: "/library/tools" },
+    { label: def.title, href: `/library/tool/${encodeURIComponent(def.id)}` },
+  ]);
+
+  const hero = el("section", "lib-hero");
+  const top = el("div", "lib-hero-top");
+  top.append(
+    el("span", "lib-kind-tag is-tool", "TOOL"),
+    el("span", "lib-cat-mini", def.cat),
+    el("span", "lib-kicker", def.desc),
+  );
+  const heroRow = el("div", "lib-hero-row");
+  const acts = el("div", "lib-cta-row");
+  const allBtn = el("a", "lib-btn quiet", "All tools");
+  allBtn.href = "/library/tools";
+  acts.append(
+    allBtn,
+    createShareBar({
+      url: location.href,
+      title: `${def.title} — Works Tour`,
+    }),
+  );
+  heroRow.append(el("h1", "", def.title), acts);
+  hero.append(top, heroRow);
+
+  const card = el("div", "lib-dossier-card lib-wb-page-card");
+  card.append(def.build());
+
+  const others = WORKBENCH_DEFS.filter((w) => w.id !== def.id);
+  const otherCard = el("div", "lib-dossier-card lib-wb-others");
+  otherCard.append(el("h2", "lib-mat-h2", "Other engineering tools"));
+  const ul = el("ul", "lib-ref-list");
+  for (const w of others) {
+    const li = el("li", "lib-product-row lib-tool-card");
+    const left = el("div", "lib-product-main");
+    left.append(el("span", "lib-kind-tag is-tool", "TOOL"));
+    const a = el("a", "lib-ref-link", w.title);
+    a.href = `/library/tool/${encodeURIComponent(w.id)}`;
+    left.append(a, el("span", "lib-product-sub", w.desc));
+    const meta = el("span", "lib-product-row-meta");
+    meta.append(el("span", "lib-cat-mini", w.cat), toolIconBadge());
+    li.append(left, meta);
+    ul.append(li);
+  }
+  otherCard.append(ul);
+
+  main.replaceChildren(hero, card, otherCard);
+}
 
 export function renderEngineeringToolkit({
   formulas = [],
@@ -446,18 +517,15 @@ export function renderEngineeringToolkit({
     "Testing",
     "Production",
     "Waste",
-    "AI",
   ];
   const catCounts = new Map([["All", TOOLKIT_COUNT]]);
   for (const s of TOOL_SPECS)
     catCounts.set(s.cat, (catCounts.get(s.cat) || 0) + 1);
   for (const w of WORKBENCH_DEFS)
     catCounts.set(w.cat, (catCounts.get(w.cat) || 0) + 1);
-  catCounts.set("AI", AI_CARDS.length);
 
   let activeKind = "all";
   let activeCat = "All";
-  const initialTool = new URLSearchParams(location.search).get("tool") || "";
 
   const bar = el("div", "lib-tool-bar");
   const pills = el("div", "lib-tool-pills");
@@ -475,7 +543,6 @@ export function renderEngineeringToolkit({
     ["all", `All (${TOOLKIT_COUNT})`],
     ["tool", `Tools (${WORKBENCH_DEFS.length})`],
     ["formula", `Formulas (${TOOL_SPECS.length})`],
-    ["ai", `AI (${AI_CARDS.length})`],
   ];
   const kindButtons = [];
   for (const [k, label] of kindDefs) {
@@ -490,61 +557,14 @@ export function renderEngineeringToolkit({
     kindButtons.push(btn);
     kindBar.append(btn);
   }
-  const legend = el(
-    "span",
-    "lib-tool-legend",
-    "TOOL = interactive workbench · F# = formula calculator · AI = assistant",
+  kindBar.append(
+    el(
+      "span",
+      "lib-tool-legend",
+      "TOOL = dedicated workbench page · F# = formula calculator",
+    ),
   );
-  kindBar.append(legend);
 
-  const cascadeFold = buildWasteCascadePanel();
-  const workbenchStack = el("div", "lib-wb-stack");
-  const wbFolds = WORKBENCH_DEFS.map((def) => {
-    let fold;
-    if (def.id === "waste-cascade") {
-      fold = cascadeFold;
-      const sum = fold.querySelector("summary");
-      if (sum) {
-        sum.replaceChildren(
-          el("span", "lib-kind-tag is-tool", "TOOL"),
-          el("span", "lib-tool-cascade-name", def.title),
-          el("span", "lib-product-sub", def.desc),
-          toolIconBadge(),
-        );
-      }
-    } else {
-      fold = el("details", "lib-ov-fold lib-tool-cascade-fold lib-wb-fold");
-      fold.id = `wb-${def.id}`;
-      const sum = el("summary", "lib-ov-fold-head");
-      sum.append(
-        el("span", "lib-kind-tag is-tool", "TOOL"),
-        el("span", "lib-tool-cascade-name", def.title),
-        el("span", "lib-product-sub", def.desc),
-        toolIconBadge(),
-      );
-      fold.append(sum);
-      let mounted = false;
-      const ensureMounted = () => {
-        if (mounted) return;
-        mounted = true;
-        fold.append(def.build());
-      };
-      fold.addEventListener("toggle", () => {
-        if (fold.open) {
-          ensureMounted();
-          const url = `/library/tools?tool=${encodeURIComponent(def.id)}`;
-          history.replaceState(history.state, "", url);
-        }
-      });
-      if (initialTool === def.id) {
-        ensureMounted();
-        fold.open = true;
-      }
-    }
-    if (def.id === "waste-cascade" && initialTool === def.id) fold.open = true;
-    workbenchStack.append(fold);
-    return { def, fold };
-  });
   const listCard = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
   listCard.append(list);
@@ -556,26 +576,34 @@ export function renderEngineeringToolkit({
     for (const b of kindButtons)
       b.setAttribute("aria-pressed", String(b.dataset.kind === activeKind));
 
-    let shown = 0;
-    for (const { def, fold } of wbFolds) {
-      const visible =
-        (activeKind === "all" || activeKind === "tool") &&
-        (activeCat === "All" || def.cat === activeCat) &&
-        (!q ||
-          `${def.title} ${def.cat} ${def.desc} ${def.id} tool workbench`
-            .toLowerCase()
-            .includes(q));
-      fold.hidden = !visible;
-      if (visible) shown++;
-    }
-    workbenchStack.hidden = !wbFolds.some((w) => !w.fold.hidden);
-
     list.replaceChildren();
+    let shown = 0;
 
-    if (
-      (activeKind === "all" || activeKind === "formula") &&
-      activeCat !== "AI"
-    ) {
+    if (activeKind === "all" || activeKind === "tool") {
+      for (const w of WORKBENCH_DEFS) {
+        if (activeCat !== "All" && w.cat !== activeCat) continue;
+        if (
+          q &&
+          !`${w.title} ${w.cat} ${w.desc} ${w.id} tool workbench`
+            .toLowerCase()
+            .includes(q)
+        )
+          continue;
+        const li = el("li", "lib-product-row lib-tool-card");
+        const left = el("div", "lib-product-main");
+        left.append(el("span", "lib-kind-tag is-tool", "TOOL"));
+        const a = el("a", "lib-ref-link", w.title);
+        a.href = `/library/tool/${encodeURIComponent(w.id)}`;
+        left.append(a, el("span", "lib-product-sub", w.desc));
+        const meta = el("span", "lib-product-row-meta");
+        meta.append(el("span", "lib-cat-mini", w.cat), toolIconBadge());
+        li.append(left, meta);
+        list.append(li);
+        shown++;
+      }
+    }
+
+    if (activeKind === "all" || activeKind === "formula") {
       for (const spec of TOOL_SPECS) {
         if (activeCat !== "All" && spec.cat !== activeCat) continue;
         const f = formulaById.get(spec.id);
@@ -604,38 +632,8 @@ export function renderEngineeringToolkit({
       }
     }
 
-    if (
-      (activeKind === "all" || activeKind === "ai") &&
-      (activeCat === "All" || activeCat === "AI")
-    ) {
-      for (const ai of AI_CARDS) {
-        if (q && !`${ai.title} ai assistant`.toLowerCase().includes(q))
-          continue;
-        const li = el("li", "lib-product-row lib-tool-card");
-        const left = el("div", "lib-product-main");
-        left.append(el("span", "lib-kind-tag is-ai", "AI"));
-        const btn = el("button", "lib-ref-link lib-tool-link-btn", ai.title);
-        btn.type = "button";
-        btn.dataset.toolAction = "open-ai-assistant";
-        btn.setAttribute("aria-label", `Ask AI assistant: ${ai.title}`);
-        btn.onclick = () =>
-          document.dispatchEvent(new CustomEvent("library-ai-tool"));
-        left.append(
-          btn,
-          el("span", "lib-product-sub", "Interactive chat assistant"),
-        );
-        const meta = el("span", "lib-product-row-meta");
-        meta.append(el("span", "lib-cat-mini is-ai", "AI"), aiIconBadge());
-        li.append(left, meta);
-        list.append(li);
-        shown++;
-      }
-    }
-
     countBadge.textContent = String(shown);
-    listCard.hidden = !list.children.length;
     if (!shown) {
-      listCard.hidden = false;
       list.append(el("li", "lib-muted", "No matching tools or formulas."));
     }
   };
@@ -655,5 +653,5 @@ export function renderEngineeringToolkit({
   qIn.oninput = paint;
   paint();
 
-  main.replaceChildren(hero, bar, kindBar, workbenchStack, listCard);
+  main.replaceChildren(hero, bar, kindBar, listCard);
 }
