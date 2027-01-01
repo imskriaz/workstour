@@ -5113,6 +5113,9 @@ a.ppl-feed-time:hover {
 .lib-tool-cascade-fold {
   margin-bottom: 8px;
 }
+.lib-ov-split.is-single-col {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
 .lib-doc-body {
   gap: 8px;
   max-width: 980px;

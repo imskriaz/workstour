@@ -29,6 +29,30 @@ const TOOL_SPECS = [
     href: "/library/formula/twist-multiplier",
   },
   {
+    id: "ne-to-nm",
+    cat: "Yarn",
+    title: "Ne to Metric Count (Nm)",
+    href: "/library/formula/ne-to-nm",
+  },
+  {
+    id: "knit-loop-length",
+    cat: "Knitting",
+    title: "Knit Loop Length",
+    href: "/library/formula/knit-loop-length",
+  },
+  {
+    id: "knit-stitch-density",
+    cat: "Knitting",
+    title: "Knit Stitch Density",
+    href: "/library/formula/knit-stitch-density",
+  },
+  {
+    id: "loom-pick-rate",
+    cat: "Weaving",
+    title: "Loom Linear Output",
+    href: "/library/formula/loom-pick-rate",
+  },
+  {
     id: "fabric-gsm",
     cat: "Fabric",
     title: "Fabric GSM",
@@ -63,6 +87,18 @@ const TOOL_SPECS = [
     cat: "Garment",
     title: "Line Capacity (SAM)",
     href: "/library/formula/smv-capacity",
+  },
+  {
+    id: "sam-standard-minute",
+    cat: "Garment",
+    title: "SAM (Standard Allowed Minute)",
+    href: "/library/formula/sam-standard-minute",
+  },
+  {
+    id: "line-target-hourly",
+    cat: "Garment",
+    title: "Hourly Sewing Line Target",
+    href: "/library/formula/line-target-hourly",
   },
   {
     id: "dyeing-liquor-ratio",
@@ -114,9 +150,21 @@ const TOOL_SPECS = [
   },
   {
     id: "titration-concentration",
-    cat: "Quality",
+    cat: "Testing",
     title: "Lab Titration",
     href: "/library/formula/titration-concentration",
+  },
+  {
+    id: "air-permeability",
+    cat: "Testing",
+    title: "Air Permeability",
+    href: "/library/formula/air-permeability",
+  },
+  {
+    id: "bursting-strength-corr",
+    cat: "Testing",
+    title: "Corrected Bursting Strength",
+    href: "/library/formula/bursting-strength-corr",
   },
   {
     id: "line-efficiency",
@@ -284,10 +332,13 @@ export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   const cats = [
     "All",
     "Yarn",
+    "Weaving",
+    "Knitting",
     "Fabric",
     "Dyeing",
     "Garment",
     "Quality",
+    "Testing",
     "Production",
     "Waste",
     "AI",

@@ -295,6 +295,73 @@ Object.assign(CALC_DEFS, {
     unit: "pH",
     compute: ({ activity }) => (activity > 0 ? -Math.log10(activity) : NaN),
   },
+  "ne-to-nm": {
+    inputs: [{ key: "ne", label: "Cotton count (Ne)", value: 30, step: 0.5 }],
+    unit: "Nm",
+    compute: ({ ne }) => (ne > 0 ? ne * 1.693 : NaN),
+  },
+  "knit-loop-length": {
+    inputs: [
+      { key: "course", label: "Course length (mm)", value: 3200, step: 10 },
+      { key: "needles", label: "Needles", value: 1000, step: 10 },
+    ],
+    unit: "mm",
+    compute: ({ course, needles }) => (needles > 0 ? course / needles : NaN),
+  },
+  "knit-stitch-density": {
+    inputs: [
+      { key: "wpi", label: "Wales / in", value: 32, step: 1 },
+      { key: "cpi", label: "Courses / in", value: 42, step: 1 },
+    ],
+    unit: "loops/in²",
+    compute: ({ wpi, cpi }) => (wpi > 0 && cpi > 0 ? wpi * cpi : NaN),
+  },
+  "loom-pick-rate": {
+    inputs: [
+      { key: "rpm", label: "Loom RPM", value: 600, step: 10 },
+      { key: "eff", label: "Efficiency (%)", value: 90, step: 1 },
+      { key: "ppc", label: "Picks / cm", value: 24, step: 0.5 },
+    ],
+    unit: "m/hr",
+    compute: ({ rpm, eff, ppc }) =>
+      ppc > 0 ? (rpm * 60 * (eff / 100)) / (ppc * 100) : NaN,
+  },
+  "sam-standard-minute": {
+    inputs: [
+      { key: "obs", label: "Observed (min)", value: 0.4, step: 0.01 },
+      { key: "rating", label: "Rating (%)", value: 100, step: 1 },
+      { key: "allow", label: "Allowance (%)", value: 15, step: 1 },
+    ],
+    unit: "min",
+    compute: ({ obs, rating, allow }) =>
+      obs >= 0 ? obs * (rating / 100) * (1 + allow / 100) : NaN,
+  },
+  "line-target-hourly": {
+    inputs: [
+      { key: "ops", label: "Operators", value: 20, step: 1 },
+      { key: "eff", label: "Efficiency (%)", value: 70, step: 1 },
+      { key: "sam", label: "SAM (min)", value: 12, step: 0.1 },
+    ],
+    unit: "pcs/hr",
+    compute: ({ ops, eff, sam }) =>
+      sam > 0 ? (ops * 60 * (eff / 100)) / sam : NaN,
+  },
+  "air-permeability": {
+    inputs: [
+      { key: "flow", label: "Airflow (L/min)", value: 6, step: 0.1 },
+      { key: "area", label: "Area (cm²)", value: 20, step: 1 },
+    ],
+    unit: "mm/s",
+    compute: ({ flow, area }) => (area > 0 ? (flow * 1000) / (60 * area) : NaN),
+  },
+  "bursting-strength-corr": {
+    inputs: [
+      { key: "total", label: "Total (kPa)", value: 420, step: 1 },
+      { key: "diaphragm", label: "Diaphragm (kPa)", value: 35, step: 1 },
+    ],
+    unit: "kPa",
+    compute: ({ total, diaphragm }) => total - diaphragm,
+  },
 });
 
 export function renderFormulaCalculator(formulaId) {

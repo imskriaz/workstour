@@ -180,20 +180,20 @@ export function drawOverview({
 
   if (type === "curriculum") {
     drawCurriculumOverview(item, infoCol);
-    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.classList.add("is-single-col");
+    split.append(infoCol);
     return split;
   }
   if (type === "lesson") {
     drawLessonOverview(item, infoCol);
-    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.classList.add("is-single-col");
+    split.append(infoCol);
     return split;
   }
   if (type === "formula") {
     drawFormulaOverview(item, infoCol);
-    mountEntityViewer(viewCol, { type, item, access, onSetViewer });
-    split.append(infoCol, viewCol);
+    split.classList.add("is-single-col");
+    split.append(infoCol);
     return split;
   }
   if (type === "cluster" && item.campuses) {
@@ -334,7 +334,10 @@ export function drawOverview({
     });
   if (type === "process") {
     const out = drawProcessOverview(item, split, infoCol, viewCol);
-    mountEntityViewer(viewCol, { type: "process", item, access, onSetViewer });
+    if (!viewCol.childElementCount) {
+      viewCol.remove();
+      split.classList.add("is-single-col");
+    }
     return out;
   }
   return drawObjectOverview({
