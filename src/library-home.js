@@ -238,6 +238,7 @@ export function renderClusterHome(
     academy = [],
     curriculum = [],
     formulas = indexData.curriculumMeta?.formulas ?? [],
+    tools = indexData.tools ?? indexData.curriculumMeta?.tools ?? [],
   } = indexData;
 
   const hero = el("section", "lib-hero lib-home-hero");
@@ -386,6 +387,38 @@ export function renderClusterHome(
       ),
     );
     main.append(fSec);
+  }
+  if (tools.length) {
+    const toolsSec = el("section", "lib-tools-sec");
+    toolsSec.id = "tools";
+    toolsSec.append(
+      secHeadRow(`Tools & references (${tools.length})`, "/library/tools"),
+      horizontalStrip(
+        tools,
+        (tool) => {
+          const card = el("a", "lib-card lib-tool-card");
+          card.href = tool.sourceUrl;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+          card.title = `${tool.title} · ${tool.source || "External source"}`;
+          const head = el("div", "lib-card-head");
+          head.append(
+            el("span", "lib-code-tag is-formula", "TOOL"),
+            el("span", "lib-status-tag", tool.category || "Reference"),
+          );
+          card.append(
+            head,
+            el("h3", "", tool.title),
+            el("p", "", tool.description),
+          );
+          return card;
+        },
+        "/library/tools",
+        tools.length,
+        3,
+      ),
+    );
+    main.append(toolsSec);
   }
 
   const folds = el("div", "lib-ov-folds lib-home-folds");

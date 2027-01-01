@@ -166,6 +166,27 @@ test("dyeing objects expose sourced replacement variants", () => {
   assert.equal(models[0].reference, "online");
 });
 
+test("yarn dye-house groups expose named Bangladesh and international alternatives", () => {
+  for (const title of ["Soft winder", "Yarn dryer", "Rewinder"]) {
+    const rows = variantsForObject(title);
+    assert.ok(rows.length >= 3, title);
+    assert.equal(
+      rows.filter((row) => row.match === "closest").length,
+      1,
+      title,
+    );
+    assert.ok(
+      rows.some((row) => /Bangladesh/i.test(row.source)),
+      title,
+    );
+    for (const row of rows) {
+      assert.match(row.url, /^https:\/\//, `${title}: ${row.name}`);
+      assert.match(row.note, /\S/, `${title}: ${row.name}`);
+      assert.equal(row.level, "reference");
+    }
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

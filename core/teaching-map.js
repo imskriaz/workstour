@@ -200,6 +200,9 @@ export function buildFormulaRegistry(lessons = []) {
         expression: entry.expression,
         units: entry.units || "—",
         example: entry.example || "",
+        source: entry.source || "TextileSchool calculators",
+        sourceUrl:
+          entry.sourceUrl || "https://www.textileschool.com/calculators/",
         curriculumIds: [...links.modules],
         lessonIds: [...links.lessons],
       });

@@ -60,6 +60,7 @@ function parseRoute(pathname) {
     "campuses",
     "modules",
     "formulas",
+    "tools",
     "lessons",
     "processes",
     "commons",

@@ -1,3 +1,5 @@
+import { drawMeter } from "./meter-reference.js";
+import { crewAppearance, floorUniform } from "./staff-work.js";
 import { drawPracticeForm } from "./practice-form-model.js";
 import { drawLab } from "./lab-reference.js";
 import { drawGate } from "./gate-reference.js";
@@ -44,116 +46,11 @@ function drawFloorScene(root, specimen) {
   return true;
 }
 
-function drawGeneric(root, spec) {
-  const category = spec.category;
-  const tint =
-    category === "machine"
-      ? "#546d75"
-      : category === "record"
-        ? "#e3d7b4"
-        : "#73878a";
-  const width = category === "machine" ? 1.15 : category === "record" ? 0.8 : 1;
-  const height =
-    category === "machine" ? 0.92 : category === "record" ? 0.12 : 0.72;
-  const depth =
-    category === "machine" ? 0.82 : category === "record" ? 0.62 : 0.62;
-  solid(root, "box", 0, height / 2, 0, width, height, depth, tint);
-  if (category === "role") {
-    solid(
-      root,
-      "cyl",
-      0,
-      height * 0.62,
-      0,
-      width * 0.28,
-      height * 0.5,
-      width * 0.28,
-      "#cf9f82",
-    );
-    solid(
-      root,
-      "cyl",
-      0,
-      height * 0.22,
-      0,
-      width * 0.38,
-      height * 0.46,
-      depth * 0.38,
-      "#345b71",
-    );
-    solid(
-      root,
-      "cyl",
-      -width * 0.22,
-      height * 0.16,
-      0,
-      width * 0.1,
-      height * 0.38,
-      depth * 0.1,
-      "#22333b",
-    );
-    solid(
-      root,
-      "cyl",
-      width * 0.22,
-      height * 0.16,
-      0,
-      width * 0.1,
-      height * 0.38,
-      depth * 0.1,
-      "#22333b",
-    );
-  } else if (category === "machine") {
-    solid(
-      root,
-      "box",
-      0,
-      height * 0.64,
-      depth / 2 + 0.012,
-      width * 0.54,
-      height * 0.22,
-      0.025,
-      "#1e3e49",
-    );
-    solid(
-      root,
-      "cyl",
-      0,
-      height * 0.34,
-      depth / 2 + 0.03,
-      0.16,
-      0.08,
-      0.16,
-      "#f2b24a",
-    );
-  } else if (category === "equipment") {
-    solid(
-      root,
-      "box",
-      0,
-      height + 0.06,
-      0,
-      width * 0.8,
-      0.07,
-      depth * 0.82,
-      "#b5c1c1",
-    );
-  } else if (category === "record") {
-    solid(
-      root,
-      "box",
-      0,
-      height + 0.04,
-      0,
-      width * 0.86,
-      0.025,
-      depth * 0.86,
-      "#f8f3e4",
-    );
-  }
-}
-
 function draw(root, model, frames, people, disposePeople) {
+  if (model.meter) {
+    drawMeter(root, model.meter);
+    return null;
+  }
   if (model.paper) {
     drawPracticeForm(root, model.paper);
     return null;
@@ -172,10 +69,6 @@ function draw(root, model, frames, people, disposePeople) {
     const batch = new Batch(root);
     drawFitting(batch, model.fitting, { x: 0, z: 0, along: "x" });
     batch.flush();
-    return null;
-  }
-  if (model.generic) {
-    drawGeneric(root, model.generic);
     return null;
   }
   if (model.doorReader) {
@@ -198,13 +91,22 @@ function draw(root, model, frames, people, disposePeople) {
     const finish = model.pieces.some((p) => p.form === "chair") && postFinish();
     for (const piece of model.pieces) {
       if (piece.form === "person") {
+        const floor = WORLD.floors[piece.floorId - 1];
         const body = makeBody(root, {
           variant: piece.variant ?? 0,
           helmet: false,
           cover: "none",
           uniform: piece.job && piece.job !== "guard" ? 0 : 1,
           postUniforms: !piece.job || piece.job === "guard",
-          card: cardFor({ job: piece.job ?? "guard" }).colour,
+          ...(floor
+            ? {
+                ...crewAppearance(floor, "crew", piece.crewIndex),
+                uniform: floorUniform(floor, piece.crewIndex),
+              }
+            : {}),
+          card: cardFor({
+            job: piece.job === "supervisor" ? "desk" : (piece.job ?? "guard"),
+          }).colour,
           task: null,
         });
         body.group.position.set(piece.x ?? 0, piece.y ?? 0, piece.z ?? 0);
@@ -306,6 +208,17 @@ export function showModel(canvas, model) {
       disposePeople,
     );
     const bounds = new T.Box3().setFromObject(root);
+    // Frame the declared standing envelope while the actual rig loads.
+    for (const piece of model.pieces ?? []) {
+      if (piece.form !== "person") continue;
+      const [w, h, d] = piece.size;
+      bounds.union(
+        new T.Box3().setFromCenterAndSize(
+          new T.Vector3(piece.x ?? 0, (piece.y ?? 0) + h / 2, piece.z ?? 0),
+          new T.Vector3(w, h, d),
+        ),
+      );
+    }
     if (bounds.isEmpty()) throw Error("No model geometry");
     const modelRadius =
       model.pieces?.reduce(
@@ -377,6 +290,7 @@ export function showModel(canvas, model) {
     orbit.autoRotate = false;
     orbit.autoRotateSpeed = 1.6;
     const direction = new T.Vector3(0.62, 0.36, 1);
+    if (model.meter) direction.set(0.45, 0.55, 1);
     if (people.length) direction.set(0.28, 0.16, 1);
     if (model.pieces?.some((p) => p.form === "desk"))
       direction.set(1, 0.6, -0.7);
@@ -476,14 +390,31 @@ export function showModel(canvas, model) {
     orbit.addEventListener("change", () => {
       cameraChanged = true;
     });
-    if (!inspection && !model.reference)
+    if (!inspection && !model.reference && !people.length)
       generic = createGenericInspector(root, radius, render);
     const activeInspector = inspection ?? generic;
 
+    let awaitingPeople = people.length > 0;
+    if (awaitingPeople) {
+      canvas.dataset.figure = "loading";
+      canvas.dispatchEvent(new Event("figureloading"));
+    }
     let previous;
     function animate(now) {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
+      if (awaitingPeople) {
+        if (people.some((body) => body.group.userData.modelFailed)) {
+          canvas.dataset.figure = "failed";
+          canvas.dispatchEvent(new Event("figureerror"));
+          return;
+        }
+        if (people.every((body) => body.group.userData.modelReady)) {
+          awaitingPeople = false;
+          canvas.dataset.figure = "ready";
+          canvas.dispatchEvent(new Event("figureready"));
+        }
+      }
       if (stepFn) stepFn(dt);
       const genericMoved = generic?.step(dt) ?? false;
       if (zoomGoal !== undefined) {

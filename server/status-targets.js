@@ -62,17 +62,36 @@ function addLineTargets(add, sections, hall, detail) {
       );
   }
 
-  const byIndex = Map.groupBy(lineCrewPosts(detail), ({ index }) => index);
-  for (const [index, { section, role, count }] of detail.crew.entries()) {
-    const posts = byIndex.get(index);
+  // The scene assigns appearances in post order, which can differ from
+  // register order when supervisors walk the line or a post is reserved.
+  const roster = lineCrewPosts(detail);
+  const byIndex = Map.groupBy(roster.keys(), (i) => roster[i].index);
+  for (const [
+    index,
+    { section, role, count, level },
+  ] of detail.crew.entries()) {
+    const crewIndices = byIndex.get(index);
+    if (!crewIndices || crewIndices.length !== count) continue;
+    const crewCard = roster[crewIndices[0]].card;
     if (
-      posts?.length === count &&
-      posts.every(
-        ({ role: placed, x, z }) =>
-          placed === role && Number.isFinite(x) && Number.isFinite(z),
-      )
+      crewCard &&
+      crewIndices.every((i) => {
+        const post = roster[i];
+        return (
+          post.role === role &&
+          post.level === level &&
+          post.card === crewCard &&
+          Number.isFinite(post.x) &&
+          Number.isFinite(post.z)
+        );
+      })
     )
-      add(byId.get(section ?? only), "role", role, count, "crew");
+      add(byId.get(section ?? only), "role", role, count, {
+        target: "crew",
+        crewCard,
+        // The target cache is shared by successive Status snapshots.
+        crewIndices: Object.freeze(crewIndices),
+      });
   }
 }
 
@@ -173,7 +192,23 @@ function floorTargets(floor, building, { floorDetail, floorRegisters }) {
     ) {
       return "panel";
     }
-    return targets.get(keyOf(section, category, name, count));
+    const target = targets.get(keyOf(section, category, name, count));
+    if (target?.crewIndices) {
+      // Reordering roles or changing a level can move posts even when
+      // the selected role's name and headcount still match the build.
+      const installed = registers.find(({ id }) => id === section.id);
+      if (
+        section.people?.length !== installed.people.length ||
+        !installed.people.every(({ role, level, count }, index) => {
+          const live = section.people[index];
+          return (
+            live?.role === role && live.level === level && live.count === count
+          );
+        })
+      )
+        return "register";
+    }
+    return target;
   };
   targetsByFloor.set(floor, targetFor);
   return targetFor;

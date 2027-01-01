@@ -709,9 +709,10 @@ export function makeBody(
         group.userData.modelReady = true;
         applyPose();
       })
-      .catch((error) =>
-        console.warn(`Character model ${profile.name} is unavailable`, error),
-      );
+      .catch((error) => {
+        group.userData.modelFailed = true;
+        console.warn(`Character model ${profile.name} is unavailable`, error);
+      });
   }
 
   function dispose() {

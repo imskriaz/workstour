@@ -31,6 +31,7 @@ export function renderLibraryListing(
     clusters = [],
     curriculum = [],
     formulas = indexData.curriculumMeta?.formulas ?? [],
+    tools = indexData.tools ?? indexData.curriculumMeta?.tools ?? [],
     academy = [],
     processes = [],
     commons = [],
@@ -140,6 +141,62 @@ export function renderLibraryListing(
         );
         grid.append(card);
       }
+    };
+    qIn.oninput = draw;
+    draw();
+    main.replaceChildren(hero, bar, grid);
+    return;
+  }
+
+  if (listType === "tools") {
+    const hero = head(
+      `Tools & references (${tools.length})`,
+      "TEXTILE ENGINEERING TOOLKIT",
+      "External calculators, waste-cascade guidance and machinery references linked to the Works Tour curriculum.",
+      [{ label: "Tools & references", href: "/library/tools" }],
+      drawCrumbs,
+      infobox,
+    );
+    const bar = el("div", "lib-list-toolbar");
+    const qIn = el("input");
+    qIn.type = "search";
+    qIn.placeholder = "Filter tools and references…";
+    bar.append(qIn);
+    const grid = el("div", "lib-grid lib-three-grid");
+    const draw = () => {
+      const q = qIn.value.trim().toLowerCase();
+      grid.replaceChildren();
+      for (const tool of tools) {
+        if (
+          q &&
+          !`${tool.title} ${tool.category} ${tool.description} ${tool.source}`
+            .toLowerCase()
+            .includes(q)
+        )
+          continue;
+        const card = el("article", "lib-card lib-tool-card");
+        const headRow = el("div", "lib-card-head");
+        headRow.append(
+          el("span", "lib-code-tag is-formula", "TOOL"),
+          el("span", "lib-status-tag", tool.category || "Reference"),
+        );
+        const title = el("h3", "", tool.title);
+        const copy = el("p", "", tool.description);
+        const source = el(
+          "small",
+          "lib-muted",
+          tool.source || "External source",
+        );
+        const link = el("a", "lib-btn quiet", "Open source");
+        link.href = tool.sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", `Open ${tool.title} source`);
+        card.append(headRow, title, copy, source, link);
+        grid.append(card);
+      }
+      if (!grid.children.length)
+        grid.append(el("p", "lib-muted lib-tree-empty", "No matching tools."));
     };
     qIn.oninput = draw;
     draw();

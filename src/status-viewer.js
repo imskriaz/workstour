@@ -212,7 +212,10 @@ export function mountObjectViewer(
       .then(({ showModel }) => {
         if (disposed) return;
         const selector = node("select");
-        selector.setAttribute("aria-label", "Installation");
+        selector.setAttribute(
+          "aria-label",
+          object?.category === "role" ? "Crew position" : "Installation model",
+        );
         for (const model of effectiveModels)
           selector.add(
             new Option(model.label || model.code, model.modelId || model.code),
@@ -311,7 +314,10 @@ export function mountObjectViewer(
             canvas.addEventListener(
               "figureloading",
               () => {
-                hint.textContent = "Loading uniform model...";
+                hint.textContent =
+                  object?.category === "role"
+                    ? "Loading crew model..."
+                    : "Loading installation model...";
                 canvas.style.visibility = "hidden";
               },
               { once: true },

@@ -234,6 +234,7 @@ export function renderTree({
     const procActive =
       currentRoute?.type === "process" ||
       (currentRoute?.type === "home" && hash === "#processes");
+    const toolsActive = currentRoute?.type === "list:tools";
     const campusRouteActive =
       ["campus", "building", "floor", "object"].includes(currentRoute?.type) ||
       (currentRoute?.type === "home" && hash === "#campus-scope-note");
@@ -268,6 +269,21 @@ export function renderTree({
         if (!q && procActive) procBranch.style.order = "-1";
         clusterBranch.kids.append(procBranch);
       }
+    }
+
+    if (!showProcOnly) {
+      const toolsBranch = makeTreeBranch({
+        code: "TOOLS",
+        codeKind: "formula",
+        label: "Tools & references",
+        href: "/library/tools",
+        title: "Textile calculators, waste cascade and machinery references",
+        open: Boolean(q || toolsActive),
+        active: toolsActive,
+        className: "t-group t-tools",
+      });
+      if (!q && toolsActive) toolsBranch.style.order = "-1";
+      clusterBranch.kids.append(toolsBranch);
     }
 
     if (!showTeachingOnly && !showProcOnly) {

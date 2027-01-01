@@ -5,6 +5,7 @@ import { floorRoom, jobName } from "../shared/workspaces.js";
 import {
   floorDuty,
   crewAppearance,
+  floorUniform,
   workBench,
   SEWING_CYCLE_SECONDS,
   SEWING_FEED_START,
@@ -45,7 +46,7 @@ export function createFloorPeople(
       card: cardFor({ job, badge: st.card }, cards).colour,
       task,
       offset: index * 0.73,
-      uniform: (floor.id + index * 7) % 6,
+      uniform: floorUniform(floor, index),
     });
     const title = st.spec?.title || st.title;
     person.group.name = role + " · " + title;

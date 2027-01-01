@@ -297,6 +297,19 @@ export function drawFormulaOverview(formula, infoCol) {
     box.append(
       el("p", "lib-summary-copy lib-muted", `Example: ${formula.example}`),
     );
+  if (formula.sourceUrl) {
+    const source = el(
+      "a",
+      "lib-source-link",
+      `Source · ${formula.source || "reference"}`,
+    );
+    source.href = formula.sourceUrl;
+    if (/^https:\/\//i.test(formula.sourceUrl)) {
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+    }
+    box.append(source);
+  }
   const calc = renderFormulaCalculator(formula.id);
   if (calc) box.append(calc);
   infoCol.append(box);

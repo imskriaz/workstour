@@ -68,6 +68,9 @@ export function crewAppearance(f, job, index) {
           : "none";
   return { variant, cover };
 }
+export function floorUniform(floor, index) {
+  return (floor.id + index * 7) % 6;
+}
 const tint = ["#334d69", "#91493f", "#466b65", "#b29b77", "#51678a"];
 function cloth(b, x, y, z, w, d, color) {
   b.add("rounded", x, y, z, w, 0.019, d, color, "textile");

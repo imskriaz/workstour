@@ -1,3 +1,5 @@
+import { YARN_PRODUCTS } from "./yarn-products.js";
+
 // Named replacement and configuration references for registered objects.
 // These are candidate variants, never proof of the installed local model.
 const VARIANTS = new Map([
@@ -125,8 +127,10 @@ const VARIANTS = new Map([
 
 // Context citations (including curricula and registers) belong to the review.
 // Only named configurations may appear in the model list.
+const PRODUCT_VARIANTS = new Map([...VARIANTS, ...YARN_PRODUCTS]);
+
 export function variantsForObject(title) {
-  const rows = VARIANTS.get(
+  const rows = PRODUCT_VARIANTS.get(
     String(title ?? "")
       .trim()
       .toLowerCase(),

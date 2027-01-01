@@ -42,6 +42,9 @@ export function variantModels(object) {
 }
 
 export function viewerModels(object, entry) {
+  // One choice per roster position. A generic uniform would inflate headcount
+  // and would also conceal a stale or missing assignment.
+  if (object.category === "role") return installations(object, entry);
   // A hall position supplies the asset code, never the geometry of a named
   // product. Keep placement lookups available to the inventory separately.
   const reference = object.variants?.length
@@ -96,21 +99,31 @@ function crewModels(object, entry, floor) {
       registered.section !== object.section ||
       registered.count !== object.count ||
       registered.crewCard !== crewCard ||
-      !["desk", "operator", "helper", "guard"].includes(crewCard) ||
+      !["desk", "operator", "helper"].includes(crewCard) ||
       !Array.isArray(crewIndices) ||
+      !Array.isArray(registered.crewIndices) ||
+      registered.crewIndices.length !== crewIndices.length ||
+      !Number.isSafeInteger(object.count) ||
+      object.count <= 0 ||
       crewIndices.length !== object.count ||
-      new Set(crewIndices).size !== object.count ||
-      !crewIndices.every(
+      !Array.from(crewIndices).every(
         (index, i) =>
           Number.isSafeInteger(index) &&
           index >= 0 &&
-          index === registered.crewIndices?.[i],
+          (i === 0 || index > crewIndices[i - 1]) &&
+          index === registered.crewIndices[i],
       )
     )
       return [];
   }
   // Use the installation picker so large teams stay legible on a phone.
   return (guard ? [null] : crewIndices).map((crewIndex, i) => ({
+    modelId: guard
+      ? `${floor.code}-GUARD`
+      : `${object.id}-post-${crewIndex + 1}`,
+    label: guard
+      ? `${floor.code} · Guard (design)`
+      : `${floor.code} · ${i + 1}/${object.count} (design)`,
     code: guard
       ? `${floor.code}-GUARD`
       : `${floor.code} · ${i + 1}/${object.count} (design)`,

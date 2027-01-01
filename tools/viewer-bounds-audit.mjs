@@ -54,7 +54,7 @@ await audit("viewer-bounds", async ({ page, mark, report }) => {
   for (const surface of ["library", "status"]) {
     const viewer = await openViewer(page, surface);
     const canvas = viewer.locator("canvas");
-    const orbit = viewer.getByRole("button", { name: "Auto-orbit camera" });
+    const orbit = viewer.getByRole("button", { name: /auto-orbit/i });
     const reset = viewer.getByRole("button", { name: "Reset view" });
     await canvas.waitFor();
     assert.match(

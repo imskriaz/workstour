@@ -84,21 +84,6 @@ export function designReference(object) {
       ...data,
     },
   ];
-  if (category === "role") {
-    const job = /guard|security|vehicle search/i.test(title)
-      ? "guard"
-      : /supervisor|instructor/i.test(title)
-        ? "supervisor"
-        : "operator";
-    return view(
-      {
-        code: "Uniform example",
-        pieces: [{ form: "person", job, name: title, size: [0.52, 1.8, 0.4] }],
-      },
-      reference,
-    );
-  }
-
   if (category === "record")
     return view(
       {

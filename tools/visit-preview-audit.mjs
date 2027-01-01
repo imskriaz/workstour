@@ -39,7 +39,7 @@ await audit("visit-preview", async ({ page, mark }) => {
           assert.equal(await run.isDisabled(), true);
           assert.equal(await run.getAttribute("aria-pressed"), "false");
         }
-        await press(panel.getByRole("button", { name: "Reset", exact: true }));
+        await press(panel.getByRole("button", { name: /reset/i }).last());
         if (mode === "operate")
           assert.equal(await panel.locator(".cap-3d-toggle").isEnabled(), true);
       }

@@ -16,6 +16,7 @@ import {
   formulas,
   tags,
 } from "../core/curriculum-directory.js";
+import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 
 test("every registered Library process has academic route content", () => {
   const index = buildProcessIndex(
@@ -110,14 +111,34 @@ test("the uploaded LMS master directory keeps every source chapter and task", ()
 
 test("canonical formula registry links formulas into lessons and modules", () => {
   const registry = buildFormulaRegistry(ACADEMY);
-  assert.ok(registry.length >= 14);
+  assert.ok(registry.length >= 30);
   assert.ok(registry.every((formula) => formula.curriculumIds.length > 0));
+  assert.ok(registry.every((formula) => formula.source && formula.sourceUrl));
   assert.ok(registry.some((formula) => formula.lessonIds.includes("weaving")));
   assert.ok(
     registry
       .find((formula) => formula.id === "titration-concentration")
       ?.lessonIds.includes("textile-chemical-management"),
   );
+});
+
+test("textile tools have usable source links and resolve internal formula links", () => {
+  assert.ok(TEXTILE_TOOLS.length >= 8);
+  assert.ok(TEXTILE_TOOLS.some((tool) => tool.id === "waste-cascade"));
+  assert.ok(
+    TEXTILE_TOOLS.every(
+      (tool) => tool.id && tool.title && tool.description && tool.sourceUrl,
+    ),
+  );
+  for (const tool of TEXTILE_TOOLS.filter((item) =>
+    item.sourceUrl.startsWith("/library/formula/"),
+  )) {
+    const id = tool.sourceUrl.slice("/library/formula/".length);
+    assert.ok(
+      formulas.some((formula) => formula.id === id),
+      tool.id,
+    );
+  }
 });
 
 test("chemistry teaching links its lesson and equipment to C23F3", async () => {

@@ -17,6 +17,7 @@ import { SECTOR_CLUSTER } from "./library-cache.js";
 import { buildLibraryItemPayload } from "./library-item.js";
 import { searchLibraryEntries } from "./library-search.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
+import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 
 const ALLOWED_TYPES = new Set([
   "cluster",
@@ -113,6 +114,7 @@ export function mountLibraryRoutes(
           lessonSummary(lesson, index, lib.formulaRegistry),
         ),
         formulas: lib.formulaRegistry,
+        tools: TEXTILE_TOOLS,
         curriculum: lib.curriculumModules ?? CURRICULUM,
         curriculumMeta: {
           folders: FOLDERS,
