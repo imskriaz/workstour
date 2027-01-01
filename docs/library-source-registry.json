@@ -1,0 +1,286 @@
+﻿{
+    "schemaVersion":  1,
+    "purpose":  "Bangladesh-first source and evidence register for the internal Works Tour textile and garment Library",
+    "publicNavigation":  "Source URLs are citations. Public tool and product cards use internal Works Tour routes.",
+    "sources":  [
+                    {
+                        "id":  "rsc-bd",
+                        "title":  "RMG Sustainability Council Bangladesh",
+                        "publisher":  "RSC",
+                        "country":  "Bangladesh",
+                        "type":  "safety-body",
+                        "url":  "https://rsc-bd.org/about-us/",
+                        "supports":  [
+                                         "structural safety",
+                                         "electrical safety",
+                                         "fire and life safety",
+                                         "boiler safety",
+                                         "safety committees"
+                                     ]
+                    },
+                    {
+                        "id":  "accord-bd",
+                        "title":  "Bangladesh programme",
+                        "publisher":  "International Accord",
+                        "country":  "Bangladesh",
+                        "type":  "safety-programme",
+                        "url":  "https://internationalaccord.org/countries/bangladesh/",
+                        "supports":  [
+                                         "worker safety",
+                                         "inspection and remediation",
+                                         "evacuation and rights"
+                                     ]
+                    },
+                    {
+                        "id":  "ilo-textile-osh",
+                        "title":  "Safety and health in textiles, clothing, leather and footwear",
+                        "publisher":  "ILO",
+                        "country":  "International",
+                        "type":  "code-of-practice",
+                        "url":  "https://www.ilo.org/sector/Resources/codes-of-practice-and-guidelines/WCMS_828429/lang--en/index.htm",
+                        "supports":  [
+                                         "machine hazards",
+                                         "chemical hazards",
+                                         "ergonomics",
+                                         "building and fire safety"
+                                     ]
+                    },
+                    {
+                        "id":  "monno-fabrics",
+                        "title":  "Monno Fabrics integrated textile operations",
+                        "publisher":  "Monno Group",
+                        "country":  "Bangladesh",
+                        "type":  "factory-profile",
+                        "url":  "https://monno-group.com/our-businesses/monno-fabrics/",
+                        "supports":  [
+                                         "spinning",
+                                         "weaving",
+                                         "knitting",
+                                         "yarn dyeing",
+                                         "dyeing",
+                                         "printing",
+                                         "finishing",
+                                         "garment washing"
+                                     ]
+                    },
+                    {
+                        "id":  "hossain-spinning-weaving",
+                        "title":  "Spinning and weaving",
+                        "publisher":  "Hossain Dyeing",
+                        "country":  "Bangladesh",
+                        "type":  "factory-profile",
+                        "url":  "https://www.hossaindyeing.com/spinning-weaving/",
+                        "supports":  [
+                                         "spindles and rotors",
+                                         "spinning capacity",
+                                         "weaving operations"
+                                     ]
+                    },
+                    {
+                        "id":  "momin-woven-dyeing",
+                        "title":  "Woven dyeing and finishing",
+                        "publisher":  "Momin Textile Mills",
+                        "country":  "Bangladesh",
+                        "type":  "factory-profile",
+                        "url":  "https://www.momingroupbd.com/our-units/woven-dyeing-finishing",
+                        "supports":  [
+                                         "pretreatment",
+                                         "CPB",
+                                         "thermosol",
+                                         "jigger",
+                                         "dosing",
+                                         "washing",
+                                         "finishing"
+                                     ]
+                    },
+                    {
+                        "id":  "chorka-dyeing",
+                        "title":  "Dyeing and finishing strength",
+                        "publisher":  "Chorka Textile",
+                        "country":  "Bangladesh",
+                        "type":  "factory-profile",
+                        "url":  "https://www.chorkatextile.com/strength-details/6",
+                        "supports":  [
+                                         "bulk dyeing",
+                                         "finishing types",
+                                         "capacity context"
+                                     ]
+                    },
+                    {
+                        "id":  "nttml-features",
+                        "title":  "Integrated textile production features",
+                        "publisher":  "NTTML",
+                        "country":  "Bangladesh",
+                        "type":  "factory-profile",
+                        "url":  "https://nttml.com/features",
+                        "supports":  [
+                                         "ETP",
+                                         "weaving",
+                                         "dyeing",
+                                         "stitching",
+                                         "embroidery",
+                                         "packing"
+                                     ]
+                    },
+                    {
+                        "id":  "dysin-machinery",
+                        "title":  "Machinery division",
+                        "publisher":  "Dysin Group",
+                        "country":  "Bangladesh",
+                        "type":  "supplier-profile",
+                        "url":  "https://dysin.com/about-machinery/",
+                        "supports":  [
+                                         "printing machinery",
+                                         "laboratory equipment",
+                                         "garment washing",
+                                         "technical service"
+                                     ]
+                    },
+                    {
+                        "id":  "sparktex-machines",
+                        "title":  "Machine solutions",
+                        "publisher":  "Spark Tex International",
+                        "country":  "Bangladesh",
+                        "type":  "supplier-profile",
+                        "url":  "https://www.sparktexbd.com/machine-solutions/",
+                        "supports":  [
+                                         "yarn dyeing",
+                                         "woven dyeing",
+                                         "weaving",
+                                         "jute looms",
+                                         "printing",
+                                         "garment washing",
+                                         "boilers"
+                                     ]
+                    },
+                    {
+                        "id":  "utm-machinery",
+                        "title":  "Universal Textile Machinery",
+                        "publisher":  "UTM",
+                        "country":  "Bangladesh",
+                        "type":  "supplier-profile",
+                        "url":  "https://www.universaltextilemachinery.com/",
+                        "supports":  [
+                                         "dyeing",
+                                         "printing",
+                                         "weaving",
+                                         "spinning",
+                                         "winding",
+                                         "knitting"
+                                     ]
+                    },
+                    {
+                        "id":  "spintex-profile",
+                        "title":  "Spintex Technology supplier profile",
+                        "publisher":  "Asia Machinery",
+                        "country":  "Bangladesh",
+                        "type":  "supplier-profile",
+                        "url":  "https://www.asiamachinery.net/supplier/profile.asp?SupID=6791",
+                        "supports":  [
+                                         "Picanol weaving",
+                                         "warping",
+                                         "sizing",
+                                         "wet processing",
+                                         "after-sales service"
+                                     ]
+                    },
+                    {
+                        "id":  "oecd-textile-flow",
+                        "title":  "Textile finishing process flow",
+                        "publisher":  "OECD",
+                        "country":  "International",
+                        "type":  "technical-guidance",
+                        "url":  "https://www.oecd.org/content/dam/oecd/en/publications/reports/2014/09/textile-finishing_g1g4855e/9789264221185-en.pdf",
+                        "supports":  [
+                                         "fibre-to-garment sequence",
+                                         "inputs and outputs",
+                                         "pretreatment",
+                                         "dyeing",
+                                         "printing",
+                                         "finishing"
+                                     ]
+                    },
+                    {
+                        "id":  "unido-textile-energy",
+                        "title":  "Handy manual: textile industry energy conservation",
+                        "publisher":  "UNIDO",
+                        "country":  "International",
+                        "type":  "technical-guidance",
+                        "url":  "https://www.unido.org/publications/ot/9657950/pdf",
+                        "supports":  [
+                                         "production stages",
+                                         "energy conservation",
+                                         "spinning",
+                                         "weaving",
+                                         "dyeing",
+                                         "sewing"
+                                     ]
+                    },
+                    {
+                        "id":  "iso-6330",
+                        "title":  "Textiles — Domestic washing and drying procedures",
+                        "publisher":  "ISO",
+                        "country":  "International",
+                        "type":  "standard",
+                        "url":  "https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/07/59/75934.html?browse=tc",
+                        "supports":  [
+                                         "domestic washing tests",
+                                         "drying procedures"
+                                     ]
+                    },
+                    {
+                        "id":  "iso-15797",
+                        "title":  "Textiles — Industrial washing and finishing procedures",
+                        "publisher":  "ISO",
+                        "country":  "International",
+                        "type":  "standard",
+                        "url":  "https://www.iso.org/standard/65152.html",
+                        "supports":  [
+                                         "industrial laundering tests",
+                                         "workwear test equipment"
+                                     ]
+                    },
+                    {
+                        "id":  "aatcc-testing",
+                        "title":  "Testing and standards",
+                        "publisher":  "AATCC",
+                        "country":  "International",
+                        "type":  "standards-body",
+                        "url":  "https://www.aatcc.org/testing/",
+                        "supports":  [
+                                         "textile evaluation methods",
+                                         "quality control tools"
+                                     ]
+                    },
+                    {
+                        "id":  "textile-exchange-materials",
+                        "title":  "Materials Matter Standard",
+                        "publisher":  "Textile Exchange",
+                        "country":  "International",
+                        "type":  "sustainability-standard",
+                        "url":  "https://textileexchange.org/materials-matter-standard/",
+                        "supports":  [
+                                         "climate",
+                                         "nature",
+                                         "people",
+                                         "animals",
+                                         "governance",
+                                         "traceability"
+                                     ]
+                    },
+                    {
+                        "id":  "textile-exchange-matrix",
+                        "title":  "Fiber and Materials Matrix",
+                        "publisher":  "Textile Exchange",
+                        "country":  "International",
+                        "type":  "sustainability-tool",
+                        "url":  "https://textileexchange.org/about-materials-matrix/",
+                        "supports":  [
+                                         "fibre comparison",
+                                         "impact areas",
+                                         "material sourcing"
+                                     ]
+                    }
+                ],
+    "checkedAt":  "2027-01-01"
+}

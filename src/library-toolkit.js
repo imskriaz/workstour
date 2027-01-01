@@ -4,6 +4,13 @@
 import { el } from "./library-home.js";
 import { hasFormulaCalculator } from "./library-formula-calc.js";
 import { createShareBar } from "./share-bar.js";
+import {
+  buildCarbonEstimator,
+  buildCostingSheet,
+  buildDyeingLab,
+  buildFabricAdvisor,
+  buildFaultDiagnostics,
+} from "./library-workbenches.js";
 
 function svgBadge(kind, title, pathMarkup) {
   const badge = document.createElement("span");
@@ -348,7 +355,53 @@ const AI_CARDS = [
   { id: "ai-source-reviewer", title: "AI Source & Model Reviewer" },
 ];
 
-export const TOOLKIT_COUNT = TOOL_SPECS.length + 1 + AI_CARDS.length;
+const WORKBENCH_DEFS = [
+  {
+    id: "fabric-advisor",
+    cat: "Knitting",
+    title: "Fabric Engineering Advisor",
+    desc: "Knit & woven GSM, tightness/cover factor, shift output + live SVG diagram",
+    build: buildFabricAdvisor,
+  },
+  {
+    id: "costing-sheet",
+    cat: "Garment",
+    title: "Garment Costing & BOM Sheet",
+    desc: "Consumption, trims, CMT, FOB/pc, margin breakdown bar & CSV export",
+    build: buildCostingSheet,
+  },
+  {
+    id: "dyeing-lab",
+    cat: "Dyeing",
+    title: "Dyeing Recipe & Liquor Lab",
+    desc: "% OWF & g/L batch dosing sheet, water/steam estimate & recipe CSV",
+    build: buildDyeingLab,
+  },
+  {
+    id: "waste-cascade",
+    cat: "Waste",
+    title: "Spinning Waste Cascade",
+    desc: "5-stage opening → winding yield & cotton loss cost",
+    build: null,
+  },
+  {
+    id: "carbon-estimator",
+    cat: "Waste",
+    title: "Carbon, Water & Energy Estimator",
+    desc: "Fibre mix, dyeing route, solar & ETP reuse impact benchmark",
+    build: buildCarbonEstimator,
+  },
+  {
+    id: "fault-finder",
+    cat: "Quality",
+    title: "Textile Fault Diagnostics Finder",
+    desc: "15 factory defects across 5 departments → root cause, fix & lesson link",
+    build: buildFaultDiagnostics,
+  },
+];
+
+export const TOOLKIT_COUNT =
+  TOOL_SPECS.length + WORKBENCH_DEFS.length + AI_CARDS.length;
 
 export function renderEngineeringToolkit({
   formulas = [],
@@ -398,11 +451,13 @@ export function renderEngineeringToolkit({
   const catCounts = new Map([["All", TOOLKIT_COUNT]]);
   for (const s of TOOL_SPECS)
     catCounts.set(s.cat, (catCounts.get(s.cat) || 0) + 1);
-  catCounts.set("Waste", (catCounts.get("Waste") || 0) + 1);
+  for (const w of WORKBENCH_DEFS)
+    catCounts.set(w.cat, (catCounts.get(w.cat) || 0) + 1);
   catCounts.set("AI", AI_CARDS.length);
 
   let activeKind = "all";
   let activeCat = "All";
+  const initialTool = new URLSearchParams(location.search).get("tool") || "";
 
   const bar = el("div", "lib-tool-bar");
   const pills = el("div", "lib-tool-pills");
@@ -418,8 +473,8 @@ export function renderEngineeringToolkit({
   const kindBar = el("div", "lib-filter-row");
   const kindDefs = [
     ["all", `All (${TOOLKIT_COUNT})`],
+    ["tool", `Tools (${WORKBENCH_DEFS.length})`],
     ["formula", `Formulas (${TOOL_SPECS.length})`],
-    ["tool", "Tools (1)"],
     ["ai", `AI (${AI_CARDS.length})`],
   ];
   const kindButtons = [];
@@ -438,20 +493,58 @@ export function renderEngineeringToolkit({
   const legend = el(
     "span",
     "lib-tool-legend",
-    "Badges distinguish formulas, interactive tools and AI assistants.",
+    "TOOL = interactive workbench · F# = formula calculator · AI = assistant",
   );
   kindBar.append(legend);
 
   const cascadeFold = buildWasteCascadePanel();
-  const cascadeSummary = cascadeFold.querySelector("summary");
-  if (cascadeSummary) {
-    cascadeSummary.replaceChildren(
-      el("span", "lib-kind-tag is-tool", "TOOL"),
-      el("span", "lib-tool-cascade-name", "Spinning Waste Cascade"),
-      el("span", "lib-product-sub", "5-stage opening → winding loss & yield"),
-      toolIconBadge(),
-    );
-  }
+  const workbenchStack = el("div", "lib-wb-stack");
+  const wbFolds = WORKBENCH_DEFS.map((def) => {
+    let fold;
+    if (def.id === "waste-cascade") {
+      fold = cascadeFold;
+      const sum = fold.querySelector("summary");
+      if (sum) {
+        sum.replaceChildren(
+          el("span", "lib-kind-tag is-tool", "TOOL"),
+          el("span", "lib-tool-cascade-name", def.title),
+          el("span", "lib-product-sub", def.desc),
+          toolIconBadge(),
+        );
+      }
+    } else {
+      fold = el("details", "lib-ov-fold lib-tool-cascade-fold lib-wb-fold");
+      fold.id = `wb-${def.id}`;
+      const sum = el("summary", "lib-ov-fold-head");
+      sum.append(
+        el("span", "lib-kind-tag is-tool", "TOOL"),
+        el("span", "lib-tool-cascade-name", def.title),
+        el("span", "lib-product-sub", def.desc),
+        toolIconBadge(),
+      );
+      fold.append(sum);
+      let mounted = false;
+      const ensureMounted = () => {
+        if (mounted) return;
+        mounted = true;
+        fold.append(def.build());
+      };
+      fold.addEventListener("toggle", () => {
+        if (fold.open) {
+          ensureMounted();
+          const url = `/library/tools?tool=${encodeURIComponent(def.id)}`;
+          history.replaceState(history.state, "", url);
+        }
+      });
+      if (initialTool === def.id) {
+        ensureMounted();
+        fold.open = true;
+      }
+    }
+    if (def.id === "waste-cascade" && initialTool === def.id) fold.open = true;
+    workbenchStack.append(fold);
+    return { def, fold };
+  });
   const listCard = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
   listCard.append(list);
@@ -463,17 +556,21 @@ export function renderEngineeringToolkit({
     for (const b of kindButtons)
       b.setAttribute("aria-pressed", String(b.dataset.kind === activeKind));
 
-    const showCascade =
-      (activeKind === "all" || activeKind === "tool") &&
-      (activeCat === "All" || activeCat === "Waste") &&
-      (!q ||
-        "spinning waste cascade opening carding drawing combing winding tool".includes(
-          q,
-        ));
-    cascadeFold.hidden = !showCascade;
+    let shown = 0;
+    for (const { def, fold } of wbFolds) {
+      const visible =
+        (activeKind === "all" || activeKind === "tool") &&
+        (activeCat === "All" || def.cat === activeCat) &&
+        (!q ||
+          `${def.title} ${def.cat} ${def.desc} ${def.id} tool workbench`
+            .toLowerCase()
+            .includes(q));
+      fold.hidden = !visible;
+      if (visible) shown++;
+    }
+    workbenchStack.hidden = !wbFolds.some((w) => !w.fold.hidden);
 
     list.replaceChildren();
-    let shown = showCascade ? 1 : 0;
 
     if (
       (activeKind === "all" || activeKind === "formula") &&
@@ -558,5 +655,5 @@ export function renderEngineeringToolkit({
   qIn.oninput = paint;
   paint();
 
-  main.replaceChildren(hero, bar, kindBar, cascadeFold, listCard);
+  main.replaceChildren(hero, bar, kindBar, workbenchStack, listCard);
 }
