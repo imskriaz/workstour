@@ -92,6 +92,62 @@ const gateEquipmentSources = [
     ],
   ],
 ];
+const securitySources = [
+  [
+    "/library/object/commons-main-gate-equipment-hand-held-metal-detector",
+    [
+      ["Garrett Super Scanner V hand-held detector", "labtexbd.com"],
+      ["ZKTeco ZK-D100S hand-held detector", "gearybd.com"],
+      ["ZKTeco ZK-D180 rechargeable detector", "www.creatus.com.bd"],
+    ],
+  ],
+  [
+    "/library/object/commons-main-gate-equipment-gate-pass-book",
+    [
+      ["Printed gate pass book, pack of 10", "khalidbazar.com"],
+      ["QF-HRM-96 gate pass form", "erp.powergrid.gov.bd"],
+      ["Printed serialised gate pass, triplicate", "www.dpp.gov.bd"],
+    ],
+  ],
+  [
+    "/library/object/C23F3-floor-security-machine-door-access-card-reader",
+    [
+      ["ZKTeco ProID10BE RFID card reader", "touchit.com.bd"],
+      ["ZKTeco X7 fingerprint and RFID reader", "www.daraz.com.bd"],
+      ["ZKTeco FR1500S fingerprint and RFID reader", "touchit.com.bd"],
+    ],
+  ],
+  [
+    "/library/object/C23F3-floor-security-machine-two-way-radio-handset",
+    [
+      ["Motorola GP3688 two-way radio", "tech-solutionbd.com"],
+      ["Motorola MOTOTRBO DP1400 portable radio", "www.motorolasolutions.com"],
+      ["Hytera HP60X DMR portable radio", "walkietalkiebangladesh.com"],
+    ],
+  ],
+  [
+    "/library/object/C23F3-floor-security-equipment-floor-entry-register",
+    [
+      [
+        "BPDB visitor-control gate register procedure",
+        "objectstorage.ap-dcc-gazipur-1.oraclecloud15.com",
+      ],
+      ["ICON 200-page hard-cover register book", "www.rokomari.com"],
+      ["NIST PE-8 access records practice", "www.govinfo.gov"],
+    ],
+  ],
+  [
+    "/library/object/C23F3-floor-security-record-floor-entry-and-exit-log",
+    [
+      [
+        "BPDB visitor in/out register procedure",
+        "objectstorage.ap-dcc-gazipur-1.oraclecloud15.com",
+      ],
+      ["ICON 200-page entry and exit register", "www.rokomari.com"],
+      ["NIST PE-8 access records and review", "www.govinfo.gov"],
+    ],
+  ],
+];
 
 async function openProducts(page, press) {
   await press(page.getByRole("tab", { name: "Content", exact: true }));
@@ -322,6 +378,50 @@ async function checkProducts(page, { touch = false } = {}) {
     await captureProducts(
       equipmentCard,
       `gate-equipment-${path.split("/").at(-1)}`,
+      viewport,
+    );
+  }
+  for (const [path, sources] of securitySources) {
+    await page.goto(origin + path);
+    const stateLabel = viewer.getByText(/^(3D view pending|reference only)$/i);
+    await stateLabel.waitFor();
+    const referenceOnly = /reference only/i.test(await stateLabel.innerText());
+    assert.equal(
+      await viewer.locator("canvas").count(),
+      referenceOnly ? 1 : 0,
+      path,
+    );
+    const productsLink = viewer.getByRole("link", {
+      name: "Products & models",
+    });
+    if (await productsLink.count()) await press(productsLink);
+    else await press(page.getByRole("tab", { name: "Content", exact: true }));
+    await page.locator("#products-models").waitFor();
+    const equipmentCard = await openProducts(page, press);
+    assert.equal(
+      await equipmentCard.getByRole("link", { name: /view .*3d/i }).count(),
+      0,
+      path,
+    );
+    const rows = equipmentCard.locator(".lib-ref-item.lib-product");
+    assert.equal(await rows.count(), sources.length, path);
+    for (const [label, hostname] of sources) {
+      const row = rows.filter({ has: page.getByText(label, { exact: true }) });
+      assert.equal(await row.count(), 1, `${path} ${label}`);
+      assert.deepEqual(
+        await row
+          .locator('a[href^="https://"]')
+          .evaluateAll((links) =>
+            links.map((link) => new URL(link.href).hostname),
+          ),
+        [hostname],
+        `${path} ${label}`,
+      );
+      await row.locator(".lib-product-id").waitFor();
+    }
+    await captureProducts(
+      equipmentCard,
+      `security-${path.split("/").at(-1)}`,
       viewport,
     );
   }

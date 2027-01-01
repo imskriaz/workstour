@@ -157,9 +157,15 @@ const OBJECT_REVIEWS = new Map([
       source: VISITOR_ROUTE,
       heading: "21 January 2027 - main gate gate pass book software review",
       software:
-        "The main-gate Gate pass book inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Gate pass book inventory page resolves to its own Library entry and now lists a Bangladesh printed-pass reference plus serial and triplicate process alternatives. The review keeps the six installed books and issue controls unverified.",
+      reference: {
+        name: "Khalidbazar Bangladesh, printed gate pass book",
+        url: "https://khalidbazar.com/product-category/printing-products/printing/",
+        scope:
+          "The Bangladesh printed-book listing is a reference for serialised vehicle or material passes. It is not proof of the six installed gate pass books or their duplicate control.",
+      },
       comparison:
-        "Confirm the six registered books, page and cover dimensions, issue desk placement, pass-number fields, writing access, retention and handoff procedure, privacy controls and Bangladesh gate placement against a measured security-gate schedule.",
+        "Confirm the six registered books, page and cover dimensions, issue desk placement, serial, original, duplicate and triplicate fields, writing access, retention, vehicle registration, signatures, handoff procedure, privacy controls and Bangladesh gate placement against a measured security-gate schedule.",
     },
   ],
   [
@@ -170,9 +176,15 @@ const OBJECT_REVIEWS = new Map([
       heading:
         "21 January 2027 - main gate hand-held metal detector software review",
       software:
-        "The main-gate Hand-held metal detector inventory page resolves to its own Library entry. The software review covers the register and page link only.",
+        "The main-gate Hand-held metal detector inventory page resolves to its own Library entry and now lists a Bangladesh Garrett reference with two local alternatives. The review keeps the four installed detectors and screening operation unverified.",
+      reference: {
+        name: "Labtex Bangladesh, Garrett Super Scanner V hand-held detector",
+        url: "https://labtexbd.com/product/garrett-hand-metal-detector/",
+        scope:
+          "The Bangladesh listing specifies a 41 × 8.5 × 4.5 cm body, 9 V battery, 22 kHz operation and audio, LED and vibration alarms. It is a reference model only, not proof of the four installed detectors.",
+      },
       comparison:
-        "Confirm the four registered hand-held detectors, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling and Bangladesh gate placement against a measured security-gate schedule.",
+        "Confirm the four registered hand-held detectors, model and scan envelope, battery and alarm controls, guard reach, bag and person screening procedure, safe handling, alarm response, staffing and Bangladesh gate placement against a measured security-gate schedule.",
     },
   ],
   [
@@ -315,8 +327,14 @@ const OBJECT_REVIEWS = new Map([
         "30 December 2026 - C23F3 floor-security card reader software review",
       software:
         "The C23F3 floor-post scene and status tests build the registered door access card reader at the floor entrance, keep its target clear of the door solids and resolve it to its own C23F3 subject.",
+      reference: {
+        name: "Touch IT Bangladesh, ZKTeco ProID10BE RFID card reader",
+        url: "https://touchit.com.bd/zkteco-proid10be-rfid-card-exit-reader",
+        scope:
+          "The Bangladesh listing specifies an 80.5 × 44 × 15 mm body, 3.5 cm read range, response under 300 ms and Wiegand 26 or 34 output. It is a reference model only, not proof of the C23F3 installation.",
+      },
       comparison:
-        "Confirm the installed reader model, mounting height, credential procedure, release behavior and placement at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+        "Confirm the installed reader model, mounting height, credential procedure, release behavior, door sensor, emergency release, service clearance, guard staffing and placement at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
     },
   ],
   [
@@ -328,8 +346,14 @@ const OBJECT_REVIEWS = new Map([
         "30 December 2026 - C23F3 floor-security two-way radio software review",
       software:
         "The C23F3 D03 teaching-radio desktop and adaptive-touch audits selected installation C23F3E215, checked its approach, hold, pan and retreat views, and left the reader, door and floor-guard state unchanged.",
+      reference: {
+        name: "Tech Solution Bangladesh, Motorola GP3688 two-way radio",
+        url: "https://tech-solutionbd.com/portfolio/motorola-gp3688-two-way-radio/",
+        scope:
+          "The Bangladesh listing provides a 295 × 55 × 25 mm radio reference with 400–520 MHz range and up to 199 channels. It is a reference model only, not proof of the C23F3 handset.",
+      },
       comparison:
-        "Confirm the installed handset model, body and antenna dimensions, mounting or storage, guard reach, radio procedure and control-room staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+        "Confirm the installed handset model, body and antenna dimensions, mounting or storage, guard reach, channel and call procedure, charging, control-room handoff and staffing at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
     },
   ],
   [
@@ -354,8 +378,14 @@ const OBJECT_REVIEWS = new Map([
         "30 December 2026 - C23F3 floor-security register software review",
       software:
         "The C23F3 floor-post scene builds the registered floor-entry register, keeps it within the post clearance and selects it to its own C23F3 subject in the scene and status inventory tests.",
+      reference: {
+        name: "Bangladesh Power Development Board, visitor-control gate register procedure",
+        url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bpdb/2024/12/9536759307e34cf981f5da8f3f271765.pdf#page=2",
+        scope:
+          "The Bangladesh procedure requires name, company, host, check-in and check-out fields. It is a record procedure only, not proof of the C23F3 floor register.",
+      },
       comparison:
-        "Compare the installed register, paper format, pen placement, writing reach and entry procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+        "Compare the installed register, paper format, pen placement, writing reach, identity and pass fields, privacy, retention, guard review and entry procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
     },
   ],
   [
@@ -424,8 +454,14 @@ const OBJECT_REVIEWS = new Map([
         "30 December 2026 - C23F3 floor-security floor entry and exit log software review",
       software:
         "The C23F3 floor-post scene builds the registered floor entry and exit log at installation C23F3E220, keeps its desk-mounted target selectable and resolves it to the C23F3 record subject in the scene and status inventory tests.",
+      reference: {
+        name: "Bangladesh Power Development Board, visitor in/out register procedure",
+        url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bpdb/2024/12/9536759307e34cf981f5da8f3f271765.pdf#page=2",
+        scope:
+          "The Bangladesh procedure provides name, company, host, arrival and departure fields with In and Out control. It is a record procedure only, not proof of the C23F3 log installation.",
+      },
       comparison:
-        "Compare the installed entry and exit log fields, date and time handling, visitor or worker identification, guard review and retention procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
+        "Compare the installed entry and exit log fields, date and time handling, visitor or worker identification, pass scope, guard review, correction control, privacy and retention procedure at the C23F3 floor entrance against a Bangladesh teaching-block schedule or site observation.",
     },
   ],
   [

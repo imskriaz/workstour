@@ -317,6 +317,53 @@ test("main-gate equipment has Bangladesh-first product alternatives and open ins
   }
 });
 
+test("security screening and floor-post records expose sourced alternatives", async () => {
+  const snapshot = await statusSnapshot();
+  const groups = [
+    ...snapshot.inventory.commons.flatMap((section) => section.objects),
+    ...snapshot.inventory.campuses.flatMap((campus) =>
+      campus.floors.flatMap((floor) => floor.objects),
+    ),
+  ];
+  const expected = new Map([
+    [
+      "commons-main-gate-equipment-hand-held-metal-detector",
+      "Hand-held metal detector",
+    ],
+    ["commons-main-gate-equipment-gate-pass-book", "Gate pass book"],
+    [
+      "C23F3-floor-security-machine-door-access-card-reader",
+      "Door access card reader",
+    ],
+    [
+      "C23F3-floor-security-machine-two-way-radio-handset",
+      "Two-way radio handset",
+    ],
+    [
+      "C23F3-floor-security-equipment-floor-entry-register",
+      "Floor entry register",
+    ],
+    [
+      "C23F3-floor-security-record-floor-entry-and-exit-log",
+      "Floor entry and exit log",
+    ],
+  ]);
+  for (const [id, title] of expected) {
+    const group = groups.find((candidate) => candidate.id === id);
+    assert.ok(group, id);
+    const variants = variantsForObject(title);
+    assert.equal(variants.length, 3, title);
+    assert.equal(variants[0].match, "closest", title);
+    assert.match(variants[0].source, /Bangladesh/i, title);
+    assert.ok(
+      variants.every((variant) => /^https:/.test(variant.url)),
+      title,
+    );
+    assert.ok(group.review?.reference?.url, title);
+    assert.match(group.review.comparison, /Confirm|Compare/, title);
+  }
+});
+
 test("an older inventory response cannot supply a citation as a product or substitute the wrong dosing system", () => {
   const legacy = {
     category: "machine",

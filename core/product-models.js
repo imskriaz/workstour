@@ -50,6 +50,144 @@ const WALK_THROUGH_DETECTOR_VARIANTS = [
   },
 ];
 const GATE_EQUIPMENT_VARIANTS = {
+  "hand-held metal detector": [
+    {
+      name: "Garrett Super Scanner V hand-held detector",
+      source: "Labtex Bangladesh",
+      url: "https://labtexbd.com/product/garrett-hand-metal-detector/",
+      note: "Bangladesh reference with a 41 × 8.5 × 4.5 cm body, 9 V battery, 22 kHz operation, approximately 409 g mass and audio, LED and vibration alarms. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "ZKTeco ZK-D100S hand-held detector",
+      source: "Geary Bangladesh",
+      url: "https://gearybd.com/product/zkteco-zk-d100s-metal-detector",
+      note: "Bangladesh alternative with a 410 × 85 × 45 mm body, 9 V supply, sound, vibration and LED alarms and approximately 400 g mass.",
+      match: "alternative",
+    },
+    {
+      name: "ZKTeco ZK-D180 rechargeable detector",
+      source: "Creatus Bangladesh",
+      url: "https://www.creatus.com.bd/zkteco-zk-d180-handheld-metal-detector",
+      note: "Bangladesh alternative with a 345 × 69 × 25 mm body, rechargeable 9 V supply and visual alarm indicator.",
+      match: "alternative",
+    },
+  ],
+  "gate pass book": [
+    {
+      name: "Printed gate pass book, pack of 10",
+      source: "Khalidbazar Bangladesh",
+      url: "https://khalidbazar.com/product-category/printing-products/printing/",
+      note: "Bangladesh printed gate-pass book reference for serialised vehicle or material passes. Confirm page format, duplicate control and the six installed books.",
+      match: "closest",
+    },
+    {
+      name: "QF-HRM-96 gate pass form",
+      source: "Power Grid Company of Bangladesh",
+      url: "https://erp.powergrid.gov.bd/file/public/eyJpdiI6ImVRY2M1bGozbkNXbzFNK001R053eUE9PSIsInZhbHVlIjoiMy9iVmpOekdSeVVwNEZwSG5odDdSN1dEMzYrSHpOTlo3L2xZeWZ0M2hiaEZTcFQrRVBKY3l0Qkk1Nm9iL2FwTiIsIm1hYyI6IjBhMjAwZTc0ODU0OWNmMzM3YTdjZWUyOTllYjhjNTRjZDU1MWY3MzAwMTI5M2ZjOTZiNDFhNWVjZTcwN2JmYTMiLCJ0YWciOiIifQ%3D%3D/download-1-107_merged.pdf#page=115",
+      note: "Bangladesh gate-pass form reference with item, reason, source department, carrier, expected return and signatures. It is a process reference, not proof of the installed books.",
+      match: "alternative",
+    },
+    {
+      name: "Printed serialised gate pass, triplicate",
+      source: "Bangladesh Gazette gate-pass rule",
+      url: "https://www.dpp.gov.bd/upload_file/gazettes/311-318-Law-1984.pdf#page=54",
+      note: "Bangladesh regulatory alternative requiring printed serials, original, duplicate and triplicate copies, vehicle registration and signatures.",
+      match: "alternative",
+    },
+  ],
+  "door access card reader": [
+    {
+      name: "ZKTeco ProID10BE RFID card reader",
+      source: "Touch IT Bangladesh",
+      url: "https://touchit.com.bd/zkteco-proid10be-rfid-card-exit-reader",
+      note: "Bangladesh reference with an 80.5 × 44 × 15 mm body, 3.5 cm read range, response under 300 ms and Wiegand 26 or 34 output. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "ZKTeco X7 fingerprint and RFID reader",
+      source: "Daraz Bangladesh",
+      url: "https://www.daraz.com.bd/products/zkteco-x7-access-control-reader-i1608823403.html",
+      note: "Bangladesh alternative with an 88 × 88 × 33.6 mm body, fingerprint and RFID credentials, lock, door-sensor and exit-button connections.",
+      match: "alternative",
+    },
+    {
+      name: "ZKTeco FR1500S fingerprint and RFID reader",
+      source: "Touch IT Bangladesh",
+      url: "https://touchit.com.bd/zkteco-fr1500s-fingerprint-reader",
+      note: "Bangladesh alternative with a 121 × 77.3 × 38 mm body, fingerprint and RFID credentials and RS485 or OSDP communication.",
+      match: "alternative",
+    },
+  ],
+  "two-way radio handset": [
+    {
+      name: "Motorola GP3688 two-way radio",
+      source: "Tech Solution Bangladesh",
+      url: "https://tech-solutionbd.com/portfolio/motorola-gp3688-two-way-radio/",
+      note: "Bangladesh reference listing with a 295 × 55 × 25 mm body, 400–520 MHz range and up to 199 channels. It is a reference model only.",
+      match: "closest",
+    },
+    {
+      name: "Motorola MOTOTRBO DP1400 portable radio",
+      source: "Motorola Solutions manufacturer",
+      url: "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/DP1400_DataSheet_ENG.pdf#page=3",
+      note: "International alternative with a 128 × 62 × 39–42 mm body, 16 or 32 channels and 1 or 5 W output. Confirm the installed band and battery.",
+      match: "alternative",
+    },
+    {
+      name: "Hytera HP60X DMR portable radio",
+      source: "Walkie Talkie Bangladesh",
+      url: "https://walkietalkiebangladesh.com/product/hytera-hp60x-dmr-portable-radio-price/",
+      note: "Bangladesh alternative with IP67 protection and Bluetooth for guard-to-control-room communication.",
+      match: "alternative",
+    },
+  ],
+  "floor entry register": [
+    {
+      name: "BPDB visitor-control gate register procedure",
+      source: "Bangladesh Power Development Board",
+      url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bpdb/2024/12/9536759307e34cf981f5da8f3f271765.pdf#page=2",
+      note: "Bangladesh record reference requiring name, company, host, check-in and check-out fields. It is a record procedure only, not proof of the installed floor register.",
+      match: "closest",
+    },
+    {
+      name: "ICON 200-page hard-cover register book",
+      source: "Rokomari Bangladesh",
+      url: "https://www.rokomari.com/product/472975/icon-register-book-page-200",
+      note: "Bangladesh stationery alternative with 200 pages and a hard cover. Confirm the floor's identity, pass and in/out fields.",
+      match: "alternative",
+    },
+    {
+      name: "NIST PE-8 access records practice",
+      source: "US NIST",
+      url: "https://www.govinfo.gov/content/pkg/GOVPUB-C13-PURL-LPS117689/pdf/GOVPUB-C13-PURL-LPS117689.pdf#page=133",
+      note: "International record-control alternative covering access-record content, review and retention. It does not prove the Bangladesh floor installation.",
+      match: "alternative",
+    },
+  ],
+  "floor entry and exit log": [
+    {
+      name: "BPDB visitor in/out register procedure",
+      source: "Bangladesh Power Development Board",
+      url: "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bpdb/2024/12/9536759307e34cf981f5da8f3f271765.pdf#page=2",
+      note: "Bangladesh reference for name, company, host, arrival and departure records with In and Out control. It is a procedure reference only.",
+      match: "closest",
+    },
+    {
+      name: "ICON 200-page entry and exit register",
+      source: "Rokomari Bangladesh",
+      url: "https://www.rokomari.com/product/472975/icon-register-book-page-200",
+      note: "Bangladesh paper-register alternative for dated entry and exit entries, signatures and retention.",
+      match: "alternative",
+    },
+    {
+      name: "NIST PE-8 access records and review",
+      source: "US NIST",
+      url: "https://www.govinfo.gov/content/pkg/GOVPUB-C13-PURL-LPS117689/pdf/GOVPUB-C13-PURL-LPS117689.pdf#page=133",
+      note: "International alternative for access-record review and retention controls. It does not prove the C23F3 installation.",
+      match: "alternative",
+    },
+  ],
   "visitor pass printer": [
     {
       name: "Zebra ZC300 dual-sided card printer",
@@ -328,6 +466,7 @@ const PRODUCT_ALIASES = new Map([
   ["vehicle boom barrier", "boom barrier"],
   ["walk-through metal detector, worker gate", "walk-through metal detector"],
   ["cctv camera, gate and yard", "cctv camera"],
+  ["hand-held metal detector, worker gate", "hand-held metal detector"],
 ]);
 
 function citedObjectKindVariant(title) {
