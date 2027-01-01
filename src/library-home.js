@@ -144,7 +144,13 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     procs.href = `/library/cluster/${sc.slug}#processes`;
     const teach = el("a", "lib-btn quiet", "Teaching");
     teach.href = `/library/cluster/${sc.slug}#curriculum`;
-    actions.append(open, procs, teach);
+    const prods = el("a", "lib-btn quiet", "Products");
+    prods.href = "/products";
+    const tools = el("a", "lib-btn quiet", "Toolkit");
+    tools.href = "/library/tools";
+    const docs = el("a", "lib-btn quiet", "Docs");
+    docs.href = "/docs";
+    actions.append(open, procs, teach, prods, tools, docs);
     card.append(head, title, desc, counts, progWrap, actions);
     clusterGrid.append(card);
   }

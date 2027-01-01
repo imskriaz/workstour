@@ -49,6 +49,7 @@ function buildProductIndex(lib) {
             note: v.note || "",
             match: v.match || "alternative",
             level: v.level || "reference",
+            has3d: Boolean(v.renderKind),
             subjectTitle: e.object.title,
             category: e.object.category,
           },
@@ -147,12 +148,30 @@ export function mountLibraryRoutes(
     cleanUpload,
   },
 ) {
+  async function countMarkdownDocs(dir = DOCS_ROOT) {
+    let total = 0;
+    const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+    for (const ent of entries) {
+      if (ent.name.startsWith(".")) continue;
+      const full = resolve(dir, ent.name);
+      if (!full.startsWith(DOCS_ROOT + sep)) continue;
+      if (ent.isDirectory()) total += await countMarkdownDocs(full);
+      else if (ent.isFile() && ent.name.toLowerCase().endsWith(".md")) total++;
+    }
+    return total;
+  }
+
   router.get("/api/library/index", async () => {
     const lib = await getLibrary();
+    const docsCount = await countMarkdownDocs();
     return {
       json: {
         revision: lib.revision,
-        totals: lib.totals,
+        totals: {
+          ...lib.totals,
+          products: buildProductIndex(lib).size,
+          docs: docsCount,
+        },
         sectorClusters: [
           {
             ...SECTOR_CLUSTER,

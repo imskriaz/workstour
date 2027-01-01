@@ -81,86 +81,123 @@ export async function renderDocsList({
   infobox,
   folder = "",
 }) {
-  const activeFolder = String(
+  let activeFolder = String(
     folder || new URLSearchParams(location.search).get("folder") || "",
   )
     .trim()
     .replace(/^\/+|\/+$/g, "")
     .toLowerCase();
-  document.title = activeFolder
-    ? `${humanizeDocTitle(activeFolder)} Docs — Works Tour Library`
-    : "Documents — Works Tour Library";
-  drawCrumbs([
-    { label: "Library", href: "/library" },
-    { label: "Docs", href: "/docs" },
-    ...(activeFolder
-      ? [
-          {
-            label: humanizeDocTitle(activeFolder),
-            href: `/docs?folder=${encodeURIComponent(activeFolder)}`,
-          },
-        ]
-      : []),
-  ]);
   infobox.hidden = true;
   main.replaceChildren(el("p", "lib-loading", "Loading documents…"));
   const res = await fetch("/api/library/docs", { cache: "no-store" });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Could not load documents.");
   const allDocs = data.docs || [];
-  const docs = activeFolder
-    ? allDocs.filter(
-        (d) =>
-          d.slug.toLowerCase().startsWith(`${activeFolder}/`) ||
-          d.folder.toLowerCase().replace(/\s*\/\s*/g, "/") === activeFolder,
-      )
-    : allDocs;
 
-  const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
+  const normFolder = (f) =>
+    String(f || "")
+      .toLowerCase()
+      .replace(/\s*\/\s*/g, "/");
+  const matchesFolder = (d, key) => {
+    if (!key) return true;
+    return (
+      d.slug.toLowerCase().startsWith(`${key}/`) || normFolder(d.folder) === key
+    );
+  };
+  const folderDefs = [
+    ["", "All"],
+    ["evidence", "Evidence"],
+    ["evidence/real-world", "Real-world"],
+    ["evidence/campus-research", "Research"],
+    ["campus-register", "Register"],
+    ["general", "General"],
+  ]
+    .map(([key, label]) => ({
+      key,
+      label,
+      count: allDocs.filter((d) => matchesFolder(d, key)).length,
+    }))
+    .filter((f) => f.key === "" || f.count > 0);
+
+  const hero = el("section", "lib-hero");
+  const top = el("div", "lib-hero-top");
+  top.append(
+    el("span", "lib-code-tag is-curriculum", "DOCS"),
     el("span", "lib-kicker", "DOCUMENTATION & EVIDENCE"),
-    el(
-      "h1",
-      "",
-      activeFolder
-        ? `${humanizeDocTitle(activeFolder)} (${docs.length})`
-        : `Documents (${docs.length})`,
-    ),
-    el(
-      "p",
-      "",
-      "Browse engineering notes, review guides and evidence reports directly inside Works Tour.",
-    ),
   );
-  hero.append(copy);
+  const titleEl = el("h1", "", `Documents (${allDocs.length})`);
+  const heroRow = el("div", "lib-hero-row");
+  heroRow.append(
+    titleEl,
+    createShareBar({ url: location.href, title: "Documents — Works Tour" }),
+  );
+  hero.append(top, heroRow);
 
-  const bar = el("div", "lib-list-toolbar");
+  const bar = el("div", "lib-tool-bar");
+  const pills = el("div", "lib-tool-pills");
+  pills.setAttribute("role", "tablist");
+  pills.setAttribute("aria-label", "Document folders");
   const qIn = el("input");
   qIn.type = "search";
   qIn.placeholder = "Filter documents…";
-  bar.append(qIn);
-  if (activeFolder) {
-    const allBtn = el("a", "lib-btn quiet", `All docs (${allDocs.length})`);
-    allBtn.href = "/docs";
-    bar.append(allBtn);
+  qIn.setAttribute("aria-label", "Filter documents");
+  const countBadge = el("span", "lib-code-tag", String(allDocs.length));
+  bar.append(pills, qIn, countBadge);
+
+  for (const f of folderDefs) {
+    const btn = el("button", "lib-tool-pill", `${f.label} (${f.count})`);
+    btn.type = "button";
+    btn.dataset.folder = f.key;
+    btn.onclick = () => {
+      activeFolder = f.key;
+      const nextUrl = activeFolder
+        ? `/docs?folder=${encodeURIComponent(activeFolder)}`
+        : "/docs";
+      history.replaceState(history.state, "", nextUrl);
+      draw();
+    };
+    pills.append(btn);
   }
 
   const host = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
   const draw = () => {
     const q = qIn.value.trim().toLowerCase();
+    for (const b of pills.children)
+      b.setAttribute("aria-pressed", String(b.dataset.folder === activeFolder));
+    const folderDocs = allDocs.filter((d) => matchesFolder(d, activeFolder));
+    document.title = activeFolder
+      ? `${humanizeDocTitle(activeFolder)} Docs — Works Tour Library`
+      : "Documents — Works Tour Library";
+    titleEl.textContent = activeFolder
+      ? `${humanizeDocTitle(activeFolder)} (${folderDocs.length})`
+      : `Documents (${allDocs.length})`;
+    drawCrumbs([
+      { label: "Library", href: "/library" },
+      { label: "Docs", href: "/docs" },
+      ...(activeFolder
+        ? [
+            {
+              label: humanizeDocTitle(activeFolder),
+              href: `/docs?folder=${encodeURIComponent(activeFolder)}`,
+            },
+          ]
+        : []),
+    ]);
+
     list.replaceChildren();
-    for (const d of docs) {
+    let shown = 0;
+    for (const d of folderDocs) {
       if (q && !`${d.title} ${d.folder}`.toLowerCase().includes(q)) continue;
+      shown++;
       const li = el("li", "lib-product-row");
       const a = el("a", "lib-ref-link", d.title);
       a.href = `/doc/${d.slug}`;
       li.append(a, el("span", "lib-muted lib-product-row-meta", d.folder));
       list.append(li);
     }
-    if (!list.children.length)
-      list.append(el("li", "lib-muted", "No matching documents."));
+    countBadge.textContent = String(shown);
+    if (!shown) list.append(el("li", "lib-muted", "No matching documents."));
   };
   qIn.oninput = draw;
   draw();

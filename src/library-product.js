@@ -4,6 +4,7 @@ import { makeWikiTabs } from "./library-chrome.js";
 import { el } from "./library-home.js";
 import { createShareBar } from "./share-bar.js";
 import { modelIndex, viewerModels } from "./status-installations.js";
+import { viewBadge } from "./status-object-card.js";
 import { mountObjectViewer } from "./status-viewer.js";
 
 function extLink(url, text) {
@@ -85,61 +86,290 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
   if (!res.ok) throw new Error(data.error || "Could not load products.");
   const products = data.products || [];
 
-  const hero = el("section", "lib-hero lib-home-hero");
-  const copy = el("div", "lib-hero-copy");
-  copy.append(
-    el("span", "lib-kicker", "REFERENCE CATALOGUE"),
-    el("h1", "", `Products & Models (${products.length})`),
-    el(
-      "p",
-      "",
-      "Named reference equipment models linked to Works Tour registry objects. Reference only until verified on-site.",
-    ),
-  );
-  hero.append(copy);
+  const params = new URLSearchParams(location.search);
+  let activeCat = (params.get("cat") || "all").toLowerCase();
+  let activeMatch = (params.get("match") || "all").toLowerCase();
+  let activeSource = params.get("source") || "all";
+  let activeSort = params.get("sort") || "name";
+  let only3d = params.get("has3d") === "1";
 
-  const bar = el("div", "lib-list-toolbar");
+  const catCounts = new Map([["all", products.length]]);
+  const matchCounts = new Map([["all", products.length]]);
+  const sourceCounts = new Map();
+  let has3dTotal = 0;
+  for (const p of products) {
+    const c = (p.category || "other").toLowerCase();
+    catCounts.set(c, (catCounts.get(c) || 0) + 1);
+    const m = (p.match || "alternative").toLowerCase();
+    matchCounts.set(m, (matchCounts.get(m) || 0) + 1);
+    if (p.source)
+      sourceCounts.set(p.source, (sourceCounts.get(p.source) || 0) + 1);
+    if (p.has3d) has3dTotal++;
+  }
+  const catOrder = ["all", "machine", "equipment", "record", "other"].filter(
+    (c) => catCounts.has(c),
+  );
+  const catLabel = (c) =>
+    c === "all" ? "All" : c.charAt(0).toUpperCase() + c.slice(1);
+  const catShort = (c) =>
+    (c === "equipment"
+      ? "EQU"
+      : c === "record"
+        ? "REC"
+        : c === "machine"
+          ? "MAC"
+          : c.slice(0, 3)
+    ).toUpperCase();
+
+  const hero = el("section", "lib-hero");
+  const top = el("div", "lib-hero-top");
+  top.append(
+    el("span", "lib-code-tag is-process", "PROD"),
+    el("span", "lib-kicker", "REFERENCE CATALOGUE"),
+  );
+  const heroRow = el("div", "lib-hero-row");
+  heroRow.append(
+    el("h1", "", `Products & Models (${products.length})`),
+    createShareBar({
+      url: location.href,
+      title: "Products & Models — Works Tour",
+    }),
+  );
+  hero.append(top, heroRow);
+
+  const bar = el("div", "lib-tool-bar");
+  const pills = el("div", "lib-tool-pills");
+  pills.setAttribute("role", "tablist");
+  pills.setAttribute("aria-label", "Product categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter products or models…";
-  bar.append(qIn);
+  qIn.placeholder = "Filter name, subject, supplier…";
+  qIn.setAttribute("aria-label", "Filter products");
+  qIn.value = params.get("q") || "";
+  const countBadge = el("span", "lib-code-tag", String(products.length));
+  bar.append(pills, qIn, countBadge);
+
+  const filtersRow = el("div", "lib-filter-row");
+  const matchSel = document.createElement("select");
+  matchSel.className = "lib-filter-select";
+  matchSel.setAttribute("aria-label", "Filter by match quality");
+  for (const [val, lbl] of [
+    ["all", `All matches (${products.length})`],
+    ["closest", `Closest (${matchCounts.get("closest") || 0})`],
+    ["alternative", `Alternative (${matchCounts.get("alternative") || 0})`],
+  ]) {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = lbl;
+    matchSel.append(opt);
+  }
+  matchSel.value = ["all", "closest", "alternative"].includes(activeMatch)
+    ? activeMatch
+    : "all";
+
+  const srcSel = document.createElement("select");
+  srcSel.className = "lib-filter-select";
+  srcSel.setAttribute("aria-label", "Filter by supplier or source");
+  const allSrcOpt = document.createElement("option");
+  allSrcOpt.value = "all";
+  allSrcOpt.textContent = `All sources (${sourceCounts.size})`;
+  srcSel.append(allSrcOpt);
+  for (const [src, cnt] of [...sourceCounts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  )) {
+    const opt = document.createElement("option");
+    opt.value = src;
+    opt.textContent = `${src} (${cnt})`;
+    srcSel.append(opt);
+  }
+  srcSel.value = sourceCounts.has(activeSource) ? activeSource : "all";
+
+  const sortSel = document.createElement("select");
+  sortSel.className = "lib-filter-select";
+  sortSel.setAttribute("aria-label", "Sort products");
+  for (const [val, lbl] of [
+    ["name", "Sort: Name"],
+    ["linked", "Sort: Most linked"],
+    ["closest", "Sort: Closest first"],
+    ["source", "Sort: Source"],
+  ]) {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = lbl;
+    sortSel.append(opt);
+  }
+  sortSel.value = ["name", "linked", "closest", "source"].includes(activeSort)
+    ? activeSort
+    : "name";
+
+  filtersRow.append(matchSel, srcSel, sortSel);
+  let chip3d = null;
+  if (has3dTotal > 0) {
+    chip3d = el("button", "lib-filter-chip", `3D only (${has3dTotal})`);
+    chip3d.type = "button";
+    chip3d.setAttribute("aria-pressed", String(only3d));
+    chip3d.onclick = () => {
+      only3d = !only3d;
+      chip3d.setAttribute("aria-pressed", String(only3d));
+      syncAndDraw();
+    };
+    filtersRow.append(chip3d);
+  }
+  const resetBtn = el("button", "lib-filter-chip is-reset", "Reset");
+  resetBtn.type = "button";
+  resetBtn.onclick = () => {
+    activeCat = "all";
+    activeMatch = "all";
+    activeSource = "all";
+    activeSort = "name";
+    only3d = false;
+    qIn.value = "";
+    matchSel.value = "all";
+    srcSel.value = "all";
+    sortSel.value = "name";
+    if (chip3d) chip3d.setAttribute("aria-pressed", "false");
+    syncAndDraw();
+  };
+  filtersRow.append(resetBtn);
+
+  for (const cat of catOrder) {
+    const btn = el(
+      "button",
+      "lib-tool-pill",
+      `${catLabel(cat)} (${catCounts.get(cat)})`,
+    );
+    btn.type = "button";
+    btn.dataset.cat = cat;
+    btn.onclick = () => {
+      activeCat = cat;
+      syncAndDraw();
+    };
+    pills.append(btn);
+  }
 
   const card = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
+  card.append(list);
+
+  const syncUrl = () => {
+    const next = new URLSearchParams();
+    if (activeCat !== "all") next.set("cat", activeCat);
+    if (activeMatch !== "all") next.set("match", activeMatch);
+    if (activeSource !== "all") next.set("source", activeSource);
+    if (activeSort !== "name") next.set("sort", activeSort);
+    if (only3d) next.set("has3d", "1");
+    if (qIn.value.trim()) next.set("q", qIn.value.trim());
+    const qs = next.toString();
+    history.replaceState(history.state, "", `/products${qs ? `?${qs}` : ""}`);
+  };
+
   const draw = () => {
     const q = qIn.value.trim().toLowerCase();
+    for (const p of pills.children)
+      p.setAttribute("aria-pressed", String(p.dataset.cat === activeCat));
+
+    const filtered = products
+      .filter((p) => {
+        if (
+          activeCat !== "all" &&
+          (p.category || "other").toLowerCase() !== activeCat
+        )
+          return false;
+        if (
+          activeMatch !== "all" &&
+          (p.match || "alternative").toLowerCase() !== activeMatch
+        )
+          return false;
+        if (activeSource !== "all" && p.source !== activeSource) return false;
+        if (only3d && !p.has3d) return false;
+        if (
+          q &&
+          !`${p.name} ${p.id} ${p.subjectTitle} ${p.source} ${p.note}`
+            .toLowerCase()
+            .includes(q)
+        )
+          return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (activeSort === "linked")
+          return (
+            (b.linkedCount || 0) - (a.linkedCount || 0) ||
+            a.name.localeCompare(b.name)
+          );
+        if (activeSort === "closest")
+          return (
+            (a.match === "closest" ? 0 : 1) - (b.match === "closest" ? 0 : 1) ||
+            a.name.localeCompare(b.name)
+          );
+        if (activeSort === "source")
+          return (
+            (a.source || "").localeCompare(b.source || "") ||
+            a.name.localeCompare(b.name)
+          );
+        return a.name.localeCompare(b.name);
+      });
+
+    countBadge.textContent = String(filtered.length);
+    resetBtn.hidden =
+      activeCat === "all" &&
+      activeMatch === "all" &&
+      activeSource === "all" &&
+      activeSort === "name" &&
+      !only3d &&
+      !q;
+
     list.replaceChildren();
-    for (const p of products) {
-      if (
-        q &&
-        !`${p.name} ${p.id} ${p.subjectTitle} ${p.source}`
-          .toLowerCase()
-          .includes(q)
-      )
-        continue;
+    for (const p of filtered) {
       const li = el("li", "lib-product-row");
+      const left = el("div", "lib-product-main");
       const a = el("a", "lib-ref-link", p.name);
       a.href = `/product/${encodeURIComponent(p.id)}`;
+      if (p.note) a.title = p.note;
+      left.append(a);
+      if (p.subjectTitle)
+        left.append(el("span", "lib-product-sub", p.subjectTitle));
       const meta = el("span", "lib-product-row-meta");
       meta.append(
+        el("span", "lib-cat-mini", catShort(p.category || "other")),
         el(
           "span",
           `lib-product-match${p.match === "closest" ? " is-closest" : ""}`,
-          p.match === "closest" ? "Closest match" : "Alternative",
+          p.match === "closest" ? "Closest" : "Alt",
         ),
-        el("span", "lib-muted", p.subjectTitle),
       );
+      if (p.linkedCount)
+        meta.append(
+          el("span", "lib-muted lib-product-cnt", `×${p.linkedCount}`),
+        );
+      if (p.has3d) meta.append(viewBadge("t-view-icon"));
       if (p.url) meta.append(extSupplierIconLink(p.url, p.source, p.name));
-      li.append(a, meta);
+      li.append(left, meta);
       list.append(li);
     }
     if (!list.children.length)
       list.append(el("li", "lib-muted", "No matching products."));
   };
-  qIn.oninput = draw;
+
+  const syncAndDraw = () => {
+    syncUrl();
+    draw();
+  };
+  qIn.oninput = syncAndDraw;
+  matchSel.onchange = () => {
+    activeMatch = matchSel.value;
+    syncAndDraw();
+  };
+  srcSel.onchange = () => {
+    activeSource = srcSel.value;
+    syncAndDraw();
+  };
+  sortSel.onchange = () => {
+    activeSort = sortSel.value;
+    syncAndDraw();
+  };
   draw();
-  card.append(list);
-  main.replaceChildren(hero, bar, card);
+  main.replaceChildren(hero, bar, filtersRow, card);
 }
 
 export async function renderProductDetail({

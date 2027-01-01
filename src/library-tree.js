@@ -240,6 +240,10 @@ export function renderTree({
       currentRoute?.type === "process" ||
       (currentRoute?.type === "home" && hash === "#processes");
     const toolsActive = currentRoute?.type === "list:tools";
+    const productsActive =
+      currentRoute?.type === "products" || currentRoute?.type === "product";
+    const docsActive =
+      currentRoute?.type === "docs" || currentRoute?.type === "doc";
     const campusRouteActive =
       ["campus", "building", "floor", "object"].includes(currentRoute?.type) ||
       (currentRoute?.type === "home" && hash === "#campus-scope-note");
@@ -290,6 +294,107 @@ export function renderTree({
       });
       if (!q && toolsActive) toolsBranch.style.order = "-1";
       clusterBranch.kids.append(toolsBranch);
+    }
+
+    if (!showProcOnly && !showTeachingOnly) {
+      const prodCount = t.products ? String(t.products) : "";
+      const prodActiveParams = new URLSearchParams(location.search);
+      const prodBranch = makeTreeBranch({
+        code: "PROD",
+        codeKind: "process",
+        label: "Products",
+        href: "/products",
+        countText: prodCount,
+        title: "Named equipment models and commercial references",
+        open: Boolean(q || productsActive),
+        active:
+          currentRoute?.type === "products" &&
+          !prodActiveParams.get("cat") &&
+          !prodActiveParams.get("match"),
+        className: "t-group t-products",
+      });
+      for (const [code, label, href, matchFn] of [
+        [
+          "MAC",
+          "Machines",
+          "/products?cat=machine",
+          () => prodActiveParams.get("cat") === "machine",
+        ],
+        [
+          "EQU",
+          "Equipment",
+          "/products?cat=equipment",
+          () => prodActiveParams.get("cat") === "equipment",
+        ],
+        [
+          "REC",
+          "Records",
+          "/products?cat=record",
+          () => prodActiveParams.get("cat") === "record",
+        ],
+        [
+          "BEST",
+          "Closest match",
+          "/products?match=closest",
+          () => prodActiveParams.get("match") === "closest",
+        ],
+      ]) {
+        if (q && !`${code} ${label} products models`.toLowerCase().includes(q))
+          continue;
+        prodBranch.kids.append(
+          makeTreeLeaf({
+            code,
+            codeKind: "process",
+            label,
+            href,
+            active: currentRoute?.type === "products" && matchFn(),
+          }),
+        );
+      }
+      if (!q && productsActive) prodBranch.style.order = "-1";
+      if (!q || prodBranch.kids.childElementCount || "products".includes(q))
+        clusterBranch.kids.append(prodBranch);
+
+      const docsCount = t.docs ? String(t.docs) : "";
+      const docFolder = (
+        prodActiveParams.get("folder") ||
+        (currentRoute?.type === "docs" ? currentRoute.id : "")
+      )
+        .replace(/^\/+|\/+$/g, "")
+        .toLowerCase();
+      const docsBranch = makeTreeBranch({
+        code: "DOCS",
+        codeKind: "curriculum",
+        label: "Docs",
+        href: "/docs",
+        countText: docsCount,
+        title: "Documentation, review guides and evidence repository",
+        open: Boolean(q || docsActive),
+        active: currentRoute?.type === "docs" && !docFolder,
+        className: "t-group t-docs",
+      });
+      for (const [code, label, folderKey] of [
+        ["EVD", "Evidence", "evidence"],
+        ["RW", "Real-world", "evidence/real-world"],
+        ["RES", "Campus research", "evidence/campus-research"],
+        ["REG", "Campus register", "campus-register"],
+        ["GEN", "General", "general"],
+      ]) {
+        if (q && !`${code} ${label} docs evidence`.toLowerCase().includes(q))
+          continue;
+        docsBranch.kids.append(
+          makeTreeLeaf({
+            code,
+            codeKind: "curriculum",
+            label,
+            href: `/docs?folder=${encodeURIComponent(folderKey)}`,
+            active: currentRoute?.type === "docs" && docFolder === folderKey,
+          }),
+        );
+      }
+      if (!q && docsActive) docsBranch.style.order = "-1";
+      if (!q || docsBranch.kids.childElementCount || "docs".includes(q))
+        clusterBranch.kids.append(docsBranch);
     }
 
     if (!showTeachingOnly && !showProcOnly) {
