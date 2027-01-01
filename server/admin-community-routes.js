@@ -8,8 +8,83 @@ const WIKI_STATUSES = new Set(["pending", "approved", "rejected"]);
 
 export function mountAdminCommunityRoutes(
   router,
-  { platform, feedback, wiki, features = {}, config },
+  { platform, feedback, wiki, features = {}, config, settingsTable },
 ) {
+  router.get(
+    "/api/admin/notifications",
+    () => {
+      const fbOpen = feedback
+        .all()
+        .filter((e) => e.state === "open")
+        .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+      const wikiPending = wiki
+        .all()
+        .filter((e) => e.status === "pending")
+        .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+      const pendingArticles = settingsTable
+        ? settingsTable
+            .all()
+            .filter((r) => r.name.startsWith("SOC_ARTICLE:"))
+            .map((r) => {
+              try {
+                return JSON.parse(r.value);
+              } catch {
+                return null;
+              }
+            })
+            .filter((a) => a && a.status === "pending")
+            .sort((a, b) =>
+              String(b.updatedAt ?? b.at ?? "").localeCompare(
+                String(a.updatedAt ?? a.at ?? ""),
+              ),
+            )
+        : [];
+      const items = [
+        ...fbOpen.slice(0, 12).map((f) => ({
+          id: f.id,
+          kind: "feedback",
+          source: String(f.source || "website").toUpperCase(),
+          title: `${f.category || "general"} · ${f.name || f.username || "Anonymous"}`,
+          snippet: String(f.message || "").slice(0, 110),
+          href: "/admin#feedback",
+          view: "feedback",
+          at: f.at,
+        })),
+        ...wikiPending.slice(0, 6).map((w) => ({
+          id: w.id,
+          kind: "wiki",
+          source: String(w.kind || "wiki").toUpperCase(),
+          title: w.title || `${w.entityType} · ${w.entityId}`,
+          snippet: String(w.body || "").slice(0, 110),
+          href: "/admin#wiki",
+          view: "wiki",
+          at: w.at,
+        })),
+        ...pendingArticles.slice(0, 6).map((a) => ({
+          id: `ART-${a.slug}`,
+          kind: "article",
+          source: "ARTICLE",
+          title: a.title || a.slug,
+          snippet: String(a.summary || a.body || "").slice(0, 110),
+          href: "/admin#wiki",
+          view: "wiki",
+          at: a.updatedAt || a.at,
+        })),
+      ]
+        .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))
+        .slice(0, 20);
+      return {
+        json: {
+          total: fbOpen.length + wikiPending.length + pendingArticles.length,
+          openFeedback: fbOpen.length,
+          pendingWiki: wikiPending.length,
+          pendingArticles: pendingArticles.length,
+          items,
+        },
+      };
+    },
+    { admin: true },
+  );
   router.get(
     "/api/admin/config",
     () => ({

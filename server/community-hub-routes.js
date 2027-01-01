@@ -13,6 +13,7 @@ import {
 import { fail } from "./router.js";
 import { createSocialStore, slugify } from "./social-store.js";
 import { STATUS_CHECKS, STATUS_TASKS } from "./status-data.js";
+import { emitMcpEvent } from "./mcp-hooks.js";
 
 function toFeedIso(dateText, fallback = "2026-12-30T00:00:00.000Z") {
   const ms = Date.parse(String(dateText ?? ""));
@@ -736,6 +737,16 @@ export function mountCommunityHubRoutes(
         throw fail(400, "Unknown engagement action.");
       }
       await settingsTable.put({ name: key, value: JSON.stringify(cur) });
+      void emitMcpEvent(settingsTable, {
+        type: `feed.${String(action || "engage").replace(/-/g, "_")}`,
+        actor: me || "visitor",
+        entityType: "feed",
+        entityId: eventId,
+        refId: eventId,
+        title: `Feed ${action}: ${eventId}`,
+        summary: cleanText(body?.text || body?.reason || body?.emoji, 240),
+        href: `/community`,
+      });
       return { json: { ok: true, id: eventId, ...cur } };
     },
   );
@@ -768,6 +779,16 @@ export function mountCommunityHubRoutes(
         comments: [],
         status: "published",
         at: new Date().toISOString(),
+      });
+      void emitMcpEvent(settingsTable, {
+        type: "post.created",
+        actor: post.author,
+        entityType: "post",
+        entityId: post.id,
+        refId: post.id,
+        title: "New community post",
+        summary: post.text,
+        href: `/community/post/${encodeURIComponent(post.id)}`,
       });
       return { status: 201, json: { ok: true, post } };
     },
@@ -804,6 +825,16 @@ export function mountCommunityHubRoutes(
           },
         ].slice(-100);
         const saved = await social.savePost({ ...post, comments });
+        void emitMcpEvent(settingsTable, {
+          type: "post.comment",
+          actor: me,
+          entityType: "post",
+          entityId: post.id,
+          refId: post.id,
+          title: `Comment on ${post.id}`,
+          summary: text,
+          href: `/community/post/${encodeURIComponent(post.id)}`,
+        });
         return { json: { ok: true, post: saved } };
       }
       if (action === "react") {
@@ -928,6 +959,16 @@ export function mountCommunityHubRoutes(
       members: [owner],
       visibility: body?.visibility === "private" ? "private" : "public",
       createdAt: new Date().toISOString(),
+    });
+    void emitMcpEvent(settingsTable, {
+      type: "group.created",
+      actor: owner,
+      entityType: "group",
+      entityId: group.slug,
+      refId: group.slug,
+      title: `Group created: ${group.name}`,
+      summary: group.description,
+      href: `/groups/${group.slug}`,
     });
     return { status: 201, json: { ok: true, group } };
   });
@@ -1112,6 +1153,16 @@ export function mountCommunityHubRoutes(
         at: existing?.at || now,
         updatedAt: now,
       });
+      void emitMcpEvent(settingsTable, {
+        type: existing ? "article.updated" : "article.created",
+        actor: me,
+        entityType: "article",
+        entityId: article.slug,
+        refId: article.slug,
+        title: article.title,
+        summary: article.summary,
+        href: `/articles/${article.slug}`,
+      });
       return { status: existing ? 200 : 201, json: { ok: true, article } };
     },
     { maxBytes: 4_000_000 },
@@ -1150,6 +1201,16 @@ export function mountCommunityHubRoutes(
             at: new Date().toISOString(),
           },
         ].slice(-100);
+        void emitMcpEvent(settingsTable, {
+          type: "article.comment",
+          actor: me,
+          entityType: "article",
+          entityId: a.slug,
+          refId: a.slug,
+          title: `Comment on ${a.title}`,
+          summary: text,
+          href: `/articles/${a.slug}`,
+        });
         return {
           json: {
             ok: true,
@@ -1260,6 +1321,18 @@ export function mountCommunityHubRoutes(
         imageData,
         imageCaption: cleanText(body?.imageCaption, 120),
         at: new Date().toISOString(),
+      });
+      void emitMcpEvent(settingsTable, {
+        type: "message.created",
+        actor: from,
+        entityType: "message",
+        entityId: message.id,
+        refId: message.groupSlug || message.to,
+        title: message.groupSlug
+          ? `Group chat: ${message.groupSlug}`
+          : `DM to ${message.to}`,
+        summary: message.text || message.imageCaption,
+        href: message.groupSlug ? `/groups/${message.groupSlug}` : `/messages`,
       });
       return { status: 201, json: { ok: true, message } };
     },

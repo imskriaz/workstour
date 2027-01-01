@@ -16,6 +16,7 @@ import {
 import { objectCard } from "./status-object-card.js";
 import { floorSceneModels } from "./status-installations.js";
 import { placePages, sectionPages } from "./status-object-info.js";
+import { discussionPage } from "./status-discussions.js";
 import { lanes, laneByStatus } from "./status-lanes.js";
 
 const unverified = "Unverified";
@@ -96,9 +97,16 @@ function buildingCard(name, campus) {
     detail: () => ({
       kind: "building",
       title: name,
-      pages: placePages(floors, [
-        ...new Set(floors.map((f) => routeTasks.get(f.routeTask))),
-      ]),
+      pages: [
+        ...placePages(floors, [
+          ...new Set(floors.map((f) => routeTasks.get(f.routeTask))),
+        ]),
+        discussionPage({
+          campus: campus.slug,
+          floor: floors.length === 1 ? floors[0].code : "",
+          defaultScope: "campus",
+        }),
+      ],
       rows: [
         ["Building", name],
         ["Floors", floors.length],
@@ -131,7 +139,10 @@ function campusCard(campus) {
     detail: () => ({
       kind: "campus",
       title: campus.title,
-      pages: placePages(campus.floors, tasks),
+      pages: [
+        ...placePages(campus.floors, tasks),
+        discussionPage({ campus: campus.slug, defaultScope: "all" }),
+      ],
       rows: [
         ["Campus", campus.code],
         ["Route status", label],
@@ -171,7 +182,14 @@ function floorCard(floor, campus) {
       return {
         kind: "floor",
         title: floor.title,
-        pages: placePages([floor], [task]),
+        pages: [
+          ...placePages([floor], [task]),
+          discussionPage({
+            campus: campus.slug,
+            floor: floor.code,
+            defaultScope: "floor",
+          }),
+        ],
         ...(hasView
           ? {
               view: {
@@ -221,7 +239,10 @@ function commonCard(common, column) {
     detail: () => ({
       kind: "commons",
       title: common.title,
-      pages: sectionPages(common.objects),
+      pages: [
+        ...sectionPages(common.objects),
+        discussionPage({ defaultScope: "all" }),
+      ],
       rows: [
         ["Status", unverified],
         ["Objects", common.objects.length],

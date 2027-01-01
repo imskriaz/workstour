@@ -350,8 +350,12 @@ function articleCard(a, { featured = false, access, onRefresh }) {
     body.append(tags);
   }
   const foot = el("div", "jrn-card-foot");
-  const author = el("a", "lib-wiki-link", a.author);
-  author.href = `/people/${encodeURIComponent(String(a.author).toLowerCase())}`;
+  const author =
+    String(a.author || "").toLowerCase() === "system"
+      ? el("span", "ppl-author-sys", "System")
+      : Object.assign(el("a", "lib-wiki-link", a.author), {
+          href: `/people/${encodeURIComponent(String(a.author).toLowerCase())}`,
+        });
   const meta = el("span", "ppl-post-meta");
   meta.append(
     author,
@@ -483,8 +487,12 @@ export async function renderJournalView(main, access, slug = "") {
     const reader = el("div", "jrn-reader-layout");
     const mainCol = el("div", "jrn-reader-main");
     const hero = el("section", "jrn-reader-hero");
-    const by = el("a", "lib-wiki-link", article.author);
-    by.href = `/people/${encodeURIComponent(article.author.toLowerCase())}`;
+    const by =
+      String(article.author || "").toLowerCase() === "system"
+        ? el("span", "ppl-author-sys", "System")
+        : Object.assign(el("a", "lib-wiki-link", article.author), {
+            href: `/people/${encodeURIComponent(article.author.toLowerCase())}`,
+          });
     const meta = el("div", "ppl-post-meta");
     meta.append(
       el("span", "lib-status-tag", article.status),
@@ -575,8 +583,12 @@ export async function renderJournalView(main, access, slug = "") {
     );
     (article.comments ?? []).forEach((c, idx) => {
       const row = el("div", "ppl-comment");
-      const aLink = el("a", "lib-wiki-link", c.author);
-      aLink.href = `/people/${encodeURIComponent(c.author.toLowerCase())}`;
+      const aLink =
+        String(c.author || "").toLowerCase() === "system"
+          ? el("span", "ppl-author-sys", "System")
+          : Object.assign(el("a", "lib-wiki-link", c.author), {
+              href: `/people/${encodeURIComponent(c.author.toLowerCase())}`,
+            });
       row.append(
         aLink,
         el("small", "lib-muted", ` · ${fmtDate(c.at)}`),

@@ -21,11 +21,20 @@ export const LOG_LABELS = {
   feedback: "FEEDBACK",
 };
 
-const SYSTEM_AUTHORS = new Set(["Registry", "Library", "Project log", "admin"]);
+const SYSTEM_AUTHORS = new Set([
+  "Registry",
+  "Library",
+  "Project log",
+  "admin",
+  "system",
+  "System",
+]);
 
 export function authorNode(author) {
   const name = String(author || "").trim();
   if (!name) return el("span", "", "");
+  if (name.toLowerCase() === "system")
+    return el("span", "lib-status-tag lib-author-system", "System");
   if (SYSTEM_AUTHORS.has(name) || /\s/.test(name) || name.length > 24)
     return el("span", "", name);
   const a = el("a", "lib-wiki-link", name);

@@ -150,6 +150,7 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
                 .map(([k, v]) => `${k}: ${v}`)
                 .join(" · ")
             : "";
+          if (entry.email) msgTd.append(el("small", `Email: ${entry.email}`));
           if (ctx) msgTd.append(el("small", ctx));
           if (entry.note) msgTd.append(el("small", `Note: ${entry.note}`));
 

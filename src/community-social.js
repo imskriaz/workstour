@@ -374,11 +374,18 @@ export async function renderFeedView(
         .charAt(0)
         .toUpperCase(),
     );
-    const authEl = e.system
-      ? el("span", "ppl-author-sys", e.author)
-      : Object.assign(el("a", "lib-wiki-link", e.author), {
-          href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
-        });
+    const authEl =
+      e.system || String(e.author || "").toLowerCase() === "system"
+        ? el(
+            "span",
+            "ppl-author-sys",
+            String(e.author || "").toLowerCase() === "system"
+              ? "System"
+              : e.author,
+          )
+        : Object.assign(el("a", "lib-wiki-link", e.author), {
+            href: `/people/${encodeURIComponent(String(e.author).toLowerCase())}`,
+          });
     const whoStack = el("div", "ppl-feed-who");
     const whoTop = el("div", "ppl-feed-who-top");
     whoTop.append(

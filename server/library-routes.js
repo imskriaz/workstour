@@ -22,6 +22,7 @@ import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
 import { withProductModels } from "../core/product-models.js";
+import { emitMcpEvent } from "./mcp-hooks.js";
 
 const productIndexCache = new WeakMap();
 function buildProductIndex(lib) {
@@ -514,6 +515,160 @@ export function mountLibraryRoutes(
     };
   });
 
+  router.get("/api/library/discussions", async ({ req, session }) => {
+    const url = new URL(req.url, "http://localhost");
+    const campusParam = String(url.searchParams.get("campus") || "").trim();
+    const floorParam = String(url.searchParams.get("floor") || "").trim();
+    const scopeParam = String(url.searchParams.get("scope") || "").trim();
+    const scope =
+      scopeParam === "all" || (!campusParam && !floorParam) ? "all" : "campus";
+    const ql = String(url.searchParams.get("q") || "")
+      .trim()
+      .toLowerCase();
+    const limit = Math.min(
+      200,
+      Math.max(
+        1,
+        Number.parseInt(url.searchParams.get("limit") || "100", 10) || 100,
+      ),
+    );
+    const lib = await getLibrary();
+    const isAdmin = Boolean(admin?.of?.(req));
+    const canMod = Boolean(isAdmin || session?.canModerate);
+
+    const resolveMeta = (p) => {
+      const et = p.entityType === "campus" ? "cluster" : p.entityType;
+      const eid = String(p.entityId || "");
+      let campusSlug = "";
+      let floorCode = "";
+      let label = eid;
+      let href = `/library/${et === "cluster" ? "campus" : et}/${encodeURIComponent(eid)}`;
+      if (et === "cluster") {
+        const c = lib.clusterBySlug.get(eid);
+        if (c) {
+          campusSlug = c.slug;
+          label = `${c.code} · ${c.title}`;
+        }
+      } else if (et === "building") {
+        const b =
+          lib.buildingByCode.get(eid) ??
+          [...lib.buildingByCode.values()].find((x) => x.code === eid);
+        if (b) {
+          campusSlug = b.clusterSlug;
+          label = `${b.clusterCode} · ${b.code} ${b.name}`;
+        }
+      } else if (et === "floor") {
+        const f = lib.floorByCode.get(eid) ?? lib.floorById.get(Number(eid));
+        if (f) {
+          campusSlug = f.clusterSlug;
+          floorCode = f.code;
+          label = `${f.code} · ${f.title}`;
+        }
+      } else if (et === "object") {
+        const o = lib.objectById.get(eid);
+        if (o) {
+          campusSlug = o.clusterSlug || "";
+          floorCode = o.floorCode || "";
+          label = `${o.floorCode ? `${o.floorCode} · ` : ""}${o.object.title}`;
+        }
+      } else if (et === "doc") {
+        href = `/doc/${eid}`;
+        label = `Doc · ${eid}`;
+      } else if (et === "process") {
+        label = `Process · ${eid}`;
+      } else if (et === "lesson") {
+        label = `Lesson · ${eid}`;
+      } else if (et === "formula") {
+        label = `Formula · ${eid}`;
+      } else if (et === "curriculum") {
+        label = `Curriculum · ${eid}`;
+      }
+      return { campusSlug, floorCode, label, href, normType: et };
+    };
+
+    const visible = wiki
+      .all()
+      .filter(
+        (p) =>
+          canMod ||
+          p.status === "approved" ||
+          (session && p.author === session.username),
+      )
+      .map((p) => {
+        const meta = resolveMeta(p);
+        const raw =
+          p.proposedChanges && typeof p.proposedChanges === "object"
+            ? p.proposedChanges
+            : null;
+        const replyTo = typeof raw?._replyTo === "string" ? raw._replyTo : null;
+        const pub = raw
+          ? Object.fromEntries(
+              Object.entries(raw).filter(([k]) => !k.startsWith("_")),
+            )
+          : null;
+        const row = settingsTable?.get?.(`SOC_ENG:WIKI-${p.id}`);
+        let reactions = {};
+        if (row?.value) {
+          try {
+            reactions = JSON.parse(row.value)?.reactions ?? {};
+          } catch {
+            reactions = {};
+          }
+        }
+        return {
+          id: p.id,
+          entityType: meta.normType,
+          entityId: p.entityId,
+          campusSlug: meta.campusSlug,
+          floorCode: meta.floorCode,
+          label: meta.label,
+          href: meta.href,
+          kind: p.kind,
+          author: p.author,
+          title: p.title,
+          body: p.body,
+          mediaCaption: p.mediaCaption || "",
+          hasMedia: Boolean(p.mediaData),
+          isImage: Boolean(p.mediaData?.startsWith?.("data:image/")),
+          proposedChanges: pub && Object.keys(pub).length ? pub : null,
+          replyTo,
+          status: p.status,
+          moderatorNote: p.moderatorNote || "",
+          reactions,
+          at: p.at,
+        };
+      })
+      .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+
+    const campusMatches = campusParam
+      ? visible.filter((p) => p.campusSlug === campusParam)
+      : [];
+    const scoped =
+      scope === "all"
+        ? visible
+        : floorParam
+          ? visible.filter((p) => p.floorCode === floorParam)
+          : campusMatches;
+    const filtered = ql
+      ? scoped.filter((p) =>
+          `${p.title} ${p.body} ${p.author} ${p.label} ${p.entityId}`
+            .toLowerCase()
+            .includes(ql),
+        )
+      : scoped;
+
+    return {
+      json: {
+        scope,
+        campus: campusParam || null,
+        total: visible.length,
+        campusTotal: campusMatches.length,
+        returned: Math.min(limit, filtered.length),
+        items: filtered.slice(0, limit),
+      },
+    };
+  });
+
   router.get(
     "/api/library/item/:type/:id",
     async ({ req, params, session }) => {
@@ -646,6 +801,21 @@ export function mountLibraryRoutes(
         at: new Date().toISOString(),
       };
       await wiki.put(post);
+      if (settingsTable) {
+        void emitMcpEvent(settingsTable, {
+          type: baseChanges._replyTo ? "wiki.replied" : "wiki.created",
+          actor: post.author,
+          entityType: post.entityType,
+          entityId: post.entityId,
+          refId: post.id,
+          title: post.title || `${post.kind} on ${post.entityId}`,
+          summary: post.body,
+          href:
+            post.entityType === "doc"
+              ? `/doc/${post.entityId}`
+              : `/library/${post.entityType === "cluster" ? "campus" : post.entityType}/${encodeURIComponent(post.entityId)}`,
+        });
+      }
       return {
         status: 201,
         json: {

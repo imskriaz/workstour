@@ -419,3 +419,148 @@ details.wt-fold[open] > summary.wt-fold-head::after {
     padding: 0 10px;
   }
 }
+@media (max-width: 480px) {
+  .status-pages {
+    gap: 0;
+    padding: 0 4px;
+  }
+  .status-pages button {
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    padding: 0 6px;
+  }
+}
+
+/* Status modal Discussion tab */
+.st-disc-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 12px;
+}
+.st-disc-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-disc-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+.st-disc-pill {
+  background: rgba(11, 24, 30, 0.8);
+  border: 1px solid rgba(75, 184, 204, 0.28);
+  border-radius: 5px;
+  color: #b7cfd6;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-height: 30px;
+  padding: 0 8px;
+  position: relative;
+}
+.st-disc-pill::after {
+  content: "";
+  inset: -7px -2px;
+  position: absolute;
+}
+.st-disc-pill[aria-pressed="true"] {
+  background: rgba(242, 178, 74, 0.16);
+  border-color: #f2b24a;
+  color: #f6fafb;
+}
+.st-disc-count {
+  color: #9ab6be;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.st-disc-open {
+  color: #62cbe0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: auto;
+  text-decoration: none;
+}
+.st-disc-open:hover {
+  text-decoration: underline;
+}
+.st-disc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-disc-card {
+  background: rgba(10, 22, 27, 0.72);
+  border: 1px solid rgba(75, 184, 204, 0.2);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+}
+.st-disc-card.is-reply {
+  border-left: 2px solid #f2b24a;
+  margin-left: 14px;
+}
+.st-disc-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.st-disc-author {
+  color: #eef6f7;
+  font-weight: 600;
+}
+.st-disc-author.is-system,
+.lib-author-system {
+  background: rgba(98, 203, 224, 0.16);
+  border: 1px solid rgba(98, 203, 224, 0.45);
+  border-radius: 4px;
+  color: #8ee4f4;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 5px;
+  text-transform: uppercase;
+}
+.st-disc-kind,
+.st-disc-status {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  color: #9ab6be;
+  font-size: 0.75rem;
+  padding: 0 5px;
+}
+.st-disc-time {
+  color: #8aa5ad;
+  font-size: 0.75rem;
+  margin-left: auto;
+}
+.st-disc-loc {
+  color: #f2b24a;
+  font-size: 0.75rem;
+  text-decoration: none;
+  width: fit-content;
+}
+.st-disc-loc:hover {
+  text-decoration: underline;
+}
+.st-disc-title {
+  color: #f4f9fa;
+  font-size: 0.82rem;
+  margin: 0;
+}
+.st-disc-body {
+  color: #cfe0e5;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.st-disc-empty {
+  color: #9ab6be;
+  font-size: 0.8rem;
+  margin: 4px 0;
+}

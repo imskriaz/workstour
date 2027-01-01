@@ -20,6 +20,7 @@ import { createSettings, inWords } from "./admin-settings.js";
 import { createTables, stats } from "./admin-tables.js";
 import { createVisitors } from "./admin-visitors.js";
 import { createCommunityAdmin } from "./admin-community.js";
+import { mountAdminBell } from "./admin-notify.js";
 
 const $ = (selector) => document.querySelector(selector);
 // Everything that can be bought, by its id: the passes, and the add-ons the
@@ -290,6 +291,11 @@ async function signedIn() {
   if (await load()) {
     visitors.probe();
     community.probe();
+    void mountAdminBell(document.querySelector(".side"), {
+      isAdmin: true,
+      before: document.querySelector(".side nav"),
+      onSelectView: (v) => view(v),
+    });
   }
 }
 $("#signin").onsubmit = (event) => {

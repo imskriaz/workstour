@@ -1,6 +1,7 @@
 // Single source of truth for the shared site brand and top navigation bar
 // used across Library, Community (Feed, Articles, People, Profile, Groups,
 // Messages), and future unified shells (Status, Admin).
+import { mountAdminBell } from "./admin-notify.js";
 export const SITE_BRAND = "Works Tour";
 
 export const SITE_NAV = Object.freeze([
@@ -75,6 +76,7 @@ export function mountSharedHeaderNav(
 
   if (!header.dataset.mobileNavReady) {
     header.dataset.mobileNavReady = "1";
+    void mountAdminBell(header);
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       setOpen(drawer.hidden);

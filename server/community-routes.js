@@ -11,6 +11,7 @@ import { mountAdminCommunityRoutes } from "./admin-community-routes.js";
 import { mountSupportChatRoute } from "./support-chat.js";
 import { mountSeoRoutes } from "./seo-routes.js";
 import { mountCommunityHubRoutes } from "./community-hub-routes.js";
+import { emitMcpEvent } from "./mcp-hooks.js";
 
 const MAX_DATA_URL_LEN = 2_200_000;
 const ALLOWED_IMAGE_RE =
@@ -271,6 +272,18 @@ export function communityRoutes(
         at: new Date().toISOString(),
       };
       await feedback.put(entry);
+      if (settingsTable) {
+        void emitMcpEvent(settingsTable, {
+          type: "feedback.created",
+          actor: session?.username || entry.name || "visitor",
+          entityType: "feedback",
+          entityId: entry.id,
+          refId: entry.id,
+          title: `Feedback (${entry.category})`,
+          summary: entry.message,
+          href: "/admin",
+        });
+      }
       return {
         status: 201,
         json: { ok: true, id: entry.id, at: entry.at },
@@ -309,5 +322,6 @@ export function communityRoutes(
     wiki,
     features,
     config,
+    settingsTable,
   });
 }
