@@ -26,6 +26,14 @@ await audit("library-tools", async ({ page, mark }) => {
         "textileschool.com/machinery",
       ])
         await cards.locator(`a[href*="${source}"]`).waitFor();
+      const catalog = main.locator(".lib-tool-catalog");
+      assert.equal(await catalog.getAttribute("data-calculator-count"), "569");
+      await catalog.locator("summary").click();
+      await catalog
+        .getByRole("link", {
+          name: "Fabric Consumption per Garment Calculator",
+        })
+        .waitFor();
       const search = main.getByPlaceholder("Filter tools and references…");
       await search.fill("waste");
       assert.equal(await cards.count(), 1);

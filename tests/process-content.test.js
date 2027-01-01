@@ -17,6 +17,7 @@ import {
   tags,
 } from "../core/curriculum-directory.js";
 import { TEXTILE_TOOLS } from "../core/textile-tools.js";
+import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
 
 test("every registered Library process has academic route content", () => {
   const index = buildProcessIndex(
@@ -139,6 +140,23 @@ test("textile tools have usable source links and resolve internal formula links"
       tool.id,
     );
   }
+});
+
+test("the external calculator index keeps the full linked source catalogue", () => {
+  assert.ok(TEXTILE_CALCULATORS.length >= 500);
+  assert.ok(
+    TEXTILE_CALCULATORS.every(
+      (calculator) =>
+        calculator.id &&
+        calculator.title &&
+        calculator.url.startsWith("https://www.textileschool.com/calculators/"),
+    ),
+  );
+  assert.ok(
+    TEXTILE_CALCULATORS.some((calculator) =>
+      /fabric consumption/i.test(calculator.title),
+    ),
+  );
 });
 
 test("chemistry teaching links its lesson and equipment to C23F3", async () => {

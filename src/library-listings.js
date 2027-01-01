@@ -32,6 +32,7 @@ export function renderLibraryListing(
     curriculum = [],
     formulas = indexData.curriculumMeta?.formulas ?? [],
     tools = indexData.tools ?? indexData.curriculumMeta?.tools ?? [],
+    calculatorCatalog = indexData.calculatorCatalog ?? [],
     academy = [],
     processes = [],
     commons = [],
@@ -200,7 +201,25 @@ export function renderLibraryListing(
     };
     qIn.oninput = draw;
     draw();
-    main.replaceChildren(hero, bar, grid);
+    const catalog = el("details", "lib-tool-catalog");
+    catalog.dataset.calculatorCount = String(calculatorCatalog.length);
+    catalog.append(
+      el(
+        "summary",
+        "lib-section-title",
+        `TextileSchool calculator index (${calculatorCatalog.length})`,
+      ),
+    );
+    const catalogList = el("div", "lib-tool-index");
+    for (const calculator of calculatorCatalog) {
+      const link = el("a", "lib-tool-index-link", calculator.title);
+      link.href = calculator.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      catalogList.append(link);
+    }
+    catalog.append(catalogList);
+    main.replaceChildren(hero, bar, grid, catalog);
     return;
   }
 

@@ -18,6 +18,7 @@ import { buildLibraryItemPayload } from "./library-item.js";
 import { searchLibraryEntries } from "./library-search.js";
 import { MASTER_LMS_DIRECTORY } from "../core/lms-master-directory.js";
 import { TEXTILE_TOOLS } from "../core/textile-tools.js";
+import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
 
 const ALLOWED_TYPES = new Set([
   "cluster",
@@ -115,6 +116,7 @@ export function mountLibraryRoutes(
         ),
         formulas: lib.formulaRegistry,
         tools: TEXTILE_TOOLS,
+        calculatorCatalog: TEXTILE_CALCULATORS,
         curriculum: lib.curriculumModules ?? CURRICULUM,
         curriculumMeta: {
           folders: FOLDERS,
