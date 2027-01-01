@@ -14,6 +14,19 @@ const examples = new Map([
   ["commons-main-gate-equipment-torch", ["patrol-torch", "Maglite ML300LX"]],
   ["commons-main-gate-machine-cctv-camera", ["cctv-camera", "AXIS M3067-P"]],
 ]);
+export function floorSceneModels(floorCode) {
+  if (!floorCode) return [];
+  const floor = WORLD.floors.find((entry) => entry.code === floorCode);
+  const building = floor && WORLD.buildings[floor.division - 1];
+  return floor && building?.shell && (building.line || building.stackedLine)
+    ? [{ code: floor.code, floorScene: { code: floor.code } }]
+    : [];
+}
+
+export function floorHas3dScene(floorCode) {
+  return floorSceneModels(floorCode).length > 0;
+}
+
 export function modelIndex(models, key) {
   if (!key) return models.length ? 0 : -1;
   return models.findIndex((model) =>

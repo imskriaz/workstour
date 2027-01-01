@@ -1,5 +1,6 @@
 import { completionIcon } from "./status-lanes.js";
 import { openStatusDetail } from "./status-detail.js";
+import { viewBadge } from "./status-object-card.js";
 const root = () => document.getElementById("campus-board-root");
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -25,6 +26,7 @@ function selectionRow({
   data,
   value,
   selected,
+  hasView = false,
   onSelect,
   detail,
 }) {
@@ -59,6 +61,10 @@ function selectionRow({
   button.title = `Select ${title}`;
   nameBlock.append(element("span", "card-title", title));
   button.append(idBadge, nameBlock);
+  if (hasView) {
+    button.classList.add("has-view-icon");
+    button.append(viewBadge("row-view-icon"));
+  }
 
   // Clicking the ID chip opens the detail modal; clicking anywhere else on
   // the row only selects it so the next column updates in place.

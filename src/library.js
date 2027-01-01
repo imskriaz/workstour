@@ -61,7 +61,11 @@ function parseRoute(pathname) {
     return parts[1]
       ? { type: "product", id: decodeURIComponent(parts.slice(1).join("/")) }
       : { type: "products", id: "" };
-  if (parts[0] === "docs" && !parts[1]) return { type: "docs", id: "" };
+  if (parts[0] === "docs")
+    return {
+      type: "docs",
+      id: parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "",
+    };
   if (parts[0] === "doc" && parts[1])
     return { type: "doc", id: decodeURIComponent(parts.slice(1).join("/")) };
   if (parts[0] !== "library") return { type: "home", id: "" };
@@ -744,6 +748,11 @@ async function loadRoute(pathname) {
           drawCrumbs,
           main,
           infobox: $("#lib-infobox"),
+          onSetViewer: (v) => {
+            stopViewer();
+            activeViewer = v;
+          },
+          isCurrent: () => serial === routeSerial,
         });
     } catch (err) {
       if (serial !== routeSerial) return;
@@ -762,6 +771,7 @@ async function loadRoute(pathname) {
           drawCrumbs,
           main,
           infobox: $("#lib-infobox"),
+          folder: currentRoute.id,
         });
       else
         await renderDocViewer({

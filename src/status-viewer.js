@@ -1,7 +1,6 @@
 import { node } from "./info-blocks.js";
-import { modelIndex } from "./status-installations.js";
+import { floorSceneModels, modelIndex } from "./status-installations.js";
 import { openAuthModal } from "./auth-modal.js";
-import { WORLD } from "../core/world.js";
 
 function button(label, text, run, className = "detail-button") {
   const b = node("button", text, className);
@@ -116,17 +115,9 @@ export function mountObjectViewer(
   );
   let autoOrbit = !reducedMotion;
 
-  const floor =
-    specimen?.entityType === "floor"
-      ? WORLD.floors.find((entry) => entry.code === specimen.code)
-      : null;
-  const building = floor && WORLD.buildings[floor.division - 1];
   const floorModels =
-    models.length === 0 &&
-    floor &&
-    building?.shell &&
-    (building.line || building.stackedLine)
-      ? [{ code: floor.code, floorScene: { code: floor.code } }]
+    models.length === 0 && specimen?.entityType === "floor"
+      ? floorSceneModels(specimen.code)
       : [];
   const effectiveModels = models.length ? models : floorModels;
 
@@ -176,19 +167,11 @@ export function mountObjectViewer(
 
   const requestedIndex = modelIndex(effectiveModels, modelKey);
   if (requestedIndex < 0) {
-    const products =
-      object?.id && object.variants?.length
-        ? node("a", "Products & models", "viewer-products-link")
-        : null;
-    if (products)
-      products.href = `/library/object/${encodeURIComponent(object.id)}#products-models`;
     message(
       "3D view pending",
-      products
-        ? [products]
-        : modelKey
-          ? "No 3D view matches this selection."
-          : "No model is linked to this entry. Installation evidence is pending.",
+      modelKey
+        ? "No 3D view matches this selection."
+        : "No model is linked to this entry. Installation evidence is pending.",
     );
     return {
       dispose() {

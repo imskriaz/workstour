@@ -17,15 +17,24 @@ export function humanizeDocTitle(slug) {
 }
 
 export function parseDocRef(raw) {
-  const match = String(raw ?? "")
-    .trim()
-    .match(DOC_PATH_RE);
+  const trimmed = String(raw ?? "").trim();
+  const match = trimmed.match(DOC_PATH_RE);
   if (!match) return null;
   const slug = match[1].replace(/^\/+|\/+$/g, "");
   const hash = match[2] || "";
+  if (match[1].endsWith("/") && !trimmed.toLowerCase().includes(".md")) {
+    return {
+      slug,
+      hash: "",
+      isFolder: true,
+      href: `/docs?folder=${encodeURIComponent(slug)}`,
+      title: humanizeDocTitle(slug),
+    };
+  }
   return {
     slug,
     hash,
+    isFolder: false,
     href: `/doc/${slug}${hash ? `#${hash}` : ""}`,
     title: humanizeDocTitle(slug),
   };
@@ -66,24 +75,58 @@ export function makeRefNode(url, text, noteText = "") {
   return null;
 }
 
-export async function renderDocsList({ drawCrumbs, main, infobox }) {
-  document.title = "Documents — Works Tour Library";
+export async function renderDocsList({
+  drawCrumbs,
+  main,
+  infobox,
+  folder = "",
+}) {
+  const activeFolder = String(
+    folder || new URLSearchParams(location.search).get("folder") || "",
+  )
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .toLowerCase();
+  document.title = activeFolder
+    ? `${humanizeDocTitle(activeFolder)} Docs — Works Tour Library`
+    : "Documents — Works Tour Library";
   drawCrumbs([
     { label: "Library", href: "/library" },
     { label: "Docs", href: "/docs" },
+    ...(activeFolder
+      ? [
+          {
+            label: humanizeDocTitle(activeFolder),
+            href: `/docs?folder=${encodeURIComponent(activeFolder)}`,
+          },
+        ]
+      : []),
   ]);
   infobox.hidden = true;
   main.replaceChildren(el("p", "lib-loading", "Loading documents…"));
   const res = await fetch("/api/library/docs", { cache: "no-store" });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Could not load documents.");
-  const docs = data.docs || [];
+  const allDocs = data.docs || [];
+  const docs = activeFolder
+    ? allDocs.filter(
+        (d) =>
+          d.slug.toLowerCase().startsWith(`${activeFolder}/`) ||
+          d.folder.toLowerCase().replace(/\s*\/\s*/g, "/") === activeFolder,
+      )
+    : allDocs;
 
   const hero = el("section", "lib-hero lib-home-hero");
   const copy = el("div", "lib-hero-copy");
   copy.append(
     el("span", "lib-kicker", "DOCUMENTATION & EVIDENCE"),
-    el("h1", "", `Documents (${docs.length})`),
+    el(
+      "h1",
+      "",
+      activeFolder
+        ? `${humanizeDocTitle(activeFolder)} (${docs.length})`
+        : `Documents (${docs.length})`,
+    ),
     el(
       "p",
       "",
@@ -97,6 +140,11 @@ export async function renderDocsList({ drawCrumbs, main, infobox }) {
   qIn.type = "search";
   qIn.placeholder = "Filter documents…";
   bar.append(qIn);
+  if (activeFolder) {
+    const allBtn = el("a", "lib-btn quiet", `All docs (${allDocs.length})`);
+    allBtn.href = "/docs";
+    bar.append(allBtn);
+  }
 
   const host = el("div", "lib-dossier-card");
   const list = el("ul", "lib-ref-list");
@@ -127,13 +175,41 @@ export async function renderDocViewer({
   infobox,
   renderArticleBlocks,
 }) {
+  const rawSlug = String(slug || "");
+  const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
+  if (rawSlug.endsWith("/") || !cleanSlug) {
+    const target = cleanSlug
+      ? `/docs?folder=${encodeURIComponent(cleanSlug)}`
+      : "/docs";
+    history.replaceState(history.state, "", target);
+    return renderDocsList({ drawCrumbs, main, infobox, folder: cleanSlug });
+  }
   infobox.hidden = true;
   main.replaceChildren(el("p", "lib-loading", "Loading document…"));
-  const res = await fetch(`/api/library/doc?path=${encodeURIComponent(slug)}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `/api/library/doc?path=${encodeURIComponent(cleanSlug)}`,
+    {
+      cache: "no-store",
+    },
+  );
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Document not found.");
+  if (!res.ok) {
+    const docsRes = await fetch("/api/library/docs", { cache: "no-store" });
+    if (docsRes.ok) {
+      const docsData = await docsRes.json();
+      const prefix = `${cleanSlug.toLowerCase()}/`;
+      if (
+        (docsData.docs || []).some((d) =>
+          d.slug.toLowerCase().startsWith(prefix),
+        )
+      ) {
+        const target = `/docs?folder=${encodeURIComponent(cleanSlug)}`;
+        history.replaceState(history.state, "", target);
+        return renderDocsList({ drawCrumbs, main, infobox, folder: cleanSlug });
+      }
+    }
+    throw new Error(data.error || "Document not found.");
+  }
 
   document.title = `${data.title} — Works Tour Docs`;
   drawCrumbs([
@@ -148,8 +224,8 @@ export async function renderDocViewer({
     el("span", "lib-code-tag is-curriculum", "DOCUMENT"),
     el("span", "lib-status-tag", data.folder || "General"),
   );
-  const titleRow = el("div", "ppl-hero-row");
-  const acts = el("div", "ppl-row-actions");
+  const titleRow = el("div", "lib-hero-row");
+  const acts = el("div", "lib-cta-row");
   const allLink = el("a", "lib-btn quiet", "All docs");
   allLink.href = "/docs";
   acts.append(

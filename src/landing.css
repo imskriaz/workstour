@@ -1682,8 +1682,21 @@
     padding: 8px 10px;
   }
   #desk .contact-form {
-    gap: 6px;
-    padding: 9px;
+    gap: 5px;
+    padding: 7px;
+  }
+  #desk .contact-form .wt-fb-id-row {
+    gap: 5px;
+  }
+  #desk .contact-form .wt-fb-compose {
+    gap: 2px 5px;
+    grid-template-rows: minmax(42px, auto) 32px;
+    padding: 4px 5px;
+  }
+  #desk .contact-form .wt-fb-compose textarea {
+    max-height: 110px;
+    min-height: 40px;
+    padding: 3px 5px;
   }
   #desk .contact-meta {
     gap: 6px;

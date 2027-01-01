@@ -14,6 +14,7 @@ import {
   locationOf,
 } from "./status-object.js";
 import { objectCard } from "./status-object-card.js";
+import { floorSceneModels } from "./status-installations.js";
 import { placePages, sectionPages } from "./status-object-info.js";
 import { lanes, laneByStatus } from "./status-lanes.js";
 
@@ -151,12 +152,15 @@ function floorCard(floor, campus) {
   const task = routeTasks.get(floor.routeTask);
   const lane = floorReviewLane(campus, floor, task?.status);
   const label = lanes.get(lane);
+  const floorModels = floorSceneModels(floor.code);
+  const hasView = floorModels.length > 0;
   return selectionRow({
     key,
     reference: floor.code,
     title: floor.title,
     lane,
     label,
+    hasView,
     data: "campusFloor",
     value: floor.code,
     selected: selection.floor === floor.code,
@@ -168,6 +172,22 @@ function floorCard(floor, campus) {
         kind: "floor",
         title: floor.title,
         pages: placePages([floor], [task]),
+        ...(hasView
+          ? {
+              view: {
+                object: {
+                  title: floor.title,
+                  category: "floor",
+                  section: floor.code,
+                  code: floor.code,
+                  entityType: "floor",
+                },
+                status: "Design floor model",
+                models: floorModels,
+                floorId: floor.id ?? null,
+              },
+            }
+          : {}),
         rows: [
           ["Floor", floor.code],
           ["Building", building],

@@ -283,6 +283,9 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
   margin: 0;
   min-height: 16px;
 }
+.wt-fb-status:empty {
+  display: none;
+}
 .wt-fb-status.err {
   color: #ef766b;
 }
@@ -319,11 +322,25 @@ body:has(#atlas:not([hidden])) .wt-fb-dock.is-web {
 }
 @media (max-width: 640px) {
   .wt-fb-flyout {
-    padding: 10px;
+    gap: 6px;
+    padding: 8px;
     width: min(320px, calc(100vw - 36px));
   }
+  .wt-fb-form {
+    gap: 5px;
+  }
+  .wt-fb-id-row {
+    gap: 5px;
+  }
   .wt-fb-compose {
-    grid-template-rows: minmax(52px, auto) auto;
+    gap: 2px 5px;
+    grid-template-rows: minmax(42px, auto) 32px;
+    padding: 4px 5px;
+  }
+  .wt-fb-compose textarea {
+    max-height: 110px;
+    min-height: 40px;
+    padding: 3px 5px;
   }
   .wt-fb-tab {
     min-height: 44px;

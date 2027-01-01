@@ -21,6 +21,7 @@ export async function serveStaticFile({
       path === "/products" ||
       path.startsWith("/product/") ||
       path === "/docs" ||
+      path.startsWith("/docs/") ||
       path.startsWith("/doc/"))
       ? "/library.html"
       : !isAsset &&

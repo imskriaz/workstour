@@ -308,6 +308,8 @@ const AI_CARDS = [
   { id: "ai-source-reviewer", title: "AI Source & Model Reviewer" },
 ];
 
+export const TOOLKIT_COUNT = TOOL_SPECS.length + 1 + AI_CARDS.length;
+
 export function renderEngineeringToolkit({ drawCrumbs, main, infobox }) {
   document.title = "Engineering Toolkit — Works Tour Library";
   drawCrumbs([

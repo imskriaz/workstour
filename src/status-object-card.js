@@ -6,9 +6,11 @@ import { completionIcon } from "./status-lanes.js";
 import { objectProgress, otherLocations } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 
-function viewBadge() {
+export function viewBadge(extraClass = "") {
   const badge = document.createElement("span");
-  badge.className = "card-view-icon";
+  badge.className = extraClass
+    ? `card-view-icon ${extraClass}`
+    : "card-view-icon";
   badge.setAttribute("role", "img");
   badge.setAttribute("aria-label", "3D preview available");
   badge.title =

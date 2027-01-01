@@ -11,7 +11,7 @@ import {
 import { renderCompactProcessTree } from "./library-process-tree.js";
 import { drawFloorOverview } from "./library-floor-view.js";
 import { mountObjectViewer } from "./status-viewer.js";
-import { WORLD } from "../core/world.js";
+import { floorSceneModels } from "./status-installations.js";
 
 function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   if (access?.canView3d === false) return;
@@ -20,17 +20,7 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   // A floor overview uses the same measured/design hall renderer as the live
   // campus. Keeping one floor scene model here prevents Library from falling
   // back to the generic hierarchy specimen while Status shows the real line.
-  const floor =
-    type === "floor"
-      ? WORLD.floors.find((entry) => entry.code === item.code)
-      : null;
-  const floorBuilding = floor && WORLD.buildings[floor.division - 1];
-  const floorModels =
-    floor &&
-    floorBuilding?.shell &&
-    (floorBuilding.line || floorBuilding.stackedLine)
-      ? [{ code: floor.code, floorScene: { code: floor.code } }]
-      : [];
+  const floorModels = type === "floor" ? floorSceneModels(item.code) : [];
   onSetViewer?.(
     mountObjectViewer(
       stage,

@@ -3,7 +3,10 @@
 // Teaching → Curriculum (M00–M08) → Lesson (L1–L45) → Formula (F1–F9)
 // Processes → Flow Type → Process (P1–P960)
 import { el } from "./library-home.js";
+import { TOOLKIT_COUNT } from "./library-toolkit.js";
 import { loadFloorObjects } from "./library-tree-objects.js";
+import { floorHas3dScene } from "./status-installations.js";
+import { viewBadge } from "./status-object-card.js";
 import {
   buildProcessTreeBranch,
   buildTeachingTreeBranch,
@@ -20,6 +23,7 @@ export function makeTreeBranch({
   label,
   href = "",
   countText = "",
+  hasView = false,
   title = "",
   open = false,
   active = false,
@@ -42,6 +46,7 @@ export function makeTreeBranch({
   if (code)
     main.append(el("span", `t-code${codeKind ? ` is-${codeKind}` : ""}`, code));
   main.append(el("span", "t-label", label));
+  if (hasView) main.append(viewBadge("t-view-icon"));
   if (countText) main.append(el("span", "t-count", countText));
 
   const kids = el("div", "t-kids");
@@ -275,9 +280,10 @@ export function renderTree({
       const toolsBranch = makeTreeBranch({
         code: "TOOLS",
         codeKind: "formula",
-        label: "Tools & references",
+        label: "Toolkit",
         href: "/library/tools",
-        title: "Textile calculators, waste cascade and machinery references",
+        countText: String(TOOLKIT_COUNT),
+        title: "Works Tour calculators, waste cascade and AI assistants",
         open: Boolean(q || toolsActive),
         active: toolsActive,
         className: "t-group t-tools",
@@ -371,6 +377,7 @@ export function renderTree({
               codeKind: "floor",
               label: f.title,
               href: `/library/floor/${f.code}`,
+              hasView: floorHas3dScene(f.code),
               open: !q && isFloorActive,
               active:
                 currentRoute?.type === "floor" && currentRoute.id === f.code,

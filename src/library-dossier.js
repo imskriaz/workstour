@@ -1,5 +1,6 @@
 import { meterSubject } from "./meter-subjects.js";
 import { variantModels } from "./status-installations.js";
+import { extSupplierIconLink } from "./library-product.js";
 // Structured article defaults, block renderer, commercial product refs,
 // sample records, external citations and merged academic/content dossier for /library.
 import { objectKinds, basisText } from "../core/object-kinds.js";
@@ -665,11 +666,10 @@ export function buildDossier(type, item) {
       variant.match === "closest" ? "Closest match" : "Alternative",
     );
     meta.append(match);
-    if (variant.url) {
-      const src = extLink(variant.url, "Source ↗");
-      src.title = variant.source || variant.url;
-      meta.append(src);
-    }
+    if (variant.url)
+      meta.append(
+        extSupplierIconLink(variant.url, variant.source, variant.name),
+      );
     if (renderable.has(variant.id)) {
       const view = el("a", "lib-ref-link", "3D");
       view.href = `/library/object/${encodeURIComponent(obj.id)}?model=${encodeURIComponent(variant.id)}`;
