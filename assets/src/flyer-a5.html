@@ -19,7 +19,7 @@
     .front .edge { position: absolute; inset: 0; background: var(--gold); clip-path: polygon(0 130mm, 100% 113mm, 100% 115mm, 0 132mm); }
     .front .words { position: absolute; left: 13mm; right: 13mm; top: 136mm; bottom: 13mm; display: flex; flex-direction: column; }
     .front h1 { font-size: 43pt; line-height: 0.97; }
-    .front .bn { margin-top: 3.4mm; font-size: 15pt; color: var(--gold); }
+    .front .lead { margin-top: 3.4mm; font-size: 15pt; color: var(--gold); }
     .front .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
     .front .lockup { font-size: 19pt; } .front .lockup img { height: 1.265em; }
     .front .foot p { font-size: 9.5pt; font-weight: 600; line-height: 1.35; text-align: right; }
@@ -30,12 +30,10 @@
     .back .in { position: absolute; left: 13mm; right: 13mm; top: 0; bottom: 13mm; display: flex; flex-direction: column; }
     .back .lockup { height: 21mm; padding-top: 3mm; font-size: 17pt; color: var(--cream); } .back .lockup img { height: 1.265em; }
     .back h2 { font-size: 17pt; color: var(--teal); }
-    .back h2 .bn { font-size: 11pt; color: var(--rust); margin-left: 1.6mm; }
     .ways { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; }
     .way { display: grid; grid-template-columns: 25mm 1fr; gap: 2.6mm; align-items: center; }
     .way i { display: block; height: 24mm; background-size: cover; }
     .way h3 { font-family: var(--display); font-size: 13pt; line-height: 1; color: var(--teal); }
-    .way .bn { font-size: 9pt; color: var(--rust); line-height: 1.3; }
     .way p { margin-top: 0.8mm; font-size: 8pt; line-height: 1.28; }
     .route { margin: 5mm -16mm 0; padding: 3.6mm 16mm 4mm; background: #e2e4da; }
     .route p { margin-top: 1.8mm; font-size: 9.4pt; line-height: 1.5; font-weight: 600; }
@@ -44,15 +42,13 @@
     .plan { background: var(--teal); color: var(--cream); padding: 3mm 3.4mm 3mm; }
     .plan.best { background: var(--gold); color: var(--deep); }
     .plan h3 { font-size: 9.6pt; font-weight: 700; }
-    .plan .bn { font-size: 8.4pt; line-height: 1.3; }
-    .plan .price { margin-top: 1.8mm; font-family: var(--display), var(--bangla); font-weight: 700; font-size: 24pt; line-height: 1; white-space: nowrap; }
+    .plan .price { margin-top: 1.8mm; font-family: var(--display); font-weight: 700; font-size: 24pt; line-height: 1; white-space: nowrap; }
     .plan small { margin-left: -1mm; font-family: var(--sans); font-size: 8pt; font-weight: 600; }
     .terms { margin-top: 2.4mm; font-size: 8.2pt; line-height: 1.42; }
-    .terms.bn { margin-top: 1mm; font-size: 10pt; color: var(--rust); }
     .visit { margin-top: auto; padding-top: 2.4mm; border-top: 0.5mm solid var(--teal); display: flex; align-items: center; gap: 4mm; }
     .visit img { width: 23mm; height: 23mm; flex: none; }
     .visit b { display: block; font-family: var(--display); font-size: 19pt; line-height: 1.1; color: var(--teal); white-space: nowrap; }
-    .visit .bn { margin: 0.8mm 0 1.4mm; font-size: 10pt; }
+    .visit .lead { margin: 0.8mm 0 1.4mm; font-size: 10pt; }
     .visit p { font-size: 7.4pt; line-height: 1.35; color: var(--quiet); }
   </style>
 </head>
@@ -60,8 +56,8 @@
   <section class="side front">
     <div class="photo"></div><div class="edge"></div>
     <div class="words">
-      <h1>A textile mill<br />you can walk into.</h1>
-      <p class="bn">মোবাইল বা কম্পিউটারেই ঘুরে দেখুন টেক্সটাইল মিল</p>
+      <h1>A factory you<br />can walk into.</h1>
+      <p class="lead">Watch the machines, run them, and ask the crew.</p>
       <div class="foot">
         <div class="lockup"><img src="logo/mark-open.svg" alt="" /><span>Works Tour</span></div>
         <p><b data-address></b>Opens in your browser.<br />Nothing to install.</p>
@@ -73,26 +69,25 @@
     <div class="band"></div>
     <div class="in">
       <div class="lockup"><img src="logo/mark-open.svg" alt="" /><span>Works Tour</span></div>
-      <h2 style="margin-top: 5mm">Four ways to learn a machine <span class="bn">চারভাবে শিখুন</span></h2>
+      <h2 style="margin-top: 5mm">Four ways to learn a machine</h2>
       <div class="ways">
-        <div class="way"><i style="background-image:url(../photos/06-circular-knitting.jpg);background-position:88% 52%;background-size:46mm"></i><div><h3>Watch</h3><span class="bn">দেখুন</span><p>Stand beside a machine while it runs.</p></div></div>
-        <div class="way"><i style="background-image:url(../photos/04-jacquard-weaving-shed.jpg);background-position:74% 48%;background-size:54mm"></i><div><h3>Operate</h3><span class="bn">চালান</span><p>Use its own buttons, selectors and isolator.</p></div></div>
-        <div class="way"><i style="background-image:url(../photos/08-jute-grading.jpg);background-position:30% 48%;background-size:46mm"></i><div><h3>Trace</h3><span class="bn">অনুসরণ করুন</span><p>Follow what comes in and where it goes next.</p></div></div>
-        <div class="way"><i style="background-image:url(../photos/05-sewing-floor.jpg);background-position:100% 72%;background-size:46mm"></i><div><h3>Ask</h3><span class="bn">জিজ্ঞাসা করুন</span><p>Talk to operators, helpers and supervisors.</p></div></div>
+        <div class="way"><i style="background-image:url(../photos/06-circular-knitting.jpg);background-position:88% 52%;background-size:46mm"></i><div><h3>Watch</h3><p>Stand beside a machine while it runs.</p></div></div>
+        <div class="way"><i style="background-image:url(../photos/04-jacquard-weaving-shed.jpg);background-position:74% 48%;background-size:54mm"></i><div><h3>Operate</h3><p>Use its own buttons, selectors and isolator.</p></div></div>
+        <div class="way"><i style="background-image:url(../photos/08-jute-grading.jpg);background-position:30% 48%;background-size:46mm"></i><div><h3>Trace</h3><p>Follow what comes in and where it goes next.</p></div></div>
+        <div class="way"><i style="background-image:url(../photos/05-sewing-floor.jpg);background-position:100% 72%;background-size:46mm"></i><div><h3>Ask</h3><p>Talk to operators, helpers and supervisors.</p></div></div>
       </div>
       <div class="route">
-        <h2>22 campuses, each in process order <span class="bn">২২টি ক্যাম্পাস</span></h2>
+        <h2>Every campus in process order</h2>
         <p>Spinning<b>·</b>Jute<b>·</b>Weaving<b>·</b>Denim<b>·</b>Terry<b>·</b>Knit composite<b>·</b>Garments and washing<b>·</b>Sweaters<b>·</b>Dyeing and printing<b>·</b>Wool<b>·</b>Silk<b>·</b>Handloom<b>·</b>Testing laboratory<b>·</b>and more</p>
       </div>
-      <h2 style="margin-top: 5mm">Passes <span class="bn">পাস</span></h2>
+      <h2 style="margin-top: 5mm">Passes</h2>
       <div class="plans">
-        <div class="plan"><h3>One floor</h3><p class="bn">একটি ফ্লোর</p><div class="price"><span data-price="floor"></span> <small data-term></small></div></div>
-        <div class="plan"><h3>One campus</h3><p class="bn">একটি ক্যাম্পাস</p><div class="price"><span data-price="campus"></span> <small data-term></small></div></div>
-        <div class="plan best"><h3>Every campus</h3><p class="bn">সব ক্যাম্পাস</p><div class="price"><span data-price="all"></span> <small data-term></small></div></div>
+        <div class="plan"><h3>One floor</h3><div class="price"><span data-price="floor"></span> <small data-term></small></div></div>
+        <div class="plan"><h3>One campus</h3><div class="price"><span data-price="campus"></span> <small data-term></small></div></div>
+        <div class="plan best"><h3>Every campus</h3><div class="price"><span data-price="all"></span> <small data-term></small></div></div>
       </div>
       <p class="terms"><b data-free>One sample floor on every campus is free.</b> A pass starts when the park confirms your payment.</p>
-      <p class="terms bn" data-free>প্রতিটি ক্যাম্পাসে একটি ফ্লোর বিনামূল্যে দেখা যায়।</p>
-      <div class="visit"><img src="qr.svg" alt="" /><div><b data-address></b><span class="bn">স্ক্যান করুন, বা ব্রাউজারে ঠিকানাটি লিখুন</span><p>The park is a model for learning. Its building and machine dimensions are design values. Pictures are from the park itself.</p></div></div>
+      <div class="visit"><img src="qr.svg" alt="" /><div><b data-address></b><span class="lead">Scan the code, or type the address.</span><p>The park is a model for learning. Its building and machine dimensions are design values. Pictures are from the park itself.</p></div></div>
     </div>
   </section>
 </body>

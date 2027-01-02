@@ -22,7 +22,7 @@
     inset 0 1px 0 rgba(168, 240, 255, 0.14),
     0 6px 18px -10px rgba(0, 0, 0, 0.65);
 }
-:is(#id-card, #ride-actions, #together-bar):is(
+:is(#id-card, #ride-actions, #park-sound, #together-bar):is(
     :hover,
     :focus-within,
     [aria-expanded="true"]

@@ -89,7 +89,7 @@ export function certificateSheet(cert) {
     edge = el("div", "cert-edge"),
     body = el("div", "cert-body"),
     brand = el("div", "cert-brand"),
-    mark = Object.assign(new Image(), { src: "/favicon.svg", alt: "" }),
+    mark = Object.assign(new Image(), { src: "/tour-factory.svg", alt: "" }),
     award = el("div", "cert-award"),
     stamp = el("div", "cert-seal"),
     facts = el("dl", "cert-facts");

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Box3, Group, Matrix4 } from "three";
+import { Box3, Group, Matrix4, Vector3 } from "three";
 import { regionalDesign } from "../core/park-region.js";
 import { WORLD } from "../core/world.js";
 import { angleDelta } from "../core/math.js";
@@ -27,6 +27,31 @@ import { canvas } from "./kit.js";
 const { roadWidth, verge, chunkLength } = regionalDesign;
 const campuses = WORLD.campuses.slice(1).map((c) => c.slug);
 
+// The part of a whole shape below the top of a truck. A tree drawn as one
+// shape may spread its boughs over a road as long as its trunk stands clear.
+const TRUCK = 3.2;
+function below(geometry, matrix) {
+  const { position } = geometry.attributes,
+    at = geometry.index,
+    count = at ? at.count : position.count,
+    box = new Box3(),
+    ends = [new Vector3(), new Vector3(), new Vector3()];
+  for (let i = 0; i < count; i += 3) {
+    ends.forEach((end, k) =>
+      end
+        .fromBufferAttribute(position, at ? at.getX(i + k) : i + k)
+        .applyMatrix4(matrix),
+    );
+    ends.forEach((a, k) => {
+      const b = ends[(k + 1) % 3];
+      if (a.y <= TRUCK) box.expandByPoint(a);
+      if (a.y > TRUCK !== b.y > TRUCK)
+        box.expandByPoint(a.clone().lerp(b, (TRUCK - a.y) / (b.y - a.y)));
+    });
+  }
+  return box;
+}
+
 // The boxes of everything drawn that a car could meet, below the top of a
 // truck. From 0.35 m up it is an object; from -0.02 m it rises through the
 // surface of a road.
@@ -42,7 +67,11 @@ function* solids(root, above = 0.35) {
       const box = new Box3()
         .copy(mesh.geometry.boundingBox)
         .applyMatrix4(matrix.premultiply(mesh.matrixWorld));
-      if (box.max.y > above && box.min.y < 3.2) yield box;
+      if (box.max.y <= above || box.min.y >= TRUCK) continue;
+      // The plain shapes of the kit know their own measures.
+      if (box.max.y > TRUCK && !mesh.geometry.parameters)
+        yield below(mesh.geometry, matrix);
+      else yield box;
     }
   }
 }

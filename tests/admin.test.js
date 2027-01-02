@@ -13,25 +13,25 @@ const asAdmin = (token) => ({
   headers: { cookie: `${ADMIN_COOKIE}=${token}` },
 });
 
-test("the administrator signs in with the server's password and nothing else", () => {
+test("the administrator signs in with the server's password and nothing else", async () => {
   const admin = createAdmin({ password: PASSWORD, attemptsPerMinute: 3 });
   assert.equal(admin.enabled, true);
-  assert.equal(admin.login("wrong-password", "a"), null);
-  assert.equal(admin.login(undefined, "a"), null);
-  const token = admin.login(PASSWORD, "a");
+  assert.equal(await admin.login("wrong-password", "a"), null);
+  assert.equal(await admin.login(undefined, "a"), null);
+  const token = await admin.login(PASSWORD, "a");
   assert.match(token, /^[a-f0-9]{64}$/);
   assert.equal(admin.of(asAdmin(token)), token);
   assert.equal(admin.of(asAdmin("0".repeat(64))), null);
   assert.equal(admin.of({ headers: {} }), null);
   // Too many tries from one address must wait, even with the right password.
-  assert.equal(admin.login(PASSWORD, "a"), "wait");
-  assert.match(admin.login(PASSWORD, "b"), /^[a-f0-9]{64}$/);
+  assert.equal(await admin.login(PASSWORD, "a"), "wait");
+  assert.match(await admin.login(PASSWORD, "b"), /^[a-f0-9]{64}$/);
   admin.logout(token);
   assert.equal(admin.of(asAdmin(token)), null);
   // With no password set there is no administrator at all.
   const none = createAdmin();
   assert.equal(none.enabled, false);
-  assert.equal(none.login("", "a"), null);
+  assert.equal(await none.login("", "a"), null);
   assert.equal(DEFAULTS.server.adminPassword, "");
   assert.throws(
     () => loadConfig({ PARK_ADMIN_PASSWORD: "short" }),

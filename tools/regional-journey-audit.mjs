@@ -109,15 +109,24 @@ await audit(
       );
       await press(page, targetButton);
     }
+    // Where each stands once the bars have slid into place.
     const boxes = () =>
-      page.evaluate(() =>
-        ["#together-bar", "#trip-feedback"].map((selector) => {
-          const box = document.querySelector(selector);
+      page.evaluate(async () => {
+        const found = ["#together-bar", "#trip-feedback"].map((selector) =>
+            document.querySelector(selector),
+          ),
+          slides = document
+            .getAnimations()
+            .filter(({ effect }) =>
+              found.some((box) => box && effect?.target?.contains(box)),
+            );
+        await Promise.allSettled(slides.map(({ finished }) => finished));
+        return found.map((box) => {
           if (!box || box.hidden) return null;
           const { top, bottom, left, right } = box.getBoundingClientRect();
           return { top, bottom, left, right };
-        }),
-      );
+        });
+      });
     const [barBefore] = await boxes();
     await requestCampus(destination);
     await waitFor(

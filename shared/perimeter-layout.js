@@ -128,7 +128,8 @@ export function perimeterLayout(site, begin, finish) {
       const crown = (along, d, y, w, h, depth, tint, detail = true) => {
         if (d + depth / 2 > shore) return;
         const [x, z] = pos(along, d);
-        if (!free(x, z, Math.max(w, depth) / 2)) return;
+        // It may stand at any turn.
+        if (!free(x, z, Math.hypot(w, depth) / 2)) return;
         place("shrub", {
           x,
           y,
@@ -149,22 +150,12 @@ export function perimeterLayout(site, begin, finish) {
           place(form, { x, z, height: h, base: -0.23, seed, distant: true });
       };
 
-      rect(mid, 8, -0.24, width, 16, 0.17, "#7f8d61", "foliage");
+      rect(mid, 8, -0.24, width, 16, 0.17, "#879961", "lawn");
       // The compact park has a road of its own along its front. A campus on
       // the network has its gate road, and a track round the fence.
       if (road && !joined) {
-        rect(mid, 9.6, -0.12, width, 8.4, 0.15, "#998e72", "concrete", "verge");
-        rect(
-          mid,
-          9.6,
-          -0.091,
-          width,
-          6.4,
-          0.12,
-          "#5c6563",
-          "concrete",
-          "local",
-        );
+        rect(mid, 9.6, -0.12, width, 8.4, 0.15, "#8d8460", "earth", "verge");
+        rect(mid, 9.6, -0.091, width, 6.4, 0.12, "#676d6c", "asphalt", "local");
         for (let along = part + 3; along < part + width; along += 12)
           rect(
             along,
@@ -178,22 +169,22 @@ export function perimeterLayout(site, begin, finish) {
             "dash",
           );
       } else {
-        rect(
-          mid,
-          8.5,
-          -0.124,
-          width,
-          3.1,
-          0.15,
-          "#a39d7c",
-          "concrete",
-          "track",
-        );
+        rect(mid, 8.5, -0.124, width, 3.1, 0.15, "#8d8460", "earth", "track");
       }
       if (canal) {
-        rect(mid, 16, -0.176, width, 7.8, 0.08, "#5d827d", "water", "canal");
+        rect(
+          mid,
+          16,
+          -0.176,
+          width,
+          7.8,
+          0.08,
+          "#5f7f6c",
+          "open-water",
+          "canal",
+        );
         for (const d of [11.8, 20.2])
-          strip(mid, d, -0.127, width, 0.97, 0.24, "#87956e", "foliage");
+          strip(mid, d, -0.127, width, 0.97, 0.24, "#879961", "lawn");
       }
       for (let i = 0; i < 12; i++) {
         const along = part + random() * width,
@@ -215,7 +206,8 @@ export function perimeterLayout(site, begin, finish) {
           tree(
             along,
             (canal ? 23 : 16) + random() * 5,
-            4.4 + random() * 5.5,
+            // Grown trees, whose leaves hang clear of a passing truck.
+            7 + random() * 3,
             ["broadleaf", "narrow", "broadleaf", "palm", "narrow"][i],
           );
       }
@@ -240,7 +232,7 @@ export function perimeterLayout(site, begin, finish) {
             depth - 0.62,
             0.075,
             tint,
-            "foliage",
+            "paddy",
             "field",
           );
           for (let d = 1; d < depth - 0.56; d += 1.12)
@@ -256,13 +248,22 @@ export function perimeterLayout(site, begin, finish) {
               "furrow",
             );
         }
-        strip(mid, near, -0.105, width, 0.48, 0.2, "#928e66");
+        strip(mid, near, -0.105, width, 0.48, 0.2, "#8d8460", "earth");
         // A bund across the plots runs outwards: cut it into short lengths.
         const lengths = Math.ceil(depth / 2);
         for (let i = 0; i < lengths; i++) {
           const d = near + ((i + 0.5) * depth) / lengths;
           if (free(...pos(split, d), depth / lengths / 2))
-            rect(split, d, -0.105, 0.48, depth / lengths, 0.2, "#928e66");
+            rect(
+              split,
+              d,
+              -0.105,
+              0.48,
+              depth / lengths,
+              0.2,
+              "#8d8460",
+              "earth",
+            );
         }
         near += depth;
       }

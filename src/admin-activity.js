@@ -68,9 +68,11 @@ export function createActivityView({ api, fail }) {
   function line(entry) {
     const { text, place } = sentence(entry),
       tr = el("tr"),
-      what = cell(text, "said");
+      at = moment(entry.at),
+      what = cell(text, "said log-what");
+    at.classList.add("log-time");
     if (place) what.append(" ", el("span", inWords(place), "hint"));
-    tr.append(moment(entry.at), cell(entry.username), what);
+    tr.append(at, cell(entry.username, "log-who"), what);
     return tr;
   }
   async function log(older = false) {
@@ -123,15 +125,29 @@ export function createActivityView({ api, fail }) {
         list,
         "Nobody has been in the park yet. Each visitor is added up here after their first visit.",
         (v) => {
-          const tr = el("tr");
+          const tr = el("tr"),
+            visits = figure(v.visits),
+            floors = figure(v.floors),
+            spent = lasted(v.seconds) || "—",
+            time = figure(spent),
+            machines = figure(v.machines),
+            chats = figure(v.people),
+            last = moment(v.last);
+          visits.classList.add("rec-meta", "rec-visits");
+          floors.classList.add("rec-meta", "rec-floors");
+          time.classList.add("rec-meta");
+          if (spent === "—") time.classList.add("is-blank");
+          machines.classList.add("rec-meta", "rec-machines");
+          chats.classList.add("rec-meta", "rec-chats");
+          last.classList.add("rec-state");
           tr.append(
-            cell(v.username),
-            figure(v.visits),
-            figure(v.floors),
-            figure(lasted(v.seconds) || "—"),
-            figure(v.machines),
-            figure(v.people),
-            moment(v.last),
+            cell(v.username, "rec-name"),
+            visits,
+            floors,
+            time,
+            machines,
+            chats,
+            last,
             actions(
               action("Their log", () => {
                 clear();
@@ -196,6 +212,23 @@ export function createActivityView({ api, fail }) {
   function hide() {
     leaveOut("activity");
   }
+  const extraBtn = $("#activity-filters-btn"),
+    extraBox = $("#activity-extra"),
+    extraCount = $("#activity-filter-count");
+  function syncExtraCount() {
+    const n = ["campus", "from", "to"].filter(
+      (id) => $("#activity-" + id).value,
+    ).length;
+    if (extraCount) {
+      extraCount.hidden = !n;
+      extraCount.textContent = String(n);
+    }
+  }
+  extraBtn?.addEventListener("click", () => {
+    const open = !extraBox.classList.contains("is-open");
+    extraBox.classList.toggle("is-open", open);
+    extraBtn.setAttribute("aria-expanded", String(open));
+  });
   for (const [id, { title }] of Object.entries(ACTIVITY))
     $("#activity-kind").append(new Option(title, id));
   for (const campus of PUBLIC_CAMPUSES)
@@ -205,10 +238,14 @@ export function createActivityView({ api, fail }) {
     timer = setTimeout(() => log(), 250);
   };
   for (const id of ["kind", "campus", "from", "to"])
-    $("#activity-" + id).onchange = () => log();
+    $("#activity-" + id).onchange = () => {
+      syncExtraCount();
+      log();
+    };
   function clear() {
     for (const id of ["who", "kind", "campus", "from", "to"])
       $("#activity-" + id).value = "";
+    syncExtraCount();
   }
   $("#activity-more").onclick = (event) =>
     once(event.currentTarget, () => log(true), "Loading…");

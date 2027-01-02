@@ -11,6 +11,7 @@ import {
 } from "three";
 import { createMapLandscape } from "./map-landscape.js";
 import { mapFieldOfView } from "./map-projection.js";
+import { prepareScene, quietShaders } from "./shader-prep.js";
 
 export function mapAerial(
   host,
@@ -27,6 +28,7 @@ export function mapAerial(
     antialias: render.tier !== "low",
     powerPreference: render.tier === "high" ? "high-performance" : "low-power",
   });
+  quietShaders(renderer);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.35;
   renderer.setPixelRatio(
@@ -44,7 +46,6 @@ export function mapAerial(
   sun.shadow.mapSize.setScalar(render.shadowMapSize ?? 512);
   sun.shadow.bias = -0.00085;
   sun.shadow.normalBias = 0.32;
-  sun.castShadow = true;
   let landscape;
   try {
     landscape = createMapLandscape(scene, { trucks, fetchFloor, onChange });
@@ -60,9 +61,10 @@ export function mapAerial(
     shadowX,
     shadowZ,
     shadowReach,
+    shaded,
     frame = 0;
   return {
-    ready: () => renderer.compileAsync(scene, camera),
+    ready: () => prepareScene(renderer, scene, camera),
     draw(view, mpp, slug, dt, selection) {
       const distance = Math.hypot(
         ...view.eye.map((point, i) => point - view.target[i]),
@@ -96,7 +98,22 @@ export function mapAerial(
         dt,
         selection,
       );
-      const shadows = mpp < 1.42;
+      // Shadows need materials of their own. They are prepared at the first
+      // close look and come in when they are ready, so zooming never stops.
+      const close = mpp < 1.42;
+      if (close && !shaded) {
+        shaded = "preparing";
+        sun.castShadow = true;
+        const prepared = prepareScene(renderer, scene, camera);
+        sun.castShadow = false;
+        prepared
+          .catch(() => {})
+          .then(() => {
+            shaded = "ready";
+            onChange?.();
+          });
+      }
+      const shadows = close && shaded === "ready";
       const reach = Math.max(
         75,
         Math.ceil((mpp * Math.max(width, height)) / 90) * 30,

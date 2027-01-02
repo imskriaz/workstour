@@ -9,6 +9,8 @@ const FEED = { width: 1080, height: 1350 };
 // The page cover, and the A5 flyer's own shape.
 const COVER = { width: 1640, height: 624 };
 const FLYER = { width: 1080, height: 1515 };
+// The pictures of shared links, at twice the size they are shown.
+const SHARE = { width: 1460, height: 1260 };
 
 export const SHOTS = [
   {
@@ -35,7 +37,7 @@ export const SHOTS = [
   {
     name: "03-ring-spinning-hall",
     campus: "spinning",
-    floor: "F14",
+    floor: "C1F5",
     size: FEED,
     stand: [-10, -3],
     from: [-15.25, 1.65, 5],
@@ -45,7 +47,7 @@ export const SHOTS = [
   {
     name: "04-jacquard-weaving-shed",
     campus: "silk",
-    floor: "F13",
+    floor: "C17F8",
     size: FEED,
     stand: [-2, 5],
     from: [-2.3, 1.8, 4.9],
@@ -55,7 +57,7 @@ export const SHOTS = [
   {
     name: "05-sewing-floor",
     campus: "woven-garments-washing",
-    floor: "F21",
+    floor: "C9F18",
     size: FEED,
     stand: [1, 9],
     from: [0.9, 2.0, 9.2],
@@ -65,7 +67,7 @@ export const SHOTS = [
   {
     name: "06-circular-knitting",
     campus: "knit-composite",
-    floor: "F05",
+    floor: "C8F5",
     size: FEED,
     stand: [-9, 8],
     from: [-9.9, 1.75, 9.2],
@@ -75,7 +77,7 @@ export const SHOTS = [
   {
     name: "07-knit-dyeing",
     campus: "knit-composite",
-    floor: "F13",
+    floor: "C8F10",
     size: FEED,
     stand: [1, 9],
     from: [-0.9, 1.75, 9.1],
@@ -85,7 +87,7 @@ export const SHOTS = [
   {
     name: "08-jute-grading",
     campus: "jute-mill",
-    floor: "F01",
+    floor: "C2F1",
     size: FEED,
     stand: [3, 9],
     from: [2.2, 1.75, 8.9],
@@ -105,7 +107,7 @@ export const SHOTS = [
   {
     name: "10-talk-to-the-crew",
     campus: "jute-mill",
-    floor: "F01",
+    floor: "C2F1",
     size: FEED,
     stand: [8.1, 6.3],
     talk: { person: [5.9, 4.8], ask: "What do you check here?" },
@@ -115,7 +117,7 @@ export const SHOTS = [
     name: "wide-sewing",
     asset: true,
     campus: "woven-garments-washing",
-    floor: "F21",
+    floor: "C9F18",
     size: COVER,
     stand: [1, 9],
     from: [9.5, 2.3, 9.6],
@@ -126,7 +128,7 @@ export const SHOTS = [
     name: "wide-knitting",
     asset: true,
     campus: "knit-composite",
-    floor: "F05",
+    floor: "C8F5",
     size: COVER,
     stand: [-9, 8],
     from: [-8.2, 1.7, 9.6],
@@ -150,7 +152,7 @@ export const SHOTS = [
     name: "tall-knitting",
     asset: true,
     campus: "knit-composite",
-    floor: "F05",
+    floor: "C8F5",
     size: FLYER,
     stand: [-9, 8],
     from: [-9.4, 1.6, 9.6],
@@ -161,11 +163,68 @@ export const SHOTS = [
     name: "tall-ring-hall",
     asset: true,
     campus: "spinning",
-    floor: "F14",
+    floor: "C1F5",
     size: FLYER,
     stand: [-10, -3],
     from: [-15.25, 1.65, 5],
     at: [-15.35, 1.5, -2.6],
     fov: 60,
+  },
+  {
+    name: "share-park",
+    asset: true,
+    campus: "knit-composite",
+    size: SHARE,
+    stand: { x: 0, z: 100 },
+    from: [-205, 96, 290],
+    at: [-50, 0, 80],
+    fov: 34,
+    haze: 0.0009,
+    detail: 500,
+    shadow: [0, 60, 260],
+  },
+  {
+    name: "share-library",
+    asset: true,
+    campus: "knit-composite",
+    floor: "C8F5",
+    size: SHARE,
+    stand: [-9, 8],
+    from: [-9.2, 1.75, 9.2],
+    at: [-14.6, 1.45, 3.9],
+    fov: 44,
+  },
+  {
+    name: "share-machine",
+    asset: true,
+    campus: "knit-composite",
+    floor: "C8F5",
+    size: SHARE,
+    stand: [-9, 8],
+    from: [-12.2, 1.9, 9.4],
+    at: [-15.2, 1.2, 3.6],
+    fov: 50,
+  },
+  {
+    name: "share-learn",
+    asset: true,
+    campus: "woven-garments-washing",
+    floor: "C9F18",
+    size: SHARE,
+    stand: [1, 9],
+    from: [9.5, 2.9, 9.6],
+    at: [3.5, 0.5, -1],
+    fov: 46,
+  },
+  {
+    name: "share-people",
+    asset: true,
+    campus: "woven-garments-washing",
+    floor: "C9F18",
+    size: SHARE,
+    stand: [1, 9],
+    from: [2.6, 1.55, 6.4],
+    at: [4.6, 0.95, 3.2],
+    fov: 40,
   },
 ];

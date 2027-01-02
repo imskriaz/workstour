@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { openBrowser } from "./kit.mjs";
 
-const mark = readFileSync("public/favicon.svg", "utf8"),
+const mark = readFileSync("assets/src/logo/mark.svg", "utf8"),
   ground = "#123a46";
 mkdirSync("public/icons", { recursive: true });
 const browser = await openBrowser();

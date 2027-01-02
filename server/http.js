@@ -44,6 +44,7 @@ const mime = {
   ".lod": "application/octet-stream",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".webmanifest": "application/manifest+json",
   ".txt": "text/plain; charset=utf-8",
@@ -203,7 +204,9 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     };
   });
   const readStatus = statusReader(limits.files);
-  communityRoutes(router, {
+  const clientOf = clientAddress(config.server.clientHeader);
+  const shareData = communityRoutes(router, {
+    clientOf,
     platform,
     feedback: feedbackStore,
     wiki: wikiStore,
@@ -291,7 +294,6 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     { session: true },
   );
 
-  const clientOf = clientAddress(config.server.clientHeader);
   sessionRoutes(router, { auth, activity, clientOf });
   // Buying access, and the park's administrator: see park-routes.js.
   parkRoutes(router, {
@@ -382,7 +384,7 @@ export function routes(auth, config = DEFAULTS, park = {}) {
     },
     { ...crew, feature: "crew-talk" },
   );
-  return router;
+  return Object.assign(router, { shareData });
 }
 
 // The pages that have an address of their own.
@@ -427,9 +429,16 @@ export function app(auth, dir, config = DEFAULTS, park = {}) {
       res.end(JSON.stringify(value));
     };
     try {
-      const path = decodeURIComponent(
-        new URL(req.url, "http://localhost").pathname,
-      );
+      const pathname = new URL(req.url, "http://localhost").pathname;
+      let path;
+      try {
+        path = decodeURIComponent(pathname);
+      } catch {
+        // A damaged link can still load its page shell, never a partial ID.
+        if (pathname.startsWith("/api/"))
+          return json(400, { error: "Invalid request" });
+        path = pathname;
+      }
       const token = (req.headers.cookie || "").match(
         /(?:^|;\s*)sw_session=([a-f0-9]{64})(?:;|$)/,
       )?.[1];
@@ -459,6 +468,7 @@ export function app(auth, dir, config = DEFAULTS, park = {}) {
         mime,
         features: config.features,
         json,
+        share: router.shareData,
       });
     } catch {
       if (!res.headersSent) json(400, { error: "Invalid request" });

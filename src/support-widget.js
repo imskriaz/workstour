@@ -1,6 +1,7 @@
 // Compact redesigned Live Support chat widget with quick-topic chips,
 // image/file attachment support (routed to /api/feedback when attached),
 // dark thin scrollbar, WhatsApp handoff and optional embedded trigger.
+import { readUpload, UPLOAD_LIMIT_TEXT } from "./read-upload.js";
 import "./support-widget.css";
 
 function svgIcon(pathMarkup, viewBox = "0 0 24 24") {
@@ -19,17 +20,6 @@ const SEND_PATH =
   '<path d="M3.4 20.4 21 12 3.4 3.6v6.53L15.6 12 3.4 13.87v6.53Z" fill="currentColor"/>';
 const WA_PATH =
   '<path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.1L2.6 21.5l5-1.3A9.4 9.4 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
-
-function readImageFile(file) {
-  return new Promise((resolve, reject) => {
-    if (file.size > 1_500_000)
-      return reject(new Error("Image must be 1.5 MB or smaller."));
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = () => reject(new Error("Could not read file."));
-    r.readAsDataURL(file);
-  });
-}
 
 export function mountSupportWidget({ platform, onFeedback } = {}) {
   document.querySelector(".wt-support")?.remove();
@@ -115,7 +105,7 @@ export function mountSupportWidget({ platform, onFeedback } = {}) {
   const attachBtn = document.createElement("button");
   attachBtn.type = "button";
   attachBtn.className = "wt-support-icon-btn";
-  attachBtn.title = "Attach screenshot (max 1.5 MB)";
+  attachBtn.title = `Attach screenshot (max ${UPLOAD_LIMIT_TEXT})`;
   attachBtn.setAttribute("aria-label", "Attach screenshot");
   attachBtn.append(svgIcon(CLIP_PATH));
   attachBtn.onclick = () => fileIn.click();
@@ -123,7 +113,7 @@ export function mountSupportWidget({ platform, onFeedback } = {}) {
     const f = fileIn.files?.[0];
     if (!f) return;
     try {
-      const dataUrl = await readImageFile(f);
+      const dataUrl = await readUpload(f);
       pendingFile = { name: f.name, dataUrl };
       fileChip.textContent = `📎 ${f.name.slice(0, 26)} ×`;
       fileChip.hidden = false;

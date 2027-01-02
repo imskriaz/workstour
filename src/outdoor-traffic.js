@@ -1,9 +1,11 @@
 import * as T from "three";
 import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { TRUCK } from "../shared/traffic.js";
-import { deliveryTruck } from "./campus-exterior.js";
-export function truckForm({ parent }, { atlas, variant = 0 }) {
-  return atlas ? distantTraffic(parent) : deliveryTruck(parent, variant);
+import { deliveryTruck } from "./outdoor-truck.js";
+export function truckForm({ parent }, { atlas, variant = 0, sample }) {
+  return atlas
+    ? distantTraffic(parent)
+    : deliveryTruck(parent, variant, { sample });
 }
 function distantTraffic(root) {
   const count = (PUBLIC_CAMPUSES.length + 1) * TRUCK.count;

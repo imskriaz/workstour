@@ -2,6 +2,7 @@ import { objectCode } from "../core/codes.js";
 import { floorObjectsOf } from "../core/floor-objects.js";
 import { lineHallOf } from "../core/line-layout.js";
 import { objectKinds, placeKind } from "../core/object-kinds.js";
+import { outdoorObjects } from "../core/outdoor-objects.js";
 import { modelFor } from "../core/machine-models/index.js";
 import { WORLD } from "../core/world.js";
 
@@ -55,6 +56,99 @@ export function variantModels(object) {
   });
 }
 
+// Machines that the park draws in full at another place, by their title. The
+// view says where it stands; it is no evidence for the floor that lists it.
+const PARK_KIN = new Map([
+  ...[
+    "Single-needle lockstitch machine",
+    "Lockstitch sewing machine",
+    "Sample lockstitch machine",
+  ].map((title) => [
+    title,
+    { hall: "C23F6", name: "Single-needle lockstitch sewing head" },
+  ]),
+  ...["Overlock machine", "Overlock, 3-thread", "Sample overlock machine"].map(
+    (title) => [title, { hall: "C23F6", name: "Overlock machine" }],
+  ),
+  // The park has one overlock; these two have more loopers than it shows.
+  ...["Overlock, 4-thread", "Overlock, 5-thread"].map((title) => [
+    title,
+    {
+      hall: "C23F6",
+      name: "Overlock machine",
+      as: "Overlock machine with 3 threads",
+    },
+  ]),
+  [
+    "Flatlock machine, 3-thread",
+    { hall: "C23F3", name: "Flatlock machine, teaching" },
+  ],
+  ["Cooling tower", { outdoor: "cooling" }],
+  ["Distribution transformer, 11 kV to 400 V", { outdoor: "transformer" }],
+  ["Ring main unit, 11 kV", { outdoor: "switchgear" }],
+  ["Diesel generator set, 1 MVA", { outdoor: "generator" }],
+  ["Fire-tube steam boiler", { outdoor: "boiler" }],
+  ["Biological aeration tank", { outdoor: "aeration" }],
+  ["Equalisation tank with aerator", { outdoor: "equalisation" }],
+  ["Clarifier", { outdoor: "clarifier" }],
+  ["Weighbridge platform, 60 t", { outdoor: "weighbridge" }],
+  ["Solar inverter", { outdoor: "inverter" }],
+  ["Electric fire pump", { outdoor: "pump" }],
+  ["Diesel fire pump", { outdoor: "pump" }],
+  ["Jockey pump", { outdoor: "pump" }],
+]);
+// A camera or a card reader is one registered form with a named source,
+// wherever it is fixed, so the park's drawing of it serves every place.
+function fittingInPark({ id, title, category }) {
+  const kinds = objectKinds
+    .all()
+    .filter(
+      (kind) =>
+        kind.category === category &&
+        kind.basis.citation &&
+        (kind.name === title || kind.registeredAs.includes(title)),
+    );
+  if (kinds.length !== 1) return [];
+  return [
+    {
+      modelId: id + "-park",
+      label: "As in the park",
+      code: kinds[0].name,
+      park: true,
+      detailed: true,
+      pieces: [placeKind(kinds[0].id, { x: 0, y: 0, z: 0 })],
+    },
+  ];
+}
+function elsewhereInPark(object) {
+  const kin = PARK_KIN.get(object.title);
+  if (!kin) return fittingInPark(object);
+  const view = {
+    modelId: object.id + "-park",
+    park: true,
+    detailed: true,
+  };
+  if (kin.outdoor) {
+    const { name, size, source } = outdoorObjects.find(
+      ({ id }) => id === kin.outdoor,
+    );
+    return [{ ...view, outdoor: kin.outdoor, label: name, code: size, source }];
+  }
+  const floor = WORLD.floors.find(({ code }) => code === kin.hall),
+    hall = lineHallOf(WORLD.buildings[floor.division - 1], floor),
+    group = hall.groups.find(({ name }) => name === kin.name);
+  return [
+    {
+      ...view,
+      label: `${kin.as ?? group.name}, as at ${kin.hall}`,
+      code: kin.hall,
+      group,
+      item: group.items[0],
+      hall,
+    },
+  ];
+}
+
 // The machine or fitting exactly as the park draws it, from the park's own
 // source, so a change there is a change here. One position stands for its row.
 // It is no evidence: `detailed` says whether its parts are modelled or only
@@ -75,6 +169,12 @@ function asInPark(object, entry) {
 }
 
 export function viewerModels(object, entry) {
+  const own = ownModels(object, entry);
+  return own.length || object.category !== "machine" || object.acceptance
+    ? own
+    : elsewhereInPark(object);
+}
+function ownModels(object, entry) {
   if (object.outdoor)
     return [
       {
@@ -93,9 +193,20 @@ export function viewerModels(object, entry) {
   if (object.category === "role") return installations(object, entry);
   // A hall position supplies the asset code, never the geometry of a named
   // product. Keep placement lookups available to the inventory separately.
-  const reference = object.variants?.length
-    ? variantModels(object)
-    : designReference(object);
+  const named = variantModels(object);
+  // Named products without a model of their own: a form or a fitting shows its
+  // plain design, never as one of those products. A machine shows nothing.
+  const reference = named.length
+    ? named
+    : object.variants?.length
+      ? (object.category === "machine" ? [] : designReference(object)).map(
+          (model) => ({
+            ...model,
+            reference: true,
+            code: "Design preview",
+          }),
+        )
+      : designReference(object);
   if (
     object.category === "machine" &&
     object.target === "panel" &&

@@ -4,7 +4,7 @@ import { returnTo } from "./status-columns.js";
 import { element, openStatusDetail } from "./status-detail.js";
 import { completionIcon } from "./status-lanes.js";
 import { objectProgress, otherLocations } from "./status-object.js";
-import { objectPages } from "./status-object-info.js";
+import { statusObjectDetail } from "./status-object-info.js";
 import { loadTeaching } from "./teaching-text.js";
 
 export function viewBadge(extraClass = "") {
@@ -61,13 +61,20 @@ export function objectCard(entry, { floor, location, inventory }) {
     // The details still open without the guide.
     await loadTeaching().catch(() => {});
     const locations = otherLocations(inventory, object, location);
+    const { pages, extra } = statusObjectDetail(
+      object,
+      location,
+      locations,
+      models,
+    );
     openStatusDetail({
       kind: "object",
       code: displayCode,
       badge: { label: status, lane },
       view: { object, status, models, floorId: floor?.id ?? null },
       title: object.title,
-      pages: objectPages(object, location, locations, models),
+      pages,
+      extra,
       rows: [
         ["Status", status],
         ["Category", object.category],

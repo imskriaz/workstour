@@ -1,5 +1,6 @@
 export const AUDITS = {
   "library-academy": ["tools/library-academy-audit.mjs"],
+  "live-pages": ["tools/live-pages-audit.mjs"],
   "object-library": ["tools/object-library-audit.mjs"],
   "product-models": ["tools/product-models-audit.mjs"],
   "object-pages": ["tools/object-pages-audit.mjs"],
@@ -213,6 +214,9 @@ export const AUDITS = {
   "app-install": ["tools/app-install-audit.mjs"],
   "ui-sweep": ["tools/ui-sweep.mjs", "--strict"],
   "library-tools": ["tools/library-tools-audit.mjs"],
+  "inventory-writing": ["tools/inventory-writing-audit.mjs"],
+  "account-header": ["tools/account-header-audit.mjs"],
+  "c1f1-post": ["tools/c1f1-post-audit.mjs"],
   "visit-preview": ["tools/visit-preview-audit.mjs"],
   "visit-route": ["tools/visit-route-audit.mjs"],
   "visitor-books": ["tools/visitor-books-audit.mjs"],

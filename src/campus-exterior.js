@@ -1,4 +1,4 @@
-import { drawOutdoor } from "./outdoor-forms.js";
+﻿import { drawOutdoor } from "./outdoor-forms.js";
 import { gardenLayout } from "../shared/garden-layout.js";
 import * as T from "three";
 import { H } from "../shared/campus.js";
@@ -75,15 +75,17 @@ export function landscape(root, batch, addbox) {
 }
 
 export function facade(batch, division, count, detailed = true) {
+  const accent = division.color ?? frame;
   for (let floor = 0; floor < count; floor++) {
     const y = floor * H;
     batch.box(0, y + 0.99, -13.165, 42.1, 1.59, 0.14, clay, "brick");
     batch.box(0, y + 4.79, -13.18, 44, 0.29, 0.21, stone, "concrete");
+    batch.box(0, y + 4.96, -13.34, 44.2, 0.08, 0.2, accent, "enamel");
     for (let x = -18; x <= 18; x += 6) {
       batch.box(x, y + 3.05, -13.18, 5.53, 2.43, 0.145, glass, "glazing");
       batch.box(x, y + 4.16, -13.43, 5.64, 0.17, 0.7, stone, "concrete");
       if (!detailed) continue;
-      batch.box(x, y + 2.01, -13.28, 5.56, 0.115, 0.32, frame, "metal");
+      batch.box(x, y + 2.01, -13.28, 5.56, 0.115, 0.32, frame, "enamel");
       for (let dx = -2.65; dx <= 2.67; dx += 1.066)
         batch.box(
           x + dx,
@@ -93,8 +95,12 @@ export function facade(batch, division, count, detailed = true) {
           2.42,
           0.067,
           frame,
-          "metal",
+          "enamel",
         );
+      if (detailed) {
+        batch.box(x, y + 2.01, -13.52, 5.7, 0.09, 0.08, accent, "enamel");
+        batch.box(x, y + 4.53, -13.5, 5.7, 0.08, 0.08, accent, "enamel");
+      }
     }
     for (const side of [-1, 1]) {
       batch.box(side * 22.16, y + 1.08, 0, 0.15, 1.4, 25.68, clay, "brick");
@@ -128,11 +134,11 @@ export function facade(batch, division, count, detailed = true) {
         0.11,
         0.39,
         frame,
-        "metal",
+        "enamel",
       );
       if (detailed && (division.id + floor) % 4 === 1) {
         const xf = side * 17.75;
-        batch.box(xf, y + 1.79, 13.36, 1.26, 0.79, 0.35, frame, "metal");
+        batch.box(xf, y + 1.79, 13.36, 1.26, 0.79, 0.35, frame, "enamel");
         for (let n = 0; n < 6; n++)
           batch.box(
             xf - 0.48 + n * 0.19,
@@ -142,85 +148,9 @@ export function facade(batch, division, count, detailed = true) {
             0.61,
             0.066,
             "#aab2a4",
-            "metal",
+            "enamel",
           );
       }
     }
   }
-}
-
-export function deliveryTruck(root, variant) {
-  const group = new T.Group();
-  group.name = "Delivery vehicle";
-  root.add(group);
-  const b = new Batch(group);
-  const cab = ["#477178", "#a59057", "#87968a"][variant];
-  const cargo = ["#8b6250", "#aeb2a4", "#597068"][variant];
-  b.box(0, 0.63, -0.02, 1.88, 0.37, 5.34, frame, "metal");
-  b.box(0, 1.52, -1.65, 2.22, 1.58, 1.98, cab);
-  b.box(0, 1.63, -2.57, 2.16, 0.78, 0.24, cab);
-  b.box(0, 1.97, -2.652, 1.84, 0.61, 0.045, glass, "glazing");
-  b.box(0, 1.98, -2.68, 0.075, 0.6, 0.05, frame, "metal");
-  b.box(0, 0.77, -2.76, 2.35, 0.21, 0.27, frame, "metal");
-  b.box(0, 1.12, -2.71, 1.37, 0.28, 0.1, "#29353a");
-  for (const s of [-1, 1]) {
-    b.box(s * 1.12, 2, -1.76, 0.052, 0.57, 0.82, glass, "glazing");
-    b.box(s * 1.28, 1.83, -2.34, 0.12, 0.31, 0.18, frame, "metal");
-    b.box(s * 0.88, 1.12, -2.77, 0.32, 0.19, 0.07, "#e7d7a2");
-    b.box(s * 0.91, 0.9, 2.79, 0.19, 0.16, 0.08, "#c07862");
-  }
-  b.box(0, 1.98, 1.14, 2.32, 1.98, 3.25, cargo, "metal");
-  b.box(0, 2.995, 1.14, 2.36, 0.11, 3.3, "#9a9d91", "metal");
-  b.box(0, 1.976, 2.8, 0.12, 1.83, 0.13, frame, "metal");
-  for (const s of [-1, 1])
-    for (let z = -0.35; z < 2.7; z += 0.22)
-      b.box(s * 1.17, 1.98, z, 0.061, 1.85, 0.051, cargo, "metal");
-  b.box(0, 0.87, 2.8, 2.21, 0.15, 0.15, "#d5be6e");
-  b.flush();
-  const wheels = [];
-  for (const x of [-1.04, 1.04])
-    for (const z of [-1.78, 1.96]) {
-      const wheel = new T.Group();
-      wheel.position.set(x, 0.45, z);
-      group.add(wheel);
-      const wb = new Batch(wheel);
-      wb.cyl(0, 0, 0, 0.91, 0.34, 0.91, "#222b2b", "enamel", 0, 0, Math.PI / 2);
-      wb.cyl(
-        Math.sign(x) * 0.187,
-        0,
-        0,
-        0.52,
-        0.08,
-        0.52,
-        "#9ca29a",
-        "metal",
-        0,
-        0,
-        Math.PI / 2,
-      );
-      for (let i = 0; i < 5; i++) {
-        const a = i * Math.PI * 0.4;
-        wb.box(
-          Math.sign(x) * 0.231,
-          Math.cos(a) * 0.147,
-          Math.sin(a) * 0.147,
-          0.03,
-          0.06,
-          0.06,
-          frame,
-        );
-      }
-      wb.flush();
-      wheels.push(wheel);
-    }
-
-  return {
-    group,
-    // The route and its right of way live in shared/traffic.js.
-    place(pose, travelled) {
-      group.position.set(pose.x, 0, pose.z);
-      group.rotation.y = pose.heading;
-      for (const wheel of wheels) wheel.rotation.x = -travelled / 0.45;
-    },
-  };
 }

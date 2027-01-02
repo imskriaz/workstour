@@ -21,6 +21,11 @@ import { createTables, stats } from "./admin-tables.js";
 import { createVisitors } from "./admin-visitors.js";
 import { createCommunityAdmin } from "./admin-community.js";
 import { mountAdminBell } from "./admin-notify.js";
+import { syncFooterYear } from "./site-footer.js";
+import { gone, openPage } from "./brand-mark.js";
+
+syncFooterYear();
+openPage(gone("#starting:not([hidden])"));
 
 const $ = (selector) => document.querySelector(selector);
 // Everything that can be bought, by its id: the passes, and the add-ons the
@@ -132,10 +137,10 @@ async function load() {
   if (!state) {
     HELD.forEach(loading);
     stats([
-      ["…", "payments waiting to be checked"],
-      ["…", "verified this month"],
+      ["…", "waiting"],
+      ["…", "this month"],
       ["…", "users"],
-      ["…", "coupons in use"],
+      ["…", "coupons"],
     ]);
     $("#settings-wait").textContent = "Loading…";
   }
@@ -163,7 +168,15 @@ async function act(run, said) {
 }
 
 // --- Sections ---
-const NAV = $(".side nav"),
+const COMPACT_BAR = matchMedia("(max-width: 820px), (max-height: 480px)"),
+  NAV = $(".side nav"),
+  BELL_HOST = $(".side-head-actions"),
+  BAR_ACTIONS = $("#side-bar-actions"),
+  MENU_BTN = $("#side-menu-btn"),
+  DRAWER = $("#side-drawer"),
+  BACKDROP = $("#side-backdrop"),
+  SECTION_LABEL = $("#side-section"),
+  TOP_HOME = new Map(),
   opened = {
     visitors: () => visitors.show(),
     activity: () => activity.show(),
@@ -175,11 +188,66 @@ const NAV = $(".side nav"),
     wiki: () => community.loadWiki(),
     health: () => community.loadHealth(),
   };
-const SUPPORT_TABS = new Set(["modules", "support", "ai"]);
+for (const section of document.querySelectorAll("main > section")) {
+  const top = section.querySelector(":scope > header.top");
+  const control = top?.querySelector(":scope > button, :scope > .top-actions");
+  if (top && control) TOP_HOME.set(section.id, { top, control });
+}
+function syncBarActions() {
+  for (const { top, control } of TOP_HOME.values()) {
+    if (control.parentElement !== top) top.append(control);
+  }
+  const active = document.querySelector("main > section:not([hidden])");
+  const compact = COMPACT_BAR.matches;
+  if (SECTION_LABEL) {
+    if (compact) {
+      SECTION_LABEL.removeAttribute("aria-hidden");
+      SECTION_LABEL.setAttribute("role", "heading");
+      SECTION_LABEL.setAttribute("aria-level", "1");
+    } else {
+      SECTION_LABEL.setAttribute("aria-hidden", "true");
+      SECTION_LABEL.removeAttribute("role");
+      SECTION_LABEL.removeAttribute("aria-level");
+    }
+  }
+  if (!compact || !BAR_ACTIONS || !active) return;
+  const entry = TOP_HOME.get(active.id);
+  if (entry) BAR_ACTIONS.append(entry.control);
+}
+let bell = null;
+function setMenu(open) {
+  if (!DRAWER || !MENU_BTN) return;
+  if (open) bell?.close();
+  DRAWER.classList.toggle("is-open", open);
+  MENU_BTN.setAttribute("aria-expanded", String(open));
+  if (BACKDROP) BACKDROP.hidden = !open;
+}
+MENU_BTN?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setMenu(!DRAWER.classList.contains("is-open"));
+});
+BACKDROP?.addEventListener("click", () => setMenu(false));
+DRAWER?.addEventListener("click", (event) => {
+  if (event.target.closest("a, button")) setMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && DRAWER?.classList.contains("is-open")) {
+    setMenu(false);
+    MENU_BTN?.focus({ preventScroll: true });
+  }
+});
+COMPACT_BAR.addEventListener("change", () => {
+  if (!COMPACT_BAR.matches) setMenu(false);
+  syncBarActions();
+});
+const SUPPORT_TABS = new Set(["modules", "ai"]);
 function openSettingsTab(tab = "modules") {
   const buttons = [...document.querySelectorAll("[data-stab]")];
   if (!buttons.length) return;
-  const active = buttons.some((b) => b.dataset.stab === tab) ? tab : "modules";
+  const normalized = tab === "support" ? "modules" : tab;
+  const active = buttons.some((b) => b.dataset.stab === normalized)
+    ? normalized
+    : "modules";
   for (const b of buttons) {
     const on = b.dataset.stab === active;
     b.setAttribute("aria-selected", String(on));
@@ -194,11 +262,18 @@ function openSettingsTab(tab = "modules") {
 for (const b of document.querySelectorAll("[data-stab]")) {
   b.onclick = () => openSettingsTab(b.dataset.stab);
   b.onkeydown = (e) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
     const all = [...document.querySelectorAll("[data-stab]")];
     const i = all.indexOf(b);
     const next =
-      all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+      e.key === "Home"
+        ? all[0]
+        : e.key === "End"
+          ? all[all.length - 1]
+          : all[
+              (i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length
+            ];
     openSettingsTab(next.dataset.stab);
     next.focus();
   };
@@ -213,36 +288,31 @@ if (srvFilter)
       tr.hidden = Boolean(q && !tr.textContent.toLowerCase().includes(q));
   };
 function view(name) {
-  const left = document.activeElement?.closest("main > section");
+  const from = document.activeElement,
+    left = from?.closest("main > section"),
+    menu = COMPACT_BAR.matches && from?.closest("#side-drawer");
+  setMenu(false);
   for (const section of document.querySelectorAll("main > section"))
     section.hidden = section.id !== "view-" + name;
   for (const button of NAV.querySelectorAll("button"))
     if (button.dataset.view === name) {
       button.setAttribute("aria-current", "page");
-      // On a phone the sections are a row that scrolls sideways.
-      NAV.scrollTo({
-        left: button.offsetLeft - (NAV.clientWidth - button.offsetWidth) / 2,
-      });
     } else button.removeAttribute("aria-current");
   const title = $(`#${name}-title`);
+  if (SECTION_LABEL) SECTION_LABEL.textContent = title.textContent;
+  syncBarActions();
   document.title = `${title.textContent} — Works Tour administration`;
   // A reload opens the same section again.
   history.replaceState(null, "", "#" + name);
   scrollTo(0, 0);
-  // A button that led here from inside another section is out of sight now.
-  if (left && left.hidden) title.focus();
+  // The button that led here, in another section or in the menu, is out of
+  // sight now.
+  if (left?.hidden || menu)
+    (COMPACT_BAR.matches && SECTION_LABEL ? SECTION_LABEL : title).focus({
+      preventScroll: true,
+    });
   opened[name]?.();
 }
-// The row of sections fades at an end with more behind it.
-function navEnds() {
-  NAV.classList.toggle("before", NAV.scrollLeft > 2);
-  NAV.classList.toggle(
-    "after",
-    NAV.scrollLeft + NAV.clientWidth < NAV.scrollWidth - 2,
-  );
-}
-NAV.addEventListener("scroll", navEnds, { passive: true });
-new ResizeObserver(navEnds).observe(NAV);
 const fail = (error) =>
     error.status === 401
       ? signedOut("Your sign-in has ended. Sign in again.")
@@ -265,7 +335,8 @@ for (const id of ["refresh", "payments-refresh"])
 
 // --- Signing in and out ---
 function signedOut(message) {
-  mountAdminBell(document.querySelector(".side"), { isAdmin: false });
+  setMenu(false);
+  bell = mountAdminBell(BELL_HOST, { isAdmin: false });
   community.clearAi();
   if ($("#modal").open) $("#modal").close();
   $("#starting").hidden = true;
@@ -288,13 +359,16 @@ async function signedIn() {
   const [target, stab] = alias;
   view(document.getElementById("view-" + target) ? target : "overview");
   if (target === "settings") openSettingsTab(stab);
-  document.querySelector("main > section:not([hidden]) h1").focus();
+  (COMPACT_BAR.matches && SECTION_LABEL
+    ? SECTION_LABEL
+    : document.querySelector("main > section:not([hidden]) h1")
+  ).focus({ preventScroll: true });
   if (await load()) {
     visitors.probe();
     community.probe();
-    void mountAdminBell(document.querySelector(".side"), {
+    bell = mountAdminBell(BELL_HOST, {
       isAdmin: true,
-      before: document.querySelector(".side nav"),
+      before: MENU_BTN,
       onSelectView: (v) => view(v),
     });
   }

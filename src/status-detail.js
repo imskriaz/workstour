@@ -153,6 +153,7 @@ function addPages(container, pages, _rows = [], _badge = null) {
     stopPage();
     page.setAttribute("aria-labelledby", "detail-tab-" + index);
     const content = defs[index][1]();
+    for (const item of content) if (item?.stop) stops.push(item.stop);
     page.classList.toggle("info-body", index > 0);
     page.replaceChildren(...content);
     page.scrollTop = 0;
@@ -198,6 +199,7 @@ export function openStatusDetail({
   href,
   badge,
   pages,
+  extra = [],
   rows = [],
   description,
   action,
@@ -279,6 +281,7 @@ export function openStatusDetail({
     });
     content.push(button);
   }
+  if (extra?.length) content.push(...extra);
   infoHost.replaceChildren(...content);
   if (pages?.length) addPages(infoHost, pages, rows, badge);
 

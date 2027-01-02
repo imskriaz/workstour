@@ -55,7 +55,37 @@ export const tileSpan = {
   decking: 4,
   masonry: 1.8,
   panes: 0,
+  // Roofing sheet: eight ridges in each tile, running down the slope or
+  // across it.
+  corrugated: 0.9,
+  "corrugated-across": 0.9,
+  // Precast kerb blocks and drain covers, along the piece's own z.
+  kerbstone: 1.2,
+  draincover: 1.2,
+  // Trodden earth, and young rice in rows over wet mud.
+  earth: 5,
+  paddy: 3,
 };
+// Soft uneven patches, `cells` to a tile, that join at its edges. From -1 to 1.
+function clods(x, y, cells, size = 512) {
+  const u = (x / size) * cells,
+    v = (y / size) * cells,
+    i = Math.floor(u),
+    j = Math.floor(v),
+    ease = (t) => t * t * (3 - 2 * t),
+    a = ease(u - i),
+    b = ease(v - j),
+    at = (p, q) => {
+      const n =
+        Math.sin((p % cells) * 127.1 + (q % cells) * 311.7 + cells * 7.3) *
+        43758.5453;
+      return (n - Math.floor(n)) * 2 - 1;
+    };
+  return (
+    (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) +
+    (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b
+  );
+}
 export function yardTile(surface, canvas) {
   const size = surface === "panes" ? 256 : 512;
   canvas.width = canvas.height = size;
@@ -105,6 +135,52 @@ export function yardTile(surface, canvas) {
                 mottling * 4;
           break;
         }
+        case "corrugated":
+        case "corrugated-across": {
+          const across = surface === "corrugated" ? x : y,
+            ridge = Math.sin(across * wave * 8);
+          light = 206 + ridge * 34 + noise * 9 + mottling * 2;
+          break;
+        }
+        case "kerbstone":
+          // Painted black and white by turns, a fine joint between them.
+          light =
+            (y < size / 2 ? 238 : 62) +
+            noise * 26 -
+            (y % (size / 2) < 7 ? 45 : 0);
+          break;
+        case "draincover": {
+          const along = y % (size / 2),
+            slot =
+              Math.abs(along - size * 0.17) < 12 ||
+              Math.abs(along - size * 0.33) < 12;
+          light =
+            along < 8
+              ? 70
+              : slot && x > size * 0.22 && x < size * 0.78
+                ? 46
+                : 205 + noise * 34 + mottling * 5;
+          break;
+        }
+        case "earth":
+          // Trodden soil: soft clods of several sizes.
+          light =
+            196 +
+            noise * 44 +
+            26 * clods(x, y, 9) +
+            20 * clods(x, y, 23) +
+            12 * clods(x, y, 51);
+          break;
+        case "paddy": {
+          // Twelve rows of hills, each hill a bright tuft in dark mud.
+          const pitch = size / 12,
+            row = Math.floor(x / pitch),
+            cx = (x % pitch) - pitch / 2 + 3 * Math.sin(row * 7 + y * wave * 3),
+            cy = ((y + row * 17) % pitch) - pitch / 2,
+            hill = Math.exp(-(cx * cx + cy * cy * 0.8) / 120);
+          light = 118 + hill * 128 + noise * 46 * (0.4 + hill) + mottling * 5;
+          break;
+        }
         case "decking":
           light =
             225 +
@@ -136,4 +212,41 @@ export function yardTile(surface, canvas) {
       im.data[i + 3] = 255;
     }
   ctx.putImageData(im, 0, 0);
+}
+
+// Uneven earth without a picture: soft patches and a fine grain in the
+// scene's own metres, smoothed away with distance so that it never shimmers.
+export function grain(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vGrainAt;")
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vGrainAt = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vGrainAt;
+        float speck( vec2 p ) { return fract( sin( dot( p, vec2( 12.99, 78.23 ) ) ) * 43758.55 ); }
+        float patches( vec2 p ) {
+          vec2 i = floor( p ), f = smoothstep( 0.0, 1.0, fract( p ) );
+          return mix( mix( speck( i ), speck( i + vec2( 1.0, 0.0 ) ), f.x ), mix( speck( i + vec2( 0.0, 1.0 ) ), speck( i + 1.0 ), f.x ), f.y );
+        }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        {
+          float fine = 1.0 - smoothstep( 8.0, 45.0, length( vViewPosition ) );
+          // Kept small, so that the sine above stays exact far from the origin.
+          vec2 at = mod( vGrainAt.xz, 512.0 );
+          diffuseColor.rgb *= 0.9 + 0.2 * patches( at * 0.45 ) + fine * 0.24 * ( patches( at * 6.0 ) - 0.5 ) + fine * 0.16 * ( patches( at * 21.0 ) - 0.5 );
+        }`,
+      );
+  };
+  material.customProgramCacheKey = () => "earth-grain";
+  return material;
 }

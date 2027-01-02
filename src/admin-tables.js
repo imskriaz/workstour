@@ -70,19 +70,27 @@ export function createTables({
   function paymentRow(entry, short) {
     const tr = el("tr");
     tr.dataset.id = entry.id;
-    tr.append(
-      cell(entry.id),
-      cell(entry.username),
-      noted(passes[entry.plan], placeOf(entry), "pass"),
-      figure(money(entry.price), entry.coupon && "with " + entry.coupon),
-      cell(entry.mode),
-      cell(entry.transaction, "mono"),
+    const priceTd = figure(
+      money(entry.price),
+      entry.coupon && "with " + entry.coupon,
     );
-    if (!short)
+    priceTd.classList.add(short ? "rec-state" : "rec-meta");
+    tr.append(
+      cell(entry.id, "rec-meta"),
+      cell(entry.username, "rec-name"),
+      noted(passes[entry.plan], placeOf(entry), "pass rec-meta"),
+      priceTd,
+      cell(entry.mode, "rec-meta"),
+      cell(entry.transaction, "mono rec-meta"),
+    );
+    if (!short) {
+      const verdictTd = verdictBadge(entry);
+      verdictTd.classList.add("rec-state");
       tr.append(
-        noted(day(entry.asked), clock(entry.asked)),
-        verdictBadge(entry),
+        noted(day(entry.asked), clock(entry.asked), "rec-meta"),
+        verdictTd,
       );
+    }
     tr.append(
       entry.state === "pending"
         ? actions(
@@ -143,17 +151,13 @@ export function createTables({
       many = (n, one, more = one + "s") => (n === 1 ? one : more);
     tally("payments", waiting.length, "waiting to be checked");
     stats([
-      [
-        waiting.length,
-        many(waiting.length, "payment") + " waiting to be checked",
-        waiting.length > 0,
-      ],
-      [money(income), "verified this month"],
+      [waiting.length, "waiting", waiting.length > 0],
+      [money(income), "this month"],
       [
         held().users.length.toLocaleString("en"),
         many(held().users.length, "user"),
       ],
-      [working, many(working, "coupon") + " in use"],
+      [working, many(working, "coupon")],
     ]);
     rows(
       $("#waiting tbody"),
@@ -165,20 +169,31 @@ export function createTables({
   // --- Users ---
   function userRow(user) {
     const tr = el("tr"),
-      own = user.source === "park";
-    tr.dataset.user = user.username;
-    tr.append(
-      cell(user.username),
-      contactCell(user),
-      badge(own ? "Built in" : "Added", "park"),
-      cell(user.role || "visitor"),
-      cell(user.package),
-      figure(
+      own = user.source === "park",
+      role = user.role || "visitor",
+      contactTd = contactCell(user),
+      fromTd = badge(own ? "Built in" : "Added", "park"),
+      givenTd = figure(
         user.floors,
         user.freeUntil && `every floor until ${freeUntilText(user.freeUntil)}`,
       ),
-      figure(user.paid),
-      cell(day(user.made) || "—"),
+      paidTd = figure(user.paid),
+      made = day(user.made) || "—";
+    contactTd.classList.add("rec-meta");
+    if (contactTd.textContent === "—") contactTd.classList.add("is-blank");
+    fromTd.classList.add("rec-state");
+    givenTd.classList.add("rec-meta", "rec-floors");
+    paidTd.classList.add("rec-meta", "rec-paid");
+    tr.dataset.user = user.username;
+    tr.append(
+      cell(user.username, "rec-name"),
+      contactTd,
+      fromTd,
+      cell(role, "rec-meta"),
+      cell(user.package, "rec-meta" + (user.package === role ? " is-dup" : "")),
+      givenTd,
+      paidTd,
+      cell(made, "rec-meta" + (made === "—" ? " is-blank" : "")),
       actions(
         action("Edit", () => forms.editUser(user)),
         action("Remove", () =>

@@ -37,10 +37,10 @@ body[data-touch-walking] {
 }
 #radar {
   left: var(--bar-edge);
-  max-width: calc(100vw - var(--bar-edge) * 2 - 2 * var(--bar-height) - 14px);
+  max-width: calc(100vw - var(--bar-edge) * 2 - 3 * var(--bar-height) - 19px);
 }
 body:has(#ride-actions:not([hidden])) #radar {
-  max-width: calc(100vw - var(--bar-edge) * 2 - 6 * var(--bar-height));
+  max-width: calc(100vw - var(--bar-edge) * 2 - 7 * var(--bar-height));
 }
 #park-tools {
   right: max(8px, env(safe-area-inset-right));
@@ -57,6 +57,7 @@ body[data-touch-walking] #park-tools {
 /* Unified tactical glass bar */
 #radar #id-card,
 #ride-actions,
+#park-sound,
 #together-bar {
   position: relative;
   isolation: isolate;
@@ -65,7 +66,7 @@ body[data-touch-walking] #park-tools {
   height: var(--bar-height);
   min-width: 0;
 }
-:is(#id-card, #ride-actions, #together-bar)::before {
+:is(#id-card, #ride-actions, #park-sound, #together-bar)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -81,7 +82,7 @@ body[data-touch-walking] #park-tools {
     border-color 0.14s var(--hud-ease);
 }
 body[data-touch-walking]
-  :is(#id-card, #ride-actions, #together-bar, #next-step)::before {
+  :is(#id-card, #ride-actions, #park-sound, #together-bar, #next-step)::before {
   inset-block: 4px;
 }
 :is(#radar, #park-tools) button {
@@ -199,6 +200,7 @@ body[data-touch-walking]
 
 /* Right tool buttons */
 #ride-actions button,
+#park-sound button,
 #together-bar button {
   position: relative;
   display: grid;
@@ -213,7 +215,7 @@ body[data-touch-walking]
 #together-bar button + button {
   margin-left: 0;
 }
-body[data-touch-walking] :is(#ride-actions, #together-bar) button {
+body[data-touch-walking] :is(#ride-actions, #park-sound, #together-bar) button {
   height: var(--touch-target);
   min-width: var(--touch-target);
   margin: 0;
@@ -561,13 +563,14 @@ body[data-touch-walking] #trip-pace button {
   align-items: center;
   padding: 0 8px;
   color: #8ee0f2;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .info-lib-link {
+    padding: 0 14px;
+  }
 }
 .info-lib-link:hover {
-  text-decoration: underline;
+  color: var(--hud-amber);
 }
 .info-lib-link:is([hidden], .is-away) {
   display: none;

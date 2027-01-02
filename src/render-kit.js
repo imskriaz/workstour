@@ -2,6 +2,8 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { fibreMaterial, compressedBale } from "./fibre-surface.js";
 import { tileSpan, yardTile, leafTile } from "./yard-surfaces.js";
+import { plantShape, plantSurfaces } from "./plant-models.js";
+import { openWater } from "./water-surface.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const C = {};
 const axes = new T.Object3D(),
@@ -9,6 +11,8 @@ const axes = new T.Object3D(),
 export function paint(surface = "enamel") {
   if (C[surface]) return C[surface];
   if (surface === "raw-fibre") return (C[surface] = fibreMaterial());
+  if (Object.hasOwn(plantSurfaces, surface))
+    return (C[surface] = plantSurfaces[surface]());
   const c = document.createElement("canvas");
   if (surface === "leaves" || surface === "pinnae") {
     c.width = c.height = 256;
@@ -23,7 +27,8 @@ export function paint(surface = "enamel") {
       side: T.DoubleSide,
     }));
   }
-  if (Object.hasOwn(tileSpan, surface)) yardTile(surface, c);
+  if (surface === "photovoltaic") moduleCells(c);
+  else if (Object.hasOwn(tileSpan, surface)) yardTile(surface, c);
   else {
     c.width = c.height = 128;
     const ctx = c.getContext("2d"),
@@ -45,27 +50,19 @@ export function paint(surface = "enamel") {
                       brickRow * 7) %
                       24)) +
                 (seed % 8)
-              : surface === "photovoltaic"
-                ? (x % 22 < 1 || y % 18 < 1
-                    ? 167
-                    : 229 + Math.sin((x + y) / 9) * 7) +
-                  (seed % 6)
-                : surface === "water"
-                  ? 224 +
-                    12 * Math.sin(x * 0.15 + Math.sin(y * 0.17) * 1.9) +
-                    (seed % 8)
-                  : surface === "foliage"
-                    ? 195 + (seed % 38) + 10 * Math.sin(x * 0.7 + y * 0.4)
-                    : surface === "glazing"
-                      ? 218 + 24 * (1 - y / 128) + (seed % 4)
-                      : surface === "textile"
-                        ? 222 +
-                          (x % 3 === 0 ? 14 : 0) +
-                          (y % 2) * 9 +
-                          (seed % 6)
-                        : surface === "concrete"
-                          ? 220 + (seed % 30)
-                          : 241 + (seed % 12);
+              : surface === "water"
+                ? 224 +
+                  12 * Math.sin(x * 0.15 + Math.sin(y * 0.17) * 1.9) +
+                  (seed % 8)
+                : surface === "foliage"
+                  ? 195 + (seed % 38) + 10 * Math.sin(x * 0.7 + y * 0.4)
+                  : surface === "glazing"
+                    ? 218 + 24 * (1 - y / 128) + (seed % 4)
+                    : surface === "textile"
+                      ? 222 + (x % 3 === 0 ? 14 : 0) + (y % 2) * 9 + (seed % 6)
+                      : surface === "concrete"
+                        ? 220 + (seed % 30)
+                        : 241 + (seed % 12);
         const i = (y * 128 + x) * 4;
         im.data.set([n, n, n, 255], i);
       }
@@ -100,15 +97,19 @@ export function paint(surface = "enamel") {
           ? 0.31
           : 0.05,
   });
-  if (surface === "concrete") inMetres(m, 1.2);
-  if (tileSpan[surface]) inMetres(m, tileSpan[surface]);
+  if (surface === "concrete") inMetres(m, 1.2, true);
+  if (tileSpan[surface]) inMetres(m, tileSpan[surface], fullWidth.has(surface));
+  if (surface === "open-water") openWater(m);
   C[surface] = m;
   return m;
 }
 // One grain of a wall's surface is a hand wide when the picture is stretched
 // over a whole floor. A large piece repeats it every `span` metres instead,
 // which leaves a concrete grain about 5 mm wide, as plaster has.
-function inMetres(material, span) {
+// With `whole`, a piece smaller than that still shows the picture's full
+// width, as a kerb's blocks need; otherwise it shows its own share of it.
+const fullWidth = new Set(["kerbstone", "draincover"]);
+function inMetres(material, span, whole = false) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       "#include <uv_vertex>",
@@ -116,11 +117,40 @@ function inMetres(material, span) {
       #if defined( USE_MAP ) && defined( USE_INSTANCING )
         vec3 pieceSize = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );
         vec2 faceSize = abs( normal.y ) > 0.5 ? pieceSize.xz : abs( normal.x ) > 0.5 ? pieceSize.zy : pieceSize.xy;
-        vMapUv *= max( faceSize / ${span.toFixed(1)}, vec2( 1.0 ) );
+        vMapUv *= ${whole ? `max( faceSize / ${span.toFixed(1)}, vec2( 1.0 ) )` : `faceSize / ${span.toFixed(1)}`};
       #endif`,
     );
   };
-  material.customProgramCacheKey = () => "in-metres-" + span;
+  material.customProgramCacheKey = () =>
+    `in-metres-${span}${whole ? "-whole" : ""}`;
+}
+// A quarter of a solar module: three of its six cells across and twelve of
+// its half-cut cells along, with their wires and the white gaps between.
+function moduleCells(canvas) {
+  const w = (canvas.width = 192),
+    h = (canvas.height = 384),
+    ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#c9d2d8";
+  ctx.fillRect(0, 0, w, h);
+  for (let column = 0; column < 3; column++)
+    for (let row = 0; row < 12; row++) {
+      const x = column * 64 + 2,
+        y = row * 32 + 1.5 + (row === 0 ? 3 : 0);
+      ctx.fillStyle = (column + row) % 2 ? "#14233d" : "#172845";
+      ctx.fillRect(x, y, 60, 29 - (row === 0 ? 3 : 0));
+      ctx.fillStyle = "rgba(190,205,220,0.55)";
+      for (let wire = 0; wire < 9; wire++)
+        ctx.fillRect(x + 3 + wire * 6.6, y, 0.9, 29);
+    }
+}
+function gableEnd() {
+  const shape = new T.Shape([
+    new T.Vector2(-0.5, 0),
+    new T.Vector2(0.5, 0),
+    new T.Vector2(0, 1),
+  ]);
+  const end = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
+  return end.translate(0, 0, -0.5);
 }
 const g = {
   spray: mergeGeometries(
@@ -136,12 +166,25 @@ const g = {
   floorPaint: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
   cyl: new T.CylinderGeometry(0.5, 0.5, 1, 16),
   cylLow: new T.CylinderGeometry(0.5, 0.5, 1, 8),
+  // An eight-sided column that narrows towards its top.
+  taper: new T.CylinderGeometry(0.3, 0.5, 1, 8),
   cone: new T.CylinderGeometry(0.24, 0.5, 1, 16),
+  // A roof's gable end: 1 wide in x at its foot, 1 high, 1 thick in z.
+  gable: gableEnd(),
   sphere: new T.SphereGeometry(0.5, 12, 8),
+  // A dished end, its rim 1 wide at y = 0 and its crown at 0.5.
+  dome: new T.SphereGeometry(0.5, 20, 7, 0, Math.PI * 2, 0, Math.PI / 2),
+  // A ring 1 wide in the xy plane, and a wall 1 wide and 1 high, open at
+  // both ends, seen from inside as well.
+  ring: new T.TorusGeometry(0.47, 0.03, 6, 28),
+  wall: new T.CylinderGeometry(0.5, 0.5, 1, 40, 1, true),
+  wallIn: new T.CylinderGeometry(0.5, 0.5, 1, 40, 1, true).scale(-1, 1, 1),
+  disc: new T.CylinderGeometry(0.5, 0.5, 1, 40),
   crown: new T.IcosahedronGeometry(0.5, 1),
   crownLow: new T.IcosahedronGeometry(0.5),
 };
 export function unitGeometry(type) {
+  if (!g[type] && type.startsWith("plant-")) g[type] = plantShape(type);
   return g[type];
 }
 export class Batch {
@@ -200,7 +243,11 @@ export class Batch {
   flush(castShadow = true) {
     for (const [k, items] of this.bins) {
       const [type, surf] = k.split(":");
-      const m = new T.InstancedMesh(g[type], paint(surf), items.length);
+      const m = new T.InstancedMesh(
+        unitGeometry(type),
+        paint(surf),
+        items.length,
+      );
       items.forEach(([mat, t], i) => {
         m.setMatrixAt(i, mat);
         m.setColorAt(i, color.set(t));
@@ -308,6 +355,7 @@ export function disposeGroup(gr) {
       o.material.dispose();
     }
     if (o.userData.ownMaterial) o.material.dispose();
+    if (o.userData.ownGeometry) o.geometry.dispose();
   });
   gr.clear();
 }

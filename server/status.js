@@ -66,6 +66,7 @@ function records(list) {
 // with the registers and their evidence, while the board asks every few
 // seconds. How often to look for a change in those files:
 const INVENTORY_KEEP_MS = 60_000;
+const SNAPSHOT_KEEP_MS = 4_000;
 const INVENTORY_SOURCES = ["docs/campus-register", "docs/evidence"];
 
 // Names the state of every file the inventory is read from.
@@ -196,15 +197,32 @@ function inventoryReader() {
   };
 }
 
-export function statusReader(build) {
-  const present = liveReader(projectRoot, build),
-    inventory = inventoryReader();
-  let pending = null;
+export function createStatusReader({
+  build,
+  root = projectRoot,
+  readInventory = inventoryReader(),
+  readLive = liveReader(root, build),
+  readSnapshot = statusSnapshot,
+  keepMs = SNAPSHOT_KEEP_MS,
+  now = Date.now,
+} = {}) {
+  let pending = null,
+    cached = null,
+    cachedAt = 0;
   return async () => {
-    pending ??= statusSnapshot(projectRoot, inventory).finally(() => {
-      pending = null;
-    });
-    const [record, live] = await Promise.all([pending, present()]);
+    if (!cached || now() - cachedAt >= keepMs) {
+      pending ??= readSnapshot(root, readInventory)
+        .then((record) => {
+          cached = record;
+          cachedAt = now();
+          return record;
+        })
+        .finally(() => {
+          pending = null;
+        });
+    }
+    const recordPromise = pending ?? Promise.resolve(cached);
+    const [record, live] = await Promise.all([recordPromise, readLive()]);
     // Names everything a visitor would see change.
     const tag = createHash("sha256")
       .update(record.revision + JSON.stringify(live))
@@ -212,4 +230,8 @@ export function statusReader(build) {
       .slice(0, 20);
     return { ...record, live, tag };
   };
+}
+
+export function statusReader(build) {
+  return createStatusReader({ build });
 }

@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Works Tour">
-  <!-- Three warp threads, cut at the top like the north-light roof of a mill,
-       and two weft threads woven over and under them. The gaps are cut clear,
-       so the weave still reads at favicon size. -->
-  <rect width="512" height="512" rx="112" fill="#123a46"/>
-  <g fill="#f7efd6">
-    <path d="M104 152 188 92V180H104ZM104 272H188V424H104Z"/>
-    <path d="M214 152 298 92V296H214ZM214 388H298V424H214Z"/>
-    <path d="M324 152 408 92V180H324ZM324 272H408V424H324Z"/>
-  </g>
-  <g fill="#f2b45f">
-    <path d="M56 194H200V258H56ZM312 194H456V258H312Z"/>
-    <path d="M56 310H90V374H56ZM202 310H310V374H202ZM422 310H456V374H422Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" class="wt-mark" viewBox="0 0 48 48" role="img" aria-label="Works Tour">
+  <!-- Written by assets/marks.mjs. The logo, standing still. -->
+  <defs>
+    <linearGradient id="wt-tile" x2="0" y2="1"><stop stop-color="#1f5c6d"/><stop offset="1" stop-color="#0c2a34"/></linearGradient>
+    <clipPath id="wt-in"><rect width="48" height="48" rx="10"/></clipPath>
+  </defs>
+  <rect width="48" height="48" rx="10" fill="url(#wt-tile)"/>
+  <g clip-path="url(#wt-in)">
+    <g class="wt-walls"><path fill="#a59468" d="M37.5 16.5 42 13V30L37.5 33.5Z"/><path fill="#f7efd6" d="M6 8.5 16.5 16.5V8.5L27 16.5V8.5L37.5 16.5V33.5H6Z"/></g>
+    <path class="wt-roof" fill="#3d93a6" d="M6 8.5 10.5 5 21 13 16.5 16.5Z"/><path class="wt-roof" fill="#3d93a6" d="M16.5 8.5 21 5 31.5 13 27 16.5Z"/><path class="wt-roof" fill="#3d93a6" d="M27 8.5 31.5 5 42 13 37.5 16.5Z"/>
+    <path class="wt-door" fill="#0c2a34" d="M10 33.5V25.5a4.8 4.8 0 0 1 9.6 0V33.5Z"/>
+    <path class="wt-way" fill="none" stroke="#0c2a34" stroke-width="7.5" d="M14.8 31V33C14.8 40.5 21 40.5 26 40.5"/>
+    <path class="wt-way" fill="none" stroke="#f2b45f" stroke-width="4" d="M14.8 27.5V33C14.8 40.5 21 40.5 26 40.5H32"/>
+    <g class="wt-pin"><path fill="#f2b45f" stroke="#0c2a34" stroke-width="1.8" d="M34 43.5C30.5 37.5 26.5 34.5 26.5 29.2a7.5 7.5 0 0 1 15 0C41.5 34.5 37.5 37.5 34 43.5Z"/><circle cx="34" cy="29.2" r="2.9" fill="#0c2a34"/></g>
   </g>
 </svg>

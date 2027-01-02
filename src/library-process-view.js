@@ -35,7 +35,9 @@ function floorCard(roleLabel, ref, fallbackId, kind) {
 
 function objectFold(title, objects, total, floorRef) {
   const det = el("details", `lib-ov-fold${!total ? " is-empty-fold" : ""}`);
-  det.append(el("summary", "lib-ov-fold-head", `${title} (${total})`));
+  const summary = el("summary", "lib-ov-fold-head", title);
+  summary.append(el("span", "lib-directory-count", total));
+  det.append(summary);
   const body = el("div", "lib-ov-fold-body");
   if (!objects.length) {
     body.append(el("p", "lib-muted", "No objects registered on this floor."));
@@ -111,7 +113,7 @@ export function drawProcessOverview(item, split, infoCol, viewCol) {
   if (!item.content?.lesson && item.description)
     infoCol.append(el("p", "lib-summary-copy", item.description));
 
-  const folds = el("div", "lib-ov-folds");
+  const folds = el("div", "lib-ov-folds lib-fold-block");
   if (item.content) {
     const guideDet = el("details", "lib-ov-fold");
     guideDet.open = true;
@@ -155,13 +157,13 @@ export function drawProcessOverview(item, split, infoCol, viewCol) {
   }
   folds.append(
     objectFold(
-      `Origin objects · ${item.fromFloor?.code ?? item.from}`,
+      `From ${item.fromFloor?.code ?? item.from}`,
       item.fromObjects ?? [],
       item.fromObjectTotal ?? 0,
       item.fromFloor,
     ),
     objectFold(
-      `Destination objects · ${item.toFloor?.code ?? item.to}`,
+      `To ${item.toFloor?.code ?? item.to}`,
       item.toObjects ?? [],
       item.toObjectTotal ?? 0,
       item.toFloor,
@@ -169,13 +171,11 @@ export function drawProcessOverview(item, split, infoCol, viewCol) {
   );
   if (item.relatedProcesses?.length) {
     const relDet = el("details", "lib-ov-fold");
-    relDet.append(
-      el(
-        "summary",
-        "lib-ov-fold-head",
-        `Connected flows (${item.relatedProcesses.length})`,
-      ),
+    const relSum = el("summary", "lib-ov-fold-head", "Connected flows");
+    relSum.append(
+      el("span", "lib-directory-count", item.relatedProcesses.length),
     );
+    relDet.append(relSum);
     const body = el("div", "lib-ov-fold-body");
     const rel = el("div", "lib-proc-chips");
     for (const p of item.relatedProcesses) {
@@ -191,6 +191,25 @@ export function drawProcessOverview(item, split, infoCol, viewCol) {
     body.append(rel);
     relDet.append(body);
     folds.append(relDet);
+  }
+  if (item.modules?.length) {
+    const modDet = el("details", "lib-ov-fold");
+    const modSum = el("summary", "lib-ov-fold-head", "Modules");
+    modSum.append(el("span", "lib-directory-count", item.modules.length));
+    const modBody = el("div", "lib-ov-fold-body");
+    const modChips = el("div", "lib-proc-chips");
+    for (const m of item.modules) {
+      const a = el("a", "lib-proc-chip");
+      a.href = `/library/curriculum/${encodeURIComponent(m.id)}`;
+      a.append(
+        el("span", "lib-code-tag is-curriculum", m.code),
+        el("span", "lib-proc-chip-name", m.title),
+      );
+      modChips.append(a);
+    }
+    modBody.append(modChips);
+    modDet.append(modSum, modBody);
+    folds.append(modDet);
   }
   infoCol.append(folds, renderProcessFlowTree(item));
   split.append(infoCol, viewCol);

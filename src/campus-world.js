@@ -55,6 +55,7 @@ import {
 import { landscape } from "./campus-exterior.js";
 
 import { juteRoof, openJuteRoof } from "./jute-building.js";
+import { Frame } from "./outdoor-kit.js";
 import { FACADE_WALL_DEPTH, processRoof } from "./campus-building.js";
 import { lineHall } from "./line-hall.js";
 import { regionalRoadsAround } from "./regional-roads.js";
@@ -158,7 +159,8 @@ function buildingSkin(batch, division, storeys, detailed) {
 function overviewBuilding(root, batch, d, storeys, cap) {
   if (!storeys) return;
   const height = storeys * H;
-  const box = (x, y, z, ...size) => batch.box(d.x + x, y, d.z + z, ...size);
+  const at = new Frame(batch).at(d.x, 0, d.z),
+    box = at.box.bind(at);
   buildingSkin({ box }, d, storeys, false);
   galleryElevation(box, d, storeys);
   if (cap && d.form) {
@@ -166,12 +168,7 @@ function overviewBuilding(root, batch, d, storeys, cap) {
     roof.position.set(d.x, 0, d.z);
     root.add(roof);
     if (d.form.inherited) juteRoof(roof, roof, d, height);
-    else
-      processRoof(roof, d.form, height, {
-        box,
-        cyl: (x, y, z, ...args) =>
-          batch.add("cylLow", x + d.x, y, z + d.z, ...args),
-      });
+    else processRoof(roof, d.form, height, at, true);
   }
   if (!d.form) {
     box(0, height / 2, 0, 44, height, 26, cream, "concrete");

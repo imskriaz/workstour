@@ -1,7 +1,9 @@
-// The site as an installed app: it can be installed, opened pages come back
-// without a connection, and nothing read is left for the next person to log in.
+// The site as an installed app: it can be installed, whatever was loaded comes
+// back without a connection, on the very first visit and without a message, and
+// nothing read is left for the next person to log in.
 import assert from "node:assert/strict";
-import { audit, origin } from "./kit.mjs";
+import { resolve } from "node:path";
+import { audit, origin, results, signIn } from "./kit.mjs";
 
 const OBJECT = "/library/object/C5F3-yarn-dyeing-machine-dye-liquor-pump",
   TITLE = /Dye liquor pump/i;
@@ -21,6 +23,23 @@ await audit("app-install", async ({ page, mark, report }) => {
           ),
         ),
       );
+  // Until the frames are in and nothing was added for a while.
+  async function allKept() {
+    let before = "";
+    for (let i = 0; i < 40; i++) {
+      const now = await kept(),
+        text = JSON.stringify(now);
+      if (
+        now["works-tour-pages"] === 4 &&
+        now["works-tour-read"] &&
+        text === before
+      )
+        return;
+      before = text;
+      await page.waitForTimeout(1500);
+    }
+    throw Error("Not everything was kept: " + before);
+  }
   await page.goto(origin + OBJECT);
   await title.filter({ hasText: TITLE }).waitFor();
   const cdp = await context.newCDPSession(page),
@@ -36,29 +55,59 @@ await audit("app-install", async ({ page, mark, report }) => {
   mark("The browser accepts the app for installing.");
 
   await page.evaluate(() => navigator.serviceWorker.ready);
-  // The first visit is made before the copy exists: the second one is kept.
-  await page.reload();
-  await title.filter({ hasText: TITLE }).waitFor();
-  await page.waitForFunction(async () => {
-    const names = await caches.keys();
-    return names.some((name) => name.endsWith("-read"));
-  });
-  await page.waitForTimeout(500);
+  // All of it is kept in the background on this one visit.
+  await allKept();
   report.kept = await kept();
   await context.setOffline(true);
   await page.reload();
   await title.filter({ hasText: TITLE }).waitFor();
-  mark("An opened object page opens again without a connection.");
-  await page.goto(origin + "/feed?fresh=1").catch(() => {});
-  await page.getByRole("heading", { name: "No connection" }).waitFor();
-  mark("A page never opened says there is no connection.");
+  await page.locator(".lib-viewer-box canvas[data-drawn]").waitFor();
+  mark("An object page opened once opens again, in 3D, without a connection.");
+  for (const path of ["/", "/library", "/feed", "/status"]) {
+    await page.goto(origin + path);
+    await page.locator("header, .lib-header").first().waitFor();
+    await page.waitForTimeout(1200);
+    assert.equal(
+      await page
+        .getByText(
+          /no connection|you are offline|failed to fetch|could not be/i,
+        )
+        .filter({ visible: true })
+        .count(),
+      0,
+      path + " says nothing about the connection",
+    );
+    await page.screenshot({
+      path: resolve(results, `app-offline${path.replace("/", "-")}.png`),
+    });
+  }
+  mark("Every other page opens its own frame, with no screen or message.");
+  await context.setOffline(false);
+
+  // The park: walked into once, it is there again without a connection.
+  await signIn(page);
+  await allKept();
+  report.park = await kept();
+  await context.setOffline(true);
+  await page.goto(origin + "/?campus=park#enter");
+  await page.waitForFunction(
+    () => document.querySelector("#world canvas")?.dataset.telemetry,
+    null,
+    { timeout: 60000 },
+  );
+  await page.waitForTimeout(3000);
+  assert.equal(
+    await page.getByText(/no connection|you are offline/i).count(),
+    0,
+  );
+  await page.screenshot({ path: resolve(results, "app-offline-park.png") });
+  mark("The park opened again without a connection.");
   await context.setOffline(false);
 
   await page.goto(origin + "/library");
+  await allKept();
   await page.evaluate(() => fetch("/api/logout", { method: "POST" }));
-  await page.waitForFunction(
-    async () => !(await caches.keys()).some((name) => name.endsWith("-read")),
-  );
+  assert.equal((await kept())["works-tour-read"], undefined);
   mark("Logging out removes everything that was read.");
   await page.evaluate(() =>
     dispatchEvent(

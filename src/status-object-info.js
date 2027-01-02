@@ -95,20 +95,26 @@ export function placePages(floors, tasks) {
           floorCode: floor.code,
         })),
   );
+  const drawSections = () =>
+    [...Map.groupBy(objects, (o) => o.section)].map(([name, rows]) =>
+      node("details", [
+        node("summary", name + " · " + rows.length),
+        details(rows.map((o) => [o.category, o.title + " × " + o.count])),
+      ]),
+    );
   return [
-    ...(floors.length > 1
-      ? [
-          page("Floors", () => [
-            details(
-              floors.map((f) => [
-                f.code,
-                f.title + " · " + f.objects.length + " groups",
-              ]),
-            ),
-          ]),
-        ]
-      : []),
-    ...sectionPages(objects).slice(0, 1),
+    floors.length > 1
+      ? page("Floors", () => [
+          details(
+            floors.map((f) => [
+              f.code,
+              f.title + " · " + f.objects.length + " groups",
+            ]),
+          ),
+          heading("Sections"),
+          ...drawSections(),
+        ])
+      : page("Sections", drawSections),
     page("Notes", () => [
       ...review(objects),
       ...tasks
@@ -377,7 +383,10 @@ function teachingPages(object) {
         name: object.title,
         count: object.count,
         section: object.section,
-        does: object.detail,
+        does:
+          object.detail === note.what || object.detail === object.title
+            ? null
+            : object.detail,
       },
     },
     tabs = tabsOf(subject);
@@ -385,4 +394,43 @@ function teachingPages(object) {
     title: tab.title,
     draw: () => drawBlocks(tab, subject, index === 0),
   }));
+}
+
+// Status detail dialogs always keep at most four tabs (Status + 3 pages).
+// When an object has a teaching guide, its Actions appear in Status and its
+// teaching tabs fold cleanly inside one Guide tab so nothing is dropped.
+export function statusObjectDetail(object, location, locations, models = []) {
+  const [actionsPage, notesPage, locationsPage, ...teaching] = objectPages(
+    object,
+    location,
+    locations,
+    models,
+  );
+  if (!teaching.length) {
+    return {
+      extra: [],
+      pages: [actionsPage, notesPage, locationsPage],
+    };
+  }
+  const guidePage = page("Guide", () => {
+    const stops = [];
+    const wrap = node("div", [], "wt-folds");
+    teaching.forEach((entry, index) => {
+      const det = node("details", [], "wt-fold");
+      if (index === 0) det.open = true;
+      det.append(node("summary", entry.title, "wt-fold-head"));
+      const body = node("div", [], "wt-fold-body info-body");
+      const nodes = entry.draw();
+      for (const n of nodes) if (n?.stop) stops.push(n.stop);
+      body.append(...nodes);
+      det.append(body);
+      wrap.append(det);
+    });
+    if (stops.length) wrap.stop = () => stops.forEach((s) => s());
+    return [wrap];
+  });
+  return {
+    extra: [heading("Actions"), ...actionsPage.draw()],
+    pages: [guidePage, notesPage, locationsPage],
+  };
 }

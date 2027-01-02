@@ -5,20 +5,16 @@ import { drawOutdoor } from "./outdoor-forms.js";
 import { parkRiver, regionalDesign } from "../core/park-region.js";
 import { riverCrossings } from "../shared/river.js";
 import { Batch } from "./render-kit.js";
-import { flatSurface } from "./outdoor-river.js";
 export { flatSurface, RIVER_ART } from "./outdoor-river.js";
 // `roads` are segments { x, z, dx, dz, length } that may cross the river.
 export function riverSurfaces(
   root,
-  surface = flatSurface,
-  roads = [],
-  dx = 0,
-  dz = 0,
+  { roads = [], dx = 0, dz = 0, atlas = false } = {},
 ) {
   const batch = new Batch(root);
   for (const kind of ["bank", "river"])
-    drawOutdoor(batch, kind, { surface, dx, dz });
-  for (const road of roads) bridge(batch, road, dx, dz);
+    drawOutdoor(batch, kind, { dx, dz, atlas });
+  for (const road of roads) bridge(batch, road, { dx, dz, atlas });
   batch.flush(false);
 }
 
@@ -26,10 +22,13 @@ export function riverSurfaces(
 // parapet each side, spanning the water and the banks.
 export function bridge(
   batch,
-  { x, z, dx: rx, dz: rz, length },
-  dx = 0,
-  dz = 0,
-  width = regionalDesign.roadWidth + 2 * regionalDesign.verge,
+  { x, z, dx: rx, dz: rz },
+  {
+    dx = 0,
+    dz = 0,
+    width = regionalDesign.roadWidth + 2 * regionalDesign.verge,
+    atlas = false,
+  } = {},
 ) {
   const crossing = riverCrossings([
     { x, z },
@@ -37,10 +36,8 @@ export function bridge(
   ])[0];
   if (!crossing) return;
   const span = parkRiver.width + parkRiver.bank * 2 + 8,
-    ux = rx / length,
-    uz = rz / length,
     heading = Math.atan2(rx, rz),
     cx = crossing.x - dx,
     cz = crossing.z - dz;
-  drawOutdoor(batch, "bridge", { cx, cz, width, span, ux, uz, heading });
+  drawOutdoor(batch, "bridge", { cx, cz, width, span, heading, atlas });
 }

@@ -1,159 +1,220 @@
-import { gardenBedForms } from "./outdoor-garden.js";
-import { plantTree } from "./roadside-art.js";
-function foliage(batch) {
-  const brush = {
-    beam: (a, b, r, tint) => batch.beam(a, b, r, tint, "concrete", "box"),
-    add(type, x, y, z, w, h, l, tint, surface, rx = 0, ry = 0, rz = 0) {
-      if (type === "sphere")
-        return batch.add("crownLow", x, y, z, w, h, l, tint, surface);
-      const palm = h < 0.12;
-      if (palm) {
-        batch.add(
-          "frond",
-          x,
-          y,
-          z,
-          w * 1.16,
-          1,
-          l * 1.95,
-          tint,
-          "pinnae",
-          rx,
-          ry,
-          rz,
-        );
-      } else {
-        batch.add(
-          "spray",
-          x,
-          y,
-          z,
-          w * 1.28,
-          h * 1.35,
-          l * 1.28,
-          tint,
-          "leaves",
-          rx,
-          ry,
-          rz,
-        );
-      }
-    },
-  };
-  return brush;
+// The planting: trees, palms, banana clumps, hedges and bushes, each placed
+// as instances of the shapes in plant-models.js.
+import { scatter } from "../core/scatter.js";
+import { HEDGE, PALM_TIP } from "./plant-models.js";
+
+const VARIANTS = 3,
+  // A little difference in colour from one tree to the next.
+  TINTS = ["#ffffff", "#eef4dc", "#dfead2", "#f6f0d8"],
+  // A palm's fronds stay near their full length on a young, short stem.
+  FROND = Object.freeze({ part: 0.34, least: 2.1, most: 4.4 }),
+  BASE = -0.02;
+
+// How closely a plant is seen: the Library's specimen and a garden beside
+// the visitor are fine, the boundary is mid, and the distance is low.
+const levelOf = ({ atlas, distant, overview, sample, patch }) =>
+  atlas || distant || overview ? "low" : sample || patch ? "fine" : "mid";
+
+// Draws at the level asked for, and a garden's distant stand-in beside it.
+function planted(batch, options, draw) {
+  const { patch } = options;
+  draw(patch?.full ?? batch, levelOf(options));
+  if (patch) draw(patch.low, "low");
 }
-function tree(species) {
-  return (
-    batch,
-    {
+
+function tree(species, usual) {
+  return (batch, options) => {
+    const {
+        x = 0,
+        z = 0,
+        size = 1,
+        height = usual * size,
+        seed = Math.round(x * 31 + z * 17 + 417),
+        base = BASE,
+        addbox,
+      } = options,
+      random = scatter(Math.abs(Math.floor(seed * 1000)) + 5),
+      variant = Math.floor(random() * VARIANTS),
+      turn = random() * Math.PI * 2,
+      tint = TINTS[Math.floor(random() * TINTS.length)];
+    planted(batch, options, (to, level) => {
+      const put = (part, surface, colour) =>
+        to.add(
+          `plant-${species}-${part}-${variant}-${level}`,
+          x,
+          base,
+          z,
+          height,
+          height,
+          height,
+          colour,
+          surface,
+          0,
+          turn,
+        );
+      put("wood", "bark", "#ffffff");
+      put("leaves", "leaf-" + species, tint);
+    });
+    addbox?.(x, height * 0.2, z, height * 0.08, height * 0.4, height * 0.08);
+  };
+}
+
+function palm(batch, options) {
+  const {
       x = 0,
       z = 0,
-      height = 8,
-      seed = 417,
-      base = -0.02,
-      overview,
-      distant,
-      atlas,
-    },
-  ) => {
-    if (atlas) {
-      const leaves = ["#112c27", "#15362f", "#183e36", "#0f2622"],
-        green = Math.floor(seed * leaves.length);
-      batch.add(
-        "cylLow",
-        x,
-        height * 0.26,
-        z,
-        0.23,
-        height * 0.63,
-        0.22,
-        "#736653",
-        "concrete",
+      size = 1,
+      height = (options.sample ? 12 : 6.25) * size,
+      seed = Math.round(x * 31 + z * 17 + 417),
+      base = BASE,
+      addbox,
+    } = options,
+    random = scatter(Math.abs(Math.floor(seed * 1000)) + 9),
+    turn = random() * Math.PI * 2,
+    spread = Math.min(FROND.most, Math.max(FROND.least, height * FROND.part)),
+    // `height` is the top of the stem; the turn carries its lean round.
+    tip = [
+      x + height * (PALM_TIP.x * Math.cos(turn) + PALM_TIP.z * Math.sin(turn)),
+      base + height * PALM_TIP.y,
+      z + height * (PALM_TIP.z * Math.cos(turn) - PALM_TIP.x * Math.sin(turn)),
+    ];
+  planted(batch, options, (to, level) => {
+    to.add(
+      `plant-palm-stem-0-${level}`,
+      x,
+      base,
+      z,
+      height,
+      height,
+      height,
+      "#ffffff",
+      "palm-bark",
+      0,
+      turn,
+    );
+    for (const [part, surface] of [
+      ["stalks", "bark"],
+      ["leaves", "leaf-palm"],
+    ])
+      to.add(
+        `plant-palm-${part}-0-${level}`,
+        ...tip,
+        spread,
+        spread,
+        spread,
+        "#ffffff",
+        surface,
+        0,
+        turn * 3,
       );
-      batch.add(
-        "crownLow",
-        x,
-        height * 0.64,
-        z,
-        height * 0.86,
-        height * 0.75,
-        height * 0.84,
-        leaves[green],
-        "foliage",
-        0.08,
-        seed * Math.PI,
-      );
-      batch.add(
-        "crownLow",
-        x + height * 0.18,
-        height * 0.73,
-        z + height * 0.14,
-        height * 0.63,
-        height * 0.66,
-        height * 0.61,
-        leaves[(green + 1) % leaves.length],
-        "foliage",
-        0.17,
-        seed * 2 * Math.PI,
-      );
-      return;
-    }
-    const brush = distant ? batch : foliage(batch);
-    if (overview) {
-      // At regional scale each canopy covers only a couple of pixels.
-      const w =
-        height * (species === "narrow" ? 0.4 : species === "palm" ? 0.5 : 0.83);
-      batch.add(
-        "crownLow",
-        x,
-        height * 0.68,
-        z,
-        w,
-        height * (species === "palm" ? 0.22 : 0.55),
-        w,
-        "#587344",
-        "foliage",
-      );
-    } else plantTree(brush, species, x, z, height, base, seed);
-  };
+  });
+  addbox?.(x, height / 2, z, 0.5, height, 0.5);
 }
-const palm = tree("palm");
-export const gardenForms = {
-  palm(batch, options) {
-    return options.patch
-      ? gardenBedForms.gardenTree(batch, options)
-      : palm(batch, options);
-  },
-  narrow: tree("narrow"),
-  broadleaf: tree("broadleaf"),
-  hedge(batch, { x = 0, z = 0, horizontal = true, overview }) {
-    const brush = foliage(batch);
-    const length = 6.4;
-    if (overview)
-      batch.box(
+
+function banana(batch, options) {
+  const { x = 0, z = 0, height = 3.4, base = 0, seed = 621 } = options,
+    random = scatter(seed),
+    variant = Math.floor(random() * 2),
+    turn = random() * Math.PI * 2;
+  planted(batch, options, (to, level) => {
+    for (const [part, surface] of [
+      ["wood", "bark"],
+      ["leaves", "leaf-banana"],
+    ])
+      to.add(
+        `plant-banana-${part}-${variant}-${level}`,
         x,
-        0.32,
+        base,
         z,
-        horizontal ? length : 1,
-        0.68,
-        horizontal ? 1 : length,
-        "#54723b",
-        "foliage",
+        height,
+        height,
+        height,
+        "#ffffff",
+        surface,
+        0,
+        turn,
       );
-    else
-      for (let i = -3; i <= 3; i++)
-        brush.add(
-          "crown",
-          x + (horizontal ? i : 0),
-          0.39,
-          z + (horizontal ? 0 : i),
-          1.45,
-          0.95 + (i % 2) * 0.08,
-          1.42,
-          i % 2 ? "#648440" : "#536f37",
-          "foliage",
-          0,
-          i * 0.7,
-        );
-  },
+  });
+}
+
+function hedge(batch, options) {
+  const { x = 0, z = 0, horizontal = true } = options,
+    turn = horizontal ? 0 : Math.PI / 2,
+    { length, height, depth } = HEDGE;
+  // Shade between the leaves, so that no daylight shows through.
+  batch.box(
+    x,
+    height / 2 - 0.02,
+    z,
+    length - 0.16,
+    height - 0.12,
+    depth - 0.14,
+    "#22361f",
+    "concrete",
+    0,
+    turn,
+  );
+  planted(batch, options, (to, level) =>
+    to.add(
+      `plant-hedge-leaves-0-${level}`,
+      x,
+      0,
+      z,
+      1,
+      1,
+      1,
+      "#ffffff",
+      "leaf-hedge",
+      0,
+      turn,
+    ),
+  );
+}
+
+// A bush filling w × h × l, in blossom where a `bloom` colour is given.
+export function bush(batch, level, { x, y, z, w, h, l, tint, turn, bloom }) {
+  batch.add(
+    `plant-bush-leaves-0-${level}`,
+    x,
+    y,
+    z,
+    w,
+    h,
+    l,
+    tint,
+    "leaf-hedge",
+    0,
+    turn,
+  );
+  if (bloom)
+    batch.add(
+      `plant-bush-bloom-0-${level}`,
+      x,
+      y,
+      z,
+      w,
+      h,
+      l,
+      bloom,
+      "bloom",
+      0,
+      turn,
+    );
+}
+function shrub(batch, options) {
+  const { x = 0, y = 0, z = 0, w = 2, h = 1, l = 1.4, turn = 0 } = options,
+    level = options.sample ? "fine" : options.detail === false ? "low" : "mid";
+  // Callers give the bush's middle; the shape stands on its foot.
+  const foot = options.sample ? 0 : y - h / 2;
+  bush(batch, level, { x, y: foot, z, w, h, l, tint: "#f2f4e0", turn });
+}
+
+export const gardenForms = {
+  palm,
+  narrow: tree("narrow", 12),
+  broadleaf: tree("broadleaf", 12),
+  gardenTree: tree("mango", 5.6),
+  banana,
+  shrub,
+  hedge,
 };

@@ -28,7 +28,7 @@ const touch = process.argv.includes("--finger"),
   group = hall.groups.find((g) => /lockstitch/i.test(g.name)),
   machine = group.items.find(({ x }) => x > 0),
   PANEL = "#info-panel",
-  TABS = ["About", "Stitch", "Parts", "Setup", "Faults", "Learn"];
+  TABS = ["About", "Stitch", "Care", "Learn"];
 
 await audit(
   name,
@@ -240,7 +240,7 @@ await audit(
     const range = (id) => page.locator(`${PANEL} [data-range="${id}"]`),
       slide = async (id, ratio) => {
         const box = await range(id).boundingBox();
-        assert.ok(box && box.height >= 44 && box.width >= 60);
+        assert.ok(box && box.height >= (touch ? 44 : 30) && box.width >= 60);
         const y = box.y + box.height / 2;
         const x = box.x + box.width * ratio;
         if (touch) await hit(x, y);
@@ -363,7 +363,6 @@ await audit(
       "X-ray started from rest, paused and resumed. Step 3 stopped the hook at the loop.",
     );
 
-    await press(tab("Parts"));
     await press(control("apart"));
     await waitFor(page, (t) => t.panel?.inspection?.apart === 1, null, 8000);
     assert.ok((await state()).inspection.names >= 9);
@@ -383,7 +382,7 @@ await audit(
     assert.equal(await control("run").isEnabled(), true);
     mark("Took it apart, lit one part from the list, and put it together.");
 
-    for (const title of ["Setup", "Faults", "Learn"]) {
+    for (const title of ["Care", "Learn"]) {
       await press(tab(title));
       await shot(title.toLowerCase().replace(" ", "-"));
     }
@@ -424,6 +423,8 @@ await audit(
         start,
         5000,
       );
+      // The view is still catching up with the finger when it is lifted.
+      await page.waitForTimeout(600);
       const turned = (await telemetry(page)).heading;
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(600);

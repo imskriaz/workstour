@@ -39,7 +39,7 @@
   letter-spacing: 0;
   text-transform: uppercase;
   min-height: 30px;
-  padding: 0 6px;
+  padding: 0 4px;
   transition: color 0.14s ease;
 }
 #info-panel .talk-tabs button:only-child {
@@ -178,6 +178,12 @@
   pointer-events: none;
   color: var(--soft);
 }
+/* A mouse's rows are lower: the words keep clear of the knob below them. */
+@media (pointer: fine) {
+  .info-ranges label > span {
+    inset-block-start: 0;
+  }
+}
 .info-ranges strong {
   color: var(--accent);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -277,6 +283,7 @@
   /* All of an object's controls in sight on a phone held sideways. */
   #info-panel:has(#info-object:not([hidden]) .info-tools:not([hidden]) input) {
     height: min(320px, calc(100% - 82px));
+    max-height: none;
   }
 }
 @media (orientation: portrait) {

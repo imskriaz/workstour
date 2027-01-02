@@ -18,13 +18,15 @@ import { crewRadio } from "./crew-radio.js";
 import { infoPanel } from "./info-panel.js";
 import { inspectMachine } from "./object-inspection.js";
 import { createParkInfo } from "./park-info.js";
-import { WorksAudio } from "./audio.js";
+import { WorksAudio } from "./park-sound.js";
+import { createSoundButton } from "./sound-button.js";
 import { requestPassenger } from "./passenger-lift.js";
 import { daylight } from "./daylight.js";
 import { createFloorPeople } from "./floor-people.js";
 import { FloorSector } from "./sector.js";
 import { makeBody, move, follow, RUN } from "./motion.js";
 import { disposeKit } from "./render-kit.js";
+import { prepareScene, quietShaders } from "./shader-prep.js";
 import { disposeObjectModels } from "./object-model.js";
 import { createKernel } from "../core/kernel.js";
 import { createDoorCrossing, DOOR_WALK_OPEN } from "../core/door-crossing.js";
@@ -191,10 +193,12 @@ export function engine(
     wasRiding = false;
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(66, 1, 0.055, quality.viewDistance),
-    renderer = new T.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    renderer = quietShaders(
+      new T.WebGLRenderer({
+        antialias: true,
+        powerPreference: "high-performance",
+      }),
+    );
   renderer.setClearColor("#b8d2da");
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -293,8 +297,16 @@ export function engine(
   }
   let avatar = cleanAvatar(settings.avatar),
     body = figure();
-  const audio = new WorksAudio(site);
+  const audio = new WorksAudio(site, { enabled: settings.sound !== false });
   audio.start();
+  const speaker =
+    settings.sound === false
+      ? null
+      : createSoundButton({ className: "", onPress: () => audio.start() });
+  if (speaker) {
+    speaker.root.id = "park-sound";
+    document.querySelector("#park-tools")?.append(speaker.root);
+  }
   const sector = new FloorSector(
     scene,
     session.grants,
@@ -1345,6 +1357,16 @@ export function engine(
     const at = other.position;
     return Math.hypot(p.x - at.x, p.z - at.z) < TOGETHER.tooClose;
   };
+  const KERB_SIDE = 0.04;
+  // The ground at height y under a point, or behind it where the point lies on
+  // the side of a kerb that hides that ground.
+  function onGround(at, y, level) {
+    const { origin, direction } = ray.ray,
+      over = at.y - y;
+    return !level && over > 0 && over < KERB_SIDE && direction.y < -0.01
+      ? origin.clone().addScaledVector(direction, (y - origin.y) / direction.y)
+      : at.clone().setY(y);
+  }
   // What lies under a point of the screen: the nearest selectable object, the
   // nearest surface of any kind, and the person that surface belongs to.
   // Acting on a point and pointing at it both start here, so they agree.
@@ -1400,24 +1422,23 @@ export function engine(
         prompt: (typeof named === "function" ? named(hit) : named) || "Use",
       };
     }
-    if (
-      direct &&
-      front &&
-      !p.seated &&
-      !front.object.isSkinnedMesh &&
-      Math.abs(front.face?.normal.y ?? 0) >= 0.6
-    ) {
+    if (direct && front && !p.seated && !front.object.isSkinnedMesh) {
       const y = surface(
         front.point.x,
         front.point.z,
         front.point.y,
         world.supportLifts ?? world.lifts,
       );
-      if (y !== null && Math.abs(y - front.point.y) < 0.16)
+      // From far off, a kerb hides the ground just behind it.
+      const level = Math.abs(front.face?.normal.y ?? 0) >= 0.6;
+      if (
+        y !== null &&
+        Math.abs(y - front.point.y) < (level ? 0.16 : KERB_SIDE)
+      )
         return {
           kind: "ground",
           anchor: front.object,
-          point: front.point.clone().setY(y),
+          point: onGround(front.point, y, level),
           prompt: "Walk here",
         };
     }
@@ -2065,7 +2086,10 @@ export function engine(
       changed &&
       panel.view === "object" &&
       framedObject &&
-      ["x", "z", "yaw", "pitch"].every((key) => framedObject[key] === p[key])
+      // Standing still still moves a body by a rounding error.
+      ["x", "z", "yaw", "pitch"].every(
+        (key) => Math.abs(framedObject[key] - p[key]) < 1e-6,
+      )
     )
       lookAtObject(framedObject, panel.aside());
   }
@@ -2253,7 +2277,13 @@ export function engine(
           door.open *
           clamp(1 - lateral / (2.2 + (p.z - a.d.z - 13) * 0.65), 0, 1);
       }
-      audio.update(p, a, !!f, aperture);
+      audio.update(p, a, !!f, aperture, {
+        selection: info.state(),
+        shuttle: s.shuttle,
+        lifts: world.lifts,
+        onFoot: s.onFoot,
+      });
+      speaker?.setSounding(audio.voices.size > 0);
       light.indoors(!!f);
       lastUI = elapsed;
     }
@@ -2343,6 +2373,7 @@ export function engine(
     // The outline stays on a thing that moves, such as a driving cart: it is
     // placed after everything has moved for this frame.
     outline?.follow();
+    if (!prepared) return;
     renderer.render(scene, cam);
     if (elapsed - lastData > 0.12) {
       const sorted = [...intervals].sort((a, b) => a - b);
@@ -2457,8 +2488,14 @@ export function engine(
       lastData = elapsed;
     }
   }
+  // The opening screen stays until the first picture can be drawn at once.
+  let prepared = false;
+  const firstPicture = prepareScene(renderer, scene, cam)
+    .catch(() => {})
+    .then(() => (prepared = true));
   frame = requestAnimationFrame(draw);
   return {
+    firstPicture,
     // park.on(event, listener) returns a function that stops listening.
     on: hub.on,
     map,
@@ -2555,6 +2592,7 @@ export function engine(
       body.dispose();
       tap.dispose();
       audio.dispose();
+      speaker?.dispose();
       light.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -42,6 +42,46 @@ const apiJson = async (url, body) => {
 
 const roleBadge = (role = "visitor") => el("span", `ppl-role is-${role}`, role);
 
+function renderTabs(bar, defs, activeKey, onSelect, btnClass = "") {
+  bar.replaceChildren();
+  const buttons = [];
+  for (const [k, label] of defs) {
+    const b = el("button", btnClass, label);
+    b.type = "button";
+    b.dataset.tabKey = k;
+    b.setAttribute("role", "tab");
+    const on = activeKey === k;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+    b.onclick = () => onSelect(k);
+    b.onkeydown = (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+        return;
+      event.preventDefault();
+      const i = buttons.indexOf(b);
+      const nextIdx =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? buttons.length - 1
+            : (i + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) %
+              buttons.length;
+      const nextKey = defs[nextIdx][0];
+      onSelect(nextKey);
+      requestAnimationFrame(() =>
+        bar
+          .querySelector(`[data-tab-key="${CSS.escape(nextKey)}"]`)
+          ?.focus({ preventScroll: true }),
+      );
+    };
+    buttons.push(b);
+    bar.append(b);
+  }
+  bar
+    .querySelector('[aria-selected="true"]')
+    ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
 export async function renderCertificateView(main, certId) {
   document.title = `Certificate ${certId} — Works Tour`;
   try {
@@ -112,21 +152,12 @@ export async function renderDirectoryView(main, access = {}) {
   ];
 
   const draw = () => {
-    tabs.replaceChildren();
-    for (const [k, label] of defs) {
-      const b = el("button", "", label);
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(tab === k));
-      b.onclick = () => {
-        tab = k;
-        if (k === "groups") history.replaceState(null, "", "#groups");
-        else if (location.hash)
-          history.replaceState(null, "", location.pathname);
-        draw();
-      };
-      tabs.append(b);
-    }
+    renderTabs(tabs, defs, tab, (k) => {
+      tab = k;
+      if (k === "groups") history.replaceState(null, "", "#groups");
+      else if (location.hash) history.replaceState(null, "", location.pathname);
+      draw();
+    });
     if (tab === "leaderboard") {
       const wrap = el("div", "ppl-table-wrap");
       const table = el("table", "ppl-table ppl-leaderboard");
@@ -279,8 +310,14 @@ export async function renderPublicProfileView(main, username) {
       roleBadge(p.role),
       el("span", "lib-status-tag", `${p.rank.label} · ${p.points} pts`),
     );
-    const subParts = [p.headline || p.bio || "Works Tour community member"];
-    if (p.location) subParts.push(p.location);
+    const floors = p.metrics?.floorsSeen,
+      edits = p.approvedContributions,
+      subParts = [
+        p.headline || p.bio || "Works Tour community member",
+        p.location,
+        floors && `${floors} ${floors === 1 ? "floor" : "floors"} visited`,
+        edits && `${edits} approved ${edits === 1 ? "edit" : "edits"}`,
+      ].filter(Boolean);
     titleBox.append(nameRow, el("p", "", subParts.join(" · ")));
     idBox.append(titleBox);
     const acts = el("div", "ppl-row-actions");
@@ -294,157 +331,78 @@ export async function renderPublicProfileView(main, username) {
       }),
     );
     row.append(idBox, acts);
-    const pubStats = kpiStrip([
-      [p.points ?? 0, "Points"],
-      [p.certificatesCount ?? 0, "Certs"],
-      [p.approvedContributions ?? 0, "Edits"],
-      [p.metrics?.floorsSeen ?? 0, "Floors"],
-      [p.articles?.length ?? 0, "Articles"],
-      [p.groups?.length ?? 0, "Groups"],
-    ]);
-    hero.append(row, pubStats, pctBar(p.rank.progressPct, 100));
+    hero.append(row, pctBar(p.rank.progressPct, 100));
 
-    const certGrid = el("div", "ppl-grid-2");
-    if (p.certificates?.length)
-      p.certificates.forEach((c) => certGrid.append(certificateRow(c)));
-    else
-      certGrid.append(
-        el("p", "lib-muted ppl-empty-card", "No certificates earned yet."),
+    const card = (href, tag, title, note) => {
+      const link = el("a", "lib-card");
+      link.href = href;
+      link.append(
+        el("span", "lib-code-tag", tag),
+        el("h3", "", title),
+        el("small", "lib-muted", note),
       );
-
-    const artGrid = el("div", "ppl-grid");
-    if (p.articles?.length) {
-      for (const a of p.articles) {
-        const card = el("a", "lib-card");
-        card.href = `/articles/${encodeURIComponent(a.slug)}`;
-        card.append(
-          el("span", "lib-code-tag", "ARTICLE"),
-          el("h3", "", a.title),
-          el("small", "lib-muted", fmtDate(a.at)),
-        );
-        artGrid.append(card);
-      }
-    } else {
-      artGrid.append(
-        el("p", "lib-muted ppl-empty-card", "No published articles yet."),
-      );
-    }
-
-    const contribGrid = el("div", "ppl-grid");
-    if (p.contributions?.length) {
-      for (const c of p.contributions) {
-        const card = el("a", "lib-card");
-        card.href = c.href;
-        card.append(
-          el("span", "lib-code-tag", c.kind.toUpperCase()),
-          el("h3", "", c.title),
-          el("small", "lib-muted", fmtDate(c.at)),
-        );
-        contribGrid.append(card);
-      }
-    } else {
-      contribGrid.append(
-        el(
-          "p",
-          "lib-muted ppl-empty-card",
-          "No approved Library contributions yet.",
-        ),
-      );
-    }
-
-    const grpGrid = el("div", "ppl-grid");
-    if (p.groups?.length) {
-      for (const g of p.groups) {
-        const card = el("a", "lib-card");
-        card.href = `/groups/${encodeURIComponent(g.slug)}`;
-        card.append(
-          el("span", "lib-code-tag", g.category || "GROUP"),
-          el("h3", "", g.name),
-          el("small", "lib-muted", `${g.membersCount} members`),
-        );
-        grpGrid.append(card);
-      }
-    } else {
-      grpGrid.append(el("p", "lib-muted ppl-empty-card", "No groups yet."));
-    }
-
+      return link;
+    };
     const earnedBadges = Array.isArray(p.badges)
       ? p.badges
       : (p.targets || []).filter(
           (t) => Number(t.goal) > 0 && Number(t.current) >= Number(t.goal),
         );
-    const badgesGrid = el("div", "ppl-badge-strip");
-    if (earnedBadges.length) {
-      for (const b of earnedBadges) {
-        const chip = el("span", "lib-rel-tag ppl-earned-badge");
-        chip.append(el("small", "", b.badge), el("span", "", b.title));
-        badgesGrid.append(chip);
-      }
-    } else {
-      badgesGrid.append(
-        el("p", "lib-muted ppl-empty-card", "No badges earned yet."),
-      );
-    }
-
-    // Compact tabbed public profile (always includes Articles; hides internal target counters)
-    let pubTab = "overview";
-    const pubTabs = el("div", "ppl-tabs");
-    pubTabs.setAttribute("role", "tablist");
-    const pubBody = el("div");
-    const defs = [
-      ["overview", "Overview"],
-      ["articles", `Articles (${p.articles?.length ?? 0})`],
-      ["certs", `Certificates (${p.certificates?.length ?? 0})`],
-      ["edits", `Contributions (${p.contributions?.length ?? 0})`],
-      ["groups", `Groups (${p.groups?.length ?? 0})`],
-      ["badges", `Badges (${earnedBadges.length})`],
-    ];
-    const paintPub = () => {
-      pubTabs.replaceChildren();
-      for (const [k, label] of defs) {
-        const b = el("button", "", label);
-        b.type = "button";
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", String(pubTab === k));
-        b.onclick = () => {
-          pubTab = k;
-          paintPub();
-        };
-        pubTabs.append(b);
-      }
-      if (pubTab === "articles") pubBody.replaceChildren(artGrid);
-      else if (pubTab === "certs") pubBody.replaceChildren(certGrid);
-      else if (pubTab === "edits") pubBody.replaceChildren(contribGrid);
-      else if (pubTab === "groups") pubBody.replaceChildren(grpGrid);
-      else if (pubTab === "badges") pubBody.replaceChildren(badgesGrid);
-      else {
-        const topRow = el("div", "ppl-grid-2");
-        const c1 = el("div", "ppl-card");
-        c1.append(
-          el("span", "lib-kicker", `ARTICLES (${p.articles?.length ?? 0})`),
-          artGrid.cloneNode(true),
-        );
-        const c2 = el("div", "ppl-card");
-        c2.append(
-          el("span", "lib-kicker", `GROUPS (${p.groups?.length ?? 0})`),
-          grpGrid.cloneNode(true),
-        );
-        topRow.append(c1, c2);
-        const tWrap = el("div");
-        tWrap.style.marginTop = "8px";
-        tWrap.append(
-          el(
-            "h2",
-            "lib-section-title",
-            `Earned Badges (${earnedBadges.length})`,
+    // One page, and only what the member has: nothing empty is listed.
+    const shared = [
+      [
+        "Articles",
+        "ppl-grid",
+        p.articles,
+        (a) =>
+          card(
+            `/articles/${encodeURIComponent(a.slug)}`,
+            "ARTICLE",
+            a.title,
+            fmtDate(a.at),
           ),
-          badgesGrid.cloneNode(true),
-        );
-        pubBody.replaceChildren(topRow, tWrap);
-      }
-    };
-    paintPub();
-    main.replaceChildren(hero, pubTabs, pubBody);
+      ],
+      [
+        "Library contributions",
+        "ppl-grid",
+        p.contributions,
+        (c) => card(c.href, c.kind.toUpperCase(), c.title, fmtDate(c.at)),
+      ],
+      ["Certificates", "ppl-grid-2", p.certificates, certificateRow],
+      [
+        "Earned badges",
+        "ppl-badge-strip",
+        earnedBadges,
+        (b) => {
+          const chip = el("span", "lib-rel-tag ppl-earned-badge");
+          chip.append(el("small", "", b.badge), el("span", "", b.title));
+          return chip;
+        },
+      ],
+      [
+        "Groups",
+        "ppl-grid",
+        p.groups,
+        (g) =>
+          card(
+            `/groups/${encodeURIComponent(g.slug)}`,
+            g.category || "GROUP",
+            g.name,
+            `${g.membersCount} members`,
+          ),
+      ],
+    ].flatMap(([title, style, entries, draw]) => {
+      if (!entries?.length) return [];
+      const list = el("div", style);
+      list.append(...entries.map((entry) => draw(entry)));
+      return [
+        el("h2", "lib-section-title", `${title} (${entries.length})`),
+        list,
+      ];
+    });
+    if (!shared.length)
+      shared.push(el("p", "lib-muted ppl-empty-card", "Nothing shared yet."));
+    main.replaceChildren(hero, ...shared);
   } catch (err) {
     main.replaceChildren(el("p", "lib-muted", err.message));
   }
@@ -539,20 +497,27 @@ export async function renderSelfProfileView(main, access) {
   };
   renderHero();
 
+  const workTotal =
+    myPosts.length + myArticles.length + (bundle.groups?.length ?? 0);
   const defs = [
     ["overview", "Overview"],
-    [
-      "content",
-      `My Content (${myPosts.length + myArticles.length + (bundle.groups?.length ?? 0)})`,
-    ],
     ["activity", "Activity"],
-    ["certificates", `Certificates (${bundle.certificatesCount})`],
-    ["passes", "Plans & Passes"],
+    ["passes", "Passes"],
     ["settings", "Settings"],
     ...(isMod ? [["moderation", "Moderation"]] : []),
   ];
-  let tab = location.hash.slice(1);
-  if (!defs.some(([k]) => k === tab)) tab = "overview";
+  const resolveHash = (raw) => {
+    if (raw === "certificates") return { tab: "overview", scrollCerts: true };
+    if (raw === "content") return { tab: "activity", actFilter: "work" };
+    return {
+      tab: defs.some(([k]) => k === raw) ? raw : "overview",
+      scrollCerts: false,
+      actFilter: "",
+    };
+  };
+  let initialRoute = resolveHash(location.hash.slice(1));
+  let tab = initialRoute.tab;
+  let preferredActFilter = initialRoute.actFilter || "";
 
   const reloadBundle = async () => {
     bundle = await apiJson(
@@ -563,18 +528,11 @@ export async function renderSelfProfileView(main, access) {
 
   const draw = async () => {
     history.replaceState(null, "", `#${tab}`);
-    tabs.replaceChildren();
-    for (const [k, label] of defs) {
-      const b = el("button", "", label);
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(tab === k));
-      b.onclick = () => {
-        tab = k;
-        draw();
-      };
-      tabs.append(b);
-    }
+    renderTabs(tabs, defs, tab, (k) => {
+      tab = k;
+      if (k !== "activity") preferredActFilter = "";
+      draw();
+    });
 
     if (tab === "overview") {
       const bd = bundle.breakdown || {};
@@ -608,6 +566,23 @@ export async function renderSelfProfileView(main, access) {
           title: `${bundle.name || bundle.username} on Works Tour`,
         }),
       );
+      const certTitle = el(
+        "h2",
+        "lib-section-title",
+        `Certificates (${bundle.certificatesCount})`,
+      );
+      certTitle.id = "profile-certificates";
+      const certGrid = el("div", "ppl-grid-2");
+      if (bundle.certificates?.length)
+        bundle.certificates.forEach((c) => certGrid.append(certificateRow(c)));
+      else
+        certGrid.append(
+          el(
+            "p",
+            "lib-muted",
+            "Complete a floor visit or get a Library edit approved to earn your first certificate.",
+          ),
+        );
       const tg = el("div", "ppl-grid");
       for (const t of bundle.targets || []) {
         const c = el("div", "ppl-card");
@@ -622,78 +597,45 @@ export async function renderSelfProfileView(main, access) {
       panel.replaceChildren(
         stats,
         quick,
+        certTitle,
+        certGrid,
         el("h2", "lib-section-title", "Targets & Badges"),
         tg,
       );
-    } else if (tab === "content") {
-      const postGrid = el("div", "ppl-feed-list");
-      for (const p of myPosts) {
-        const c = el("article", "ppl-card");
-        c.append(el("small", "lib-muted", fmtDate(p.at)), el("p", "", p.body));
-        if (p.imageData)
-          c.append(makeFramedImage(p.imageData, p.imageCaption || ""));
-        const bar = el("div", "lib-inline-mod");
-        const del = el("button", "is-delete", "Delete");
-        del.type = "button";
-        del.onclick = async () => {
-          if (!window.confirm("Delete this post?")) return;
-          await apiJson(`/api/social/posts/${encodeURIComponent(p.id)}`, {
-            action: "delete",
-          });
-          location.reload();
-        };
-        bar.append(del);
-        c.append(bar);
-        postGrid.append(c);
+      if (initialRoute.scrollCerts) {
+        initialRoute.scrollCerts = false;
+        certTitle.scrollIntoView?.({ block: "start" });
       }
-      if (!myPosts.length)
-        postGrid.append(el("p", "lib-muted", "No feed posts yet."));
-
-      const artGrid = el("div", "ppl-grid");
-      for (const a of myArticles) {
-        const c = el("article", "ppl-card");
-        const link = el("a", "lib-cl-title", a.title);
-        link.href = `/articles/${encodeURIComponent(a.slug)}`;
-        c.append(
-          el("span", "lib-status-tag", a.status),
-          link,
-          el("p", "", a.summary || ""),
-        );
-        artGrid.append(c);
-      }
-      if (!myArticles.length)
-        artGrid.append(el("p", "lib-muted", "No articles yet."));
-
-      const grpGrid = el("div", "ppl-grid");
-      for (const g of bundle.groups || []) {
-        const c = el("a", "lib-card");
-        c.href = `/groups/${encodeURIComponent(g.slug)}`;
-        c.append(
-          el("span", "lib-code-tag", g.category || "GROUP"),
-          el("h3", "", g.name),
-          el("small", "lib-muted", `${g.membersCount} members`),
-        );
-        grpGrid.append(c);
-      }
-      if (!bundle.groups?.length)
-        grpGrid.append(el("p", "lib-muted", "No groups joined yet."));
-
-      panel.replaceChildren(
-        el("h2", "lib-section-title", `My Feed Posts (${myPosts.length})`),
-        postGrid,
-        el("h2", "lib-section-title", `My Articles (${myArticles.length})`),
-        artGrid,
-        el(
-          "h2",
-          "lib-section-title",
-          `My Groups (${bundle.groups?.length ?? 0})`,
-        ),
-        grpGrid,
-      );
     } else if (tab === "activity") {
-      // Unified Feed-style merged timeline combining floor visits, Library
-      // contributions (approved & pending) and chronological activity log entries.
+      // Unified Activity & My Work view: combines feed posts, articles, joined
+      // groups, floor visits, Library contributions and activity log under four
+      // clear filter choices so nothing is split across extra tabs.
       const merged = [];
+      for (const p of myPosts) {
+        merged.push({
+          kind: "work",
+          subkind: "post",
+          badge: "POST",
+          title: "",
+          body: p.body || "",
+          imageData: p.imageData || null,
+          imageCaption: p.imageCaption || "",
+          at: p.at || "",
+          id: p.id,
+        });
+      }
+      for (const a of myArticles) {
+        merged.push({
+          kind: "work",
+          subkind: "article",
+          badge: "ARTICLE",
+          status: a.status,
+          title: a.title,
+          body: a.summary || "",
+          at: a.updatedAt || a.at || "",
+          href: `/articles/${encodeURIComponent(a.slug)}`,
+        });
+      }
       for (const s of priv.seen || []) {
         merged.push({
           kind: "visit",
@@ -709,7 +651,8 @@ export async function renderSelfProfileView(main, access) {
         ...(bundle.contributions || []),
       ]) {
         merged.push({
-          kind: "wiki",
+          kind: "library",
+          subkind: "wiki",
           badge: "LIBRARY",
           status: p.status || "approved",
           title: p.title,
@@ -721,7 +664,8 @@ export async function renderSelfProfileView(main, access) {
       }
       for (const row of (logData.entries || []).slice(0, 40)) {
         merged.push({
-          kind: "log",
+          kind: "library",
+          subkind: "log",
           badge: String(row.kind || "LOG").toUpperCase(),
           title: row.text || row.detail || row.kind || "Activity",
           body: "",
@@ -733,13 +677,42 @@ export async function renderSelfProfileView(main, access) {
         String(b.at || "").localeCompare(String(a.at || "")),
       );
 
-      let actFilter = "";
+      let actFilter = preferredActFilter;
+      preferredActFilter = "";
       const bar = el("div", "ppl-feed-bar");
       const pills = el("div", "ppl-filter-pills");
+      pills.setAttribute("role", "group");
+      pills.setAttribute("aria-label", "Filter activity");
       const countEl = el("span", "lib-code-tag", String(merged.length));
+      const groupsHost = el("div");
       const feedList = el("div", "ppl-feed-list");
 
+      const paintGroups = () => {
+        groupsHost.replaceChildren();
+        if (actFilter && actFilter !== "work") return;
+        const myGroups = bundle.groups || [];
+        if (!myGroups.length && actFilter !== "work") return;
+        const grpGrid = el("div", "ppl-grid");
+        for (const g of myGroups) {
+          const c = el("a", "lib-card");
+          c.href = `/groups/${encodeURIComponent(g.slug)}`;
+          c.append(
+            el("span", "lib-code-tag", g.category || "GROUP"),
+            el("h3", "", g.name),
+            el("small", "lib-muted", `${g.membersCount} members`),
+          );
+          grpGrid.append(c);
+        }
+        if (!myGroups.length)
+          grpGrid.append(el("p", "lib-muted", "No groups joined yet."));
+        groupsHost.append(
+          el("h2", "lib-section-title", `My Groups (${myGroups.length})`),
+          grpGrid,
+        );
+      };
+
       const paint = () => {
+        paintGroups();
         const shown = merged.filter(
           (item) => !actFilter || item.kind === actFilter,
         );
@@ -747,30 +720,62 @@ export async function renderSelfProfileView(main, access) {
         feedList.replaceChildren();
         if (!shown.length) {
           feedList.append(
-            el("p", "lib-muted ppl-empty-card", "No activity entries yet."),
+            el(
+              "p",
+              "lib-muted ppl-empty-card",
+              actFilter === "work"
+                ? "No posts or articles yet."
+                : "No activity entries yet.",
+            ),
           );
           return;
         }
         for (const item of shown) {
-          const card = el("article", `ppl-card ppl-feed-card is-${item.kind}`);
+          const tone = item.subkind || item.kind;
+          const card = el("article", `ppl-card ppl-feed-card is-${tone}`);
           const meta = el("div", "ppl-post-meta");
           meta.append(
-            el("span", `ppl-avatar-sm is-${item.kind}`, item.badge.charAt(0)),
+            el("span", `ppl-avatar-sm is-${tone}`, item.badge.charAt(0)),
             el("span", "lib-code-tag", item.badge),
           );
-          if (item.status && item.status !== "approved")
+          if (
+            item.status &&
+            item.status !== "approved" &&
+            item.status !== "published"
+          )
             meta.append(el("span", "lib-status-tag", item.status));
           if (item.at)
             meta.append(el("span", "ppl-feed-time", fmtDate(item.at)));
           card.append(meta);
-          const heading = item.href
-            ? Object.assign(el("a", "ppl-feed-title", item.title), {
-                href: item.href,
-              })
-            : el("h3", "ppl-feed-title", item.title);
-          card.append(heading);
+          if (item.title) {
+            const heading = item.href
+              ? Object.assign(el("a", "ppl-feed-title", item.title), {
+                  href: item.href,
+                })
+              : el("h3", "ppl-feed-title", item.title);
+            card.append(heading);
+          }
           if (item.body) card.append(el("p", "ppl-feed-body", item.body));
-          if (item.kind === "wiki" && item.status === "pending" && item.id) {
+          if (item.imageData)
+            card.append(makeFramedImage(item.imageData, item.imageCaption));
+          if (item.subkind === "post" && item.id) {
+            const foot = el("div", "ppl-feed-foot");
+            const modBar = el("div", "lib-inline-mod");
+            const del = el("button", "is-delete", "Delete");
+            del.type = "button";
+            del.onclick = async () => {
+              if (!window.confirm("Delete this post?")) return;
+              await apiJson(
+                `/api/social/posts/${encodeURIComponent(item.id)}`,
+                { action: "delete" },
+              );
+              location.reload();
+            };
+            modBar.append(del);
+            foot.append(modBar);
+            card.append(foot);
+          }
+          if (item.subkind === "wiki" && item.status === "pending" && item.id) {
             const foot = el("div", "ppl-feed-foot");
             const modBar = el("div", "lib-inline-mod");
             const del = el("button", "is-delete", "Delete");
@@ -794,9 +799,9 @@ export async function renderSelfProfileView(main, access) {
 
       for (const [k, lbl] of [
         ["", `All (${merged.length})`],
+        ["work", `My work (${workTotal})`],
         ["visit", "Visits"],
-        ["wiki", "Library"],
-        ["log", "Log"],
+        ["library", "Library & log"],
       ]) {
         const b = el("button", "ppl-pill", lbl);
         b.type = "button";
@@ -811,20 +816,7 @@ export async function renderSelfProfileView(main, access) {
       }
       bar.append(pills, countEl);
       paint();
-      panel.replaceChildren(bar, feedList);
-    } else if (tab === "certificates") {
-      const g = el("div", "ppl-grid-2");
-      if (bundle.certificates?.length)
-        bundle.certificates.forEach((c) => g.append(certificateRow(c)));
-      else
-        g.append(
-          el(
-            "p",
-            "lib-muted",
-            "Complete a floor visit or get a Library edit approved to earn your first certificate.",
-          ),
-        );
-      panel.replaceChildren(g);
+      panel.replaceChildren(bar, groupsHost, feedList);
     } else if (tab === "passes") {
       panel.replaceChildren(el("p", "lib-muted", "Loading plans & passes…"));
       const cfg = await fetch("/api/config", { cache: "no-store" })
@@ -1192,23 +1184,21 @@ export async function renderSelfProfileView(main, access) {
       };
 
       const renderSettingsTab = () => {
-        sTabs.replaceChildren();
-        for (const [k, lbl] of [
-          ["profile", "Profile"],
-          ["privacy", "Privacy"],
-          ["notifications", "Notifications"],
-          ["account", "Account"],
-        ]) {
-          const b = el("button", "ppl-pill", lbl);
-          b.type = "button";
-          b.setAttribute("role", "tab");
-          b.setAttribute("aria-pressed", String(setTab === k));
-          b.onclick = () => {
+        renderTabs(
+          sTabs,
+          [
+            ["profile", "Profile"],
+            ["privacy", "Privacy"],
+            ["notifications", "Notifications"],
+            ["account", "Account"],
+          ],
+          setTab,
+          (k) => {
             setTab = k;
             renderSettingsTab();
-          };
-          sTabs.append(b);
-        }
+          },
+          "ppl-pill",
+        );
 
         if (setTab === "profile") {
           const form = el("form", "ppl-form ppl-set-flat");
@@ -1476,9 +1466,11 @@ export async function renderSelfProfileView(main, access) {
   };
   main.replaceChildren(hero, tabs, panel);
   const onHash = () => {
-    const next = location.hash.slice(1);
-    if (defs.some(([k]) => k === next) && next !== tab) {
-      tab = next;
+    const resolved = resolveHash(location.hash.slice(1));
+    if (resolved.tab !== tab || resolved.scrollCerts || resolved.actFilter) {
+      initialRoute = resolved;
+      tab = resolved.tab;
+      preferredActFilter = resolved.actFilter || "";
       draw();
     }
   };

@@ -14,6 +14,8 @@ import { outdoorInventory, networkLength } from "../shared/outdoor-counts.js";
 import { outdoorCommons } from "../core/object-library.js";
 import { viewerModels } from "../src/status-installations.js";
 import { yardPlan } from "../shared/yard-plan.js";
+import { WORLD } from "../core/world.js";
+import { campusOverview } from "../src/campus-world.js";
 import { serviceLayout } from "../shared/service-layout.js";
 test("outdoor registry and forms are one-to-one", () => {
   const ids = new Set(outdoorObjects.map((item) => item.id));
@@ -90,4 +92,15 @@ test("all campus quantities follow the layout, and all models have finite geomet
     );
   }
   assert.equal(outdoorCounts(siteOf("park")).counts.shop, 0);
+});
+
+test("the 3D map draws every campus with its own plain target", (t) => {
+  canvas(t);
+  for (const { slug } of WORLD.campuses) {
+    const root = new Group();
+    campusOverview(root, siteOf(slug));
+    let meshes = 0;
+    root.traverse((o) => o.isMesh && meshes++);
+    assert.ok(meshes > 0, slug);
+  }
 });

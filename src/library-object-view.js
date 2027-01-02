@@ -4,25 +4,46 @@ import { el, pendingView } from "./library-home.js";
 import { tiles } from "./info-blocks.js";
 import { inventoryLinks } from "./library-inventory-article.js";
 
-function sectionDirectory(item) {
-  const directory = el("div", "lib-ov-folds lib-section-directory");
-  for (const { heading, kind, entries } of inventoryLinks(item)) {
-    const fold = el("details", "lib-ov-fold");
-    const summary = el("summary", "lib-ov-fold-head", heading);
-    summary.append(el("span", "lib-directory-count", entries.length));
-    fold.append(summary);
-    const body = el("div", "lib-ov-fold-body");
-    for (const entry of entries) {
-      const link = el("a", "lib-directory-link");
-      link.href = "/library/" + kind + "/" + encodeURIComponent(entry.id);
-      link.append(el("span", "", entry.label));
-      if (entry.note) link.append(el("span", "lib-muted", entry.note));
-      body.append(link);
-    }
-    fold.append(body);
-    directory.append(fold);
+// What a closed section holds, in a few words: its groups, or its entries.
+function foldHint(body) {
+  for (const parts of [
+    ".lib-dir-subhead",
+    ".lib-directory-link > span:first-child",
+    "li",
+    "summary, dt",
+    "p",
+  ]) {
+    const found = [...body.querySelectorAll(parts)].slice(0, 6);
+    if (found.length)
+      return found
+        .map((node) =>
+          [...node.childNodes].map((part) => part.textContent).join(" "),
+        )
+        .join(" · ");
   }
-  return directory;
+  return "";
+}
+
+function directoryGroup({ heading, kind, entries }, showHeading) {
+  const group = el("div", "lib-dir-group");
+  if (showHeading) {
+    const subhead = el("h3", "lib-dir-subhead");
+    subhead.append(
+      el("span", "", heading),
+      el("span", "lib-directory-count", String(entries.length)),
+    );
+    group.append(subhead);
+  }
+  const grid = el("div", "lib-dir-grid");
+  for (const entry of entries) {
+    const link = el("a", "lib-directory-link");
+    link.href = "/library/" + kind + "/" + encodeURIComponent(entry.id);
+    link.append(el("span", "", entry.label));
+    if (entry.note) link.append(el("span", "lib-muted", entry.note));
+    grid.append(link);
+  }
+  group.append(grid);
+  return group;
 }
 
 export function drawObjectOverview({
@@ -38,40 +59,110 @@ export function drawObjectOverview({
   viewCol,
 }) {
   const obj = item.object;
-  const hasAbout = inlinePages.some((p) => p.title === "About");
-  const facts = el("div", "info-body");
-  facts.append(
-    tiles([
+  const aboutPage = inlinePages.find((p) => p.title === "About");
+  const actionsPage = inlinePages.find((p) => p.title === "Actions");
+  const notesPage = inlinePages.find((p) => p.title === "Notes");
+  const locationsPage = inlinePages.find((p) => p.title === "Locations");
+  const otherInline = inlinePages.filter(
+    (p) => !["About", "Actions", "Notes", "Locations"].includes(p.title),
+  );
+  const directoryGroups = inventoryLinks(item);
+  const sectionGroups = directoryGroups.filter((g) => g.kind === "object");
+  const linkGroups = directoryGroups.filter((g) => g.kind !== "object");
+  const foldBlock = el(
+    "div",
+    `lib-ov-folds lib-fold-block${directoryGroups.length || locationsPage ? " lib-section-directory" : ""}`,
+  );
+  const drawPage = (page) => {
+    const nodes = page.draw();
+    pageStops.push(...nodes.map((n) => n?.stop).filter(Boolean));
+    return nodes;
+  };
+  // One row for one section. A section with nothing in it is left out.
+  const addFold = (title, nodes, { open = false, count = null } = {}) => {
+    const body = el("div", "info-body lib-ov-fold-body");
+    body.append(...nodes.filter(Boolean));
+    if (!body.textContent.trim() && !body.querySelector("img, canvas, input"))
+      return;
+    const det = el("details", "lib-ov-fold");
+    det.open = open;
+    const summary = el("summary", "lib-ov-fold-head", title);
+    const hint = el("span", "lib-fold-hint", foldHint(body));
+    hint.ariaHidden = "true";
+    summary.append(" ", hint);
+    if (count) summary.append(el("span", "lib-directory-count", String(count)));
+    det.append(summary, body);
+    foldBlock.append(det);
+  };
+  if (!aboutPage) {
+    const detail = (obj.detail || "").trim();
+    const prefix = `${obj.section} · `;
+    const summary = detail.startsWith(prefix)
+      ? detail
+          .slice(prefix.length)
+          .replace(/^(Record|Workplace) study\.\s*/, "")
+      : detail;
+    if (summary && summary !== obj.title && summary !== obj.section)
+      infoCol.append(el("p", "lib-summary-copy", summary));
+    const facts = tiles([
       ["Kind", obj.category],
       ["Quantity", `${obj.count} (${obj.basis})`],
-      ["Section", obj.section],
-    ]),
-  );
-  if (!hasAbout)
-    infoCol.append(
-      el(
-        "p",
-        "lib-summary-copy",
-        obj.detail ||
-          `${obj.title} (${obj.category}) registered in ${obj.section}.`,
-      ),
-      facts,
-    );
-  if (inlinePages.length) {
-    const stack = el("div", "lib-ov-folds lib-section-actions");
-    for (const page of inlinePages) {
-      const det = el("details", "lib-ov-fold");
-      if (page.title === "About") det.open = true;
-      det.append(el("summary", "lib-ov-fold-head", page.title));
-      const body = el("div", "info-body lib-ov-fold-body");
-      const nodes = page.draw();
-      pageStops.push(...nodes.map((n) => n.stop).filter(Boolean));
-      body.append(...nodes);
-      det.append(body);
-      stack.append(det);
-    }
-    infoCol.append(stack);
+      ["Section", obj.section === obj.title ? null : obj.section],
+    ]);
+    facts.classList.add("lib-fold-facts");
+    foldBlock.append(facts);
   }
+  // At most four sections (About or Actions, Notes, Section, Places & links);
+  // every detail and link stays within them.
+  if (aboutPage)
+    addFold(
+      "About",
+      [
+        ...drawPage(aboutPage),
+        ...(actionsPage
+          ? [el("h3", "lib-dir-subhead", "Actions"), ...drawPage(actionsPage)]
+          : []),
+      ],
+      { open: true },
+    );
+  else if (actionsPage) addFold("Actions", drawPage(actionsPage));
+  // The sentence above the sections is not said again in the notes.
+  if (notesPage)
+    addFold(
+      "Notes",
+      drawPage(notesPage).filter(
+        (node) =>
+          aboutPage || node?.tagName !== "P" || node.textContent !== obj.detail,
+      ),
+    );
+  for (const page of otherInline) addFold(page.title, drawPage(page));
+  const entriesIn = (groups) =>
+    groups.reduce((total, group) => total + group.entries.length, 0);
+  addFold(
+    sectionGroups.length === 1 ? sectionGroups[0].heading : "Section",
+    sectionGroups.map((group) =>
+      directoryGroup(group, sectionGroups.length > 1),
+    ),
+    { count: entriesIn(sectionGroups) },
+  );
+  const places = locationsPage ? drawPage(locationsPage) : [];
+  addFold(
+    places.length && linkGroups.length
+      ? "Places & links"
+      : places.length
+        ? "Locations"
+        : linkGroups.length === 1
+          ? linkGroups[0].heading
+          : "Links",
+    [
+      ...places,
+      ...linkGroups.map((group) =>
+        directoryGroup(group, places.length > 0 || linkGroups.length > 1),
+      ),
+    ],
+    { count: entriesIn(linkGroups) },
+  );
+  if (foldBlock.childElementCount) infoCol.append(foldBlock);
   if (modelIndex(models, modelKey) < 0) {
     const productsHref = obj.variants?.length
       ? location.pathname + "#products-models"
@@ -133,8 +224,6 @@ export function drawObjectOverview({
     }
     viewCol.append(gate);
   }
-  const directory = sectionDirectory(item);
-  if (directory.childElementCount) infoCol.append(directory);
   split.append(infoCol, viewCol);
   return split;
 }

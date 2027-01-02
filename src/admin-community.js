@@ -12,6 +12,7 @@ import {
   tally,
   toast,
 } from "./admin-kit.js";
+import { features as featureRegistry } from "../core/features.js";
 import { createAiAdmin } from "./admin-ai.js";
 
 const $ = (s) => document.querySelector(s);
@@ -547,8 +548,12 @@ export function createCommunityAdmin({ api, fail, openModal, confirmBox }) {
       const matrix = $("#health-features");
       matrix.replaceChildren();
       for (const [key, on] of Object.entries(h.features || {})) {
+        const title = featureRegistry.has(key)
+          ? featureRegistry.get(key).title
+          : key;
         const chip = el("div", null, "feat-chip " + (on ? "on" : "off"));
-        chip.append(el("span", key), el("b", on ? "ON" : "OFF"));
+        chip.title = key;
+        chip.append(el("span", title), el("b", on ? "ON" : "OFF"));
         matrix.append(chip);
       }
     } catch (err) {

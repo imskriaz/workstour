@@ -5,6 +5,9 @@
 // src/info-blocks.js, `controls` the ids of what the object can do in the
 // park. A note may give a tab the word used for it at work: a sewing
 // machine's first tab of steps is "Stitch". A tab with nothing to show is left out.
+// Four tabs at most (owner, 2 January 2027): what is read together stands in
+// one tab, so the parts follow the steps that move them, and everything that
+// keeps the thing right is "Care".
 const tab = (key, title, shows, controls = []) =>
   Object.freeze({ key, title, shows, controls });
 
@@ -14,23 +17,23 @@ const ABOUT = "About";
 const glance = (controls, ...first) =>
   tab("glance", ABOUT, [...first, "what", "figures", "more"], controls);
 
+const PARTS = ["parts", "simplified"],
+  CARE = ["safety", "settings", "checks", "faults"];
+
 export const OBJECT_TABS = Object.freeze({
   // Something runs, and the visitor wants to see it run.
   machine: [
     glance(["run", "xray", "apart"]),
-    tab("use", "Steps", ["flow"], ["run", "xray"]),
-    tab("parts", "Parts", ["parts", "simplified"], ["run", "xray", "apart"]),
-    tab("setup", "Setup", ["safety", "settings", "checks"]),
-    tab("faults", "Faults", ["faults"]),
+    tab("use", "Steps", ["flow", ...PARTS], ["run", "xray", "apart"]),
+    tab("setup", "Care", CARE),
     tab("learn", "Learn", ["principle", "formula", "question", "course"]),
   ],
   // A sample goes in and an answer comes out, so its reading comes next.
   instrument: [
     glance(["test", "xray", "apart"]),
-    tab("use", "Test", ["flow"], ["test", "xray"]),
+    tab("use", "Test", ["flow", ...PARTS], ["test", "xray", "apart"]),
     tab("learn", "Result", ["formula", "principle", "question", "course"]),
-    tab("setup", "Setup", ["settings", "checks", "faults", "safety"]),
-    tab("parts", "Parts", ["parts", "simplified"], ["xray", "apart"]),
+    tab("setup", "Care", CARE),
   ],
   // For an emergency: how it is used, and whether it is ready.
   emergency: [
@@ -99,10 +102,15 @@ export function tabsOf(subject) {
   const { note } = subject,
     kind = note ? OBJECT_TABS[note.kind] : PLAIN;
   return kind
-    .map((entry) => ({
-      ...entry,
-      title: note?.words?.[entry.key] ?? entry.title,
-      shows: entry.shows.filter((block) => has[block](subject)),
-    }))
+    .map((entry) => {
+      const shows = entry.shows.filter((block) => has[block](subject)),
+        // Without its steps the tab is named by what is left in it.
+        only = entry.key === "use" && shows[0] === "parts" ? "Parts" : null;
+      return {
+        ...entry,
+        title: only ?? note?.words?.[entry.key] ?? entry.title,
+        shows,
+      };
+    })
     .filter(({ shows }) => shows.length);
 }

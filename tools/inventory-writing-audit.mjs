@@ -85,21 +85,32 @@ try {
     await page.goto(origin + "/library/object/" + receipt);
     const directory = page.locator(".lib-section-directory");
     await directory.waitFor();
+    assert.ok(
+      (await directory.locator(":scope > details").count()) <= 4,
+      "object overview stays within four folds",
+    );
     assert.equal(await directory.locator("details[open]").count(), 0);
     await directory.scrollIntoViewIfNeeded();
     await capture("overview");
-    const roles = directory.locator("summary").filter({ hasText: "People" });
-    if (touch) await roles.tap();
-    else await roles.press("Enter");
+    const sectionFold = directory
+      .locator("summary")
+      .filter({ hasText: /^(Section|People)\b/ });
+    if (touch) await sectionFold.tap();
+    else await sectionFold.press("Enter");
+    await directory.getByText("People", { exact: true }).waitFor();
     await directory.getByText("Yarn store keeper", { exact: true }).waitFor();
     await capture("people");
-    for (const group of await directory.locator("details").all()) {
-      const summary = group.locator("summary");
+    for (const group of await directory
+      .locator("details:not(details details)")
+      .all()) {
+      const summary = group.locator("> summary");
       if ((await group.getAttribute("open")) === null) await select(summary);
       for (const row of await group.locator("summary,a").all()) {
         const box = await row.boundingBox();
         assert.ok(
-          box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1,
+          box.height >= (touch ? 44 : 24) &&
+            box.x >= 0 &&
+            box.x + box.width <= width + 1,
           await row.innerText(),
         );
       }
@@ -111,7 +122,11 @@ try {
     assert.equal(await article.locator('a[href^="https://"]').count(), 2);
     await capture("record");
     await select(page.locator("#lib-tab-overview"));
-    await select(directory.locator("summary").filter({ hasText: "Processes" }));
+    await select(
+      directory
+        .locator("summary")
+        .filter({ hasText: /^(Places & links|Links|Processes)\b/ }),
+    );
     await select(directory.locator('a[href^="/library/process/"]').first());
     await page.waitForURL("**/library/process/*");
     await select(page.locator("#lib-tab-content"));

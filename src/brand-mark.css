@@ -1,0 +1,55 @@
+.wt-mark {
+  display: block;
+  flex: none;
+}
+.wt-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  /* If the page's script never comes, the page must still be reached. */
+  animation: wt-give-up 0.3s 6s forwards;
+}
+/* The cover is a layer of its own: fading it needs no help from the page,
+   which may still be busy while the logo travels. */
+.wt-opening::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #050d12;
+  content: "";
+  will-change: opacity;
+}
+.wt-opening img {
+  display: block;
+  will-change: transform;
+}
+.wt-opening p {
+  margin: 0;
+  color: #b9cdd3;
+  font:
+    600 13px/1.4 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+.wt-opening.is-park {
+  animation: none;
+}
+.wt-opening.is-leaving {
+  animation: none;
+  pointer-events: none;
+}
+@keyframes wt-give-up {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media print {
+  .wt-opening {
+    display: none;
+  }
+}

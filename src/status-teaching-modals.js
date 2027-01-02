@@ -136,10 +136,15 @@ export function openLessonModal(lesson, mod, restoreKey, fetchDetail) {
       ],
       description: detail.lesson,
       pages: [
-        { title: "Steps", draw: () => [listBlock(detail.steps ?? [], true)] },
-        ...(detail.checks?.length
-          ? [{ title: "Checks", draw: () => [listBlock(detail.checks)] }]
-          : []),
+        {
+          title: detail.checks?.length ? "Steps & checks" : "Steps",
+          draw: () => [
+            listBlock(detail.steps ?? [], true),
+            ...(detail.checks?.length
+              ? [element("h3", "", "Checks"), listBlock(detail.checks)]
+              : []),
+          ],
+        },
         ...(detail.formulas?.length
           ? [
               {

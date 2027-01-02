@@ -2,6 +2,7 @@
 // Library Discussion composer layout (half-and-half Name/Email remembered in
 // localStorage + inline pill bar with paperclip inside left and send inside
 // right). Admin can toggle ON/OFF live via platform.feedbackEnabled.
+import { readUpload } from "./read-upload.js";
 import "./feedback-flyout.css";
 import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
 
@@ -256,7 +257,7 @@ export function createFeedbackFlyout({
       shotToggle.textContent = "Retake";
     } else capture();
   };
-  fileIn.onchange = () => {
+  fileIn.onchange = async () => {
     const f = fileIn.files?.[0];
     if (!f) {
       attachedImage = null;
@@ -264,20 +265,17 @@ export function createFeedbackFlyout({
       attachBtn.classList.remove("has-file");
       return;
     }
-    if (f.size > 1_500_000) {
+    try {
+      attachedImage = await readUpload(f);
+    } catch (error) {
       status.classList.add("err");
-      status.textContent = "Image must be 1.5 MB or smaller.";
+      status.textContent = error.message;
       fileIn.value = "";
       return;
     }
-    const r = new FileReader();
-    r.onload = () => {
-      attachedImage = typeof r.result === "string" ? r.result : null;
-      fileChip.textContent = `${f.name.slice(0, 26)} ×`;
-      fileChip.hidden = false;
-      attachBtn.classList.add("has-file");
-    };
-    r.readAsDataURL(f);
+    fileChip.textContent = `${f.name.slice(0, 26)} ×`;
+    fileChip.hidden = false;
+    attachBtn.classList.add("has-file");
   };
   dock.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !flyout.hidden) {

@@ -23,7 +23,11 @@ export function riverside(parent, site) {
   const group = new Group();
   group.name = "River";
   parent.add(group);
-  riverSurfaces(group, undefined, roadNetwork(), origin.x, origin.z);
+  riverSurfaces(group, {
+    roads: roadNetwork(),
+    dx: origin.x,
+    dz: origin.z,
+  });
   if (site.arrival) ghat(group, near, origin);
   return group;
 }
@@ -43,15 +47,19 @@ function ghat(group, near, origin) {
     ground = LANDSCAPE.top,
     batch = new Batch(group),
     at = (d) => [near.x - origin.x - ax * d, near.z - origin.z - az * d];
-  drawOutdoor(batch, "ghat", { at, edge, heading, ground, waterY });
+  drawOutdoor(batch, "ghat", { at, heading, ground, waterY });
   drawOutdoor(batch, "jetty", { at, heading });
-  // The launch lies along the river beside the pontoon.
   const along = Math.atan2(near.dx, near.dz),
     ux = Math.sin(along),
     uz = Math.cos(along),
+    // The launch is moored alongside the pontoon, which faces the campus and
+    // not square across the river, with its bow the way the river runs.
+    berth = heading + (Math.sin(along - heading) < 0 ? -1 : 1) * (Math.PI / 2),
     { launch } = RIVERSIDE,
-    [lx, lz] = at(parkRiver.width / 2 - jetty - pontoon - launch.beam / 2 - 1);
-  drawOutdoor(batch, "launch", { lx, lz, along });
+    [lx, lz] = at(
+      parkRiver.width / 2 - jetty - pontoon.width - launch.beam / 2 - 0.6,
+    );
+  drawOutdoor(batch, "launch", { lx, lz, along: berth });
   // Country boats out on the water, each with its mast and sail.
   for (const boat of RIVERSIDE.boats) {
     const across = parkRiver.width / 2 - parkRiver.width * (0.5 + boat.out);

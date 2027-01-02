@@ -1,9 +1,8 @@
 ﻿// Compact native Works Tour Engineering Toolkit list (/library/tools).
 // Each formula calculator opens its dedicated /library/formula/:id page;
 // multi-stage Spinning Waste Cascade opens inline when selected; zero external links.
-import { el } from "./library-home.js";
+import { el, libraryHero } from "./library-home.js";
 import { hasFormulaCalculator } from "./library-formula-calc.js";
-import { createShareBar } from "./share-bar.js";
 import {
   buildCarbonEstimator,
   buildCostingSheet,
@@ -19,7 +18,6 @@ import {
   buildUnitConverter,
   buildWarpingSizing,
 } from "./library-workbenches-std.js";
-import { createRequestButton } from "./library-request.js";
 
 function svgBadge(kind, title, pathMarkup) {
   const badge = document.createElement("span");
@@ -463,9 +461,9 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
       { label: "Toolkit", href: "/library/tools" },
       { label: "Not found", href: "/library/tools" },
     ]);
-    const card = el("div", "lib-gate-card");
+    const card = el("div", "lib-gate-card is-error");
     card.append(
-      el("p", "lib-muted", "Tool not found."),
+      el("p", "lib-error-text", "Tool not found."),
       Object.assign(el("a", "lib-btn", "All tools"), {
         href: "/library/tools",
       }),
@@ -480,42 +478,38 @@ export function renderToolDetail({ id, drawCrumbs, main, infobox }) {
     { label: def.title, href: `/library/tool/${encodeURIComponent(def.id)}` },
   ]);
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-kind-tag is-tool", "TOOL"),
-    el("span", "lib-cat-mini", def.cat),
-    el("span", "lib-kicker", def.desc),
-  );
-  const heroRow = el("div", "lib-hero-row");
-  const acts = el("div", "lib-cta-row");
-  acts.append(
-    createRequestButton({ defaultType: "tool", label: "Request" }),
-    createShareBar({
-      url: location.href,
-      title: `${def.title} — Works Tour`,
-    }),
-  );
-  heroRow.append(el("h1", "", def.title), acts);
-  hero.append(top, heroRow);
-
+  const hero = libraryHero(def.title, {
+    request: "tool",
+    tags: [
+      el("span", "lib-kind-tag is-tool", "TOOL"),
+      el("span", "lib-cat-mini", def.cat),
+    ],
+  });
   const card = el("div", "lib-dossier-card lib-wb-page-card");
+  if (def.desc) card.append(el("p", "lib-summary-copy", def.desc));
   card.append(def.build());
 
   const others = WORKBENCH_DEFS.filter((w) => w.id !== def.id);
-  const otherCard = el("div", "lib-dossier-card lib-wb-others");
+  const otherCard = el(
+    "div",
+    "lib-dossier-card lib-catalog lib-multi-catalog lib-wb-others",
+  );
   otherCard.append(el("h2", "lib-mat-h2", "Other engineering tools"));
   const ul = el("ul", "lib-ref-list");
   for (const w of others) {
     const li = el("li", "lib-product-row lib-tool-card");
-    const left = el("div", "lib-product-main");
-    left.append(el("span", "lib-kind-tag is-tool", "TOOL"));
-    const a = el("a", "lib-ref-link", w.title);
+    const a = el("a", "lib-ref-link lib-row-tile");
     a.href = `/library/tool/${encodeURIComponent(w.id)}`;
-    left.append(a, el("span", "lib-product-sub", w.desc));
+    const headRow = el("span", "lib-row-head");
     const meta = el("span", "lib-product-row-meta");
     meta.append(el("span", "lib-cat-mini", w.cat), toolIconBadge());
-    li.append(left, meta);
+    headRow.append(
+      el("span", "lib-kind-tag is-tool", "TOOL"),
+      el("span", "lib-row-title", w.title),
+      meta,
+    );
+    a.append(headRow, el("span", "lib-product-sub", w.desc));
+    li.append(a);
     ul.append(li);
   }
   otherCard.append(ul);
@@ -538,104 +532,79 @@ export function renderEngineeringToolkit({
 
   const formulaById = new Map(formulas.map((f) => [f.id, f]));
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-code-tag is-formula", "TOOLS"),
-    el("span", "lib-kicker", "ENGINEERING TOOLKIT"),
-  );
-  const heroRow = el("div", "lib-hero-row");
-  const heroActs = el("div", "lib-cta-row");
-  heroActs.append(
-    createRequestButton({ defaultType: "tool", label: "Request" }),
-    createShareBar({
-      url: location.href,
-      title: "Engineering Toolkit — Works Tour",
-    }),
-  );
-  heroRow.append(
-    el("h1", "", `Engineering Toolkit (${TOOLKIT_COUNT})`),
-    heroActs,
-  );
-  hero.append(top, heroRow);
-
-  const cats = [
-    "All",
-    "Yarn",
-    "Weaving",
-    "Knitting",
-    "Fabric",
-    "Dyeing",
-    "Garment",
-    "Quality",
-    "Testing",
-    "Production",
-    "Waste",
+  const hero = libraryHero(`Engineering Toolkit (${TOOLKIT_COUNT})`, {
+    request: "tool",
+    tags: [el("span", "lib-code-tag is-formula", "TOOLS")],
+    shareTitle: "Engineering Toolkit — Works Tour",
+  });
+  const CAT_GROUPS = [
+    ["all", "All", null],
+    [
+      "yarn-fabric",
+      "Yarn & fabric",
+      new Set(["Yarn", "Weaving", "Knitting", "Fabric"]),
+    ],
+    [
+      "dye-garment",
+      "Dye & garment",
+      new Set(["Dyeing", "Garment", "Production"]),
+    ],
+    [
+      "quality-utility",
+      "Quality & utility",
+      new Set(["Quality", "Testing", "Waste"]),
+    ],
   ];
-  const catCounts = new Map([["All", TOOLKIT_COUNT]]);
-  for (const s of TOOL_SPECS)
-    catCounts.set(s.cat, (catCounts.get(s.cat) || 0) + 1);
-  for (const w of WORKBENCH_DEFS)
-    catCounts.set(w.cat, (catCounts.get(w.cat) || 0) + 1);
+  const inGroup = (groupKey, itemCat) => {
+    const found = CAT_GROUPS.find(([k]) => k === groupKey);
+    return !found?.[2] || found[2].has(itemCat);
+  };
+  const groupCounts = new Map(
+    CAT_GROUPS.map(([k]) => [
+      k,
+      TOOL_SPECS.filter((s) => inGroup(k, s.cat)).length +
+        WORKBENCH_DEFS.filter((w) => inGroup(k, w.cat)).length,
+    ]),
+  );
 
-  let activeKind = "all";
-  let activeCat = "All";
+  let activeCat = "all";
 
   const bar = el("div", "lib-tool-bar");
   const pills = el("div", "lib-tool-pills");
-  pills.setAttribute("role", "tablist");
+  pills.setAttribute("role", "group");
   pills.setAttribute("aria-label", "Tool categories");
   const qIn = el("input");
   qIn.type = "search";
   qIn.placeholder = "Filter tools, formulas, units…";
   qIn.setAttribute("aria-label", "Filter tools and formulas");
   const countBadge = el("span", "lib-code-tag", String(TOOLKIT_COUNT));
-  bar.append(pills, qIn, countBadge);
 
-  const kindBar = el("div", "lib-filter-row");
-  const kindDefs = [
-    ["all", `All (${TOOLKIT_COUNT})`],
+  const kindPick = el("select", "lib-filter-select");
+  kindPick.setAttribute("aria-label", "Show tools, formulas or both");
+  for (const [value, label] of [
+    ["all", "Tools & formulas"],
     ["tool", `Tools (${WORKBENCH_DEFS.length})`],
     ["formula", `Formulas (${TOOL_SPECS.length})`],
-  ];
-  const kindButtons = [];
-  for (const [k, label] of kindDefs) {
-    const btn = el("button", "lib-filter-chip", label);
-    btn.type = "button";
-    btn.dataset.kind = k;
-    btn.setAttribute("aria-pressed", String(k === activeKind));
-    btn.onclick = () => {
-      activeKind = k;
-      paint();
-    };
-    kindButtons.push(btn);
-    kindBar.append(btn);
-  }
-  kindBar.append(
-    el(
-      "span",
-      "lib-tool-legend",
-      "TOOL = dedicated workbench page · F# = formula calculator",
-    ),
-  );
+  ])
+    kindPick.append(new Option(label, value));
+  bar.append(pills, kindPick, qIn, countBadge);
 
-  const listCard = el("div", "lib-dossier-card");
+  const listCard = el("div", "lib-dossier-card lib-catalog lib-multi-catalog");
   const list = el("ul", "lib-ref-list");
   listCard.append(list);
 
   const paint = () => {
-    const q = qIn.value.trim().toLowerCase();
+    const q = qIn.value.trim().toLowerCase(),
+      activeKind = kindPick.value;
     for (const p of pills.children)
       p.setAttribute("aria-pressed", String(p.dataset.cat === activeCat));
-    for (const b of kindButtons)
-      b.setAttribute("aria-pressed", String(b.dataset.kind === activeKind));
 
     list.replaceChildren();
     let shown = 0;
 
     if (activeKind === "all" || activeKind === "tool") {
       for (const w of WORKBENCH_DEFS) {
-        if (activeCat !== "All" && w.cat !== activeCat) continue;
+        if (!inGroup(activeCat, w.cat)) continue;
         if (
           q &&
           !`${w.title} ${w.cat} ${w.desc} ${w.id} tool workbench`
@@ -644,14 +613,18 @@ export function renderEngineeringToolkit({
         )
           continue;
         const li = el("li", "lib-product-row lib-tool-card");
-        const left = el("div", "lib-product-main");
-        left.append(el("span", "lib-kind-tag is-tool", "TOOL"));
-        const a = el("a", "lib-ref-link", w.title);
+        const a = el("a", "lib-ref-link lib-row-tile");
         a.href = `/library/tool/${encodeURIComponent(w.id)}`;
-        left.append(a, el("span", "lib-product-sub", w.desc));
+        const headRow = el("span", "lib-row-head");
         const meta = el("span", "lib-product-row-meta");
         meta.append(el("span", "lib-cat-mini", w.cat), toolIconBadge());
-        li.append(left, meta);
+        headRow.append(
+          el("span", "lib-kind-tag is-tool", "TOOL"),
+          el("span", "lib-row-title", w.title),
+          meta,
+        );
+        a.append(headRow, el("span", "lib-product-sub", w.desc));
+        li.append(a);
         list.append(li);
         shown++;
       }
@@ -659,53 +632,59 @@ export function renderEngineeringToolkit({
 
     if (activeKind === "all" || activeKind === "formula") {
       for (const spec of TOOL_SPECS) {
-        if (activeCat !== "All" && spec.cat !== activeCat) continue;
+        if (!inGroup(activeCat, spec.cat)) continue;
         const f = formulaById.get(spec.id);
         const hay =
           `${spec.title} ${spec.cat} ${spec.id} ${f?.code || ""} ${f?.expression || ""} ${f?.units || ""}`.toLowerCase();
         if (q && !hay.includes(q)) continue;
         const li = el("li", "lib-product-row lib-tool-card");
-        const left = el("div", "lib-product-main");
-        left.append(el("span", "lib-kind-tag is-formula", f?.code || "FRM"));
-        const a = el("a", "lib-ref-link", spec.title);
+        const a = el("a", "lib-ref-link lib-row-tile");
         a.href = spec.href;
-        left.append(a);
-        if (f?.expression) {
-          const expr = el("code", "lib-tool-expr", f.expression);
-          expr.title = f.expression;
-          left.append(expr);
-        }
+        const headRow = el("span", "lib-row-head");
         const meta = el("span", "lib-product-row-meta");
         meta.append(el("span", "lib-cat-mini", spec.cat));
         if (f?.units && f.units !== "dimensionless")
           meta.append(el("span", "lib-muted lib-product-cnt", f.units));
         if (hasFormulaCalculator(spec.id)) meta.append(calcIconBadge());
-        li.append(left, meta);
+        headRow.append(
+          el("span", "lib-kind-tag is-formula", f?.code || "FRM"),
+          el("span", "lib-row-title", spec.title),
+          meta,
+        );
+        a.append(headRow);
+        if (f?.expression) {
+          const expr = el("code", "lib-tool-expr", f.expression);
+          expr.title = f.expression;
+          a.append(expr);
+        }
+        li.append(a);
         list.append(li);
         shown++;
       }
     }
 
+    countBadge.hidden =
+      !qIn.value.trim() && activeCat === "all" && activeKind === "all";
     countBadge.textContent = String(shown);
     if (!shown) {
       list.append(el("li", "lib-muted", "No matching tools or formulas."));
     }
   };
 
-  for (const cat of cats) {
-    const cnt = catCounts.get(cat) || 0;
-    const b = el("button", "lib-tool-pill", `${cat} (${cnt})`);
+  for (const [key, label] of CAT_GROUPS) {
+    const cnt = groupCounts.get(key) || 0;
+    const b = el("button", "lib-tool-pill", `${label} (${cnt})`);
     b.type = "button";
-    b.dataset.cat = cat;
-    b.setAttribute("aria-pressed", String(cat === activeCat));
+    b.dataset.cat = key;
+    b.setAttribute("aria-pressed", String(key === activeCat));
     b.onclick = () => {
-      activeCat = cat;
+      activeCat = key;
       paint();
     };
     pills.append(b);
   }
-  qIn.oninput = paint;
+  qIn.oninput = kindPick.onchange = paint;
   paint();
 
-  main.replaceChildren(hero, bar, kindBar, listCard);
+  main.replaceChildren(hero, bar, listCard);
 }

@@ -2,6 +2,48 @@
 // schematic specimen that does not come from core/machine-models/index.js.
 import * as T from "three";
 
+// The edges of a mesh; of one that stands in many places, the edges at each.
+function outline(mesh) {
+  const edges = new T.EdgesGeometry(mesh.geometry, 24);
+  if (!mesh.isInstancedMesh) return edges;
+  const one = edges.getAttribute("position"),
+    all = new Float32Array(one.count * 3 * mesh.count),
+    place = new T.Matrix4(),
+    at = new T.Vector3();
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, place);
+    for (let k = 0; k < one.count; k++)
+      at.fromBufferAttribute(one, k)
+        .applyMatrix4(place)
+        .toArray(all, (i * one.count + k) * 3);
+  }
+  edges.dispose();
+  return new T.BufferGeometry().setAttribute(
+    "position",
+    new T.BufferAttribute(all, 3),
+  );
+}
+
+function farthest(parts, partRoot, middle) {
+  const turn = new T.Matrix3().setFromMatrix4(partRoot.matrixWorld),
+    far = new T.Vector3();
+  let reach = 0;
+  for (const { node, dir } of parts) {
+    const box = new T.Box3().setFromObject(node);
+    if (box.isEmpty()) continue;
+    box
+      .translate(dir.clone().applyMatrix3(turn))
+      .translate(middle.clone().negate());
+    far.set(
+      Math.max(-box.min.x, box.max.x),
+      Math.max(-box.min.y, box.max.y),
+      Math.max(-box.min.z, box.max.z),
+    );
+    reach = Math.max(reach, far.length());
+  }
+  return reach;
+}
+
 export function createGenericInspector(root, radius, renderNow) {
   const parts = [];
   const meshes = [];
@@ -47,6 +89,9 @@ export function createGenericInspector(root, radius, renderNow) {
     parts.push({ node: child, base, dir });
   });
 
+  // How far from the middle the outermost part comes when all are apart.
+  const reach = farthest(parts, partRoot, rootCenter);
+
   root.traverse((obj) => {
     if (obj.userData?.spin)
       spinners.push({
@@ -58,7 +103,13 @@ export function createGenericInspector(root, radius, renderNow) {
       movers.push({ obj, offset: obj.userData.flowOffset });
     if (obj.isMesh && obj.material) {
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      const cloned = mats.map((m) => m.clone());
+      const cloned = mats.map((m) => {
+        const copy = m.clone();
+        // clone() leaves out what a surface adds to its shader.
+        copy.onBeforeCompile = m.onBeforeCompile;
+        copy.customProgramCacheKey = m.customProgramCacheKey;
+        return copy;
+      });
       obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
       const isCover = Boolean(obj.userData?.cover);
       if (isCover) hasCovers = true;
@@ -82,7 +133,7 @@ export function createGenericInspector(root, radius, renderNow) {
   function ensureEdge(entry) {
     if (entry.edge || !entry.mesh.geometry) return;
     const wire = new T.LineSegments(
-      new T.EdgesGeometry(entry.mesh.geometry, 24),
+      outline(entry.mesh),
       new T.LineBasicMaterial({
         color: 0x48b8d0,
         transparent: true,
@@ -235,6 +286,7 @@ export function createGenericInspector(root, radius, renderNow) {
       renderNow();
     },
     step,
+    reach,
     state: () => ({
       running,
       xray: transparency > 0,

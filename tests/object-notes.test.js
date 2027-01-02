@@ -124,13 +124,14 @@ test("subject tabs use short distinct labels and keep their own actions", () => 
     const tabs = tabsOf({ note, facts: {} }),
       names = tabs.map((tab) => tab.title);
     assert.equal(new Set(names).size, names.length, note.title);
+    assert.ok(names.length <= 4, note.title + " has " + names.length);
     for (const title of names)
       assert.match(title, /^[A-Z][a-z]{1,7}$/, note.title + " · " + title);
   }
   const machine = noteFor("Single-needle lockstitch machine");
   assert.deepEqual(
     tabsOf({ note: machine, facts: {} }).map((t) => t.title),
-    ["About", "Stitch", "Parts", "Setup", "Faults", "Learn"],
+    ["About", "Stitch", "Care", "Learn"],
   );
 });
 

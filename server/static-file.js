@@ -1,7 +1,9 @@
 // Static built-file serving helper extracted from server/http.js.
 import { readFile, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { extname, relative, resolve, sep } from "node:path";
 import { sendPacked } from "./compress.js";
+import { shareTags } from "./share-tags.js";
 import { visitCluster, visitPath } from "../core/visit-clusters.js";
 
 const APP_REMOVER = `self.addEventListener("install", () => self.skipWaiting());
@@ -30,6 +32,9 @@ const PACKED_TYPES = new Set([
   ".webmanifest",
 ]);
 
+export const isStaticAssetPath = (path) =>
+  /\.(js|css|svg|png|jpe?g|webp|ico|glb|lod|html)$/i.test(path);
+
 export async function serveStaticFile({
   req,
   res,
@@ -39,6 +44,7 @@ export async function serveStaticFile({
   mime,
   features,
   json,
+  share,
 }) {
   // Somebody who opens an address that leads nowhere gets a page with the ways
   // on; a program gets the reason as data.
@@ -72,7 +78,7 @@ export async function serveStaticFile({
   if (cluster) path = "/";
   else if (/^\/visit(?:\/|$)/i.test(path))
     return missing({ error: "Cluster unavailable." });
-  const isAsset = /\.(js|css|svg|png|jpg|ico|glb|lod|html)$/i.test(path);
+  const isAsset = isStaticAssetPath(path);
   const mappedPath =
     pages[path] ??
     (!isAsset &&
@@ -115,6 +121,19 @@ export async function serveStaticFile({
     data = await readFile(file);
   } catch {
     return missing();
+  }
+  if (extname(file) === ".html" && features["share-tags"] !== false) {
+    data = Buffer.from(
+      await shareTags(
+        data.toString("utf8"),
+        // A visit's own address leads to the home page.
+        cluster ? visitPath(cluster) : req.url,
+        share ?? {},
+        resolve(root, "share"),
+      ),
+    );
+    // The words come from records, so the file's own time says too little.
+    tag = createHash("sha256").update(data).digest("base64url").slice(0, 22);
   }
   await sendPacked(req, res, {
     headers: {

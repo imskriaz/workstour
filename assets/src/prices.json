@@ -1,9 +1,9 @@
 {
   "source": "http://127.0.0.1:4173/api/config",
-  "readAt": "2026-12-11T14:22:21.824Z",
+  "readAt": "2027-01-02T01:40:37.590Z",
   "currency": "BDT",
   "months": 1,
-  "freeFloors": 23,
+  "freeFloors": 24,
   "plans": [
     {
       "id": "floor",

@@ -1,6 +1,6 @@
 {
   "name": "tour-factory",
-  "version": "1.2.242",
+  "version": "1.2.243",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,7 @@
     "format:check": "prettier --check \"{core,src,shared,server,tests,tools}/**/*.{js,mjs,css}\" \"website/*.{html,css,js}\" index.html status.html",
     "website": "node tools/build-website.mjs",
     "website:serve": "node tools/serve-website.mjs",
-    "check": "node tools/check-progress.mjs && npm run format:check && npm run lint && npm test && npm run build",
+    "check": "node tools/check-progress.mjs && npm run format:check && npm run lint && npm test && npm run build -- --outDir dist-check",
     "sweep": "node tools/traffic-sweep.mjs 12",
     "account": "node server/account.js",
     "payments": "node server/verify.js",

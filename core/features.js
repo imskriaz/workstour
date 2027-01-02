@@ -93,6 +93,11 @@ features.define("go-to-door", {
   needs: ["atlas"],
   cost: "One session check and one landing collision check per trip",
 });
+features.define("sound", {
+  title: "The sound of machines, vehicles and places",
+  default: true,
+  cost: "Made in the browser from a few short loops, with at most twelve sounding at once and fewer on a weak device. Nothing is downloaded",
+});
 features.define("trucks", {
   title: "Delivery trucks on the roads",
   default: true,
@@ -163,6 +168,12 @@ features.define("library", {
   title: "Public wiki-style object library",
   default: true,
   cost: "Reads the cluster inventory and approved community notes",
+});
+
+features.define("share-tags", {
+  title: "A shared link shows its own title, words and picture",
+  default: true,
+  cost: "Reads the page's public record when the page is opened",
 });
 
 features.define("feedback", {

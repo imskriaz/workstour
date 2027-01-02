@@ -191,6 +191,10 @@ await audit(
     await desk.goto(origin + "/admin");
     await desk.locator("#password").fill(process.env.PARK_AUDIT_DESK);
     await go(desk.locator("#signin button"));
+    // The menu button comes with the signed-in page.
+    await desk.locator("#app").waitFor();
+    if (await desk.locator("#side-menu-btn").isVisible())
+      await go(desk.locator("#side-menu-btn"));
     await go(desk.locator('.side [data-view="activity"]'));
     const row = desk.locator("#engagement tbody tr", { hasText: username }),
       log = desk.locator("#activity tbody"),
@@ -221,6 +225,8 @@ await audit(
     const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString(
       "en-CA",
     );
+    const moreFilters = desk.locator("#activity-filters-btn");
+    if (await moreFilters.isVisible()) await go(moreFilters);
     await desk.locator("#activity-from").fill(tomorrow);
     await counted(/^0 of 0 entries$/);
     assert.match(await log.innerText(), /Nothing matches/);

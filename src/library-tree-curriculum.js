@@ -183,16 +183,33 @@ export function buildProcessTreeBranch({
       },
     });
     if (!query && hasActive) tBranch.style.order = "-1";
+    const titleCounts = new Map();
+    for (const p of list) {
+      const key = String(p.title || "")
+        .trim()
+        .toLowerCase();
+      titleCounts.set(key, (titleCounts.get(key) || 0) + 1);
+    }
     const cap = query ? list.length : 80;
     for (const p of list.slice(0, cap)) {
       const isActive =
         currentRoute?.type === "process" && currentRoute.id === p.id;
+      const repeats =
+        (titleCounts.get(
+          String(p.title || "")
+            .trim()
+            .toLowerCase(),
+        ) || 0) > 1;
+      const from = p.fromCode ?? p.from;
+      const to = p.toCode ?? p.to;
+      const label =
+        repeats && from && to ? `${from} to ${to} · ${p.title}` : p.title;
       const leaf = makeTreeLeaf({
         code: p.shortId ?? p.id,
         codeKind: "process",
-        label: p.title,
+        label,
         href: `/library/process/${encodeURIComponent(p.id)}`,
-        title: `${p.shortId ?? p.id} · ${p.title} (${p.fromCode} → ${p.toCode})`,
+        title: `${p.shortId ?? p.id} · ${p.title} (${from} → ${to})`,
         active: isActive,
       });
       if (!query && isActive) leaf.style.order = "-1";

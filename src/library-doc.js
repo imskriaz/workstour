@@ -1,9 +1,8 @@
 // Dedicated /docs index and /doc/<slug> Markdown document viewer inside the
 // Library shell, plus shared link-only reference node formatter so raw repo
 // paths (docs/...md) never appear as plain text on any Library page.
-import { el } from "./library-home.js";
-import { createShareBar } from "./share-bar.js";
-import { createRequestButton } from "./library-request.js";
+import { readUpload, UPLOAD_LIMIT_TEXT } from "./read-upload.js";
+import { el, libraryHero } from "./library-home.js";
 import { extSupplierIconLink } from "./library-product.js";
 
 const DOC_PATH_RE =
@@ -82,6 +81,7 @@ export async function renderDocsList({
   main,
   infobox,
   folder = "",
+  isCurrent = () => true,
 }) {
   let activeFolder = String(
     folder || new URLSearchParams(location.search).get("folder") || "",
@@ -93,6 +93,7 @@ export async function renderDocsList({
   main.replaceChildren(el("p", "lib-loading", "Loading documents…"));
   const res = await fetch("/api/library/docs", { cache: "no-store" });
   const data = await res.json();
+  if (!isCurrent()) return;
   if (!res.ok) throw new Error(data.error || "Could not load documents.");
   const allDocs = data.docs || [];
 
@@ -109,8 +110,6 @@ export async function renderDocsList({
   const folderDefs = [
     ["", "All"],
     ["evidence", "Evidence"],
-    ["evidence/real-world", "Real-world"],
-    ["evidence/campus-research", "Research"],
     ["campus-register", "Register"],
     ["general", "General"],
   ]
@@ -121,29 +120,20 @@ export async function renderDocsList({
     }))
     .filter((f) => f.key === "" || f.count > 0);
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-code-tag is-curriculum", "DOCS"),
-    el("span", "lib-kicker", "DOCUMENTATION & EVIDENCE"),
-  );
-  const titleEl = el("h1", "", `Documents (${allDocs.length})`);
-  const heroRow = el("div", "lib-hero-row");
-  const heroActs = el("div", "lib-cta-row");
-  heroActs.append(
-    createRequestButton({ defaultType: "doc", label: "Request" }),
-    createShareBar({ url: location.href, title: "Documents — Works Tour" }),
-  );
-  heroRow.append(titleEl, heroActs);
-  hero.append(top, heroRow);
+  const hero = libraryHero(`Documents (${allDocs.length})`, {
+    tags: [el("span", "lib-code-tag is-curriculum", "DOCS")],
+    request: "doc",
+    shareTitle: "Documents — Works Tour",
+  });
+  const titleEl = hero.querySelector("h1");
 
   const bar = el("div", "lib-tool-bar");
   const pills = el("div", "lib-tool-pills");
-  pills.setAttribute("role", "tablist");
+  pills.setAttribute("role", "group");
   pills.setAttribute("aria-label", "Document folders");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Search titles & content…";
+  qIn.placeholder = "Search docs";
   qIn.setAttribute("aria-label", "Search documents and content");
   const countBadge = el("span", "lib-code-tag", String(allDocs.length));
   bar.append(pills, qIn, countBadge);
@@ -163,33 +153,44 @@ export async function renderDocsList({
     pills.append(btn);
   }
 
-  const host = el("div", "lib-dossier-card");
+  const host = el("div", "lib-dossier-card lib-catalog lib-docs-catalog");
   const list = el("ul", "lib-ref-list");
   let searchSeq = 0;
   let searchTimer = 0;
 
   const paintRows = (rows, hasQuery) => {
+    host.classList.toggle("has-snips", Boolean(hasQuery));
     list.replaceChildren();
     for (const d of rows) {
       const li = el("li", "lib-product-row lib-doc-row");
-      const left = el("div", "lib-doc-main");
-      const a = el("a", "lib-ref-link", d.title);
-      a.href = `/doc/${d.slug}`;
-      left.append(a);
-      if (hasQuery && d.matches?.length) {
-        const snips = el("div", "lib-doc-snips");
-        for (const m of d.matches) {
-          const s = el("div", "lib-doc-snip");
-          s.append(el("span", "lib-doc-line", `L${m.line}`), m.text);
-          snips.append(s);
+      const metaText = d.lines ? `${d.folder} · ${d.lines}L` : d.folder;
+      if (hasQuery) {
+        const left = el("div", "lib-doc-main");
+        const a = el("a", "lib-ref-link", d.title);
+        a.href = `/doc/${d.slug}`;
+        left.append(a);
+        if (d.matches?.length) {
+          const snips = el("div", "lib-doc-snips");
+          for (const m of d.matches) {
+            const s = el("div", "lib-doc-snip");
+            s.append(el("span", "lib-doc-line", `L${m.line}`), m.text);
+            snips.append(s);
+          }
+          left.append(snips);
         }
-        left.append(snips);
+        li.append(left, el("span", "lib-muted lib-product-row-meta", metaText));
+      } else {
+        const a = el("a", "lib-ref-link lib-doc-tile");
+        a.href = `/doc/${d.slug}`;
+        a.append(
+          el("span", "lib-doc-title", d.title),
+          el("span", "lib-muted lib-product-row-meta", metaText),
+        );
+        li.append(a);
       }
-      const meta = el("span", "lib-muted lib-product-row-meta");
-      meta.textContent = d.lines ? `${d.folder} · ${d.lines}L` : d.folder;
-      li.append(left, meta);
       list.append(li);
     }
+    countBadge.hidden = !hasQuery && !activeFolder;
     countBadge.textContent = String(rows.length);
     if (!rows.length)
       list.append(el("li", "lib-muted", "No matching documents."));
@@ -197,8 +198,15 @@ export async function renderDocsList({
 
   const draw = () => {
     const q = qIn.value.trim();
+    const topFolder = activeFolder.split("/")[0] || "";
     for (const b of pills.children)
-      b.setAttribute("aria-pressed", String(b.dataset.folder === activeFolder));
+      b.setAttribute(
+        "aria-pressed",
+        String(
+          b.dataset.folder === activeFolder ||
+            (b.dataset.folder && b.dataset.folder === topFolder),
+        ),
+      );
     const folderDocs = allDocs.filter((d) => matchesFolder(d, activeFolder));
     document.title = activeFolder
       ? `${humanizeDocTitle(activeFolder)} Docs — Works Tour Library`
@@ -219,11 +227,11 @@ export async function renderDocsList({
         : []),
     ]);
 
+    const seq = ++searchSeq;
     if (!q) {
       paintRows(folderDocs, false);
       return;
     }
-    const seq = ++searchSeq;
     const qs = new URLSearchParams({ q, snippets: "1", limit: "100" });
     if (activeFolder) qs.set("folder", activeFolder);
     fetch(`/api/library/docs?${qs.toString()}`, { cache: "no-store" })
@@ -334,6 +342,7 @@ export async function renderDocViewer({
   main,
   infobox,
   renderArticleBlocks,
+  isCurrent = () => true,
 }) {
   const rawSlug = String(slug || "");
   const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
@@ -342,7 +351,13 @@ export async function renderDocViewer({
       ? `/docs?folder=${encodeURIComponent(cleanSlug)}`
       : "/docs";
     history.replaceState(history.state, "", target);
-    return renderDocsList({ drawCrumbs, main, infobox, folder: cleanSlug });
+    return renderDocsList({
+      drawCrumbs,
+      main,
+      infobox,
+      folder: cleanSlug,
+      isCurrent,
+    });
   }
   infobox.hidden = true;
   main.replaceChildren(el("p", "lib-loading", "Loading document…"));
@@ -353,8 +368,10 @@ export async function renderDocViewer({
     },
   );
   const data = await res.json();
+  if (!isCurrent()) return;
   if (!res.ok) {
     const docsRes = await fetch("/api/library/docs", { cache: "no-store" });
+    if (!isCurrent()) return;
     if (docsRes.ok) {
       const docsData = await docsRes.json();
       const prefix = `${cleanSlug.toLowerCase()}/`;
@@ -365,7 +382,13 @@ export async function renderDocViewer({
       ) {
         const target = `/docs?folder=${encodeURIComponent(cleanSlug)}`;
         history.replaceState(history.state, "", target);
-        return renderDocsList({ drawCrumbs, main, infobox, folder: cleanSlug });
+        return renderDocsList({
+          drawCrumbs,
+          main,
+          infobox,
+          folder: cleanSlug,
+          isCurrent,
+        });
       }
     }
     throw new Error(data.error || "Document not found.");
@@ -378,22 +401,18 @@ export async function renderDocViewer({
     { label: data.title, href: `/doc/${data.slug}` },
   ]);
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-code-tag is-curriculum", "DOCUMENT"),
-    el("span", "lib-status-tag", data.folder || "General"),
-  );
-  const titleRow = el("div", "lib-hero-row");
-  const acts = el("div", "lib-cta-row");
-  const allLink = el("a", "lib-btn quiet", "All docs");
+  const allLink = el("a", "lib-btn quiet", "←");
   allLink.href = "/docs";
-  acts.append(
-    allLink,
-    createShareBar({ url: location.href, title: data.title }),
-  );
-  titleRow.append(el("h1", "", data.title), acts);
-  hero.append(top, titleRow);
+  allLink.title = "All docs";
+  allLink.setAttribute("aria-label", "All docs");
+  const hero = libraryHero(data.title, {
+    tags: [
+      el("span", "lib-code-tag is-curriculum", "DOCUMENT"),
+      el("span", "lib-status-tag", data.folder || "General"),
+    ],
+    link: allLink,
+    shareTitle: data.title,
+  });
 
   const article = el("article", "lib-mat-article lib-doc-body");
   renderArticleBlocks(article, data.markdown || "");
@@ -502,7 +521,7 @@ function buildDocAttachmentsFold(slug, initialItems = []) {
     '<path d="m21.4 11.1-8.5 8.5a5 5 0 0 1-7.1-7.1l9.2-9.2a3.3 3.3 0 1 1 4.7 4.7l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4l8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
   const clipBtn = el("button", "lib-icon-btn lib-attach-icon");
   clipBtn.type = "button";
-  clipBtn.title = "Attach file (max 4 MB)";
+  clipBtn.title = `Attach file (max ${UPLOAD_LIMIT_TEXT})`;
   clipBtn.setAttribute("aria-label", "Attach file");
   clipBtn.append(clipSvg);
   clipBtn.onclick = () => fileIn.click();
@@ -549,15 +568,8 @@ function buildDocAttachmentsFold(slug, initialItems = []) {
       let mediaCaption = "";
       const file = fileIn.files?.[0];
       if (file) {
-        if (file.size > 4 * 1024 * 1024)
-          throw new Error("Attachment must be under 4 MB.");
         mediaCaption = file.name.slice(0, 120);
-        mediaData = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ""));
-          reader.onerror = () => reject(new Error("Could not read file."));
-          reader.readAsDataURL(file);
-        });
+        mediaData = await readUpload(file);
       }
       const res = await fetch(
         `/api/library/item/doc/${encodeURIComponent(slug)}/post`,

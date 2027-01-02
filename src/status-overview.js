@@ -19,7 +19,10 @@ import { CAMPUS_SCOPE_NOTE } from "../core/campus-scope.js";
 
 function overallState(snapshot, health, healthState, connectionState) {
   if (connectionState === "offline")
-    return { tone: "bad", label: "Offline · showing last update" };
+    return {
+      tone: "neutral",
+      label: snapshot ? "Offline · showing last update" : "Offline",
+    };
   if (connectionState === "error")
     return { tone: "bad", label: "Status feed unavailable" };
   if (connectionState === "stale")

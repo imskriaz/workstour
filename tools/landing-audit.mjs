@@ -82,6 +82,8 @@ const settled = (map) =>
   map.locator('[data-map-drawing]:not([data-moving="true"])').waitFor();
 
 async function expectAnotherFrame(page, map) {
+  // A map whose canvas was just made again has drawn nothing yet.
+  await liveMap(map).and(page.locator("[data-frame]")).waitFor();
   const frame = Number(await liveMap(map).getAttribute("data-frame"));
   assert.ok(Number.isInteger(frame) && frame > 0);
   await page.waitForFunction(

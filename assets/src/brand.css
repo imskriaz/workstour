@@ -11,8 +11,7 @@
   --quiet: #47606a; /* ink for small print on paper: 6 to 1 */
   --rust: #8a5413; /* gold's partner on paper: 5.6 to 1 */
   --display: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
-  --sans: "Segoe UI", "Nirmala UI", "Noto Sans Bengali", system-ui, sans-serif;
-  --bangla: "Nirmala UI", "Noto Sans Bengali", "Segoe UI", sans-serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
 }
 
 * {
@@ -38,17 +37,15 @@ h2,
   letter-spacing: -0.012em;
 }
 
-.bn {
-  font-family: var(--bangla);
-  font-weight: 700;
+.lead {
+  font-weight: 600;
   line-height: 1.35;
-  letter-spacing: 0;
 }
 
-/* The taka sign, which the signage face does not have. */
+/* The currency before a price, smaller than its figure. */
 .sign {
-  font: 700 0.82em/1 var(--bangla);
-  margin-right: 0.04em;
+  font-size: 0.5em;
+  margin-right: 0.2em;
 }
 
 .photo {

@@ -102,7 +102,10 @@ const blocks = {
       "info-quiet",
     ),
   flow: ({ note, inspection }) => flowView(note, inspection),
-  parts: partList,
+  parts: (subject) => [
+    subject.note.flow && heading("Parts"),
+    partList(subject),
+  ],
   simplified: ({ note, inspection }) =>
     node("p", inspection?.simplified ?? note.simplified, "info-quiet"),
   settings: ({ note: { work } }) => [
@@ -111,8 +114,9 @@ const blocks = {
   ],
   checks: ({ note: { work } }) => points("Routine checks", work.checks),
   safety: ({ note: { work } }) => points("Safety", work.safety),
-  faults: ({ note: { work } }) =>
-    work.faults.map((fault) =>
+  faults: ({ note: { work } }) => [
+    heading("Faults"),
+    ...work.faults.map((fault) =>
       node("details", [
         node("summary", fault.sign),
         facts([
@@ -121,6 +125,7 @@ const blocks = {
         ]),
       ]),
     ),
+  ],
   principle: ({ note: { study } }) => node("p", study.principle),
   formula: ({ note: { study } }) => [
     node("p", study.formula.says + from(study.formula), "info-formula"),

@@ -1,9 +1,7 @@
 // Dedicated /product/:id and /products pages following the compact Library
 // object-page pattern (hero + tabs + two-column Overview with live 3D viewer).
 import { makeWikiTabs } from "./library-chrome.js";
-import { el, pendingView } from "./library-home.js";
-import { createShareBar } from "./share-bar.js";
-import { createRequestButton } from "./library-request.js";
+import { el, libraryHero, pendingView } from "./library-home.js";
 import { modelIndex, viewerModels } from "./status-installations.js";
 import { viewBadge } from "./status-object-card.js";
 import { mountObjectViewer } from "./status-viewer.js";
@@ -74,7 +72,12 @@ function buildProductGate(objItem, access) {
   return gate;
 }
 
-export async function renderProductsList({ drawCrumbs, main, infobox }) {
+export async function renderProductsList({
+  drawCrumbs,
+  main,
+  infobox,
+  isCurrent = () => true,
+}) {
   document.title = "Products & Models — Works Tour";
   drawCrumbs([
     { label: "Library", href: "/library" },
@@ -84,6 +87,7 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
   main.replaceChildren(el("p", "lib-loading", "Loading products & models…"));
   const res = await fetch("/api/library/products", { cache: "no-cache" });
   const data = await res.json();
+  if (!isCurrent()) return;
   if (!res.ok) throw new Error(data.error || "Could not load products.");
   const products = data.products || [];
 
@@ -122,38 +126,31 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
           : c.slice(0, 3)
     ).toUpperCase();
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-code-tag is-process", "PROD"),
-    el("span", "lib-kicker", "REFERENCE CATALOGUE"),
-  );
-  const heroRow = el("div", "lib-hero-row");
-  const heroActs = el("div", "lib-cta-row");
-  heroActs.append(
-    createRequestButton({ defaultType: "product", label: "Request" }),
-    createShareBar({
-      url: location.href,
-      title: "Products & Models — Works Tour",
-    }),
-  );
-  heroRow.append(
-    el("h1", "", `Products & Models (${products.length})`),
-    heroActs,
-  );
-  hero.append(top, heroRow);
+  const hero = libraryHero(`Products & Models (${products.length})`, {
+    tags: [el("span", "lib-code-tag is-process", "PROD")],
+    request: "product",
+    shareTitle: "Products & Models — Works Tour",
+  });
 
   const bar = el("div", "lib-tool-bar");
   const pills = el("div", "lib-tool-pills");
-  pills.setAttribute("role", "tablist");
+  pills.setAttribute("role", "group");
   pills.setAttribute("aria-label", "Product categories");
   const qIn = el("input");
   qIn.type = "search";
-  qIn.placeholder = "Filter name, subject, supplier…";
+  qIn.placeholder = "Find product";
   qIn.setAttribute("aria-label", "Filter products");
   qIn.value = params.get("q") || "";
+  let filtersOpen =
+    activeMatch !== "all" ||
+    activeSource !== "all" ||
+    activeSort !== "name" ||
+    only3d;
+  const filtersBtn = el("button", "lib-filter-chip lib-filters-btn", "Filters");
+  filtersBtn.type = "button";
+  filtersBtn.setAttribute("aria-expanded", String(filtersOpen));
   const countBadge = el("span", "lib-code-tag", String(products.length));
-  bar.append(pills, qIn, countBadge);
+  bar.append(pills, qIn, filtersBtn, countBadge);
 
   const filtersRow = el("div", "lib-filter-row");
   const matchSel = document.createElement("select");
@@ -253,7 +250,7 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
     pills.append(btn);
   }
 
-  const card = el("div", "lib-dossier-card");
+  const card = el("div", "lib-dossier-card lib-catalog lib-products-catalog");
   const list = el("ul", "lib-ref-list");
   card.append(list);
 
@@ -316,7 +313,26 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
         return a.name.localeCompare(b.name);
       });
 
+    const secCount =
+      (activeMatch !== "all" ? 1 : 0) +
+      (activeSource !== "all" ? 1 : 0) +
+      (activeSort !== "name" ? 1 : 0) +
+      (only3d ? 1 : 0);
+    filtersBtn.textContent = secCount ? `Filters (${secCount})` : "Filters";
+    filtersBtn.setAttribute("aria-expanded", String(filtersOpen));
+    filtersBtn.setAttribute(
+      "aria-pressed",
+      String(filtersOpen || secCount > 0),
+    );
+    filtersRow.hidden = !filtersOpen;
+
     countBadge.textContent = String(filtered.length);
+    countBadge.hidden =
+      activeCat === "all" &&
+      activeMatch === "all" &&
+      activeSource === "all" &&
+      !only3d &&
+      !q;
     resetBtn.hidden =
       activeCat === "all" &&
       activeMatch === "all" &&
@@ -328,13 +344,12 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
     list.replaceChildren();
     for (const p of filtered) {
       const li = el("li", "lib-product-row");
-      const left = el("div", "lib-product-main");
-      const a = el("a", "lib-ref-link", p.name);
+      const a = el("a", "lib-ref-link lib-prod-link");
       a.href = `/product/${encodeURIComponent(p.id)}`;
       if (p.note) a.title = p.note;
-      left.append(a);
+      a.append(el("span", "lib-prod-name", p.name));
       if (p.subjectTitle)
-        left.append(el("span", "lib-product-sub", p.subjectTitle));
+        a.append(el("span", "lib-product-sub", p.subjectTitle));
       const meta = el("span", "lib-product-row-meta");
       meta.append(
         el("span", "lib-cat-mini", catShort(p.category || "other")),
@@ -349,8 +364,9 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
           el("span", "lib-muted lib-product-cnt", `×${p.linkedCount}`),
         );
       if (p.has3d) meta.append(viewBadge("t-view-icon"));
-      if (p.url) meta.append(extSupplierIconLink(p.url, p.source, p.name));
-      li.append(left, meta);
+      a.append(meta);
+      li.append(a);
+      if (p.url) li.append(extSupplierIconLink(p.url, p.source, p.name));
       list.append(li);
     }
     if (!list.children.length)
@@ -373,6 +389,10 @@ export async function renderProductsList({ drawCrumbs, main, infobox }) {
   sortSel.onchange = () => {
     activeSort = sortSel.value;
     syncAndDraw();
+  };
+  filtersBtn.onclick = () => {
+    filtersOpen = !filtersOpen;
+    draw();
   };
   draw();
   main.replaceChildren(hero, bar, filtersRow, card);
@@ -418,23 +438,18 @@ export async function renderProductDetail({
     { label: product.name, href: `/product/${encodeURIComponent(product.id)}` },
   ]);
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
-  top.append(
-    el("span", "lib-code-tag is-formula", "PRODUCT"),
-    el(
-      "span",
-      `lib-status-tag${product.match === "closest" ? " is-live" : ""}`,
-      product.match === "closest" ? "Closest match" : "Alternative",
-    ),
-    el("span", "lib-status-tag", "Reference only"),
-  );
-  const titleRow = el("div", "lib-hero-row");
-  titleRow.append(
-    el("h1", "", product.name),
-    createShareBar({ url: location.href, title: product.name }),
-  );
-  hero.append(top, titleRow);
+  const hero = libraryHero(product.name, {
+    shareTitle: product.name,
+    tags: [
+      el("span", "lib-code-tag is-formula", "PRODUCT"),
+      el(
+        "span",
+        `lib-status-tag${product.match === "closest" ? " is-live" : ""}`,
+        product.match === "closest" ? "Closest match" : "Alternative",
+      ),
+      el("span", "lib-status-tag", "Reference only"),
+    ],
+  });
 
   const tabDefs = [
     ["overview", "Overview"],
@@ -590,7 +605,7 @@ export async function renderProductDetail({
   };
 
   const drawObjectsTab = () => {
-    const card = el("div", "lib-dossier-card");
+    const card = el("div", "lib-dossier-card lib-catalog");
     const bar = el("div", "lib-list-toolbar");
     const qIn = el("input");
     qIn.type = "search";
@@ -623,7 +638,7 @@ export async function renderProductDetail({
   };
 
   const drawModelsTab = () => {
-    const card = el("div", "lib-dossier-card");
+    const card = el("div", "lib-dossier-card lib-catalog");
     const ul = el("ul", "lib-ref-list");
     const all = [{ ...product, isCurrent: true }, ...siblings];
     for (const s of all) {

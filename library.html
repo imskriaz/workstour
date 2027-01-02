@@ -9,13 +9,13 @@
     <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Works Tour public wiki-style Library: browse every industrial cluster, campus, building, floor, section, process tree, machine, role and record with interactive 3D inspection."
+      content="Look up any machine, floor or process: what it does, how it is set and run, what goes wrong, and a 3D model you can open."
     />
     <meta
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
-    <title>Works Tour — Public Industrial Cluster Library</title>
+    <title>Works Tour Library: every machine, explained</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -37,23 +37,29 @@
     <meta property="og:url" content="https://workstour.com/library" />
     <meta
       property="og:title"
-      content="Works Tour — Public Industrial Cluster Library"
+      content="Works Tour Library: every machine, explained"
     />
     <meta
       property="og:description"
-      content="Browse every cluster, campus, building, floor, process tree, machine, role and record with interactive 3D views (X-ray, Tear-away and Speed sliders)."
+      content="Look up any machine, floor or process: what it does, how it is set and run, what goes wrong, and a 3D model you can open."
     />
-    <meta property="og:image" content="https://workstour.com/link-image.png" />
+    <meta
+      property="og:image"
+      content="https://workstour.com/share/library.jpg"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Works Tour — Public Industrial Cluster Library"
+      content="Works Tour Library: every machine, explained"
     />
     <meta
       name="twitter:description"
-      content="Wiki-style industrial engineering Library with interactive 3D specimens and process trees."
+      content="Look up any machine, floor or process: what it does, how it is set and run, what goes wrong, and a 3D model you can open."
     />
-    <meta name="twitter:image" content="https://workstour.com/link-image.png" />
+    <meta
+      name="twitter:image"
+      content="https://workstour.com/share/library.jpg"
+    />
     <script type="application/ld+json" id="lib-ld-json">
       {
         "@context": "https://schema.org",
@@ -74,6 +80,9 @@
     <link rel="stylesheet" href="/src/auth-modal.css" />
   </head>
   <body>
+    <div id="opening" class="wt-opening" aria-hidden="true">
+      <img src="/logo-intro.svg" width="112" height="112" alt="" />
+    </div>
     <header class="lib-bar">
       <button
         type="button"
@@ -102,6 +111,7 @@
       <a class="lib-brand" href="/" aria-label="Works Tour home">
         <img
           class="lib-mark-img"
+          data-brand
           src="/logo.svg"
           alt=""
           width="28"
@@ -275,7 +285,7 @@
     </div>
 
     <footer class="lib-footer">
-      <span>© 2026 Works Tour</span>
+      <span data-copyright>© Works Tour</span>
       <span data-release-version>Works Tour v{{releaseVersion}}</span>
       <a class="lib-foot-status" href="/status">Status</a>
     </footer>

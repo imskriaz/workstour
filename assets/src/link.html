@@ -1,27 +1,43 @@
 <!doctype html>
 <html lang="en">
-<!-- The picture a shared link shows, 1200 x 630 px. Some apps crop it to a
-     square, so the name and headline stay left of the middle in large type. -->
+<!-- The pictures a shared link shows, 1200 x 630 px, one for each kind of page
+     (#library, #machine, #learn, #people; the park without a name). Some apps
+     crop it to a square, so name and headline stay left of the middle. -->
 <head>
   <meta charset="utf-8" />
   <title>Works Tour: link picture</title>
   <link rel="stylesheet" href="brand.css" />
   <style>
-    body { width: 1200px; height: 630px; background: var(--teal); color: var(--cream); }
-    .photo { left: 560px; top: 0; width: 640px; height: 630px; background-image: url("../photos/04-jacquard-weaving-shed.jpg"); background-size: 700px auto; background-position: 40% 12%; clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
-    .edge { position: absolute; left: 540px; top: 0; width: 150px; height: 630px; background: var(--gold); clip-path: polygon(118px 0, 131px 0, 21px 100%, 8px 100%); }
-    .words { position: absolute; left: 60px; top: 56px; bottom: 56px; width: 560px; display: flex; flex-direction: column; }
-    .lockup { font-size: 50px; } .lockup img { height: 1.265em; }
-    h1 { margin-top: auto; font-size: 92px; }
-    .bn { margin-top: 24px; font-size: 34px; color: var(--gold); }
+    body { width: 1200px; height: 630px; background: linear-gradient(160deg, #174b59, var(--deep)); color: var(--cream); }
+    .photo { left: 470px; top: 0; width: 730px; height: 630px; clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
+    .edge { position: absolute; left: 450px; top: 0; width: 150px; height: 630px; background: var(--gold); clip-path: polygon(122px 0, 131px 0, 21px 100%, 12px 100%); }
+    .words { position: absolute; left: 56px; top: 50px; bottom: 50px; width: 500px; display: flex; flex-direction: column; }
+    .lockup { font-size: 46px; }
+    h1 { margin-top: auto; font-size: 78px; line-height: 0.98; }
+    .lead { margin-top: 22px; font-size: 30px; color: var(--gold); }
+    .address { margin-top: auto; font-size: 26px; font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="photo"></div><div class="edge"></div>
   <div class="words">
     <div class="lockup"><img src="logo/mark-open.svg" alt="" /><span>Works Tour</span></div>
-    <h1>Walk the<br />factory<br />floor.</h1>
-    <p class="bn">ঘরে বসে টেক্সটাইল<br />কারখানা ঘুরে দেখুন</p>
+    <h1></h1>
+    <p class="lead"></p>
+    <p class="address" data-address></p>
   </div>
+  <script>
+    const KINDS = {
+      park: ["Walk a<br />working<br />factory.", "In your browser,<br />nothing to install."],
+      library: ["Every<br />machine,<br />explained.", "Parts, settings, faults<br />and how to run it."],
+      machine: ["See<br />inside the<br />machine.", "Run it, look through it,<br />take it apart in 3D."],
+      learn: ["Follow<br />the work<br />by steps.", "From raw material<br />to finished goods."],
+      people: ["Learn with<br />people of<br />the trade.", "Ask, share and<br />earn your certificate."],
+    };
+    const kind = location.hash.slice(1) || "park";
+    document.querySelector("h1").innerHTML = KINDS[kind][0];
+    document.querySelector(".lead").innerHTML = KINDS[kind][1];
+    document.querySelector(".photo").style.backgroundImage = `url("../assets/share-${kind}.jpg")`;
+  </script>
 </body>
 </html>

@@ -84,7 +84,7 @@ export function mountSupportChatRoute(
     async ({ req, body }) => {
       const cfg = platform.get();
       if (!cfg.supportEnabled) throw fail(404, "Live support is switched off.");
-      checkRate(req.socket?.remoteAddress || "local");
+      checkRate(req, "support");
       const message = cleanText(body.message, 600);
       if (message.length < 2) throw fail(400, "Please type a short question.");
 

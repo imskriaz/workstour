@@ -19,7 +19,7 @@
     .words { position: absolute; left: 290px; top: 64px; width: 520px; }
     .lockup { font-size: 46px; }
     h1 { margin-top: 44px; font-size: 84px; line-height: 0.98; }
-    .bn { margin-top: 26px; font-size: 33px; color: var(--gold); line-height: 1.4; }
+    .lead { margin-top: 26px; font-size: 33px; color: var(--gold); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -27,19 +27,19 @@
   <div class="photo"></div><div class="edge"></div>
   <div class="words">
     <div class="lockup"><img src="logo/mark-open.svg" alt="" style="height:1.265em" /><span>Works Tour</span></div>
-    <h1 data-h>Walk the<br />factory<br />floor.</h1>
-    <p class="bn" data-b>ঘরে বসে টেক্সটাইল<br />কারখানা ঘুরে দেখুন</p>
+    <h1 data-h>Walk a<br />working<br />factory.</h1>
+    <p class="lead" data-b>In your browser, on a phone<br />or a computer.</p>
   </div>
   <script>
     const which = location.hash.slice(1);
     if (which) document.body.className = which;
     if (which === "campus") {
-      document.querySelector("[data-h]").innerHTML = "22 factory<br />campuses,<br />one park.";
-      document.querySelector("[data-b]").innerHTML = "২২টি ক্যাম্পাস,<br />একটি কারখানা পার্ক";
+      document.querySelector("[data-h]").innerHTML = "A whole<br />industrial<br />park.";
+      document.querySelector("[data-b]").innerHTML = "Every building has floors<br />you can walk into.";
     }
     if (which === "knitting") {
-      document.querySelector("[data-h]").innerHTML = "From yarn<br />to finished<br />garment.";
-      document.querySelector("[data-b]").innerHTML = "সুতা থেকে তৈরি পোশাক,<br />ধাপে ধাপে দেখুন";
+      document.querySelector("[data-h]").innerHTML = "See how<br />things<br />are made.";
+      document.querySelector("[data-b]").innerHTML = "Follow the material<br />from step to step.";
     }
   </script>
 </body>

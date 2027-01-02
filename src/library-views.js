@@ -1,6 +1,6 @@
 // Two-column Overview renderers & related tags row for every Library type.
 // Authoritative metadata lives once in the right Infobox rail (no duplicates).
-import { el, kpiStrip, pctBar, pendingView } from "./library-home.js";
+import { el, joinedRow, kpiStrip, pendingView } from "./library-home.js";
 import { drawProcessOverview } from "./library-process-view.js";
 import { drawObjectOverview } from "./library-object-view.js";
 import {
@@ -43,30 +43,9 @@ function mountEntityViewer(viewCol, { type, item, access, onSetViewer }) {
   );
 }
 
-// Modules a page belongs to. Its place in the park is in the breadcrumb.
-export function buildRelatedTags(type, item) {
-  const tags = [];
-  const seen = new Set();
-  const push = (kind, label, href) => {
-    if (!href || seen.has(href)) return;
-    seen.add(href);
-    tags.push({ kind, label, href });
-  };
-  if (type === "lesson" && item.curriculum)
-    push(
-      "Module",
-      `${item.curriculum.code} · ${item.curriculum.title}`,
-      `/library/curriculum/${encodeURIComponent(item.curriculum.id)}`,
-    );
-  if (type === "process") {
-    for (const m of item.modules ?? [])
-      push(
-        "Module",
-        `${m.code} · ${m.title}`,
-        `/library/curriculum/${encodeURIComponent(m.id)}`,
-      );
-  }
-  return tags;
+// Lesson module lives in the breadcrumb; process modules sit inside its fold block.
+export function buildRelatedTags() {
+  return [];
 }
 
 export function drawOverview({
@@ -102,129 +81,118 @@ export function drawOverview({
     split.append(infoCol);
     return split;
   }
+  const joinPendingBlock = (pairs, summaryText) => {
+    const block = el("div", "lib-entity-head-block");
+    block.append(kpiStrip(pairs));
+    const pendingEl = viewCol.querySelector(":scope > .lib-view-pending");
+    if (summaryText || pendingEl) {
+      const line = el("div", "lib-entity-meta-row");
+      if (summaryText) line.append(el("span", "lib-entity-setup", summaryText));
+      if (pendingEl) line.append(pendingEl);
+      block.append(line);
+    }
+    return block;
+  };
   if (type === "cluster" && item.campuses) {
-    const grid = el("div", "lib-grid lib-campus-grid");
+    const grid = el("div", "lib-joined-grid");
     for (const c of item.campuses) {
-      const card = el("a", "lib-card lib-campus-card");
-      card.href = `/library/campus/${c.slug}`;
-      card.title = `${c.code} · ${c.title}`;
-      const h = el("div", "lib-card-head");
-      h.append(
-        el("span", "lib-code-tag", c.code),
-        el("span", "lib-status-tag", `${c.floorCount}F`),
+      grid.append(
+        joinedRow({
+          href: `/library/campus/${c.slug}`,
+          code: c.code,
+          title: c.title,
+          meta: `${c.buildingCount} bldg · ${c.floorCount} fl`,
+          done: c.stats.software + c.stats.accepted,
+          total: c.stats.total,
+        }),
       );
-      card.append(
-        h,
-        el("h3", "", c.title),
-        el("p", "", `${c.buildingCount} bldg · ${c.stats.total} obj`),
-        pctBar(c.stats.software + c.stats.accepted, c.stats.total),
-      );
-      grid.append(card);
     }
     const wide = el("div", "lib-ov-wide");
     wide.append(
       el("h2", "lib-section-title", "Campuses in this cluster"),
       grid,
     );
+    mountEntityViewer(viewCol, { type: "cluster", item, access, onSetViewer });
     infoCol.append(
-      kpiStrip([
-        [item.campusCount, "Campuses"],
-        [item.buildingCount, "Buildings"],
-        [item.floorCount, "Floors"],
-        [item.objectCount.toLocaleString("en"), "Objects"],
-      ]),
-      el(
-        "p",
-        "lib-summary-copy",
+      joinPendingBlock(
+        [
+          [item.campusCount, "Campuses"],
+          [item.buildingCount, "Buildings"],
+          [item.floorCount, "Floors"],
+          [item.objectCount.toLocaleString("en"), "Objects"],
+        ],
         `All ${item.campusCount} industrial campuses registered under ${item.code} · ${item.title}, spanning ${item.buildingCount} buildings and ${item.floorCount} floors.`,
       ),
     );
-    mountEntityViewer(viewCol, { type: "cluster", item, access, onSetViewer });
     split.append(infoCol, viewCol, wide);
     return split;
   }
   if (type === "campus") {
-    const grid = el("div", "lib-grid lib-campus-grid");
+    const grid = el("div", "lib-joined-grid");
     for (const b of item.buildings) {
       const bKey = b.key || `${item.slug}--${b.code}`;
-      const card = el("a", "lib-card");
-      card.href = `/library/building/${encodeURIComponent(bKey)}`;
-      card.title = `${b.code} · ${b.name}`;
-      const h = el("div", "lib-card-head");
-      h.append(
-        el("span", "lib-code-tag", b.code),
-        el("span", "lib-status-tag", `${b.floorCount}F`),
+      grid.append(
+        joinedRow({
+          href: `/library/building/${encodeURIComponent(bKey)}`,
+          code: b.code,
+          title: b.name,
+          meta: `${b.floorCount} fl · ${b.stats.total} obj`,
+          done: b.stats.software + b.stats.accepted,
+          total: b.stats.total,
+        }),
       );
-      card.append(
-        h,
-        el("h3", "", b.name),
-        el("p", "", `${b.stats.total} object groups`),
-        pctBar(b.stats.software + b.stats.accepted, b.stats.total),
-      );
-      grid.append(card);
     }
     const wide = el("div", "lib-ov-wide");
     wide.append(el("h2", "lib-section-title", "Buildings"), grid);
     if (item.processes?.length)
       wide.append(renderCompactProcessTree("Process tree", item.processes));
+    mountEntityViewer(viewCol, { type: "campus", item, access, onSetViewer });
     infoCol.append(
-      kpiStrip([
-        [item.buildingCount, "Buildings"],
-        [item.floorCount, "Floors"],
-        [item.stats.total, "Objects"],
-        [item.stats.software + item.stats.accepted, "Reviewed"],
-      ]),
-      el(
-        "p",
-        "lib-summary-copy",
+      joinPendingBlock(
+        [
+          [item.buildingCount, "Buildings"],
+          [item.floorCount, "Floors"],
+          [item.stats.total, "Objects"],
+          [item.stats.software + item.stats.accepted, "Reviewed"],
+        ],
         `${item.code} comprises ${item.buildingCount} buildings and ${item.floorCount} floors with ${item.stats.total} registered object groups${item.processes?.length ? ` and ${item.processes.length} linked process flows` : ""}.`,
       ),
     );
-    mountEntityViewer(viewCol, { type: "campus", item, access, onSetViewer });
     split.append(infoCol, viewCol, wide);
     return split;
   }
   if (type === "building") {
-    const grid = el("div", "lib-grid lib-campus-grid");
+    const grid = el("div", "lib-joined-grid");
     for (const f of item.floors) {
-      const card = el("a", "lib-card");
-      card.href = `/library/floor/${f.code}`;
-      card.title = `${f.code} · ${f.title}`;
-      const h = el("div", "lib-card-head");
-      h.append(
-        el("span", "lib-code-tag", f.code),
-        el(
-          "span",
-          "lib-status-tag",
-          f.access.canView3d
-            ? "3D open"
-            : f.access.isFreeFloor
-              ? "Free"
-              : "Pass",
-        ),
+      const state = f.access.canView3d
+        ? "3D open"
+        : f.access.isFreeFloor
+          ? "Free"
+          : "Pass";
+      grid.append(
+        joinedRow({
+          href: `/library/floor/${f.code}`,
+          code: f.code,
+          title: f.title,
+          meta: `${f.stats.total} obj · ${state}`,
+          done: f.stats.software + f.stats.accepted,
+          total: f.stats.total,
+        }),
       );
-      card.append(
-        h,
-        el("h3", "", f.title),
-        el("p", "", `${f.setup} · ${f.stats.total} obj`),
-      );
-      grid.append(card);
     }
     const wide = el("div", "lib-ov-wide");
     wide.append(el("h2", "lib-section-title", "Floors"), grid);
+    mountEntityViewer(viewCol, { type: "building", item, access, onSetViewer });
     infoCol.append(
-      kpiStrip([
-        [item.floors.length, "Floors"],
-        [item.stats.total, "Objects"],
-        [item.stats.software + item.stats.accepted, "Reviewed"],
-      ]),
-      el(
-        "p",
-        "lib-summary-copy",
+      joinPendingBlock(
+        [
+          [item.floors.length, "Floors"],
+          [item.stats.total, "Objects"],
+          [item.stats.software + item.stats.accepted, "Reviewed"],
+        ],
         `Building ${item.code} houses ${item.floors.length} ${item.floors.length === 1 ? "floor" : "floors"} with ${item.stats.total} registered object groups.`,
       ),
     );
-    mountEntityViewer(viewCol, { type: "building", item, access, onSetViewer });
     split.append(infoCol, viewCol, wide);
     return split;
   }

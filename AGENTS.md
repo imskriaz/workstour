@@ -50,7 +50,8 @@ All visitor information—objects, machines, records, floors, people, crew, chat
 - **Selection & chat:** Selecting a subject opens the panel on that subject. Chat appears as a tab only while a conversation is active, and incoming messages never replace the tab currently being read.
 - **Subject-driven tabs:**
   - The first tab is always **About**: one sentence explaining what it is, key figures in small tiles, and all available actions.
-  - Follow **About** only with workplace-relevant tabs for that subject type (e.g., sewing machine: _Stitch, Parts, Set up, Faults, Learn_; instrument: _Test, Reading_; extinguisher: _Use it, Check it_; simple rack: single page, no tab bar).
+  - Follow **About** only with workplace-relevant tabs for that subject type (e.g., sewing machine: _Stitch, Care, Learn_; instrument: _Test, Reading_; extinguisher: _Use it, Check it_; simple rack: single page, no tab bar).
+  - Four tabs at most, **About** included: what is read together shares one tab (parts follow the steps that move them).
   - Fold source citations at the foot of each tab.
 - **Data-driven UI:** Register each subject kind's tabs, content, and controls as data. Never build a separate window, and never force a new subject kind into an ill-fitting tab set—define a new set for it.
 - **Live scene controls:** Place each control in the tab it belongs to (e.g., _Run_ beside steps, _Take apart_ beside parts). _Run_, _X-ray_, and _Take apart_ are for objects with internals; other kinds use domain actions (test sample, open rack, practice extinguisher). Controls act directly on the real object in the scene—never a duplicate preview—and the panel must remain non-blocking so the visitor can watch the scene.
@@ -119,6 +120,7 @@ Enforce strict layer boundaries:
 
 ## 10. Object pass criteria
 
+- Complete one object in one go, never one aspect across many objects. Its shape and materials, real sizes, movement, sound, separate, X-ray, interaction, rendering, people and safety, phone view, writing (what it is, how it works, settings, faults, lesson) and named sources are done and checked together before the next object starts.
 - A browser audit pass covers only the tested interaction or layout. It never passes model fidelity, source matching or factory acceptance by itself.
 - A reference-model pass requires a named source image or manual, a visible source link, a stated closest-match choice, and a comparison of silhouette, major components, materials, flow path, controls and proportions.
 - A render pass requires the selected model to load in both Status and Library, remain inside camera bounds, and show every supported control with working run, isolate, X-ray and separate/join behavior. Unsupported controls must be absent.

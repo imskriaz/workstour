@@ -7,9 +7,12 @@ import {
   RANKS,
   TARGET_DEFS,
   CERTIFICATE_CATALOG,
+  buildVerifyId,
   computeProfileStats,
   summarizeLeaderboard,
 } from "../shared/gamification.js";
+import { PUBLIC_CAMPUSES } from "../shared/campus.js";
+import { UPLOAD_REQUEST_BYTES } from "../shared/upload-limit.js";
 import { fail } from "./router.js";
 import { createSocialStore, slugify } from "./social-store.js";
 import { statusRecord } from "./status-data.js";
@@ -64,6 +67,19 @@ const cleanTags = (raw) =>
 const wikiHrefOf = (post) =>
   `/library/${post.entityType === "cluster" ? "campus" : post.entityType}/${encodeURIComponent(post.entityId)}`;
 
+// A public group is readable to everyone.  Any other visibility is private
+// until the viewer is a member, owner or moderator.
+export function canAccessGroup(group, username, moderator = false) {
+  if (!group) return false;
+  const visibility = group.visibility ?? "public";
+  if (moderator || visibility === "public") return true;
+  const viewer = String(username ?? "").toLowerCase();
+  if (!viewer) return false;
+  return [group.owner, ...(group.moderators ?? []), ...(group.members ?? [])]
+    .filter(Boolean)
+    .some((name) => String(name).toLowerCase() === viewer);
+}
+
 export function mountCommunityHubRoutes(
   router,
   {
@@ -93,6 +109,18 @@ export function mountCommunityHubRoutes(
   };
   const actorName = (req, session) =>
     session?.username ?? (admin?.of?.(req) ? "admin" : null);
+  const groupForViewer = (slug, username, moderator = false) => {
+    const group = social.getGroup(slug);
+    return group && canAccessGroup(group, username, moderator) ? group : null;
+  };
+  const groupSlugOfEvent = (eventId) => {
+    if (eventId.startsWith("GRP-")) return slugify(eventId.slice(4), "");
+    const post = social.getPost(eventId);
+    if (post?.groupSlug) return post.groupSlug;
+    if (eventId.startsWith("ART-"))
+      return social.getArticle(eventId.slice(4))?.groupSlug || "";
+    return "";
+  };
 
   async function buildUserBundle(account, includePrivate = false) {
     const username = account.username;
@@ -246,10 +274,11 @@ export function mountCommunityHubRoutes(
     };
   });
 
+  const accountFor = (wanted) =>
+    auth?.publicAccounts?.().find((a) => a.username.toLowerCase() === wanted);
   router.get("/api/people/:username", async ({ params, req, session }) => {
     const wanted = String(params.username ?? "").toLowerCase();
-    const accounts = auth?.publicAccounts ? auth.publicAccounts() : [];
-    const acc = accounts.find((a) => a.username.toLowerCase() === wanted);
+    const acc = accountFor(wanted);
     if (!acc) throw fail(404, "User profile not found.");
     const isSelf = session?.username?.toLowerCase() === wanted;
     const isMod = isModReq(req, session);
@@ -286,25 +315,49 @@ export function mountCommunityHubRoutes(
     return { json: bundle };
   });
 
-  router.get("/api/certificates/:id", async ({ params }) => {
-    const certId = String(params.id ?? "")
-      .trim()
-      .toUpperCase();
-    const accounts = auth?.publicAccounts ? auth.publicAccounts() : [];
-    for (const acc of accounts) {
-      const b = await buildUserBundle(acc, false);
-      const hit = b.certificates.find((c) => c.verifyId === certId);
-      if (hit)
-        return {
-          json: {
-            valid: true,
-            certificate: hit,
-            recipientPublic: b.publicProfile,
-            rank: b.rank,
-          },
-        };
+  // Check possible IDs first. Only the matching account needs an activity
+  // lookup, and the bundle still decides whether the award was earned.
+  const certificateIds = [
+    ...CERTIFICATE_CATALOG.map(({ id }) => id),
+    ...PUBLIC_CAMPUSES.map(({ slug }) => `campus-${slug}`),
+  ];
+  async function findCertificate(id) {
+    for (const account of auth?.publicAccounts?.() ?? []) {
+      if (
+        !certificateIds.some(
+          (key) => buildVerifyId(account.username, key) === id,
+        )
+      )
+        continue;
+      const bundle = await buildUserBundle(account);
+      const certificate = bundle.certificates.find((c) => c.verifyId === id);
+      if (certificate) return { certificate, rank: bundle.rank };
     }
-    throw fail(404, "Certificate verification ID not found.");
+    return null;
+  }
+  const certificates = new Map();
+  const certificateLimit = 128,
+    certificateLifetimeMs = 15000;
+  function lookupCertificate(value) {
+    const id = String(value).trim().toUpperCase();
+    if (!/^WT-CERT-[0-9A-F]{10}$/.test(id)) return null;
+    const prior = certificates.get(id);
+    if (prior?.until > Date.now()) return prior.result;
+    certificates.delete(id);
+    if (certificates.size >= certificateLimit)
+      certificates.delete(certificates.keys().next().value);
+    const result = findCertificate(id);
+    certificates.set(id, { until: Date.now() + certificateLifetimeMs, result });
+    result.catch(() => certificates.delete(id));
+    return result;
+  }
+  router.get("/api/certificates/:id", async ({ params }) => {
+    const match = await lookupCertificate(params.id);
+    if (!match) throw fail(404, "Certificate verification ID not found.");
+    const recipientPublic = social.getProfile(
+      match.certificate.username,
+    ).publicProfile;
+    return { json: { valid: true, ...match, recipientPublic } };
   });
 
   router.post(
@@ -461,7 +514,7 @@ export function mountCommunityHubRoutes(
   // ---- Unified Activity & Social Feed ----
   router.get("/api/social/feed", async ({ req, session }) => {
     const url = new URL(req.url, "http://localhost");
-    const groupFilter = url.searchParams.get("group") || "";
+    const groupFilter = slugify(url.searchParams.get("group") || "", "");
     const kindFilter = url.searchParams.get("kind") || "";
     const mod = isModReq(req, session);
     const viewer = session?.username || "";
@@ -478,9 +531,12 @@ export function mountCommunityHubRoutes(
       return true;
     };
     const events = [];
+    const groupVisible = (slug) =>
+      !slug || Boolean(groupForViewer(slug, viewer, mod));
 
     for (const p of social.listPosts()) {
       if (groupFilter && p.groupSlug !== groupFilter) continue;
+      if (p.groupSlug && !groupVisible(p.groupSlug)) continue;
       const acctVis =
         social.getProfile(p.author)?.privacy?.activity || "public";
       const vis = cleanVis(p.visibility);
@@ -506,6 +562,7 @@ export function mountCommunityHubRoutes(
     if (!groupFilter) {
       for (const a of social.listArticles()) {
         if (a.status !== "published" && !mod && a.author !== viewer) continue;
+        if (a.groupSlug && !groupVisible(a.groupSlug)) continue;
         const acctVis =
           social.getProfile(a.author)?.privacy?.articles || "public";
         const vis = cleanVis(a.visibility);
@@ -530,6 +587,7 @@ export function mountCommunityHubRoutes(
         });
       }
       for (const g of social.listGroups()) {
+        if (!canAccessGroup(g, viewer, mod)) continue;
         events.push({
           id: `GRP-${g.slug}`,
           eventType: "group",
@@ -612,8 +670,16 @@ export function mountCommunityHubRoutes(
         return { reactions: {}, comments: [], flags: [] };
       }
     };
+    const allowedKinds = kindFilter
+      ? new Set(
+          kindFilter
+            .split(",")
+            .map((k) => k.trim().toLowerCase())
+            .filter(Boolean),
+        )
+      : null;
     const filtered = events
-      .filter((e) => !kindFilter || e.eventType === kindFilter)
+      .filter((e) => !allowedKinds || allowedKinds.has(e.eventType))
       .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))
       .slice(0, 120)
       .map((e) => {
@@ -643,6 +709,9 @@ export function mountCommunityHubRoutes(
       const eventId = String(params.id ?? "").slice(0, 120);
       if (!eventId) throw fail(400, "Missing feed item ID.");
       const me = actorName(req, session);
+      const eventGroup = groupSlugOfEvent(eventId);
+      if (eventGroup && !groupForViewer(eventGroup, me, isModReq(req, session)))
+        throw fail(404, "Feed item not found.");
       const key = `SOC_ENG:${eventId}`;
       let cur = { reactions: {}, comments: [] };
       try {
@@ -764,9 +833,19 @@ export function mountCommunityHubRoutes(
     "/api/social/posts",
     async ({ req, session, body }) => {
       requireSignedIn(req, session);
-      checkRate(req.socket?.remoteAddress || "local");
+      checkRate(req, "social-post");
       const text = cleanText(body?.text, 2400);
       if (text.length < 2) throw fail(400, "Write a short message first.");
+      const groupSlug = slugify(body?.groupSlug, "");
+      if (
+        groupSlug &&
+        !groupForViewer(
+          groupSlug,
+          actorName(req, session),
+          isModReq(req, session),
+        )
+      )
+        throw fail(404, "Group not found.");
       const imageData = cleanUpload(
         body?.imageData,
         "Post image",
@@ -776,7 +855,7 @@ export function mountCommunityHubRoutes(
         author: actorName(req, session),
         text,
         kind: "update",
-        groupSlug: slugify(body?.groupSlug, ""),
+        groupSlug,
         imageData,
         imageCaption: cleanText(body?.imageCaption, 140),
         tags: cleanTags(body?.tags),
@@ -801,7 +880,7 @@ export function mountCommunityHubRoutes(
       });
       return { status: 201, json: { ok: true, post } };
     },
-    { maxBytes: 3_500_000 },
+    { maxBytes: UPLOAD_REQUEST_BYTES },
   );
 
   router.post(
@@ -946,8 +1025,14 @@ export function mountCommunityHubRoutes(
   );
 
   // ---- Groups ----
-  router.get("/api/social/groups", () => ({
-    json: { groups: social.listGroups() },
+  router.get("/api/social/groups", ({ req, session }) => ({
+    json: {
+      groups: social
+        .listGroups()
+        .filter((group) =>
+          canAccessGroup(group, session?.username, isModReq(req, session)),
+        ),
+    },
   }));
 
   router.post("/api/social/groups", async ({ req, session, body }) => {
@@ -1078,8 +1163,9 @@ export function mountCommunityHubRoutes(
 
   // ---- Journal Articles ----
   const canReadArticle = (a, req, session) => {
-    const mod = isModReq(req, session);
+    const mod = req && isModReq(req, session);
     const viewer = session?.username || "";
+    if (a.groupSlug && !groupForViewer(a.groupSlug, viewer, mod)) return false;
     if (mod || (viewer && viewer === a.author)) return true;
     if (a.status !== "published") return false;
     const rank = { public: 0, members: 1, private: 2 };
@@ -1123,6 +1209,9 @@ export function mountCommunityHubRoutes(
         throw fail(400, "Article content must be at least 20 characters.");
       const me = actorName(req, session);
       const mod = isModReq(req, session);
+      const groupSlug = slugify(body?.groupSlug, "");
+      if (groupSlug && !groupForViewer(groupSlug, me, mod))
+        throw fail(404, "Group not found.");
       const existing = body?.slug ? social.getArticle(body.slug) : null;
       if (existing && existing.author !== me && !mod)
         throw fail(
@@ -1148,7 +1237,7 @@ export function mountCommunityHubRoutes(
         summary: cleanText(body?.summary, 280) || content.slice(0, 180),
         body: content,
         author: existing?.author || me,
-        groupSlug: slugify(body?.groupSlug, ""),
+        groupSlug,
         tags: cleanTags(body?.tags),
         visibility:
           body?.visibility === "members" || body?.visibility === "private"
@@ -1174,7 +1263,7 @@ export function mountCommunityHubRoutes(
       });
       return { status: existing ? 200 : 201, json: { ok: true, article } };
     },
-    { maxBytes: 4_000_000 },
+    { maxBytes: UPLOAD_REQUEST_BYTES },
   );
 
   router.post(
@@ -1273,6 +1362,8 @@ export function mountCommunityHubRoutes(
     const url = new URL(req.url, "http://localhost");
     const peer = String(url.searchParams.get("with") || "").toLowerCase();
     const groupSlug = slugify(url.searchParams.get("group") || "", "");
+    if (groupSlug && !groupForViewer(groupSlug, me, isModReq(req, session)))
+      throw fail(404, "Group not found.");
     const all = social.listMessages();
     const visible = all.filter((m) => {
       if (groupSlug) return m.groupSlug === groupSlug;
@@ -1309,6 +1400,8 @@ export function mountCommunityHubRoutes(
         .toLowerCase();
       if (!groupSlug && !to)
         throw fail(400, "Specify a recipient username or group channel.");
+      if (groupSlug && !groupForViewer(groupSlug, from, isModReq(req, session)))
+        throw fail(404, "Group not found.");
       if (!groupSlug) {
         const accounts = auth?.publicAccounts ? auth.publicAccounts() : [];
         const recipient = accounts.find((a) => a.username.toLowerCase() === to);
@@ -1345,7 +1438,7 @@ export function mountCommunityHubRoutes(
       });
       return { status: 201, json: { ok: true, message } };
     },
-    { maxBytes: 3_500_000 },
+    { maxBytes: UPLOAD_REQUEST_BYTES },
   );
 
   router.get("/api/social/unread", ({ req, session }) => {
@@ -1407,4 +1500,36 @@ export function mountCommunityHubRoutes(
       throw fail(400, "Unknown message action.");
     },
   );
+
+  return {
+    getArticle(slug) {
+      const article = social.getArticle(slug);
+      return article?.slug === slug && canReadArticle(article) ? article : null;
+    },
+    getGroup(slug) {
+      const group = social.getGroup(slug);
+      return group?.slug === slug && canAccessGroup(group, "") ? group : null;
+    },
+    getPublicAccount(username) {
+      const account = accountFor(username.toLowerCase());
+      if (!account) return null;
+      const profile = social.getProfile(account.username);
+      if (profile.publicProfile === false) return null;
+      return {
+        username: account.username,
+        name: account.name || account.username,
+        headline: profile.headline || "",
+        bio: profile.bio || "",
+      };
+    },
+    async getCertificate(id) {
+      const { certificate } = (await lookupCertificate(id)) ?? {};
+      if (!certificate) return null;
+      // Privacy can change during the cache lifetime.
+      const profile = social.getProfile(certificate.username);
+      return profile.publicProfile && profile.privacy.certificates === "public"
+        ? certificate
+        : null;
+    },
+  };
 }

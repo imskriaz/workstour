@@ -219,9 +219,9 @@ export function createRequestButton({
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "lib-btn quiet lib-req-trigger";
-  btn.title = "Request a new item for the Library";
   btn.setAttribute("aria-label", `Submit new ${defaultType} request`);
-  btn.textContent = `+ ${label}`;
+  btn.title = `${label} a new item for the Library`;
+  btn.textContent = "+";
   btn.onclick = () => ensureDialog().open(defaultType);
   return btn;
 }

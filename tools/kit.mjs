@@ -278,7 +278,10 @@ export async function checkCloseIcon(button) {
   assert.ok(text === "×" || hasSvg, "close control has an icon");
   assert.equal(await button.getAttribute("aria-label"), "Close");
   const box = await button.boundingBox();
-  assert.ok(box && box.width === 44 && box.height === 44, JSON.stringify(box));
+  assert.ok(
+    box && Math.round(box.width) === 44 && Math.round(box.height) === 44,
+    JSON.stringify(box),
+  );
 }
 
 export async function audit(
@@ -390,6 +393,14 @@ export async function pressCarMap(page, key, { touch = false } = {}) {
     });
   if (touch) await page.touchscreen.tap(px, py);
   else await page.mouse.click(px, py);
+}
+
+// Choose a floor or another campus on the car's map and agree to its question,
+// "Go to …?", which keeps a stray press from starting a trip.
+export async function sendCar(page, key, options) {
+  await pressCarMap(page, key, options);
+  await waitFor(page, (t) => t.shuttle.keys.includes("confirm/yes"));
+  await pressCarMap(page, "confirm/yes", options);
 }
 
 // One finger on the touch pad: `to` slides it from the middle by that many

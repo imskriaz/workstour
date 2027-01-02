@@ -83,14 +83,51 @@ export function floorsText(list) {
   return runs.map(([a, b]) => (a === b ? a : `${a}-${b}`)).join(",");
 }
 
+const ACTION_ICONS = {
+  Edit: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>',
+  Remove:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+  Delete:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+  Verify:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  Approve:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  Publish:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  Resolve:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  Reject:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  Reopen:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+  "Switch off":
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>',
+  "Switch on":
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>',
+  "Their messages":
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"/></svg>',
+  "Their log":
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+};
+
 export function actions(...buttons) {
   const td = el("td", null, "actions");
   td.append(...buttons);
   return td;
 }
 export function action(label, run, className = "quiet") {
-  const b = el("button", label, className);
+  const b = el("button", null, className);
   b.type = "button";
+  const svg = ACTION_ICONS[label];
+  if (svg) {
+    b.classList.add("has-icon");
+    b.innerHTML = svg;
+    b.append(el("span", label, "act-lbl"));
+    b.title = label;
+  } else {
+    b.textContent = label;
+  }
   b.onclick = run;
   return b;
 }
@@ -224,14 +261,15 @@ export function keepFocus(within = document) {
 // still being answered does nothing. The button keeps the keyboard.
 export async function once(button, run, label) {
   if (button.getAttribute("aria-disabled") === "true") return;
-  const said = button.textContent;
+  const target = button.querySelector(".act-lbl") ?? button;
+  const said = target.textContent;
   button.setAttribute("aria-disabled", "true");
-  if (label) button.textContent = label;
+  if (label) target.textContent = label;
   try {
     return await run();
   } finally {
     button.removeAttribute("aria-disabled");
-    if (label && button.textContent === label) button.textContent = said;
+    if (label && target.textContent === label) target.textContent = said;
   }
 }
 

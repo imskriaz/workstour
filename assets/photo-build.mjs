@@ -5,7 +5,6 @@
 // be taken from a tripod or a drone instead of the visitor's eyes. Nothing in
 // src/ is changed, and no machine, person, light or material differs.
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
 import { build } from "vite";
 
 export const PORT = process.env.PARK_PHOTO_PORT || "4197";
@@ -17,15 +16,15 @@ const CLIENT = "test-results/photo-client";
 const EDITS = {
   "/src/engine.js": [
     [
-      "    renderer.render(scene, cam);\n",
-      "    globalThis.darkroom?.frame?.({ scene, cam, renderer, p, sector, world, body, sun, hub });\n    renderer.render(scene, cam);\n",
+      "\n    renderer.render(scene, cam);\n",
+      "\n    globalThis.darkroom?.frame?.({ scene, cam, renderer, p, sector, world, body, sun, hub });\n    renderer.render(scene, cam);\n",
     ],
   ],
   "/src/campus-world.js": [
     // From the air every building keeps the detail it has close by.
     [
-      "group.visible = dist < 45;",
-      "group.visible = dist < (globalThis.darkroom?.detail ?? 45);",
+      "group.visible = dist < (shell ? 45 : 211);",
+      "group.visible = dist < (globalThis.darkroom?.detail ?? (shell ? 45 : 211));",
     ],
   ],
 };
@@ -56,14 +55,13 @@ export async function servePark({ rebuild = true } = {}) {
       plugins: [darkroom],
       build: { outDir: CLIENT, emptyOutDir: true },
     });
-  rmSync("test-results/photo-data", { recursive: true, force: true });
   const server = spawn(process.execPath, ["server/start.js"], {
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "inherit"],
     env: {
       ...process.env,
       PORT,
       PARK_FILES: CLIENT,
-      PARK_DATA: "test-results/photo-data",
+      PARK_DATABASE_URL: "memory",
       // Never read the park's own settings file: no wallet is on this server.
       PARK_ENV_FILE: "",
       // The park's own picture settings at their highest.
@@ -74,7 +72,8 @@ export async function servePark({ rebuild = true } = {}) {
       PARK_RENDER_VIEW_DISTANCE: "900",
     },
   });
-  for (let i = 0; i < 80; i++) {
+  // A minute and a half: a busy computer takes long over the first start.
+  for (let i = 0; i < 360 && server.exitCode === null; i++) {
     const up = await fetch(origin + "/api/health").catch(() => null);
     if (up?.ok) return () => server.kill();
     await new Promise((done) => setTimeout(done, 250));

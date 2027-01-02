@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { PUBLIC_CAMPUSES } from "../shared/campus.js";
 import { siteOf } from "../shared/site.js";
 import { deskPassword, parkDesk } from "./park-desk.mjs";
 
@@ -94,6 +95,14 @@ try {
       await press("#enter");
       await enterPark(page, { touch });
       await waitFor(page, (t) => t.avatarReady, null, 45000);
+      await page.goto(origin + "/");
+      await press('#landing-passes li[data-plan="campus"] button');
+      await dialog.waitFor({ state: "visible" });
+      assert.equal(
+        await page.locator("#buy-campus option").count(),
+        PUBLIC_CAMPUSES.length,
+        "every campus can be ordered",
+      );
       await page.goto(origin + "/?campus=park");
       await page.locator("#landing-passes button").first().waitFor();
       const { access } = await (await fetch(origin + "/api/config")).json();
@@ -126,6 +135,8 @@ try {
       // One floor instead: which floor is asked, and the order follows.
       await press('#buy-plans label:has-text("One floor")');
       await page.locator("#buy-floor-row").waitFor({ state: "visible" });
+      // This park is a campus of its own, so there is no other to choose.
+      assert.equal(await page.locator("#buy-campus option").count(), 1);
       await page.locator("#buy-floor").selectOption("3");
       await said("#buy-price", /Access to C0F3 · .*: BDT 20 for one month/);
       await press('#buy-plans label:has-text("Every floor of")');

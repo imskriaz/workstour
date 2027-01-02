@@ -6,10 +6,17 @@ export const RIVERSIDE = Object.freeze({
   // The landing's top stands `rise` metres above the landscape's ground.
   ghat: Object.freeze({
     width: 14,
-    steps: 8,
-    jetty: 24,
-    pontoon: 6,
     rise: 0.9,
+    // Seven steps to the water, broken by a landing.
+    riser: 0.15,
+    tread: 0.38,
+    landing: 3.2,
+    // The jetty runs out beside the steps, its last part a hinged gangway.
+    beside: 9.4,
+    jetty: 24,
+    gangway: Object.freeze({ length: 14, width: 3 }),
+    // Along the river and across it, as the steel pontoons at the terminals.
+    pontoon: Object.freeze({ length: 36.5, width: 9.75, freeboard: 0.85 }),
   }),
 
   // A river passenger launch at the pontoon and country boats under sail.

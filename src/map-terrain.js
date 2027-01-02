@@ -224,7 +224,7 @@ export function regionalGround(root, lots) {
     }
   }
   belt.flush();
-  riverSurfaces(root, surface, roadside);
+  riverSurfaces(root, { roads: roadside, atlas: true });
   if (bank.length) surface(root, bank, { color: "#122b33" });
   if (water.length) surface(root, water, { color: "#124252" });
 

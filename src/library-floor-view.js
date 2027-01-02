@@ -25,7 +25,8 @@ export function drawFloorOverview({
   const sections = item.sections ?? [
     ...new Set(item.objects.map((o) => o.section).filter(Boolean)),
   ];
-  infoCol.append(
+  const metaBlock = el("div", "lib-entity-head-block");
+  metaBlock.append(
     kpiStrip([
       [item.objects.length, "Objects"],
       [sections.length, "Sections"],
@@ -33,18 +34,16 @@ export function drawFloorOverview({
       [reviewed, "Reviewed"],
     ]),
   );
-  if (item.setup)
-    infoCol.append(el("p", "lib-summary-copy", `Setup: ${item.setup}`));
-  if (sections.length) {
-    const secWrap = el("div", "lib-rel-tags");
-    for (const s of sections.slice(0, 8)) {
-      const tag = el("span", "lib-rel-tag");
-      tag.append(el("small", "", "Sec"), el("span", "", s));
-      secWrap.append(tag);
-    }
-    infoCol.append(secWrap);
+  mountViewer(viewCol);
+  const pendingEl = viewCol.querySelector(":scope > .lib-view-pending");
+  if (item.setup || pendingEl) {
+    const line = el("div", "lib-entity-meta-row");
+    if (item.setup)
+      line.append(el("span", "lib-entity-setup", `Setup: ${item.setup}`));
+    if (pendingEl) line.append(pendingEl);
+    metaBlock.append(line);
   }
-
+  infoCol.append(metaBlock);
   let filterCat = activeCat || "all";
   let filterText = "";
   const wide = el("div", "lib-ov-wide");
@@ -58,22 +57,22 @@ export function drawFloorOverview({
   const chips = el("div", "lib-reg-chips");
   const search = el("input", "lib-ptree-filter");
   search.type = "search";
-  search.placeholder = "Filter floor register…";
+  search.placeholder = "Filter…";
   search.setAttribute("aria-label", "Filter floor register");
   controls.append(chips, search);
   head.append(regTitle, controls);
 
   const table = el("table", "lib-table lib-reg-table");
   table.innerHTML =
-    '<thead><tr><th>Code</th><th>Object</th><th>Type</th><th>Section</th><th class="is-num">Qty</th><th>Status</th></tr></thead>';
-  const tbody = el("tbody");
-  table.append(tbody);
+    '<thead><tr><th>Code</th><th>Object</th><th class="is-num">Qty</th><th class="col-status">Status</th></tr></thead>';
+  const columns = table.tHead.rows[0].cells.length;
   const wrap = el("div", "lib-table-scroll");
   wrap.append(table);
 
   const drawRows = () => {
     const q = filterText.trim().toLowerCase();
-    tbody.replaceChildren();
+    const groups = new Map();
+    const groupCounts = new Map();
     let shown = 0;
     for (const o of item.objects) {
       if (filterCat !== "all" && o.category !== filterCat) continue;
@@ -85,6 +84,21 @@ export function drawFloorOverview({
       )
         continue;
       shown++;
+      const section = o.section || "Other objects";
+      if (!groups.has(section)) {
+        const group = el("tbody");
+        const heading = el("th", "col-sec");
+        heading.scope = "rowgroup";
+        heading.colSpan = columns;
+        const countEl = el("span", "lib-sec-count", "0");
+        heading.append(el("span", "lib-sec-label", section), countEl);
+        group.insertRow().append(heading);
+        groups.set(section, group);
+        groupCounts.set(section, { el: countEl, count: 0 });
+      }
+      const counter = groupCounts.get(section);
+      counter.count++;
+      counter.el.textContent = String(counter.count);
       const tr = el("tr");
       const codeTd = el("td", "col-code");
       const codeText =
@@ -96,22 +110,25 @@ export function drawFloorOverview({
       const link = el("a", "", o.title);
       link.href = `/library/object/${encodeURIComponent(o.id)}`;
       nameTd.append(link);
-      const typeTd = el("td", "col-type", o.category);
-      const secTd = el("td", "col-sec", o.section || "—");
       const qtyTd = el("td", "col-qty is-num", String(o.count));
       const stTd = el("td", "col-status");
-      const st = el("span", "lib-status-tag", objectStatusLabel(o));
+      const statusText = objectStatusLabel(o);
+      const st = el("span", "lib-status-tag");
       st.dataset.lane = o.lane;
+      st.title = statusText;
+      st.setAttribute("aria-label", statusText);
+      st.append(el("span", "lib-status-word", statusText));
       stTd.append(st);
-      tr.append(codeTd, nameTd, typeTd, secTd, qtyTd, stTd);
-      tbody.append(tr);
+      tr.append(codeTd, nameTd, qtyTd, stTd);
+      groups.get(section).append(tr);
     }
+    table.replaceChildren(table.tHead, ...groups.values());
     if (!shown) {
       const emptyTr = el("tr", "is-empty");
       const td = el("td", "lib-muted", "No matching objects on this floor.");
-      td.colSpan = 6;
+      td.colSpan = columns;
       emptyTr.append(td);
-      tbody.append(emptyTr);
+      table.createTBody().append(emptyTr);
     }
     regTitle.textContent =
       shown === item.objects.length
@@ -140,7 +157,6 @@ export function drawFloorOverview({
   wide.append(head, wrap);
   if (item.processes?.length)
     wide.append(renderCompactProcessTree("Process tree", item.processes));
-  mountViewer(viewCol);
   split.append(infoCol, viewCol, wide);
   return split;
 }

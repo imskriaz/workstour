@@ -142,7 +142,15 @@ await audit(
       // Stopped on the open road, two pictures a second apart agree.
       held = true;
       await press("#exit-cart");
-      await waitFor(page, (t) => t.regional?.paused && t.regional.speed === 0);
+      await waitFor(
+        page,
+        (t) =>
+          t.regional?.paused &&
+          t.regional.speed === 0 &&
+          // The notice has changed from braking to waiting.
+          t.regional.status.startsWith("Journey paused"),
+      );
+      await page.waitForTimeout(300);
       const before = (await telemetry(page)).regional.distance;
       await frame("hold-a");
       await page.waitForTimeout(1000);

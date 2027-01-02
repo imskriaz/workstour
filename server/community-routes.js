@@ -12,8 +12,12 @@ import { mountSupportChatRoute } from "./support-chat.js";
 import { mountSeoRoutes } from "./seo-routes.js";
 import { mountCommunityHubRoutes } from "./community-hub-routes.js";
 import { emitMcpEvent } from "./mcp-hooks.js";
+import {
+  UPLOAD_LIMIT_BYTES,
+  UPLOAD_LIMIT_TEXT,
+  UPLOAD_REQUEST_BYTES,
+} from "../shared/upload-limit.js";
 
-const MAX_DATA_URL_LEN = 2_200_000;
 const ALLOWED_IMAGE_RE =
   /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const FEEDBACK_SOURCES = new Set(["website", "app", "library"]);
@@ -70,15 +74,42 @@ const cleanWhatsapp = (v) =>
   String(v ?? "")
     .replace(/[^\d]/g, "")
     .slice(0, 15);
-const cleanUpload = (value, label, re) => {
+export const decodedDataUrlBytes = (value) => {
+  const comma = value.indexOf(",");
+  if (comma < 0) return 0;
+  const encoded = value.slice(comma + 1);
+  const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
+  return Math.max(0, Math.floor((encoded.length * 3) / 4) - padding);
+};
+
+export const cleanUpload = (value, label, re) => {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string")
     throw fail(400, `${label} must be valid data.`);
-  if (value.length > MAX_DATA_URL_LEN)
-    throw fail(413, `${label} exceeds the 1.5 MB limit.`);
   if (!re.test(value)) throw fail(400, `${label} file type is not permitted.`);
+  if (decodedDataUrlBytes(value) > UPLOAD_LIMIT_BYTES)
+    throw fail(413, `${label} exceeds the ${UPLOAD_LIMIT_TEXT} limit.`);
   return value;
 };
+
+export function createRateLimiter({ limit = 10, windowMs = 60_000 } = {}) {
+  const recent = new Map();
+  return (key, scope = "default") => {
+    const now = Date.now();
+    const bucketKey = `${scope}:${key}`;
+    const list = (recent.get(bucketKey) ?? []).filter(
+      (at) => now - at < windowMs,
+    );
+    if (list.length >= limit)
+      throw fail(429, "Too many submissions. Please wait a minute.");
+    list.push(now);
+    // A busy day must not leave one entry behind for every visitor.
+    if (recent.size >= 1000)
+      for (const [name, times] of recent)
+        if (now - times.at(-1) >= windowMs) recent.delete(name);
+    recent.set(bucketKey, list);
+  };
+}
 
 export function createPlatformSettings(
   keptSettings,
@@ -131,7 +162,10 @@ export function createPlatformSettings(
   return {
     ai,
     get: current,
-    public: () => current(),
+    public: () => {
+      const { aiEndpoint, aiModel, ...safe } = current();
+      return safe;
+    },
     async set(patch = {}) {
       const put = [],
         drop = [];
@@ -167,6 +201,7 @@ export function createPlatformSettings(
 export function communityRoutes(
   router,
   {
+    clientOf,
     platform,
     feedback,
     wiki,
@@ -210,24 +245,17 @@ export function communityRoutes(
     };
   });
 
-  const recentFeedback = new Map();
-  const checkRate = (key) => {
-    const now = Date.now();
-    const list = (recentFeedback.get(key) ?? []).filter(
-      (t) => now - t < 60_000,
-    );
-    if (list.length >= 10)
-      throw fail(429, "Too many submissions. Please wait a minute.");
-    list.push(now);
-    recentFeedback.set(key, list);
-  };
+  // Each visitor has a limit of their own: through the tunnel they all reach
+  // this server from one address, so the limit goes by the visitor's.
+  const limit = createRateLimiter(),
+    checkRate = (req, scope) => limit(clientOf(req), scope);
 
   router.post(
     "/api/feedback",
     async ({ req, session, body }) => {
       if (!platform.get().feedbackEnabled)
         throw fail(404, "Feedback is switched off.");
-      checkRate(req.socket?.remoteAddress || "local");
+      checkRate(req, "feedback");
       const message = cleanText(body.message, 3000);
       if (message.length < 3)
         throw fail(
@@ -295,10 +323,10 @@ export function communityRoutes(
         json: { ok: true, id: entry.id, at: entry.at },
       };
     },
-    { maxBytes: 5_500_000 },
+    { maxBytes: UPLOAD_REQUEST_BYTES },
   );
 
-  mountLibraryRoutes(router, {
+  const getDocument = mountLibraryRoutes(router, {
     getLibrary,
     wiki,
     settings,
@@ -310,7 +338,8 @@ export function communityRoutes(
   });
   mountSeoRoutes(router, { getLibrary });
   mountSupportChatRoute(router, { platform, checkRate, cleanText });
-  if (settingsTable) {
+  const hub =
+    settingsTable &&
     mountCommunityHubRoutes(router, {
       auth,
       activity,
@@ -321,7 +350,6 @@ export function communityRoutes(
       cleanUpload,
       checkRate,
     });
-  }
   mountAdminCommunityRoutes(router, {
     platform,
     feedback,
@@ -330,4 +358,10 @@ export function communityRoutes(
     config,
     settingsTable,
   });
+  return {
+    ...hub,
+    getDocument,
+    libraryEnabled: () => platform.get().libraryEnabled,
+    getLibrary: () => cache ?? getLibrary(),
+  };
 }

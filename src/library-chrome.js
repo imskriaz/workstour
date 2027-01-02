@@ -2,30 +2,44 @@
 // infobox and live search bar.
 import { el } from "./library-home.js";
 
+const BACK_ARROW_SVG =
+  '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>';
+const PATH_CHEVRON_SVG =
+  '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';
+
 export function renderCrumbs(nav, crumbs) {
   nav.replaceChildren();
-  if (crumbs.length > 2) {
-    const toggle = el("button", "lib-crumb-toggle", "…");
-    toggle.type = "button";
-    toggle.setAttribute("aria-label", "Earlier levels");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.title = "Earlier levels";
-    toggle.onclick = () => {
-      const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      toggle.textContent = expanded ? "…" : "−";
-    };
-    nav.append(toggle);
-  }
+  const parentIndex = crumbs.length - 2;
   crumbs.forEach((c, i) => {
     const current = i === crumbs.length - 1;
+    const isParent = i === parentIndex;
     const node = el(current ? "span" : "a");
+    if (isParent) {
+      node.className = "lib-crumb-parent";
+      node.setAttribute("aria-label", `Back to ${c.label}`);
+      const arrow = el("span", "lib-crumb-arrow");
+      arrow.innerHTML = BACK_ARROW_SVG;
+      node.append(arrow);
+    }
     node.append(el("span", "", c.label));
-    node.title = c.label;
+    node.title = isParent ? `Back to ${c.label}` : c.label;
     if (current) node.setAttribute("aria-current", "page");
     else node.href = c.href;
-    if (i < crumbs.length - 2) node.className = "lib-crumb-earlier";
+    if (i < parentIndex) node.className = "lib-crumb-earlier";
     nav.append(node);
+    if (isParent && crumbs.length > 2) {
+      const toggle = el("button", "lib-crumb-toggle");
+      toggle.type = "button";
+      toggle.setAttribute("aria-label", "Earlier levels");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.title = "Earlier levels";
+      toggle.innerHTML = PATH_CHEVRON_SVG;
+      toggle.onclick = () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!expanded));
+      };
+      nav.append(toggle);
+    }
   });
 }
 
@@ -67,52 +81,31 @@ export function makeWikiTabs(tabDefs, activeKey, onSelect) {
   return bar;
 }
 
-const INFOBOX_KEY = "wt_lib_infobox_hidden";
-
-function readInfoboxHidden() {
-  try {
-    return localStorage.getItem(INFOBOX_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function applyInfoboxState(hasInfobox) {
+export function applyInfoboxState() {
   const shell = document.querySelector(".lib-shell");
   const toggle = document.querySelector("#lib-info-toggle");
-  const hiddenPref = readInfoboxHidden();
-  shell?.classList.toggle("is-infobox-hidden", hasInfobox && hiddenPref);
-  if (toggle) {
-    const label = hiddenPref ? "Show info" : "Hide info";
-    toggle.hidden = !hasInfobox;
-    toggle.setAttribute("aria-expanded", String(!hiddenPref));
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  }
+  shell?.classList.remove("is-infobox-hidden");
+  if (toggle) toggle.hidden = true;
 }
 
 export function renderInfobox(box, rows, relations = []) {
+  const validRows = rows.filter(([, v]) => v != null && v !== "");
+  if (!validRows.length && !relations.length) {
+    box.hidden = true;
+    applyInfoboxState();
+    return;
+  }
   box.hidden = false;
-  const setHidden = (next) => {
-    try {
-      localStorage.setItem(INFOBOX_KEY, next ? "1" : "0");
-    } catch {
-      // ignore private-mode storage errors
-    }
-    applyInfoboxState(true);
-  };
-  const toggle = document.querySelector("#lib-info-toggle");
-  if (toggle) toggle.onclick = () => setHidden(!readInfoboxHidden());
-
   const head = el("div", "lib-info-head");
   head.append(el("h3", "", "Infobox"));
   box.replaceChildren(head);
-  applyInfoboxState(true);
-  const dl = el("dl");
-  for (const [k, v] of rows)
-    if (v != null && v !== "")
+  applyInfoboxState();
+  if (validRows.length) {
+    const dl = el("dl");
+    for (const [k, v] of validRows)
       dl.append(el("dt", "", k), el("dd", "", String(v)));
-  box.append(dl);
+    box.append(dl);
+  }
   if (relations.length) {
     box.append(el("h3", "", "Related"));
     const ul = el("ul", "lib-rel-list");

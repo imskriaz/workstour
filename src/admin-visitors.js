@@ -90,13 +90,15 @@ export function createVisitors({ api, fail }) {
       data.visitors.sort((a, b) => a.name.localeCompare(b.name)),
       "Nobody is in the park now. Refresh to look again.",
       (v) => {
-        const tr = el("tr");
+        const tr = el("tr"),
+          st = badge(...(STATUS[v.status] ?? STATUS.available));
+        st.classList.add("rec-state");
         tr.append(
-          cell(v.name),
-          cell(where(v)),
-          badge(...(STATUS[v.status] ?? STATUS.available)),
-          cell(v.riding ? "In a cart" : "On foot"),
-          cell(since(v.age)),
+          cell(v.name, "rec-name"),
+          cell(where(v), "rec-meta"),
+          st,
+          cell(v.riding ? "In a cart" : "On foot", "rec-meta"),
+          cell(since(v.age), "rec-meta"),
         );
         return tr;
       },
@@ -108,14 +110,17 @@ export function createVisitors({ api, fail }) {
       ? "No message matches. Clear a box above to see more."
       : "No messages yet. What visitors write to one another is kept here.";
     rows($("#messages tbody"), data.entries, empty, (m) => {
-      const tr = el("tr");
+      const tr = el("tr"),
+        at = moment(m.at),
+        to = m.channel === "direct" ? m.to : "—";
+      at.classList.add("rec-meta");
       tr.append(
-        moment(m.at),
-        cell(m.from ?? "The park"),
-        cell(m.channel === "direct" ? m.to : "—"),
-        cell(CHANNELS[m.channel] ?? m.channel),
-        cell(KINDS[m.kind] ?? m.kind),
-        cell(m.text || "", "said"),
+        at,
+        cell(m.from ?? "The park", "rec-name"),
+        cell(to, "rec-meta" + (to === "—" ? " is-blank" : "")),
+        cell(CHANNELS[m.channel] ?? m.channel, "rec-state"),
+        cell(KINDS[m.kind] ?? m.kind, "rec-meta"),
+        cell(m.text || "", "said rec-meta" + (m.text ? "" : " is-blank")),
       );
       return tr;
     });
@@ -129,12 +134,14 @@ export function createVisitors({ api, fail }) {
       ? "No report matches. Clear the search to see them all."
       : "No reports. When a visitor reports another, it is listed here.";
     rows($("#reports tbody"), data.entries, empty, (r) => {
-      const tr = el("tr");
+      const tr = el("tr"),
+        at = moment(r.at);
+      at.classList.add("rec-state");
       tr.append(
-        moment(r.at),
-        cell(r.from),
-        cell(r.who),
-        cell(r.text || "", "said"),
+        at,
+        cell(r.from, "rec-meta rec-by"),
+        cell(r.who, "rec-name"),
+        cell(r.text || "", "said rec-meta" + (r.text ? "" : " is-blank")),
         actions(
           action("Their messages", () => {
             $("#message-who").value = r.who;

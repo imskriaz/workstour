@@ -8,6 +8,7 @@ import {
   browserPath,
   screenPoint as kitScreenPoint,
   pressCarMap,
+  sendCar,
   waitFor,
   openMore,
   signIn as enterPark,
@@ -306,7 +307,7 @@ async function shuttleVisit() {
       "A direct tap on C0F3 was refused on the car's map, and the car kept to the floor on the pass.",
     );
   }
-  await mapKey("floor/" + floor);
+  await sendCar(page, "floor/" + floor, { touch: byTouch });
   await page.waitForFunction(
     (id) => {
       const { shuttle: cart } = JSON.parse(
@@ -471,7 +472,7 @@ async function shuttleVisit() {
     );
   }
   await board(0, name + "-upper-boarding");
-  await mapKey("floor/0");
+  await sendCar(page, "floor/0", { touch: byTouch });
   await page.waitForFunction(
     () => {
       const { shuttle: cart } = JSON.parse(

@@ -202,7 +202,7 @@ export function parkRoutes(
         503,
         "No administrator is set up. Set PARK_ADMIN_PASSWORD on the server.",
       );
-    const token = admin.login(body.password, clientOf(req));
+    const token = await admin.login(body.password, clientOf(req));
     if (token === "wait")
       throw fail(429, "Too many attempts. Try again in a minute.");
     if (!token) throw fail(401, "That is not the administrator's password.");

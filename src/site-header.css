@@ -1,0 +1,89 @@
+/* Shared page controls follow the input device, independent of orientation. */
+:root {
+  --wt-target: 32px;
+}
+@media (any-pointer: coarse) {
+  :root {
+    --wt-target: 44px;
+  }
+}
+:where(.lib-hero, .ppl-hero) {
+  background: linear-gradient(150deg, #0d222b 0%, #09171d 100%);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--amber);
+  border-radius: 4px;
+}
+@media (max-width: 760px), (max-height: 480px) and (pointer: coarse) {
+  .lib-hero {
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+  }
+}
+@media (min-width: 700px) and (max-height: 480px) {
+  .lib-page-head {
+    background: linear-gradient(150deg, #0d222b 0%, #09171d 100%);
+    border: 1px solid var(--line-strong);
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+  }
+}
+/* Keep the last choice clear when the end comes into view. */
+:where(
+  .lib-tabs,
+  .lib-reg-chips,
+  .lib-tool-bar > .lib-tool-pills,
+  .lib-choices,
+  .wt-strip
+) {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-padding-inline: 24px;
+}
+@media (any-pointer: coarse) {
+  :where(
+    .lib-tabs,
+    .lib-reg-chips,
+    .lib-tool-bar > .lib-tool-pills,
+    .lib-choices,
+    .wt-strip
+  ) {
+    scrollbar-width: none;
+    padding-inline-end: 12px;
+    mask-image: linear-gradient(to left, transparent, #000 12px);
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  :where(
+    .lib-tabs,
+    .lib-reg-chips,
+    .lib-tool-bar > .lib-tool-pills,
+    .lib-choices,
+    .wt-strip
+  ) {
+    padding-inline-end: 0;
+    mask-image: none;
+    animation: wt-strip-edges 1s steps(1);
+    animation-timeline: scroll(self inline);
+  }
+  @keyframes wt-strip-edges {
+    0% {
+      mask-image: linear-gradient(to left, transparent, #000 24px);
+    }
+    1%,
+    99% {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 20px,
+        #000 calc(100% - 24px),
+        transparent
+      );
+    }
+    100% {
+      mask-image: linear-gradient(to right, transparent, #000 20px);
+    }
+  }
+}

@@ -25,6 +25,8 @@ import { createVisitLog } from "./visit-log.js";
 import { createFeedbackFlyout } from "./feedback-flyout.js";
 import { mountSupportWidget } from "./support-widget.js";
 import { offerInstall } from "./install-app.js";
+import { openPage, openPark } from "./brand-mark.js";
+import { syncFooterYear } from "./site-footer.js";
 import { api } from "./park-api.js";
 let park = null,
   visitLog = null,
@@ -34,6 +36,8 @@ let park = null,
   render = {},
   cards;
 offerInstall();
+openPage();
+syncFooterYear();
 const host = document.querySelector("#world");
 const auditEntry = import.meta.env.MODE === "audit";
 const { query, continuing, preview, fixtureEntry, entrance, linkedFloor } =
@@ -49,6 +53,7 @@ const actions = {
     api("campuses/" + slug, undefined, signal),
   floorModel: (id, signal) => api("floors/" + id, undefined, signal),
   enterWorld: async (s, ride) => {
+    const opened = openPark();
     try {
       await configuration;
       const { engine } = await import("./engine.js");
@@ -110,6 +115,7 @@ const actions = {
           )?.id,
           regionalArrivalHandler: (...trip) => carArrival.arrive(...trip),
           together,
+          sound,
           post: (path, body) => api(path, body ?? {}),
           get: (path) => api(path),
           travelCampus: (slug) => actions.travelCampus(slug),
@@ -163,6 +169,10 @@ const actions = {
           : "The 3D view could not start. Check that WebGL 2 and graphics acceleration are enabled in this browser.",
         { cause: e },
       );
+    } finally {
+      // Two frames on, the first picture of the park is on the screen.
+      await park?.firstPicture;
+      requestAnimationFrame(() => requestAnimationFrame(opened));
     }
   },
   logout: async () => {
@@ -359,6 +369,7 @@ let checkin = false,
   doorTravel = false,
   regionalTravel = false,
   together = false,
+  sound = true,
   visitorLog = false,
   keepsPlace = false,
   place = null;
@@ -377,6 +388,7 @@ const configuration = api("config")
     doorTravel = c.features?.["go-to-door"] === true;
     regionalTravel = c.features?.["regional-travel"] === true;
     together = c.features?.together === true;
+    sound = c.features?.sound !== false;
     visitorLog = c.features?.["visitor-log"] === true;
     keepsPlace = c.features?.["last-place"] === true;
     ui.setCards(cards);

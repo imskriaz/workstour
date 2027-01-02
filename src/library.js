@@ -2,6 +2,8 @@
 // library-chrome.js, Home view in library-home.js, Overview layouts in
 // library-views.js, Content/References in library-materials.js, Discussion &
 // History in library-community.js.
+import { gone, openPage } from "./brand-mark.js";
+import { syncFooterYear } from "./site-footer.js";
 import {
   floorHas3dScene,
   viewerModels,
@@ -11,7 +13,12 @@ import { withProductModels } from "../core/product-models.js";
 import { globalRegister, objectProgress } from "./status-object.js";
 import { objectPages } from "./status-object-info.js";
 import "./info-blocks.css";
-import { el, renderClusterHome, renderLibraryHome } from "./library-home.js";
+import {
+  el,
+  libraryHero,
+  renderClusterHome,
+  renderLibraryHome,
+} from "./library-home.js";
 import { renderLibraryListing } from "./library-listings.js";
 import { renderProductDetail, renderProductsList } from "./library-product.js";
 import { renderDocViewer, renderDocsList } from "./library-doc.js";
@@ -19,7 +26,8 @@ import { renderToolDetail } from "./library-toolkit.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { loadTeaching } from "./teaching-text.js";
 import { offerInstall } from "./install-app.js";
-import { createShareBar } from "./share-bar.js";
+import { forgetFloorObjects } from "./library-tree-objects.js";
+import { occupied, watchData, watchRelease } from "./live-page.js";
 import { createClusterPicker } from "./cluster-picker.js";
 import {
   bindLibrarySearch,
@@ -353,18 +361,33 @@ function renderEntity(payload) {
   const tabs = [
     ["overview", "Overview"],
     ["content", "Content"],
-    ["history", `History (${changelogs.length || posts.length})`],
+    // An empty record has no tab.
+    ...(changelogs.length || posts.length
+      ? [["history", `History (${changelogs.length || posts.length})`]]
+      : []),
   ];
 
   function appendInlineDiscussion(container) {
     const disc = el("section", "lib-inline-discussion");
     disc.id = "lib-discussion";
-    disc.append(
+    const discHead = el("div", "lib-disc-head");
+    discHead.append(
       el(
         "h2",
         "lib-section-title",
         posts.length ? `Discussion (${posts.length})` : "Discussion",
       ),
+    );
+    if (!posts.length)
+      discHead.append(
+        el(
+          "span",
+          "lib-muted lib-empty-note",
+          "No comments yet — start below.",
+        ),
+      );
+    disc.append(
+      discHead,
       renderCommunityTab({
         kind: "discussion",
         type,
@@ -373,6 +396,7 @@ function renderEntity(payload) {
         changelogs,
         access,
         onPosted: reload,
+        showEmptyNote: false,
       }),
     );
     container.append(disc);
@@ -402,6 +426,10 @@ function renderEntity(payload) {
     stopViewer();
     stopPage();
     tab = next;
+    const mainEl = $("#lib-main");
+    discussionHost.classList.remove("lib-ov-discussion");
+    if (mainEl && discussionHost.parentElement !== mainEl)
+      mainEl.append(discussionHost);
     discussionHost.hidden = tab === "history";
     tabHost.replaceChildren(makeWikiTabs(tabs, tab, drawTab));
     bodyHost.replaceChildren();
@@ -435,20 +463,28 @@ function renderEntity(payload) {
           onPosted: reload,
         }),
       );
-    bodyHost.append(
-      drawOverview({
-        type,
-        item,
-        access,
-        activeCat,
-        models: sharedModels,
-        modelKey,
-        inlinePages,
-        pageStops,
-        onOpenContent: () => drawTab("content"),
-        onSetViewer: (v) => (activeViewer = v),
-      }),
-    );
+    const overview = drawOverview({
+      type,
+      item,
+      access,
+      activeCat,
+      models: sharedModels,
+      modelKey,
+      inlinePages,
+      pageStops,
+      onOpenContent: () => drawTab("content"),
+      onSetViewer: (v) => (activeViewer = v),
+    });
+    bodyHost.append(overview);
+    // Keep desktop object pages balanced: fill the left column under info beside the sticky 3D viewer.
+    if (
+      !overview.classList.contains("is-single-col") &&
+      !overview.querySelector(".lib-ov-wide") &&
+      overview.querySelector(":scope > .lib-ov-view > :not(.lib-view-pending)")
+    ) {
+      discussionHost.classList.add("lib-ov-discussion");
+      overview.append(discussionHost);
+    }
     const tags = buildRelatedTags(type, item);
     if (tags.length) {
       const strip = el("div", "lib-rel-tags");
@@ -463,8 +499,6 @@ function renderEntity(payload) {
     }
   }
 
-  const hero = el("section", "lib-hero");
-  const top = el("div", "lib-hero-top");
   const tagText =
     type === "object"
       ? shortCode(item.object, item.floorDescriptor, indexData)
@@ -478,11 +512,11 @@ function renderEntity(payload) {
               ? (item.code ?? item.id)
               : item.code;
   const codeTag = el("span", `lib-code-tag is-${type}`, tagText);
-  top.append(codeTag, el("span", "lib-kicker", type.toUpperCase()));
+  const tags = [codeTag, el("span", "lib-kicker", type.toUpperCase())];
   if (type === "object") {
     const st = el("span", "lib-status-tag", item.status.status);
     st.dataset.lane = item.status.lane;
-    top.append(st);
+    tags.push(st);
   }
   const heroTitle =
     type === "object"
@@ -490,12 +524,7 @@ function renderEntity(payload) {
       : type === "building" || type === "formula"
         ? item.name
         : item.title;
-  const heroRow = el("div", "lib-hero-row");
-  heroRow.append(
-    el("h1", "", heroTitle),
-    createShareBar({ url: location.href, title: titleText }),
-  );
-  hero.append(top, heroRow);
+  const hero = libraryHero(heroTitle, { tags, shareTitle: titleText });
   $("#lib-main").replaceChildren(hero, tabHost, bodyHost, discussionHost);
   drawTab(tab);
 
@@ -504,11 +533,6 @@ function renderEntity(payload) {
     renderInfobox(
       infobox,
       [
-        ["Code", item.code],
-        ["Campuses", item.campusCount],
-        ["Buildings", item.buildingCount],
-        ["Floors", item.floorCount],
-        ["Objects", item.objectCount?.toLocaleString("en")],
         ["Processes", item.processCount ?? 0],
         ["Modules", item.curriculumCount ?? 0],
       ],
@@ -522,13 +546,8 @@ function renderEntity(payload) {
     renderInfobox(
       infobox,
       [
-        ["Campus", item.code],
         ["Cluster", "CL-01"],
-        ["Buildings", item.buildingCount],
-        ["Floors", item.floorCount],
-        ["Objects", item.stats.total],
         ["Processes", item.processCount ?? item.processes?.length ?? 0],
-        ["Reviewed", item.stats.software + item.stats.accepted],
       ],
       [
         { label: "↑ Cluster CL-01", href: "/library/cluster/textile-garment" },
@@ -541,13 +560,7 @@ function renderEntity(payload) {
   } else if (type === "building") {
     renderInfobox(
       infobox,
-      [
-        ["Building", item.code],
-        ["Campus", item.clusterCode],
-        ["Floors", item.floors.length],
-        ["Objects", item.stats.total],
-        ["Reviewed", item.stats.software + item.stats.accepted],
-      ],
+      [["Campus", item.clusterCode]],
       [
         {
           label: `↑ Campus ${item.clusterCode}`,
@@ -563,19 +576,11 @@ function renderEntity(payload) {
     renderInfobox(
       infobox,
       [
-        ["Floor", item.code],
-        ["Setup", item.setup],
-        ["Sections", item.sections.length],
-        ["Objects", item.stats.total],
-        ["Processes", item.processes?.length ?? 0],
-        [
-          "3D",
-          !floorHas3dScene(item.code)
-            ? "Pending"
-            : access.canView3d
-              ? "Open"
-              : access.accessReason,
-        ],
+        ["Campus", item.clusterCode],
+        ["Building", item.buildingCode],
+        ...(floorHas3dScene(item.code)
+          ? [["3D", access.canView3d ? "Open" : access.accessReason]]
+          : []),
       ],
       [
         {
@@ -588,10 +593,7 @@ function renderEntity(payload) {
     renderInfobox(
       infobox,
       [
-        ["Process", item.id],
-        ["Kind", item.type],
-        ["From floor", item.fromFloor?.code ?? item.from],
-        ["To floor", item.toFloor?.code ?? item.to],
+        ...(item.id !== item.shortId ? [["Process ID", item.id]] : []),
         [
           "Campuses",
           (item.campuses ?? []).map((c) => c.code).join(", ") || "—",
@@ -630,11 +632,8 @@ function renderEntity(payload) {
       [
         ["Lesson", item.id],
         ["Category", item.category],
-        ["Steps", item.steps?.length ?? 0],
         ["Sources", item.references?.length ?? 0],
-        ["Linked floors", item.linkedFloors?.length ?? 0],
         ["Linked objects", item.linkedObjects?.length ?? 0],
-        ["Process routes", item.processes?.length ?? 0],
       ],
       [
         ...(item.linkedFloors ?? []).map((floor) => ({
@@ -654,14 +653,7 @@ function renderEntity(payload) {
   } else if (type === "curriculum") {
     renderInfobox(
       infobox,
-      [
-        ["Module", item.code ?? `M${item.id}`],
-        ["Track", item.roleTrack],
-        ["Chapters", item.chapterCount ?? 0],
-        ["Lessons", item.lessons?.length ?? 0],
-        ["Formulas", item.formulas?.length ?? 0],
-        ["Processes", item.processes?.length ?? 0],
-      ],
+      [["Track", item.roleTrack]],
       [
         ...(item.lessons ?? []).slice(0, 10).map((l) => ({
           label: `${l.code} · ${l.title}`,
@@ -677,9 +669,6 @@ function renderEntity(payload) {
     renderInfobox(
       infobox,
       [
-        ["Formula", item.code],
-        ["Expression", item.expression],
-        ["Units", item.units || "—"],
         ["Modules", item.modules?.length ?? 0],
         ["Lessons", item.lessons?.length ?? 0],
         ["Processes", item.processes?.length ?? 0],
@@ -698,25 +687,93 @@ function renderEntity(payload) {
   } else infobox.hidden = true;
 }
 
+// The page on screen follows the Library's own changes. An entry is drawn
+// again only when its own record differs, so its 3D view is left alone.
+let shownEntry = null;
+async function refreshLibrary(answer) {
+  indexData = await answer.json();
+  forgetFloorObjects();
+  const { type, id } = currentRoute ?? {};
+  if (!type) return;
+  const listing =
+    ["home", "cluster", "docs", "products"].includes(type) ||
+    type.startsWith("list:");
+  if (!listing && !["doc", "tool", "product"].includes(type)) {
+    const res = await fetch(
+        `/api/library/item/${encodeURIComponent(type)}/${encodeURIComponent(id)}`,
+        { cache: "no-store" },
+      ),
+      now = res.ok ? JSON.stringify(await res.json()) : null;
+    if (now && now !== shownEntry) return redrawInPlace();
+  }
+  if (listing) return redrawInPlace();
+  renderTree({
+    indexData,
+    currentRoute,
+    treeEl: $("#lib-tree"),
+    sideCountEl: $("#lib-side-count"),
+    category: activeCat,
+  });
+}
+async function redrawInPlace() {
+  // Whoever began to write since keeps their form. The watcher asks again at
+  // its next turn, because this one did not end.
+  if (occupied()) throw Error("The reader is writing.");
+  const main = $("#lib-main"),
+    at = [scrollY, main.scrollTop];
+  await loadRoute(location.pathname);
+  scrollTo(0, at[0]);
+  main.scrollTop = at[1];
+}
+
+// An entry that did not come. Without a connection it is simply not on this
+// device yet, and it loads by itself once the connection is back.
+function notLoaded(main, error, back, href) {
+  const card = el("div", "lib-gate-card is-error"),
+    lost = !navigator.onLine;
+  card.append(
+    el("p", "lib-error-text", error.message || "Could not load this."),
+    Object.assign(el("a", "lib-btn", back), { href }),
+  );
+  main.replaceChildren(card);
+  if (lost)
+    addEventListener(
+      "online",
+      () => card.isConnected && loadRoute(location.pathname),
+      { once: true },
+    );
+}
+
 async function loadRoute(pathname) {
   const serial = ++routeSerial;
   const main = $("#lib-main");
-  // Keep both live widgets across route replacements, including async loads.
+  // Preserve the live widgets and breadcrumb links when replacing the page.
+  const strip = $(".lib-top-strip");
+  const infoToggle = $("#lib-info-toggle");
   const docks = document.querySelectorAll(".wt-fb-dock, .wt-support");
-  main.before(...docks);
+  if (infoToggle) strip.append(infoToggle);
+  main.before(strip, ...docks);
   await renderRoute(pathname, serial);
   if (serial !== routeSerial) return;
-  const row = main.querySelector(".lib-hero-row");
-  let actions = row?.querySelector(".lib-cta-row");
-  if (!actions) {
-    actions = el("div", "lib-cta-row");
-    if (row) {
-      const share = row.querySelector(".wt-share-wrap");
-      if (share) actions.append(share);
-      row.append(actions);
-    } else main.prepend(actions);
-  }
+  const hero = main.querySelector(".lib-hero");
+  if (!hero) return;
+  hero.prepend(strip);
+  const heroRow = hero.querySelector(".lib-hero-row");
+  const actions = heroRow.querySelector(".lib-cta-row");
   actions.append(...docks);
+  if (infoToggle) heroRow.append(infoToggle);
+  const support = actions.querySelector(".wt-support-fab");
+  if (support) {
+    support.title = "Support";
+    support.setAttribute("aria-label", "Support");
+  }
+  // The same controls can share the breadcrumb line on short screens.
+  const controls = hero.nextElementSibling;
+  if (controls?.matches(".lib-tabs-row, .lib-tool-bar, .lib-list-toolbar")) {
+    const head = el("div", "lib-page-head");
+    hero.before(head);
+    head.append(hero, controls);
+  }
 }
 
 async function renderRoute(pathname, serial) {
@@ -775,6 +832,7 @@ async function renderRoute(pathname, serial) {
           drawCrumbs,
           main,
           infobox: $("#lib-infobox"),
+          isCurrent: () => serial === routeSerial,
         });
       else
         await renderProductDetail({
@@ -790,9 +848,7 @@ async function renderRoute(pathname, serial) {
         });
     } catch (err) {
       if (serial !== routeSerial) return;
-      main.replaceChildren(
-        el("div", "lib-gate-card", err.message || "Could not load product."),
-      );
+      notLoaded(main, err, "Back to products", "/products");
     }
     return;
   }
@@ -816,6 +872,7 @@ async function renderRoute(pathname, serial) {
           main,
           infobox: $("#lib-infobox"),
           folder: currentRoute.id,
+          isCurrent: () => serial === routeSerial,
         });
       else
         await renderDocViewer({
@@ -824,12 +881,11 @@ async function renderRoute(pathname, serial) {
           main,
           infobox: $("#lib-infobox"),
           renderArticleBlocks,
+          isCurrent: () => serial === routeSerial,
         });
     } catch (err) {
       if (serial !== routeSerial) return;
-      main.replaceChildren(
-        el("div", "lib-gate-card", err.message || "Could not load document."),
-      );
+      notLoaded(main, err, "Back to docs", "/docs");
     }
     return;
   }
@@ -846,6 +902,7 @@ async function renderRoute(pathname, serial) {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Entry not found.");
     if (serial !== routeSerial) return;
+    shownEntry = JSON.stringify(json);
     renderEntity(json);
     const anchor = decodeURIComponent(location.hash.slice(1));
     if (anchor)
@@ -855,15 +912,7 @@ async function renderRoute(pathname, serial) {
   } catch (err) {
     if (serial !== routeSerial) return;
     stopViewer();
-    const card = el("div", "lib-gate-card");
-    card.append(
-      el("h3", "", "Could not load page"),
-      el("p", "", err.message),
-      Object.assign(el("a", "lib-btn", "Back to library"), {
-        href: "/library",
-      }),
-    );
-    main.replaceChildren(card);
+    notLoaded(main, err, "Back to library", "/library");
   }
 }
 
@@ -1014,6 +1063,18 @@ async function boot() {
     if (!idxRes.ok) throw new Error("Library unavailable.");
     indexData = await idxRes.json();
     await loadRoute(location.pathname);
+    watchData("/api/library/index", refreshLibrary, {
+      tag: idxRes.headers.get("etag"),
+    });
+    // An article open on screen follows its own text.
+    watchData(
+      () =>
+        currentRoute?.type === "doc"
+          ? `/api/library/doc?path=${encodeURIComponent(currentRoute.id)}`
+          : null,
+      redrawInPlace,
+    );
+    watchRelease("/library");
     const q = new URLSearchParams(location.search).get("q");
     if (q) {
       searchIn.value = q;
@@ -1026,4 +1087,7 @@ async function boot() {
   }
 }
 boot();
+// The opening logo stays until the first page of the Library is drawn.
+openPage(gone("#lib-main > .lib-loading"));
+syncFooterYear();
 offerInstall();

@@ -442,7 +442,7 @@ function pitchedRoof(group, form, y, tint, wall) {
 }
 
 // Draw the silhouette once. Near and distant walls attach to the same roof.
-export function processRoof(group, form, y, shared) {
+export function processRoof(group, form, y, shared, overview = false) {
   const batch = shared ?? new Batch(group);
   const { equipment, raised } = roofLayout(form);
   const { wall, roof, frame } = palettes[form.skin];
@@ -450,7 +450,8 @@ export function processRoof(group, form, y, shared) {
     mass(form.canopy, y - 0.16, y + 0.09, batch, frame, "decking");
   mass(form.eave, y - 0.09, y + 0.1, batch, roof, "decking");
   if (form.roof === "flat") {
-    for (const item of equipment) drawOutdoor(batch, item.kind, { ...item, y });
+    for (const item of equipment)
+      drawOutdoor(batch, item.kind, { ...item, y, overview });
     for (const z of [form.eave.z0 + 0.1, form.eave.z1 - 0.1])
       batch.box(
         0,

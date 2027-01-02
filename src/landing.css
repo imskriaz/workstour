@@ -2,9 +2,10 @@
    pressed and what is chosen. The live park and the presentations are the page;
    everything else stays quiet and close together. */
 #desk {
-  --rail: min(1280px, 100% - 2 * clamp(10px, 2.4vw, 28px));
+  --page-pad: 16px;
+  --rail: min(1280px, 100% - 2 * var(--page-pad));
   --mast-height: 44px;
-  --band-pad: clamp(14px, 1.7vw, 20px);
+  --band-pad: 8px;
   --bg: #071115;
   --panel: #0b1920;
   --panel-2: #0f222b;
@@ -251,7 +252,7 @@ body:has(#desk:not([hidden])) > .wt-support {
 #desk .mast .wt-support-card {
   position: absolute;
   top: calc(100% + 4px);
-  right: max(10px, (100% - var(--rail)) / 2);
+  right: max(var(--page-pad), (100% - var(--rail)) / 2);
   max-height: min(420px, 100dvh - var(--mast-height) - 12px);
   overflow-y: auto;
 }
@@ -414,9 +415,9 @@ body:has(#desk:not([hidden])) > .wt-support {
 #desk .hero {
   align-items: center;
   display: grid;
-  gap: 12px clamp(16px, 2.4vw, 32px);
+  gap: 10px clamp(16px, 2.4vw, 32px);
   grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-  padding-block: 12px;
+  padding-block: 8px 10px;
 }
 #desk .hero:has(.campus-explorer[hidden]) {
   grid-template-columns: 1fr;
@@ -426,7 +427,7 @@ body:has(#desk:not([hidden])) > .wt-support {
 }
 #desk .hero-text {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 #desk h1 {
@@ -470,8 +471,8 @@ body:has(#desk:not([hidden])) > .wt-support {
 #desk .hero-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
-  margin: 2px 0 0;
+  gap: 2px 16px;
+  margin: 0;
 }
 #desk .hero-facts div {
   align-items: baseline;
@@ -511,6 +512,14 @@ body:has(#desk:not([hidden])) > .wt-support {
   border: 0;
   height: 100%;
 }
+/* Keep map pin labels and codes at least 12px with a ring wide enough for 2-letter codes. */
+#desk #home-map .park-drawing .map-place-name,
+#desk #home-map .park-drawing .map-place-code {
+  font-size: 12px;
+}
+#desk #home-map .park-drawing .map-place-pin circle {
+  r: 12.5px;
+}
 
 /* ---- Sections. Those below the fold are laid out when they come near. ---- */
 #desk .band {
@@ -530,7 +539,7 @@ body:has(#desk:not([hidden])) > .wt-support {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 6px 16px;
   justify-content: space-between;
 }
 #desk .cap-tabs {
@@ -568,8 +577,8 @@ body:has(#desk:not([hidden])) > .wt-support {
 }
 #desk .cap-panel:not([hidden]) {
   display: grid;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 6px;
 }
 #desk .cap-panel > p {
   color: var(--ink-soft);
@@ -596,27 +605,31 @@ body:has(#desk:not([hidden])) > .wt-support {
 #desk .sectors {
   border-top: 1px solid var(--rule);
   display: grid;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 #desk .sector {
   align-items: center;
   border-bottom: 1px solid var(--rule);
   display: grid;
-  gap: 4px 20px;
-  grid-template-columns: minmax(0, 210px) minmax(0, 1fr) auto;
-  padding: 7px 0;
+  gap: 2px 16px;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto;
+  padding: 6px 0;
 }
 #desk .sector:not([data-planned]) {
-  padding-block: 12px;
+  padding-block: 8px;
+}
+#desk .sector:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 #desk .sector:not([data-planned]) h3 {
   color: var(--amber);
-  font-size: 20px;
+  font-size: 19px;
 }
 #desk .sector p {
   color: var(--ink-soft);
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.35;
   margin: 0;
 }
 #desk .sector-ways {
@@ -629,10 +642,10 @@ body:has(#desk:not([hidden])) > .wt-support {
 #desk .steps {
   counter-reset: step;
   display: grid;
-  gap: 8px 20px;
+  gap: 6px 16px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
-  margin: 14px 0 0;
+  margin: 8px 0 0;
   padding: 0;
 }
 #desk .steps li {
@@ -698,19 +711,20 @@ body:has(#desk:not([hidden])) > .wt-support {
 /* ---- Contact & Feedback Form ---- */
 #desk .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(16px, 2.6vw, 32px);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 16px;
   align-items: start;
 }
 #desk #contact-submit {
   align-items: center;
+  border-radius: 3px;
   display: inline-flex;
   font-family: var(--display);
   font-size: 12.5px;
   font-weight: 700;
-  gap: 6px;
+  gap: 5px;
   letter-spacing: 0.04em;
-  padding: 0 12px;
+  padding: 0 11px;
   text-transform: uppercase;
   width: auto;
 }
@@ -720,8 +734,40 @@ body:has(#desk:not([hidden])) > .wt-support {
   border-top: 2px solid var(--cyan);
   border-radius: 6px;
   display: grid;
-  gap: 9px;
-  padding: 14px;
+  gap: 6px;
+  padding: 6px;
+}
+/* Single-row joined compose bar so clip, message and send stay tight on every viewport. */
+#desk .contact-form .wt-fb-compose {
+  align-items: center;
+  gap: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  padding: 0;
+}
+#desk .contact-form .wt-fb-compose textarea {
+  grid-column: 2;
+  grid-row: 1;
+  line-height: 1.3;
+  min-height: 36px;
+  padding: 8px 8px;
+}
+#desk .contact-form .wt-fb-compose .wt-fb-clip {
+  border: 0;
+  border-inline-end: 1px solid var(--rule);
+  border-radius: 0;
+  grid-column: 1;
+  grid-row: 1;
+  height: 36px;
+  width: 36px;
+}
+#desk .contact-form .wt-fb-compose .wt-fb-send {
+  border: 0;
+  border-inline-start: 1px solid var(--amber);
+  border-radius: 0 3px 3px 0;
+  grid-column: 3;
+  grid-row: 1;
+  height: 36px;
 }
 #desk .contact-preview {
   display: flex;
@@ -759,27 +805,28 @@ body:has(#desk:not([hidden])) > .wt-support {
 }
 #desk .contact-meta {
   display: grid;
-  gap: 8px;
+  gap: 2px;
 }
 
 /* ---- FAQ Ledger ---- */
 #desk .faq-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-  gap: clamp(10px, 2vw, 28px);
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 #desk .faq {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
   display: grid;
-  gap: 4px;
+  gap: 0;
+  overflow: hidden;
 }
 #desk .faq details {
   background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 5px;
 }
-#desk .faq details[open] {
-  border-color: var(--rule-hi);
+#desk .faq details + details {
+  border-top: 1px solid var(--rule);
 }
 #desk .faq summary {
   align-items: center;
@@ -790,8 +837,8 @@ body:has(#desk:not([hidden])) > .wt-support {
   font-weight: 600;
   justify-content: space-between;
   list-style: none;
-  min-height: 38px;
-  padding: 5px 11px;
+  min-height: 36px;
+  padding: 4px 10px;
 }
 #desk .faq summary::-webkit-details-marker {
   display: none;
@@ -809,9 +856,9 @@ body:has(#desk:not([hidden])) > .wt-support {
   border-top: 1px solid var(--rule);
   color: var(--ink-soft);
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   margin: 0;
-  padding: 9px 12px;
+  padding: 5px 10px 7px;
 }
 
 /* ---- Closing Band ---- */
@@ -822,7 +869,7 @@ body:has(#desk:not([hidden])) > .wt-support {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 24px;
+  gap: 6px 16px;
   justify-content: space-between;
 }
 
@@ -840,9 +887,9 @@ body:has(#desk:not([hidden])) > .wt-support {
   flex-wrap: wrap;
   font-family: var(--mono);
   font-size: 12px;
-  gap: 8px 16px;
+  gap: 4px 14px;
   justify-content: space-between;
-  padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px));
+  padding: 6px 0 max(6px, env(safe-area-inset-bottom, 0px));
 }
 #desk .foot-ver {
   color: var(--ink-soft);
@@ -851,7 +898,7 @@ body:has(#desk:not([hidden])) > .wt-support {
   align-items: center;
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
 }
 #desk .foot-status {
   color: var(--cyan);
@@ -865,11 +912,14 @@ body:has(#desk:not([hidden])) > .wt-support {
 
 /* ---- Smaller screens ---- */
 @media (max-width: 980px) {
+  #desk {
+    --page-pad: 12px;
+  }
   #desk .hero {
     grid-template-columns: 1fr;
   }
   #desk #home-map {
-    height: clamp(320px, 52dvh, 480px);
+    height: clamp(300px, 49dvh, 460px);
   }
   #desk .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -885,23 +935,42 @@ body:has(#desk:not([hidden])) > .wt-support {
     inset: var(--mast-height) 0 auto;
     max-height: calc(100dvh - var(--mast-height));
     overflow-y: auto;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 8px 12px 12px;
-    background: #08151b;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    padding: 0;
+    background: var(--rule);
+    border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule-hi);
     box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.85);
   }
   #desk .mast-menu[aria-expanded="true"] + .mast-nav {
-    display: flex;
+    display: grid;
+  }
+  #desk .mast-nav a,
+  #desk .mast-nav a.nav-pill {
+    background: #08151b;
+    border: 0;
+    border-radius: 0;
+    height: auto;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  #desk .mast-nav a.nav-pill {
+    background: #1a211c;
+  }
+  #desk[data-signed-in] .mast-nav a:last-child {
+    grid-column: 1 / -1;
   }
   #desk .mast-nav .install-app {
     align-items: center;
+    background: #08151b;
     color: var(--ink-soft);
     display: flex;
     font-family: var(--display);
     font-size: 12px;
     font-weight: 700;
+    grid-column: 1 / -1;
+    justify-content: center;
     min-height: 44px;
     padding: 0 8px;
   }
@@ -911,11 +980,12 @@ body:has(#desk:not([hidden])) > .wt-support {
 }
 @media (max-width: 719px) {
   #desk :is(.contact-layout, .faq-split) {
+    gap: 6px;
     grid-template-columns: 1fr;
   }
   #desk .cap-head {
     display: grid;
-    gap: 8px;
+    gap: 6px;
     justify-content: stretch;
   }
   #desk .cap-tabs [role="tab"] {
@@ -925,70 +995,141 @@ body:has(#desk:not([hidden])) > .wt-support {
     gap: 3px;
     padding: 0 4px;
   }
-  #desk .cap-panel:not([hidden]) {
-    gap: 8px;
-  }
   #desk .cap-media {
-    height: clamp(300px, 56dvh, 460px);
+    aspect-ratio: 16 / 10;
+    height: auto;
+    max-height: 280px;
   }
   #desk .sector {
+    align-items: start;
+    gap: 2px 10px;
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: max-content 1fr;
+    padding-block: 5px;
+  }
+  #desk .sector:not([data-planned]) {
+    grid-template-rows: auto;
+    padding-block: 6px;
+  }
+  #desk .sector h3 {
+    font-size: 15px;
+    grid-column: 1;
+    grid-row: 1;
+    line-height: 1.2;
+  }
+  #desk .sector:not([data-planned]) h3 {
+    font-size: 17px;
+    grid-column: 1 / -1;
   }
   #desk .sector p {
     font-size: 13px;
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
+    line-height: 1.3;
+  }
+  #desk .sector .sector-ways {
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  #desk .sector:not([data-planned]) p {
+    grid-column: 1 / -1;
+  }
+  #desk .sector:not([data-planned]) .sector-ways {
+    border: 1px solid var(--rule-hi);
+    border-radius: 4px;
+    display: grid;
+    gap: 0;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  #desk .sector:not([data-planned]) .sector-ways .cta {
+    border: 0;
+    border-radius: 0;
+  }
+  #desk .sector:not([data-planned]) .sector-ways .cta + .cta {
+    border-inline-start: 1px solid var(--rule-hi);
   }
 }
 @media (max-width: 560px) {
   #desk {
-    --band-pad: 12px;
+    --page-pad: 8px;
+    --band-pad: 7px;
   }
   #desk .hero {
-    gap: 10px;
-    padding-block: 10px;
+    gap: 8px;
+    padding-block: 6px 7px;
   }
   #desk .hero-text {
-    gap: 8px;
+    gap: 6px;
+  }
+  #desk h1 {
+    font-size: 26px;
   }
   #desk .lead {
-    font-size: 14px;
-    line-height: 1.38;
+    font-size: 13.5px;
+    line-height: 1.32;
+  }
+  #desk .sector .cta {
+    padding: 0 10px;
   }
   #desk .contact-form {
-    gap: 6px;
-    padding: 8px;
+    padding: 5px 6px;
   }
-  #desk .contact-layout,
-  #desk .faq-split {
-    gap: 8px;
+  #desk .faq details p {
+    padding: 4px 10px 6px;
   }
   #desk .steps {
-    gap: 8px 12px;
-    margin-top: 10px;
+    gap: 6px 12px;
+    margin-top: 8px;
+  }
+  #desk .desk-foot .foot-base {
+    gap: 4px 10px;
+    padding: 6px 0 max(4px, env(safe-area-inset-bottom, 0px));
+  }
+  #desk .foot-links {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    display: grid;
+    gap: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: hidden;
+    width: 100%;
+  }
+  #desk .foot-links .foot-status {
+    justify-content: center;
+  }
+  #desk .foot-links .foot-status + .foot-status {
+    border-inline-start: 1px solid var(--rule);
   }
 }
 /* A phone on its side: the words and the park share the short screen. */
 @media (max-height: 480px) and (min-width: 640px) {
+  #desk {
+    --page-pad: 12px;
+  }
   #desk .hero {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    padding-block: 8px;
+    padding-block: 6px;
   }
   #desk .hero-text {
-    gap: 8px;
+    gap: 6px;
   }
   #desk h1 {
     font-size: 24px;
   }
   #desk .lead {
     font-size: 13.5px;
-    line-height: 1.35;
+    line-height: 1.32;
   }
   #desk #home-map {
-    height: calc(100dvh - var(--mast-height) - 18px);
+    height: calc(100dvh - var(--mast-height) - 14px);
   }
   #desk .cap-media {
-    height: calc(100dvh - var(--mast-height) - 16px);
+    height: calc(100dvh - var(--mast-height) - 104px);
   }
 }
 
@@ -1004,7 +1145,9 @@ body:has(#desk:not([hidden])) > .wt-support {
   #desk .account-menu :is(button, a),
   #desk .cap-tabs [role="tab"],
   #desk .faq summary,
-  #desk .contact-form :is(input:not([type="file"]), button, .wt-fb-clip),
+  #desk
+    .contact-form
+    :is(input:not([type="file"]), select, button, .wt-fb-clip),
   #desk .contact-form .wt-fb-compose textarea {
     min-height: 44px;
   }
@@ -1017,9 +1160,13 @@ body:has(#desk:not([hidden])) > .wt-support {
     display: inline-flex;
     align-items: center;
   }
-  #desk .contact-form .wt-fb-compose {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    grid-template-rows: minmax(44px, auto) 44px;
+  #desk .contact-form .wt-fb-compose .wt-fb-clip,
+  #desk .contact-form .wt-fb-compose .wt-fb-send {
+    height: 44px;
+  }
+  #desk .contact-form .wt-fb-compose textarea {
+    min-height: 44px;
+    padding-block: 11px;
   }
   #desk .campus-explorer {
     --map-control: 44px;

@@ -233,7 +233,9 @@ await audit(
       await page.waitForFunction(
         () => document.querySelector('[data-range="apart"]').value === "0",
       );
-      assert.ok(await control("run").isEnabled());
+      // The machine may run again once its parts are back in place.
+      const closed = await control("run").elementHandle();
+      await closed.waitForElementState("enabled", { timeout: 3000 });
       await sewingHead();
       mark(
         width +

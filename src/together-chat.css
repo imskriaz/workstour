@@ -4,7 +4,7 @@
   z-index: 5;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
-  width: min(332px, calc(100% - 16px));
+  width: min(344px, calc(100% - 16px));
   height: auto;
   max-height: min(304px, 48dvh);
   display: flex;

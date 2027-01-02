@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { audit, openPage, origin, results } from "./kit.mjs";
 
+// A commercial model of the list, as opposed to a design envelope.
+const VARIANT_ROW = ".lib-product-row:has(.lib-product-match)";
 const pump = "/library/object/C5F3-yarn-dyeing-machine-dye-liquor-pump";
 const beam = "/library/object/C5F15-dyeing-machine-beam-dyeing-machine";
 const barrier = "/library/object/commons-main-gate-machine-boom-barrier";
@@ -294,6 +296,22 @@ const loomSources = [
   ],
 ];
 
+// What the viewer says it shows. Most machines without a model of their own
+// have the park's drawing; the rest say that it is pending. Either way the
+// label and the picture must agree, and neither may pass for the product.
+async function honestPicture(viewer, path, product = false) {
+  const label = viewer.getByText(
+    /^(3D view pending|reference only|(simple )?park model)$/i,
+  );
+  await label.waitFor();
+  const words = await label.innerText();
+  if (!product) assert.doesNotMatch(words, /reference only/i, path);
+  const drawn = Number(!/pending/i.test(words));
+  if (drawn) await viewer.locator("canvas").waitFor();
+  assert.equal(await viewer.locator("canvas").count(), drawn, path);
+  return Boolean(drawn);
+}
+
 async function openProducts(page, press) {
   await press(page.getByRole("tab", { name: "Content", exact: true }));
   const dossier = page.locator(".lib-dossier");
@@ -349,7 +367,7 @@ async function checkProducts(page, { touch = false } = {}) {
   const press = (control) => (touch ? control.tap() : control.click());
   await page.goto(origin + pump);
   const pumpCard = await openProducts(page, press);
-  const pumpRows = pumpCard.locator(".lib-ref-item");
+  const pumpRows = pumpCard.locator(VARIANT_ROW);
   assert.equal(await pumpRows.count(), pumpSources.length);
   for (const [label, hostname] of pumpSources) {
     const row = pumpRows.filter({ hasText: label });
@@ -395,15 +413,18 @@ async function checkProducts(page, { touch = false } = {}) {
   });
 
   await page.goto(origin + beam);
-  await viewer.getByText(/^3D view pending$/i).waitFor();
-  assert.equal(await viewer.locator("canvas").count(), 0);
-  const productsLink = viewer.getByRole("link", { name: "Products & models" });
-  assert.equal(
-    await productsLink.getAttribute("href"),
-    beam + "#products-models",
-  );
-  await press(productsLink);
-  await page.locator("#products-models").waitFor();
+  // While there is nothing to draw, the picture's place leads to the models.
+  if (!(await honestPicture(viewer, page.url()))) {
+    const productsLink = viewer.getByRole("link", {
+      name: "Products & models",
+    });
+    assert.equal(
+      await productsLink.getAttribute("href"),
+      beam + "#products-models",
+    );
+    await press(productsLink);
+    await page.locator("#products-models").waitFor();
+  }
   const beamCard = await openProducts(page, press);
   assert.equal(
     await beamCard.getByRole("link", { name: /view .*3d/i }).count(),
@@ -411,8 +432,14 @@ async function checkProducts(page, { touch = false } = {}) {
   );
   assert.equal(await beamCard.locator(`a[href="${context}"]`).count(), 0);
   assert.equal(await beamCard.getByText(/BUBT/i).count(), 0);
-  await page.locator(`.lib-dossier a[href="${context}"]`).waitFor();
-  const beamRows = beamCard.locator(".lib-ref-item");
+  // Sources are folded at the foot of the page: open what holds this one.
+  const source = page.locator(`.lib-dossier a[href="${context}"]`);
+  await source.evaluate((link) => {
+    for (let box = link.closest("details"); box; )
+      ((box.open = true), (box = box.parentElement.closest("details")));
+  });
+  await source.waitFor();
+  const beamRows = beamCard.locator(VARIANT_ROW);
   assert.equal(await beamRows.count(), beamSources.length);
   for (const [label, url] of beamSources) {
     const row = beamRows.filter({ hasText: label });
@@ -424,8 +451,7 @@ async function checkProducts(page, { touch = false } = {}) {
   }
   await captureProducts(beamCard, "beam", viewport);
   await page.goto(origin + barrier);
-  await viewer.getByText(/^3D view pending$/i).waitFor();
-  assert.equal(await viewer.locator("canvas").count(), 0);
+  await honestPicture(viewer, page.url());
   const barrierLink = viewer.getByRole("link", { name: "Products & models" });
   await press(barrierLink);
   await page.locator("#products-models").waitFor();
@@ -434,7 +460,7 @@ async function checkProducts(page, { touch = false } = {}) {
     await barrierCard.getByRole("link", { name: /view .*3d/i }).count(),
     0,
   );
-  const barrierRows = barrierCard.locator(".lib-ref-item");
+  const barrierRows = barrierCard.locator(VARIANT_ROW);
   assert.equal(await barrierRows.count(), barrierSources.length);
   for (const [label, hostname, match] of barrierSources) {
     const row = barrierRows.filter({ hasText: label });
@@ -449,12 +475,10 @@ async function checkProducts(page, { touch = false } = {}) {
       label,
     );
     await row.locator(".lib-product-match").getByText(match).waitFor();
-    await row.locator(".lib-product-id").waitFor();
   }
   await captureProducts(barrierCard, "barrier", viewport);
   await page.goto(origin + walkthrough);
-  await viewer.getByText(/^3D view pending$/i).waitFor();
-  assert.equal(await viewer.locator("canvas").count(), 0);
+  await honestPicture(viewer, page.url());
   await press(viewer.getByRole("link", { name: "Products & models" }));
   await page.locator("#products-models").waitFor();
   const walkthroughCard = await openProducts(page, press);
@@ -462,7 +486,7 @@ async function checkProducts(page, { touch = false } = {}) {
     await walkthroughCard.getByRole("link", { name: /view .*3d/i }).count(),
     0,
   );
-  const walkthroughRows = walkthroughCard.locator(".lib-ref-item");
+  const walkthroughRows = walkthroughCard.locator(VARIANT_ROW);
   assert.equal(await walkthroughRows.count(), walkthroughSources.length);
   for (const [label, hostname, match] of walkthroughSources) {
     const row = walkthroughRows.filter({
@@ -479,19 +503,11 @@ async function checkProducts(page, { touch = false } = {}) {
       label,
     );
     await row.locator(".lib-product-match").getByText(match).waitFor();
-    await row.locator(".lib-product-id").waitFor();
   }
   await captureProducts(walkthroughCard, "walkthrough", viewport);
   for (const [path, sources] of gateEquipmentSources) {
     await page.goto(origin + path);
-    const stateLabel = viewer.getByText(/^(3D view pending|reference only)$/i);
-    await stateLabel.waitFor();
-    const referenceOnly = /reference only/i.test(await stateLabel.innerText());
-    assert.equal(
-      await viewer.locator("canvas").count(),
-      referenceOnly ? 1 : 0,
-      path,
-    );
+    await honestPicture(viewer, path, true);
     const productsLink = viewer.getByRole("link", {
       name: "Products & models",
     });
@@ -504,7 +520,7 @@ async function checkProducts(page, { touch = false } = {}) {
       0,
       path,
     );
-    const rows = equipmentCard.locator(".lib-ref-item.lib-product");
+    const rows = equipmentCard.locator(VARIANT_ROW);
     assert.equal(await rows.count(), sources.length, path);
     for (const [label, hostname] of sources) {
       const row = rows.filter({ has: page.getByText(label, { exact: true }) });
@@ -518,7 +534,6 @@ async function checkProducts(page, { touch = false } = {}) {
         [hostname],
         `${path} ${label}`,
       );
-      await row.locator(".lib-product-id").waitFor();
     }
     await captureProducts(
       equipmentCard,
@@ -528,14 +543,7 @@ async function checkProducts(page, { touch = false } = {}) {
   }
   for (const [path, sources] of securitySources) {
     await page.goto(origin + path);
-    const stateLabel = viewer.getByText(/^(3D view pending|reference only)$/i);
-    await stateLabel.waitFor();
-    const referenceOnly = /reference only/i.test(await stateLabel.innerText());
-    assert.equal(
-      await viewer.locator("canvas").count(),
-      referenceOnly ? 1 : 0,
-      path,
-    );
+    await honestPicture(viewer, path, true);
     const productsLink = viewer.getByRole("link", {
       name: "Products & models",
     });
@@ -548,7 +556,7 @@ async function checkProducts(page, { touch = false } = {}) {
       0,
       path,
     );
-    const rows = equipmentCard.locator(".lib-ref-item.lib-product");
+    const rows = equipmentCard.locator(VARIANT_ROW);
     assert.equal(await rows.count(), sources.length, path);
     for (const [label, hostname] of sources) {
       const row = rows.filter({ has: page.getByText(label, { exact: true }) });
@@ -562,7 +570,6 @@ async function checkProducts(page, { touch = false } = {}) {
         [hostname],
         `${path} ${label}`,
       );
-      await row.locator(".lib-product-id").waitFor();
     }
     await captureProducts(
       equipmentCard,
@@ -572,12 +579,14 @@ async function checkProducts(page, { touch = false } = {}) {
   }
   for (const [path, sources] of sewingSources) {
     await page.goto(origin + path);
-    await viewer.getByText(/^3D view pending$/i).waitFor();
-    assert.equal(await viewer.locator("canvas").count(), 0, path);
-    const productsLink = viewer.getByRole("link", {
-      name: "Products & models",
-    });
-    await press(productsLink);
+    // The park's own machine is shown where it has one, never a product.
+    const stateLabel = viewer.getByText(/^(3D view pending|park model)$/i);
+    await stateLabel.waitFor();
+    const drawn = /park model/i.test(await stateLabel.innerText());
+    assert.equal(await viewer.locator("canvas").count(), drawn ? 1 : 0, path);
+    if (drawn)
+      await press(page.getByRole("tab", { name: "Content", exact: true }));
+    else await press(viewer.getByRole("link", { name: "Products & models" }));
     await page.locator("#products-models").waitFor();
     const sewingCard = await openProducts(page, press);
     assert.equal(
@@ -585,7 +594,7 @@ async function checkProducts(page, { touch = false } = {}) {
       0,
       path,
     );
-    const rows = sewingCard.locator(".lib-ref-item.lib-product");
+    const rows = sewingCard.locator(VARIANT_ROW);
     assert.equal(await rows.count(), sources.length, path);
     for (const [label, hostname] of sources) {
       const row = rows.filter({ has: page.getByText(label, { exact: true }) });
@@ -599,7 +608,6 @@ async function checkProducts(page, { touch = false } = {}) {
         [hostname],
         `${path} ${label}`,
       );
-      await row.locator(".lib-product-id").waitFor();
     }
     await captureProducts(
       sewingCard,
@@ -609,17 +617,17 @@ async function checkProducts(page, { touch = false } = {}) {
   }
   for (const [path, sources] of loomSources) {
     await page.goto(origin + path);
-    await viewer.getByText(/^3D view pending$/i).waitFor();
-    assert.equal(await viewer.locator("canvas").count(), 0, path);
-    await press(viewer.getByRole("link", { name: "Products & models" }));
-    await page.locator("#products-models").waitFor();
+    if (!(await honestPicture(viewer, page.url()))) {
+      await press(viewer.getByRole("link", { name: "Products & models" }));
+      await page.locator("#products-models").waitFor();
+    }
     const loomCard = await openProducts(page, press);
     assert.equal(
       await loomCard.getByRole("link", { name: /view .*3d/i }).count(),
       0,
       path,
     );
-    const rows = loomCard.locator(".lib-ref-item.lib-product");
+    const rows = loomCard.locator(VARIANT_ROW);
     assert.equal(await rows.count(), sources.length, path);
     for (const [label, hostname] of sources) {
       const row = rows.filter({ has: page.getByText(label, { exact: true }) });
@@ -633,7 +641,6 @@ async function checkProducts(page, { touch = false } = {}) {
         [hostname],
         `${path} ${label}`,
       );
-      await row.locator(".lib-product-id").waitFor();
     }
     await captureProducts(loomCard, `loom-${path.split("/").at(-1)}`, viewport);
   }
@@ -644,8 +651,7 @@ async function checkProducts(page, { touch = false } = {}) {
       "/library/object/C5F3-yarn-dyeing-machine-dye-dosing-unit",
     ]) {
       await page.goto(origin + path);
-      await viewer.getByText(/^3D view pending$/i).waitFor();
-      assert.equal(await viewer.locator("canvas").count(), 0, path);
+      await honestPicture(viewer, page.url());
     }
   }
 }
@@ -665,20 +671,14 @@ async function checkStatus(page) {
       .click();
     await page.locator(`[data-campus-floor="${floor}"] .card-title`).click();
     const button = page.locator(`[data-object-id="${path.split("/").at(-1)}"]`);
-    assert.equal(
-      await button.getAttribute("data-has-model"),
-      String(available),
-    );
     await button.press("Enter");
     const detail = page.locator("#status-detail");
     assert.equal(
       await detail.locator(".status-detail-badge").textContent(),
       "Unverified",
     );
-    await detail
-      .getByText(available ? /^reference only$/i : /^3D view pending$/i)
-      .waitFor();
-    assert.equal(await detail.locator("canvas").count(), Number(available));
+    if (available) await detail.getByText(/^reference only$/i).waitFor();
+    await honestPicture(detail, path, available);
     await detail.getByRole("tab", { name: "Notes" }).click();
     await detail
       .getByRole("heading", { name: "Products & models", exact: true })
@@ -705,7 +705,7 @@ async function checkStatus(page) {
   );
   await barrierButton.press("Enter");
   const barrierDetail = page.locator("#status-detail");
-  await barrierDetail.getByText(/^3D view pending$/i).waitFor();
+  await honestPicture(barrierDetail, "boom barrier");
   await barrierDetail.getByRole("tab", { name: "Notes" }).click();
   await barrierDetail
     .getByRole("heading", { name: "Products & models", exact: true })

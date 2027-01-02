@@ -205,7 +205,6 @@ await audit(
       assert.deepEqual(await tabs.allTextContents(), [
         "About",
         "Call",
-        "Parts",
         "Checks",
         "Learn",
       ]);

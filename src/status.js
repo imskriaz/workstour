@@ -19,6 +19,9 @@ import {
 import { loadTeachingBoard, refreshTeachingBoard } from "./status-teaching.js";
 import { loadProcessBoard } from "./status-processes.js";
 import { mountSharedFooterLinks } from "./site-nav.js";
+import { syncFooterYear } from "./site-footer.js";
+import { openPage } from "./brand-mark.js";
+import { watchRelease } from "./live-page.js";
 import { offerInstall } from "./install-app.js";
 
 // Keep the board current while a task is being checked or handed over. The
@@ -36,7 +39,9 @@ const globalSearchClear = byId("status-search-clear");
 const globalSearchLabel = byId("global-search-label");
 const tabs = [...document.querySelectorAll("[role=tab]")];
 mountSharedFooterLinks(document.querySelector("footer.park-version"));
+syncFooterYear();
 offerInstall();
+watchRelease("/status");
 
 const queries = {
   overview: "",
@@ -82,6 +87,40 @@ function updateOverviewFilter() {
   });
 }
 
+let scopeOpen = false;
+
+function polishOverview() {
+  const root = byId("overview-root");
+  if (!root) return;
+  const note = root.querySelector(":scope > p.ov-scope-note");
+  if (note) {
+    const details = document.createElement("details");
+    details.className = "ov-scope-fold";
+    details.open = scopeOpen;
+    details.addEventListener("toggle", () => {
+      scopeOpen = details.open;
+    });
+    const summary = document.createElement("summary");
+    summary.textContent = "Scope & verification model";
+    note.replaceWith(details);
+    details.append(summary, note);
+  }
+  // Drop the hero "Updated ..." chip when "Record written" right below already says it.
+  if (root.querySelector(".ov-now")) {
+    for (const chip of root.querySelectorAll(".ov-hero-meta .ov-chip")) {
+      if (chip.textContent.startsWith("Updated ")) chip.remove();
+    }
+  }
+  const tasksSub = root.querySelector(
+    '[data-ov-focus="kpi-tasks"] .ov-kpi-sub',
+  );
+  if (tasksSub) {
+    tasksSub.textContent = tasksSub.textContent
+      .replace(/^\d+%\s*done\s*·\s*/i, "")
+      .replace(/\s*·\s*/g, ", ");
+  }
+}
+
 function refreshOverview() {
   renderOverview({
     snapshot: getSnapshot(),
@@ -92,6 +131,7 @@ function refreshOverview() {
     onOpenCheck: (check, returnTo) => openCheckDetail(check, returnTo),
     onOpenRecords: (source, returnTo) => openRecordsDialog(source, returnTo),
   });
+  polishOverview();
   updateOverviewFilter();
 }
 
@@ -124,17 +164,18 @@ async function fetchHealth(signal) {
   }
 }
 
+// The small state mark says it; nothing is laid over the board.
+function showOffline() {
+  connectionState = "offline";
+  setBarDot("offline");
+  refreshOverview();
+}
+
 async function loadStatus() {
   if (activeRequest) return;
-  if (!navigator.onLine) {
-    connectionState = "offline";
-    setBarDot("offline");
-    displayUnavailable(
-      "You are offline. The board will retry when the connection returns.",
-    );
-    refreshOverview();
-    return;
-  }
+  // Without a connection the board on screen stays; a board just opened shows
+  // the last one kept on this device.
+  if (!navigator.onLine && getSnapshot()) return showOffline();
 
   const request = new AbortController();
   activeRequest = request;
@@ -169,15 +210,18 @@ async function loadStatus() {
       );
       renderCampusBoards(next);
       renderSnapshot(next);
+      if (!navigator.onLine) showOffline();
     }
   } catch {
     await healthPromise;
     if (activeRequest === request) {
       connectionState = getSnapshot() ? "stale" : "error";
       setBarDot(getSnapshot() ? "warn" : "bad");
-      displayUnavailable(
-        "The status feed could not be refreshed. The board will retry automatically.",
-      );
+      if (!navigator.onLine) showOffline();
+      else
+        displayUnavailable(
+          "The status feed could not be refreshed. The board will retry automatically.",
+        );
     }
   } finally {
     clearTimeout(timeout);
@@ -372,17 +416,12 @@ window.addEventListener("offline", () => {
   const request = activeRequest;
   activeRequest = undefined;
   request?.abort();
-  connectionState = "offline";
-  setBarDot("offline");
-  displayUnavailable(
-    "You are offline. The board will retry when the connection returns.",
-  );
-  refreshOverview();
+  showOffline();
 });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) loadStatus();
 });
-loadStatus();
+openPage(loadStatus());
 selectLinkedTab();
 window.addEventListener("hashchange", selectLinkedTab);
 setInterval(() => {

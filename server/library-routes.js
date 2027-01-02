@@ -23,6 +23,7 @@ import { TEXTILE_TOOLS } from "../core/textile-tools.js";
 import { TEXTILE_CALCULATORS } from "../core/textileschool-calculators.js";
 import { buildProductIndex } from "./library-products.js";
 import { emitMcpEvent } from "./mcp-hooks.js";
+import { UPLOAD_REQUEST_BYTES } from "../shared/upload-limit.js";
 
 const ALLOWED_TYPES = new Set([
   "cluster",
@@ -397,19 +398,22 @@ export function mountLibraryRoutes(
     return { json: searchDocs(docs, url) };
   });
 
-  router.get("/api/library/doc", async ({ req, session }) => {
-    const url = new URL(req.url, "http://localhost");
-    const safe = resolveSafeDoc(url.searchParams.get("path"));
+  async function getDocument(path) {
+    const safe = resolveSafeDoc(path);
     if (!safe) throw fail(400, "Invalid document path.");
-    let indexed;
     try {
-      indexed = await readIndexedDoc(safe.target, safe.slug);
+      return await readIndexedDoc(safe.target, safe.slug);
     } catch {
       throw fail(404, "Document not found.");
     }
+  }
+
+  router.get("/api/library/doc", async ({ req, session }) => {
+    const url = new URL(req.url, "http://localhost");
+    const indexed = await getDocument(url.searchParams.get("path"));
     const isAdmin = Boolean(admin?.of?.(req));
     const canMod = Boolean(isAdmin || session?.canModerate);
-    const attachments = postsFor(wiki, "doc", safe.slug, session, canMod);
+    const attachments = postsFor(wiki, "doc", indexed.slug, session, canMod);
     if (url.searchParams.get("headings") === "1") {
       return {
         json: {
@@ -790,6 +794,10 @@ export function mountLibraryRoutes(
         },
       };
     },
-    { maxBytes: 5_000_000 },
+    // A 4 MiB image is base64 in the JSON body, so leave room for its
+    // encoded form and the post fields.
+    { maxBytes: UPLOAD_REQUEST_BYTES },
   );
+
+  return getDocument;
 }

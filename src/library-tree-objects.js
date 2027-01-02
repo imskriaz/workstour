@@ -6,6 +6,8 @@ import { viewerModels } from "./status-installations.js";
 import { viewBadge } from "./status-object-card.js";
 
 const floorObjectsCache = new Map();
+// The Library has changed: what was read of it is read again when needed.
+export const forgetFloorObjects = () => floorObjectsCache.clear();
 
 export async function loadFloorObjects(
   floorCode,

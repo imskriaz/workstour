@@ -60,7 +60,14 @@ const jobs = [
     png: "facebook-post-c-passes-1080.png",
     ...square,
   },
-  { file: "link.html", png: "link-image-1200x630.png", w: 1200, h: 630 },
+  // One for each kind of page; the server names them in a page's tags.
+  ...["park", "library", "machine", "learn", "people"].map((kind) => ({
+    file: "link.html#" + kind,
+    png: `share-${kind}-1200x630.png`,
+    site: `share/${kind}.jpg`,
+    w: 1200,
+    h: 630,
+  })),
   // The pictures are cut to the trim, 3 mm inside the sheet.
   {
     file: "flyer-a5.html",
@@ -137,7 +144,6 @@ async function readPrices() {
 
 // What is written into the pages. The sources hold only the labels; every
 // number comes from the price record above.
-const SIGNS = { BDT: "\u09f3" };
 function priceText(prices) {
   const money = (id) => {
     const plan = prices.plans.find((p) => p.id === id);
@@ -145,7 +151,7 @@ function priceText(prices) {
     return plan.price.toLocaleString("en-US");
   };
   return {
-    sign: SIGNS[prices.currency] ?? prices.currency + " ",
+    sign: prices.currency,
     prices: {
       floor: money("floor"),
       campus: money("campus"),
@@ -186,13 +192,13 @@ function pngSize(png) {
 
 const prices = await readPrices();
 const text = priceText(prices);
-// The flyer's code must lead where its words do. qr.py writes the address in.
+// The flyer's code must lead where its words do. qr.mjs writes the address in.
 if (
   !readFileSync(resolve(src, "qr.svg"), "utf8").includes(
     `<title>https://${text.address}/</title>`,
   )
 )
-  throw Error(`src/qr.svg is not for ${text.address}: run assets/qr.py`);
+  throw Error(`src/qr.svg is not for ${text.address}: run assets/qr.mjs`);
 const browser = await openBrowser();
 
 const results = [];
@@ -273,6 +279,14 @@ for (const job of jobs) {
   });
   if (job.dpi) png = withDpi(png, job.dpi);
   writeFileSync(resolve(out, job.png), png);
+  if (job.site) {
+    const path = resolve(here, "../public", job.site);
+    mkdirSync(dirname(path), { recursive: true });
+    await page.screenshot({ path, type: "jpeg", quality: 88 });
+    // The name that links shared before these pictures still ask for.
+    if (job.site === "share/park.jpg")
+      writeFileSync(resolve(here, "../public/link-image.png"), png);
+  }
   const size = pngSize(png);
   results.push({
     file: "out/" + job.png,

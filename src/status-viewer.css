@@ -321,6 +321,12 @@ dialog.status-detail.is-expanded .object-stage {
     opacity: 1;
   }
 }
+/* Three sliders leave the hint no room beside them. */
+@container (max-width: 620px) {
+  .viewer-canvas-wrap:has(.viewer-slider-field:nth-child(3)) .viewer-hint {
+    display: none;
+  }
+}
 @container (max-width: 440px) {
   .viewer-hint {
     display: none;
@@ -341,7 +347,7 @@ dialog.status-detail.is-expanded .object-stage {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding: 0 7px 2px;
+  padding: 3px 7px 2px;
   position: relative;
 }
 .viewer-slider-field + .viewer-slider-field {

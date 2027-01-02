@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#071115" />
     <meta
       name="description"
-      content="Works Tour Community Hub: user profiles, directory, leaderboard, certificates, activity feed, groups, engineering articles and messaging."
+      content="Meet the people who learn and work in the trade. Read their articles, join a group, ask a question and earn certificates."
     />
-    <title>Works Tour — Community</title>
+    <title>Works Tour Community</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="/src/auth-modal.css" />
   </head>
   <body class="ppl-body">
+    <div id="opening" class="wt-opening" aria-hidden="true">
+      <img src="/logo-intro.svg" width="112" height="112" alt="" />
+    </div>
     <header class="lib-bar">
       <button
         type="button"
@@ -48,6 +51,7 @@
       <a class="lib-brand" href="/" aria-label="Works Tour home">
         <img
           class="lib-mark-img"
+          data-brand
           src="/logo.svg"
           alt=""
           width="28"
@@ -164,7 +168,7 @@
     </div>
 
     <footer class="lib-footer">
-      <span>© 2026 Works Tour</span>
+      <span data-copyright>© Works Tour</span>
       <span data-release-version>Works Tour v{{releaseVersion}}</span>
       <a class="lib-foot-status" href="/status">Status</a>
     </footer>

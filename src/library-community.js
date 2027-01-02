@@ -1,5 +1,6 @@
 // Threaded Discussion feed & compact combined composer for /library pages.
 // Public visitors must enter Name + Email (kept private on the server).
+import { readUpload } from "./read-upload.js";
 import {
   LOG_LABELS,
   authorNode,
@@ -18,17 +19,6 @@ function el(tag, className, text) {
   if (className) n.className = className;
   if (text !== undefined) n.textContent = text;
   return n;
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    if (file.size > 1_500_000)
-      return reject(new Error("File must be 1.5 MB or smaller."));
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("Could not read file."));
-    reader.readAsDataURL(file);
-  });
 }
 
 function initialsOf(name) {
@@ -131,6 +121,7 @@ export function renderCommunityTab({
   changelogs = [],
   access,
   onPosted,
+  showEmptyNote = true,
 }) {
   if (kind === "history")
     return renderHistoryTab(posts, changelogs, access, onPosted);
@@ -278,9 +269,13 @@ export function renderCommunityTab({
   };
 
   if (!roots.length) {
-    listHost.append(
-      el("p", "lib-muted lib-empty-note", "No comments yet — start below."),
-    );
+    if (showEmptyNote) {
+      listHost.append(
+        el("p", "lib-muted lib-empty-note", "No comments yet — start below."),
+      );
+    } else {
+      listHost.hidden = true;
+    }
   } else {
     for (const root of roots) {
       const thread = el("div", "lib-thread");
@@ -315,7 +310,7 @@ export function renderCommunityTab({
       const fd = new FormData(form);
       const body = String(fd.get("body") || "");
       const file = fileIn.files?.[0];
-      const mediaData = file ? await readFileAsDataUrl(file) : null;
+      const mediaData = file ? await readUpload(file) : null;
       const isImage = Boolean(file?.type?.startsWith("image/"));
       const postKind = !signedIn
         ? "feedback"

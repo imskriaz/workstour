@@ -1,6 +1,8 @@
 import { node } from "./info-blocks.js";
 import { floorSceneModels, modelIndex } from "./status-installations.js";
 import { openAuthModal } from "./auth-modal.js";
+import { objectSound } from "./park-sound.js";
+import { createSoundButton } from "./sound-button.js";
 
 function button(label, text, run, className = "detail-button") {
   const b = node("button", text, className);
@@ -9,6 +11,26 @@ function button(label, text, run, className = "detail-button") {
   b.setAttribute("aria-label", label);
   b.onclick = run;
   return b;
+}
+
+// Every model says what it is; none of them is verified yet.
+function modelLabel(model, schematic) {
+  if (model.reference)
+    return [
+      "REFERENCE ONLY",
+      "Reference model. Installation evidence pending.",
+    ];
+  if (model.park && !model.detailed)
+    return [
+      "Simple park model",
+      "What the 3D park shows now. Its detailed model is still to be made.",
+    ];
+  if (schematic && !model.park)
+    return [
+      "SCHEMATIC \u00b7 DESIGN GEOMETRY",
+      "Schematic design geometry. A measured installation model is pending for this subject.",
+    ];
+  return ["Park model", "The model the 3D park shows. Not verified."];
 }
 
 function adjustments(inspection, onSyncRun, { page, request }) {
@@ -117,6 +139,10 @@ export function mountObjectViewer(
 ) {
   let disposed = false;
   let current = null;
+  let sound = null;
+  let speaker = null;
+  // The park can be run without sound.
+  let heard = true;
   let expanded = false;
   const reducedMotion = Boolean(
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
@@ -189,8 +215,14 @@ export function mountObjectViewer(
     };
   }
 
+  function silence() {
+    sound?.dispose();
+    speaker?.dispose();
+    sound = speaker = null;
+  }
   function dispose() {
     disposed = true;
+    silence();
     current?.dispose();
     current = null;
     onExpand?.(false);
@@ -237,28 +269,30 @@ export function mountObjectViewer(
         }
         const runBtn = button("Play / Pause", "▶", () => {
           request("run");
+          sound?.arm();
           refreshDeck?.();
         });
         runBtn.dataset.control = "run";
         runBtn.classList.add("viewer-tool-toggle");
         runBtn.setAttribute("aria-pressed", "false");
 
-        const syncOrbitIcon = () => {
-          orbitBtn.innerHTML = autoOrbit
-            ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="0.8" fill="currentColor"/></svg>'
-            : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.2 2.8 13 8l-8.8 5.2V2.8Z" fill="currentColor"/></svg>';
-          const tip = autoOrbit ? "Pause auto-orbit" : "Play auto-orbit";
+        const syncOrbit = () => {
+          const tip = autoOrbit ? "Stop turning" : "Turn the model";
           orbitBtn.title = tip;
           orbitBtn.setAttribute("aria-label", tip);
           orbitBtn.setAttribute("aria-pressed", String(autoOrbit));
         };
-        const orbitBtn = button("Play auto-orbit", "", () => {
+        const orbitBtn = button("Turn the model", "", () => {
           autoOrbit = !autoOrbit;
-          syncOrbitIcon();
+          syncOrbit();
           current?.setAutoOrbit?.(autoOrbit);
         });
         orbitBtn.classList.add("viewer-tool-toggle");
-        syncOrbitIcon();
+        // Always the turntable arrow, lit while it turns: a pause sign here
+        // would be taken for that of the machine beside it.
+        orbitBtn.innerHTML =
+          '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.6C3.1 10.2 1.5 9.2 1.5 8c0-1.7 2.9-3 6.5-3s6.5 1.3 6.5 3c0 1.3-1.8 2.4-4.4 2.8"/><path d="m11.9 8.9-2 1.9 2.2 1.7"/><circle cx="8" cy="7.9" r="0.6" fill="currentColor"/></svg>';
+        syncOrbit();
 
         const expandBtn = onExpand
           ? button(
@@ -315,6 +349,7 @@ export function mountObjectViewer(
         function load() {
           if (disposed) return;
           hint.textContent = originalHint;
+          silence();
           current?.dispose();
           current = null;
           const model =
@@ -353,6 +388,7 @@ export function mountObjectViewer(
               "figureerror",
               () => {
                 if (disposed || !stage.contains(canvas)) return;
+                silence();
                 current?.dispose();
                 current = null;
                 message(
@@ -382,32 +418,26 @@ export function mountObjectViewer(
             }
             schematicBadge?.remove();
             schematicBadge = null;
-            if (model.reference || model.park || current.isSchematic) {
-              const [words, meaning] = model.reference
-                ? [
-                    "REFERENCE ONLY",
-                    "Reference model. Installation evidence pending.",
-                  ]
-                : model.park && model.detailed
-                  ? ["Park model", "The model the 3D park shows. Not verified."]
-                  : model.park
-                    ? [
-                        "Simple park model",
-                        "What the 3D park shows now. Its detailed model is still to be made.",
-                      ]
-                    : [
-                        "SCHEMATIC \u00b7 DESIGN GEOMETRY",
-                        "Schematic design geometry. A measured installation model is pending for this subject.",
-                      ];
-              schematicBadge = node("span", words, "viewer-schematic-badge");
-              schematicBadge.title = meaning;
-              if (model.reference) titleGroup.prepend(schematicBadge);
-              else titleGroup.append(schematicBadge);
-            }
+            const [words, meaning] = modelLabel(model, current.isSchematic);
+            schematicBadge = node("span", words, "viewer-schematic-badge");
+            schematicBadge.title = meaning;
+            if (model.reference) titleGroup.prepend(schematicBadge);
+            else titleGroup.append(schematicBadge);
             const controls = current.inspection?.controls() ?? [];
             runBtn.remove();
             if (controls.some(({ id }) => id === "run"))
               actions.prepend(runBtn);
+            if (heard && runBtn.isConnected) {
+              sound = objectSound(current.inspection, {
+                model,
+                object,
+                onSounding: (on) => speaker?.setSounding(on),
+              });
+              if (sound) {
+                speaker = createSoundButton({ onPress: () => sound.arm() });
+                runBtn.after(speaker.root);
+              }
+            }
             if (controls.length) {
               const deck = adjustments(
                 current.inspection,
@@ -421,17 +451,27 @@ export function mountObjectViewer(
                       ? "Stop"
                       : "Run";
                   runBtn.setAttribute("aria-label", runBtn.title);
+                  sound?.sync();
                 },
                 { page, request },
               );
               refreshDeck = deck.update;
               stage.append(deck.strip);
+              // A strip across the whole width stands in front of the model;
+              // one in the corner leaves it room enough.
+              current.keepClear?.(() =>
+                deck.strip.offsetWidth > stage.clientWidth * 0.75
+                  ? stage.getBoundingClientRect().bottom -
+                    deck.strip.getBoundingClientRect().top
+                  : 0,
+              );
               shell.classList.add("has-controls");
             } else {
               refreshDeck = null;
               shell.classList.remove("has-controls");
             }
           } catch {
+            silence();
             current?.dispose();
             current = null;
             // Recreate the canvas on request if WebGL could not start.
@@ -476,6 +516,7 @@ export function mountObjectViewer(
         .catch(() => null),
     ]).then(([acc, cfg]) => {
       if (disposed) return;
+      heard = cfg?.features?.sound !== false;
       const public3d =
         acc?.public3dEnabled === true ||
         cfg?.platform?.public3dEnabled === true;

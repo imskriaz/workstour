@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 76 432 364" role="img" aria-label="Works Tour">
-  <!-- The mark without its tile, in one colour, for stamps, fax and engraving. -->
-  <g fill="#123a46">
-    <path d="M104 152 188 92V180H104ZM104 272H188V424H104Z"/>
-    <path d="M214 152 298 92V296H214ZM214 388H298V424H214Z"/>
-    <path d="M324 152 408 92V180H324ZM324 272H408V424H324Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 3 40 42" role="img" aria-label="Works Tour">
+  <!-- Written by assets/marks.mjs. In one colour, for stamps and engraving. -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <path fill="#fff" d="M0 0H48V48H0Z"/><path d="M10 33.5V25.5a4.8 4.8 0 0 1 9.6 0V33.5Z"/>
+      <path fill="none" stroke="#000" stroke-width="7.5" d="M14.8 31V33C14.8 40.5 21 40.5 26 40.5"/>
+      <path stroke="#000" stroke-width="3.6" d="M34 43.5C30.5 37.5 26.5 34.5 26.5 29.2a7.5 7.5 0 0 1 15 0C41.5 34.5 37.5 37.5 34 43.5Z"/>
+    </mask>
+    <mask id="eye"><path fill="#fff" d="M0 0H48V48H0Z"/><circle cx="34" cy="29.2" r="2.9"/></mask>
+  </defs>
+  <g mask="url(#cut)">
+    <path fill="#123a46" d="M37.5 16.5 42 13V30L37.5 33.5Z"/>
+    <path fill="#123a46" d="M6 8.5 10.5 5 21 13 16.5 16.5ZM16.5 8.5 21 5 31.5 13 27 16.5ZM27 8.5 31.5 5 42 13 37.5 16.5Z"/>
+    <path fill="#123a46" d="M6 8.5 16.5 16.5V8.5L27 16.5V8.5L37.5 16.5V33.5H6Z"/>
   </g>
-  <g fill="#123a46">
-    <path d="M56 194H200V258H56ZM312 194H456V258H312Z"/>
-    <path d="M56 310H90V374H56ZM202 310H310V374H202ZM422 310H456V374H422Z"/>
-  </g>
+  <path fill="none" stroke="#123a46" stroke-width="4" stroke-linecap="round" d="M14.8 27.5V33C14.8 40.5 21 40.5 26 40.5H28"/>
+  <path fill="#123a46" mask="url(#eye)" d="M34 43.5C30.5 37.5 26.5 34.5 26.5 29.2a7.5 7.5 0 0 1 15 0C41.5 34.5 37.5 37.5 34 43.5Z"/>
 </svg>

@@ -16,8 +16,11 @@ export function subjectView(panel, onClose) {
   libLink.className = "info-lib-link";
   libLink.target = "_blank";
   libLink.rel = "noopener noreferrer";
-  libLink.textContent = "Details";
-  libLink.title = "Open full Library page in new tab";
+  // An open book, so that six tabs fit beside it.
+  libLink.innerHTML =
+    '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Zm0 0v13"/></svg>';
+  libLink.title = "Open its full Library page in a new tab";
+  libLink.setAttribute("aria-label", "Library page");
   element.id = "info-object";
   tools.setAttribute("role", "group");
   tools.setAttribute("aria-label", "Controls of this object");

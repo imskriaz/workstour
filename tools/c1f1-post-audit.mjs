@@ -70,9 +70,9 @@ async function modelPixels(page, frame) {
 await audit("c1f1-post", async ({ page, mark, report }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   page.setDefaultTimeout(6500);
-  const statusResponse = page.waitForResponse(`${origin}/api/status`);
+  // Asked for here: the browser does not keep an answer of this size to read.
+  const status = await (await fetch(`${origin}/api/status`)).json();
   await page.goto(`${origin}/status#campuses`);
-  const status = await (await statusResponse).json();
   const floor = status.inventory.campuses
     .find(({ slug }) => slug === "spinning")
     .floors.find(({ code }) => code === floorCode);
@@ -111,8 +111,9 @@ await audit("c1f1-post", async ({ page, mark, report }) => {
       const pending = viewer.getByText(
         /pending a measured installation model|could not be displayed/,
       );
+      // Neither is there while the 3D view is loading.
+      await canvas.or(pending).first().waitFor();
       if (await pending.count()) {
-        await pending.first().waitFor();
         mark(`${surface} ${title} is honestly pending a measured model.`);
         if (surface === "status") {
           await viewer
@@ -122,18 +123,8 @@ await audit("c1f1-post", async ({ page, mark, report }) => {
         }
         continue;
       }
-      if (!(await canvas.count())) {
-        await pending.waitFor();
-        mark(`${surface} ${title} is honestly pending a measured model.`);
-        if (surface === "status") {
-          await viewer
-            .getByRole("button", { name: "Close", exact: true })
-            .click();
-          await viewer.waitFor({ state: "hidden" });
-        }
-        continue;
-      }
-      await canvas.waitFor();
+      // The first picture is drawn a moment after the canvas appears.
+      await viewer.locator("canvas[data-drawn]").waitFor();
       assert.equal(
         await canvas.getAttribute("aria-label"),
         `${title} · ${installation}`,

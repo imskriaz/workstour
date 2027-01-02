@@ -1,14 +1,12 @@
-import * as T from "three";
-import { Batch, sign, label } from "./render-kit.js";
+import { sign, label } from "./render-kit.js";
 
 const steel = "#637b81",
   iron = "#304953",
   zinc = "#a4b2af";
-const concrete = "#a9a39a",
-  brick = "#985c47",
-  brass = "#dcb45c";
-const water = "#4e9398",
-  fire = "#b04d3e";
+const concrete = "#a9a39a";
+
+const fire = "#b04d3e";
+import { louvre, machine, pipe, valve } from "./outdoor-kit.js";
 import { siteOf } from "../shared/site.js";
 import { SERVICE_PLOT, COMPACT_SERVICE_PLOTS } from "../core/yard-layout.js";
 function tools(batch, { addbox = () => {}, near = () => {}, site }) {
@@ -54,15 +52,6 @@ function tools(batch, { addbox = () => {}, near = () => {}, site }) {
       ),
   };
 }
-const tankWall = "#b5ad9f";
-function basin(batch, x, z, w, l, tint) {
-  batch.box(x, 0.43, z, w, 0.85, l, tankWall, "concrete");
-  batch.box(x, 0.91, z, w - 0.33, 0.06, l - 0.34, tint, "water");
-  for (const xx of [x - w / 2, x + w / 2])
-    batch.box(xx, 1.02, z, 0.28, 0.54, l + 0.28, tankWall, "concrete");
-  for (const zz of [z - l / 2, z + l / 2])
-    batch.box(x, 1.02, zz, w, 0.54, 0.28, tankWall, "concrete");
-}
 export const serviceForms = {
   plot(batch, options) {
     const {
@@ -86,400 +75,442 @@ export const serviceForms = {
     batch.box(x, 0, z, width, thickness, depth, concrete, "concrete");
     tools(batch, options).fence(x, z, width, 11.7);
   },
-  transformer(batch, options) {
-    const { x = -45 } = options;
-    const { pipe } = tools(batch, options);
-    batch.box(x, 0.24, -21, 5, 0.45, 4.5, concrete, "concrete");
-    batch.box(x, 1.5, -21, 3.5, 2.15, 2.24, steel, "metal");
-    batch.box(x, 2.64, -21, 3.77, 0.18, 2.5, iron, "metal");
-    for (const z of [-22.34, -19.66])
-      for (let j = -7; j <= 7; j++)
-        batch.box(x + j * 0.225, 1.49, z, 0.105, 1.54, 0.51, steel, "metal");
-    for (const j of [-1, 0, 1]) {
-      batch.cyl(x + j * 0.71, 3.26, -21.55, 0.17, 1.07, 0.17, zinc, "metal");
-      for (let y = 2.91; y < 3.67; y += 0.115)
-        batch.cyl(
-          x + j * 0.71,
-          y,
-          -21.55,
-          0.41,
-          0.067,
-          0.41,
-          "#78594c",
-          "enamel",
-        );
-      pipe(
-        [x + j * 0.71, 3.8, -21.55],
-        [x + j * 0.71, 4.3, -19],
-        "#423e37",
-        0.085,
-      );
-    }
-    for (const xx of [x - 2, x + 2])
-      batch.box(xx, 2.49, -19, 0.16, 4.98, 0.18, iron, "metal");
-    batch.box(x, 4.36, -19, 4.2, 0.18, 0.19, iron, "metal");
+  // The fire pump room, its shutter raised for the specimen's inside.
+  pump(batch, options) {
+    const { root, places } = tools(batch, options),
+      m = brickHouse(batch, options, {
+        at: [107, -20.4],
+        size: [7.6, 6.35, 3.03],
+        openings: [
+          { kind: "shutter", x: 0, w: 2.5, h: 2.5, tint: fire },
+          { kind: "louvre", x: -2.55, w: 1.2, h: 0.7, y: 2.1 },
+          { kind: "louvre", x: 2.55, w: 1.2, h: 0.7, y: 2.1 },
+        ],
+      });
+    m.inside("Fire pumps", [0, 0, -5], pumpSet);
+    m.finish();
+    sign(
+      root,
+      107,
+      2.79,
+      -23.78,
+      4.96,
+      0.42,
+      label("Fire pump house", places().fire.bn, iron, places().fire.accent),
+      { ry: Math.PI, width: 520 },
+    );
   },
-  generator(batch, options) {
-    const { pipe } = tools(batch, options);
-    batch.box(-23, 1.7, -20, 10.7, 3.35, 4.1, "#b6ac8b", "metal");
-    batch.box(-23, 3.45, -20, 11.1, 0.2, 4.43, iron, "metal");
-    for (let j = 0; j < 24; j++)
-      batch.box(
-        -28 + j * 0.43,
-        1.72,
-        -22.07,
-        0.12,
-        3.27,
+  welfare(batch, options) {
+    const { addbox = () => {} } = options,
+      { root, places } = tools(batch, options),
+      { x, z, en, bn, accent } = places().welfare,
+      m = brickHouse(batch, options, {
+        at: [x, z],
+        size: [11.1, 5.97, 3.14],
+        openings: [
+          { kind: "door", x: 0, w: 1.5, h: 2.15, tint: "#3f6f63" },
+          { kind: "window", x: -3.66, w: 2.1, h: 1.2, y: 1.63 },
+          { kind: "window", x: 3.66, w: 2.1, h: 1.2, y: 1.63 },
+        ],
+        canopy: 10.3,
+      });
+    addbox(x, 1.57, z, 11.1, 3.14, 5.97);
+    m.inside("Rooms", [0, 0, -5], welfareRooms);
+    m.finish();
+    sign(root, x, 2.9, z - 3.06, 8.9, 0.4, label(en, bn, iron, accent), {
+      ry: Math.PI,
+      width: 720,
+    });
+  },
+};
+
+const wallTint = "#a5634c",
+  plaster = "#cfc9b9",
+  timber = "#6a4b34";
+// A single-storey brick building with a concrete frame showing, as the
+// utility rooms of Bangladeshi factories are built: plinth, lintels, sills,
+// flat roof with its drip edge and spouts. Its front looks to -z.
+function brickHouse(batch, options, { at, size: [w, l, h], openings, canopy }) {
+  const m = machine(batch, options, [at[0], 0, at[1]]),
+    walls = m.part("Walls", 0, { cover: true }),
+    roof = m.part("Roof slab", 2.4, { cover: true }),
+    fittings = m.part("Doors and windows", [0, 0, -1.8]),
+    thick = 0.25,
+    front = walls.at(0, 0, -l / 2, Math.PI);
+  walls.box(0, 0.06, 0, w + 0.9, 0.12, l + 0.9, concrete, "concrete");
+  for (const s of [-1, 1]) {
+    walls.box(
+      s * (w / 2 - thick / 2),
+      h / 2,
+      0,
+      thick,
+      h,
+      l,
+      wallTint,
+      "masonry",
+    );
+    for (const e of [-1, 1])
+      walls.box(
+        s * (w / 2 - 0.13),
+        h / 2,
+        e * (l / 2 - 0.13),
+        0.3,
+        h,
+        0.3,
+        plaster,
+        "concrete",
+      );
+    // High vents on the sides, with concrete hoods.
+    for (const z of [-l / 4, l / 4]) {
+      const side = walls.at((s * w) / 2, 0, z, (s * Math.PI) / 2);
+      louvre(side, 0, h - 0.62, 0.01, 0.8, 0.42, { tint: zinc, step: 0.1 });
+      side.box(0, h - 0.34, 0.12, 1, 0.06, 0.26, plaster, "concrete");
+    }
+  }
+  walls.box(0, h / 2, l / 2 - thick / 2, w, h, thick, wallTint, "masonry");
+  // The front wall, built round its openings.
+  const cuts = [...openings].sort((a, b) => a.x - b.x);
+  let from = -w / 2;
+  const pier = (a, b, y0, y1) =>
+    b - a > 0.01 &&
+    y1 - y0 > 0.01 &&
+    front.box(
+      (a + b) / 2,
+      (y0 + y1) / 2,
+      -thick / 2,
+      b - a,
+      y1 - y0,
+      thick,
+      wallTint,
+      "masonry",
+    );
+  for (const { x, w: wide, h: tall, y } of cuts) {
+    const low = y === undefined ? 0.12 : y - tall / 2,
+      high = low + tall;
+    pier(from, x - wide / 2, 0, h);
+    pier(x - wide / 2, x + wide / 2, 0, low);
+    pier(x - wide / 2, x + wide / 2, high, h);
+    front.box(
+      x,
+      high + 0.09,
+      -0.1,
+      wide + 0.4,
+      0.18,
+      0.28,
+      plaster,
+      "concrete",
+    );
+    if (y !== undefined)
+      front.box(
+        x,
+        low - 0.03,
+        0.03,
+        wide + 0.16,
         0.07,
-        "#92876d",
-        "metal",
+        0.2,
+        plaster,
+        "concrete",
       );
-    for (const x of [-26.5, -23, -19.5]) {
-      batch.box(x, 1.72, -22.15, 1.78, 2.66, 0.11, "#c5bb97", "enamel");
-      batch.box(x + 0.65, 1.66, -22.23, 0.055, 0.36, 0.045, iron);
-      for (let y = 0.97; y < 2.49; y += 0.16)
-        batch.box(x, y, -22.23, 1.22, 0.042, 0.08, iron, "metal");
+    from = x + wide / 2;
+  }
+  pier(from, w / 2, 0, h);
+  front.box(0, 0.24, 0.012, w, 0.24, 0.03, plaster, "concrete");
+
+  const face = fittings.at(0, 0, -l / 2, Math.PI);
+  for (const { kind, x, w: wide, h: tall, y, tint } of openings) {
+    if (kind === "shutter") {
+      face.box(x, 0.12 + tall / 2, -0.12, wide, tall, 0.03, tint);
+      for (let i = 0; i < tall / 0.1; i++)
+        face.box(
+          x,
+          0.17 + i * 0.1,
+          -0.1,
+          wide,
+          0.06,
+          0.03,
+          i % 2 ? "#a3483a" : "#b55443",
+        );
+      for (const s of [-1, 1])
+        face.box(
+          x + (s * wide) / 2,
+          0.12 + tall / 2,
+          -0.08,
+          0.1,
+          tall,
+          0.1,
+          iron,
+        );
+      face.box(x, 0.17, -0.07, wide, 0.1, 0.05, iron);
+      face.box(x, 0.3, -0.05, 0.16, 0.05, 0.05, zinc);
+    } else if (kind === "louvre")
+      louvre(face, x, y, -0.1, wide, tall, {
+        tint: zinc,
+        frame: steel,
+        step: 0.1,
+      });
+    else if (kind === "door") {
+      for (const s of [-1, 1]) {
+        face.box(
+          x + (s * wide) / 4,
+          0.12 + tall / 2,
+          -0.1,
+          wide / 2 - 0.03,
+          tall - 0.04,
+          0.045,
+          tint,
+        );
+        face.box(
+          x + (s * wide) / 4,
+          1.62,
+          -0.07,
+          wide / 2 - 0.22,
+          0.7,
+          0.02,
+          "#2b424c",
+          "glazing",
+        );
+        face.box(x + s * 0.07, 1.12, -0.05, 0.03, 0.24, 0.05, zinc);
+        face.box(
+          x + (s * wide) / 2,
+          0.12 + tall / 2,
+          -0.06,
+          0.07,
+          tall,
+          0.12,
+          plaster,
+        );
+      }
+      face.box(x, 0.17, 0.3, wide + 0.5, 0.1, 0.7, concrete, "concrete");
+    } else {
+      face.box(x, y, -0.12, wide, tall, 0.02, "#2f4a55", "glazing");
+      for (const s of [-1, 0, 1])
+        face.box(x + (s * (wide - 0.05)) / 2, y, -0.09, 0.05, tall, 0.06, zinc);
+      for (const s of [-1, 1])
+        face.box(x, y + (s * (tall - 0.05)) / 2, -0.09, wide, 0.05, 0.06, zinc);
+      // Flat bars keep the window secure.
+      for (let i = 1; i < 12; i++)
+        face.box(
+          x - wide / 2 + (i * wide) / 12,
+          y,
+          0,
+          0.014,
+          tall,
+          0.014,
+          iron,
+        );
+      for (const t of [-0.25, 0.25])
+        face.box(x, y + t * tall, 0.004, wide, 0.03, 0.01, iron);
     }
-    pipe([-25.6, 3.53, -19], [-25.6, 5.15, -19], iron, 0.4);
-    batch.cyl(-25.6, 5.18, -19, 0.57, 0.08, 0.57, zinc, "metal");
-  },
-  switchgear(batch, options) {
-    const { x = -15.8 } = options;
-    batch.box(x, 1.48, -23.4, 1.57, 2.8, 1.27, steel, "metal");
-    batch.box(x, 1.66, -24.06, 1.1, 0.47, 0.05, iron);
-    batch.box(x - 0.28, 1.69, -24.116, 0.11, 0.105, 0.034, "#83ca91");
-  },
-  boilerhouse(batch, options) {
-    const { pipe } = tools(batch, options);
-    for (const x of [13, 23, 33])
-      for (const z of [-24.9, -16.4])
-        batch.box(x, 2.71, z, 0.18, 5.42, 0.19, steel, "metal");
-    batch.box(23, 5.55, -20.7, 20.9, 0.24, 9.1, "#8a9690", "metal");
-    for (let i = 0; i < 29; i++)
-      batch.box(
-        13.16 + i * 0.71,
-        5.69,
-        -20.7,
-        0.09,
-        0.06,
-        9.12,
-        "#b2bdb4",
-        "metal",
-      );
-    pipe([13, 4.04, -23.3], [35.6, 4.04, -23.3], brass, 0.37);
-    if (!options.sample) pipe([36.8, 3.46, -23.05], [43, 3.46, -23.05], steel);
-  },
-  boiler(batch, options) {
-    const { x = 18, z = -20.4 } = options;
-    const { pipe } = tools(batch, options);
-    batch.box(x, 0.26, z, 6.7, 0.44, 3.5, iron, "metal");
-    const shell = "#7c8d87";
-    batch.cyl(x, 1.88, z, 2.53, 5.1, 2.53, shell, "metal", 0, 0, Math.PI / 2);
-    for (const j of [-1, 1]) {
-      batch.cyl(
-        x + j * 2.59,
-        1.88,
-        z,
-        2.64,
-        0.18,
-        2.64,
-        iron,
-        "metal",
-        0,
-        0,
-        Math.PI / 2,
-      );
-      batch.cyl(
-        x + j * 2.71,
-        1.88,
-        z,
-        2.25,
-        0.11,
-        2.25,
-        shell,
-        "metal",
-        0,
-        0,
-        Math.PI / 2,
-      );
-    }
-    batch.cyl(
-      x - 3,
-      1.82,
+  }
+  roof.box(0, h + 0.1, 0, w + 0.7, 0.2, l + 0.7, "#c5c0b2", "concrete");
+  for (const s of [-1, 1]) {
+    roof.box(
+      (s * (w + 0.6)) / 2,
+      h + 0.27,
+      0,
+      0.12,
+      0.16,
+      l + 0.7,
+      plaster,
+      "concrete",
+    );
+    roof.box(
+      0,
+      h + 0.27,
+      (s * (l + 0.6)) / 2,
+      w + 0.7,
+      0.16,
+      0.12,
+      plaster,
+      "concrete",
+    );
+    roof.cyl(
+      s * (w / 2 - 0.5),
+      h + 0.14,
+      l / 2 + 0.46,
+      0.09,
+      0.34,
+      0.09,
+      "#d8d8ce",
+      "enamel",
+      Math.PI / 2,
+    );
+    roof.cyl(
+      s * (w / 2 - 0.5),
+      h / 2 + 0.05,
+      l / 2 + 0.09,
+      0.1,
+      h,
+      0.1,
+      "#d8d8ce",
+    );
+  }
+  roof.box(0, h + 0.21, 0, w + 0.4, 0.03, l + 0.4, "#9d988b", "concrete");
+  if (canopy) {
+    roof.box(
+      0,
+      2.58,
+      -l / 2 - 0.55,
+      canopy,
+      0.04,
+      1.15,
+      "#9fb0ab",
+      "corrugated",
+      0.1,
+    );
+    for (let x = -canopy / 2 + 0.4; x <= canopy / 2; x += (canopy - 0.8) / 5)
+      roof.beam([x, 2.18, -l / 2], [x, 2.5, -l / 2 - 0.95], 0.045, iron);
+  }
+  return m;
+}
+// One electric and one diesel pump on a common header, and the small jockey
+// pump that keeps the main full.
+function pumpSet(b) {
+  for (const [z, engine] of [
+    [-1.1, false],
+    [0.75, true],
+  ]) {
+    b.box(0.1, 0.22, z, 3, 0.2, 1, concrete, "concrete");
+    b.box(0.1, 0.36, z, 2.8, 0.1, 0.7, iron);
+    b.add("sphere", -0.75, 0.82, z, 0.62, 0.66, 0.56, fire);
+    b.cyl(-0.75, 0.82, z, 0.3, 0.9, 0.3, fire, "enamel", 0, 0, Math.PI / 2);
+    b.cyl(-0.15, 0.82, z, 0.1, 0.5, 0.1, zinc, "enamel", 0, 0, Math.PI / 2);
+    b.cyl(
+      -0.12,
+      0.82,
       z,
-      1.05,
-      0.56,
-      1.05,
-      brass,
+      0.3,
+      0.2,
+      0.3,
+      "#e0b133",
       "enamel",
       0,
       0,
       Math.PI / 2,
     );
-    batch.box(x - 2.85, 2.68, z, 0.54, 0.42, 0.72, "#dfbb81");
-    pipe([x, 2.98, z], [x, 4.04, z], brass, 0.31);
-    pipe([x, 4.04, z], [x, 4.04, -23.3], brass, 0.31);
-    pipe([x + 2.2, 2.83, z], [x + 2.2, 3.6, z], zinc, 0.55);
-    pipe([x + 2.2, 3.6, z], [x + 2.2, 3.6, -18.1], zinc, 0.55);
-  },
-  chimney(batch, options) {
-    const { x = 18 } = options;
-    batch.box(x + 2.2, 3.12, -17.48, 1.38, 1.9, 1.4, steel, "metal");
-    batch.cyl(x + 2.2, 6.6, -17.48, 0.57, 5.29, 0.57, zinc, "metal");
-    batch.cyl(x + 2.2, 9.25, -17.48, 0.75, 0.13, 0.75, iron, "metal");
-  },
-  feed(batch, options) {
-    const { x = 36.8 } = options;
-    const { pipe } = tools(batch, options);
-    batch.cyl(x, 1.34, -23.05, 1.94, 2.21, 1.94, zinc, "metal");
-    batch.cyl(x, 2.48, -23.05, 0.68, 0.15, 0.68, iron, "metal");
-    pipe([x, 2.55, -23.05], [x, 3.48, -23.05], steel, 0.22);
-  },
-  cooling(batch, options) {
-    const { near, root } = tools(batch, options);
-    batch.box(45.6, 1.66, -20.36, 7.7, 3.24, 5.8, steel, "metal");
-    batch.box(45.6, 3.37, -20.36, 7.89, 0.19, 6, iron);
-    for (const x of [43.8, 47.4]) {
-      batch.cyl(x, 3.49, -20.36, 2.78, 0.13, 2.78, iron, "metal");
-      const rotor = new T.Group();
-      rotor.position.set(x, 3.59, -20.36);
-      root.add(rotor);
-      const blades = new Batch(rotor);
-      blades.cyl(0, 0, 0, 0.47, 0.17, 0.47, zinc);
-      for (let i = 0; i < 5; i++) {
-        const a = i * Math.PI * 0.4;
-        blades.box(
-          Math.cos(a) * 0.73,
+    if (engine) {
+      b.box(0.75, 0.84, z, 1.2, 0.62, 0.56, fire);
+      b.box(0.75, 1.24, z, 1.05, 0.2, 0.36, iron);
+      b.box(1.48, 0.9, z, 0.14, 0.86, 0.8, iron);
+      pipe(
+        b,
+        [
+          [0.7, 1.3, z + 0.2],
+          [0.7, 2.6, z + 0.2],
+          [0.7, 2.6, 2.9],
+        ],
+        0.13,
+        zinc,
+      );
+    } else {
+      b.cyl(
+        0.72,
+        0.82,
+        z,
+        0.6,
+        1.1,
+        0.6,
+        "#2f628c",
+        "enamel",
+        0,
+        0,
+        Math.PI / 2,
+      );
+      for (let i = 0; i < 9; i++)
+        b.cyl(
+          0.3 + i * 0.1,
+          0.82,
+          z,
+          0.64,
+          0.02,
+          0.64,
+          "#264f72",
+          "enamel",
           0,
-          Math.sin(a) * 0.73,
-          1.13,
-          0.08,
-          0.27,
-          zinc,
-          "metal",
           0,
-          -a + 0.13,
+          Math.PI / 2,
         );
-      }
-      blades.flush();
-      near(x, -20.36, (time) => (rotor.rotation.y = time * 6));
+      b.box(0.72, 1.18, z, 0.3, 0.16, 0.26, iron);
     }
-  },
-  equalisation(batch) {
-    basin(batch, 73.6, -21.5, 7, 7.9, "#648079");
-  },
-  aeration(batch, options) {
-    const { pipe, near, root } = tools(batch, options);
-    basin(batch, 82.8, -21.5, 9.15, 7.9, "#5b7e75");
-    batch.box(83.1, 1.39, -21.5, 0.62, 0.15, 8.16, zinc, "metal");
-    for (let z = -25.1; z < -17.8; z += 0.85)
-      batch.box(83.1, 1.88, z, 0.09, 0.88, 0.085, brass);
-    batch.box(83.1, 2.29, -21.5, 0.094, 0.07, 7.92, brass);
-    if (!options.sample) {
-      pipe([71, 1.43, -25.56], [92.1, 1.43, -25.56], steel);
-      for (const x of [71, 79.4, 86.8, 92.1])
-        pipe([x, 1.43, -25.56], [x, 1.43, -23.86], steel);
-    }
-    const bubbles = new T.InstancedMesh(
-      new T.SphereGeometry(1, 7, 4),
-      new T.MeshStandardMaterial({ color: "#b0cec1", roughness: 0.87 }),
-      76,
-    );
-    bubbles.userData.owned = true;
-    bubbles.boundingSphere = new T.Sphere(
-      new T.Vector3(82.8, 1.07, -21.5),
-      6.1,
-    );
-    bubbles.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    root.add(bubbles);
-    const position = new T.Object3D();
-    const aerate = (time) => {
-      for (let i = 0; i < bubbles.count; i++) {
-        const f = (time * (0.79 + (i % 3) * 0.22) + i * 0.417) % 1;
-        const x = 79.25 + (i % 11) * 0.71 + Math.sin(time + i) * 0.11;
-        const z = -24.6 + Math.floor(i / 11) * 0.99 + Math.sin(i * 2) * 0.22;
-        const r = 0.035 + 0.053 * Math.sin(f * Math.PI);
-        position.position.set(x, 0.915 + f * 0.17, z);
-        position.scale.set(r, r * 0.52, r);
-        position.updateMatrix();
-        bubbles.setMatrixAt(i, position.matrix);
-      }
-      bubbles.instanceMatrix.needsUpdate = true;
-    };
-    aerate(0);
-    near(83, -21, aerate);
-  },
-  clarifier(batch, options) {
-    const { near, root } = tools(batch, options);
-    const ox = 94.15,
-      oz = -21.05;
-    batch.cyl(ox, 0.55, oz, 8.54, 1.1, 8.54, tankWall, "concrete");
-    batch.cyl(ox, 1.175, oz, 7.99, 0.06, 7.99, water, "water");
-    for (let i = 0; i < 32; i++) {
-      const a = (i * Math.PI) / 16,
-        x = ox + Math.cos(a) * 4.13,
-        z = oz + Math.sin(a) * 4.13;
-      batch.box(x, 1.16, z, 0.3, 0.48, 0.85, tankWall, "concrete", 0, -a);
-    }
-    const bridge = new T.Group();
-    bridge.position.set(ox, 1.5, oz);
-    root.add(bridge);
-    const arm = new Batch(bridge);
-    arm.box(2.06, 0, 0, 4.23, 0.13, 0.62, zinc, "metal");
-    arm.cyl(0, -0.25, 0, 0.44, 1.17, 0.44, steel, "metal");
-    for (const z of [-0.3, 0.3]) {
-      arm.box(2.06, 0.63, z, 4.12, 0.067, 0.065, brass);
-      for (let x = 0.12; x < 4.1; x += 0.69)
-        arm.box(x, 0.34, z, 0.065, 0.63, 0.065, steel);
-    }
-    arm.box(3.93, 0.17, 0, 0.39, 0.36, 0.54, steel);
-    arm.flush();
-    near(ox, oz, (time) => (bridge.rotation.y = time * 0.09));
-  },
-  pump(batch, options) {
-    const { root, places } = tools(batch, options);
-    batch.box(107, 1.52, -20.4, 7.6, 3.03, 6.35, brick, "brick");
-    batch.box(107, 3.15, -20.4, 8, 0.27, 6.9, "#bab6a3", "concrete");
-    batch.box(107, 1.39, -23.6, 2.39, 2.74, 0.14, fire, "metal");
-    for (let y = 0.2; y < 2.7; y += 0.23)
-      batch.box(107, y, -23.69, 2.35, 0.041, 0.063, "#6f3c37", "metal");
-    sign(
-      root,
-      107,
-      2.79,
-      -23.72,
-      4.96,
-      0.5,
-      label("Fire pump house", places().fire.bn, iron, places().fire.accent),
-      { ry: Math.PI, width: 520 },
-    );
-  },
-  reserve(batch, options) {
-    const { z = -18.3 } = options;
-    const { pipe } = tools(batch, options);
-    batch.cyl(101.5, 1.77, z, 2.72, 3.5, 2.72, "#9fada9", "metal");
-    batch.cyl(101.5, 3.54, z, 2.76, 0.11, 2.76, steel, "metal");
-    pipe([101.5, 0.68, z], [104, 0.68, z], fire, 0.27);
-  },
-  solar(batch, options) {
-    const { xx = 0, z = 0, roof = 0, col = 0 } = options;
-    batch.box(xx, roof + 0.53, z, 1.39, 0.097, 2.31, zinc, "metal", 0.15);
-    batch.box(
-      xx,
-      roof + 0.588,
-      z,
-      1.32,
-      0.036,
-      2.24,
-      "#294c67",
-      "photovoltaic",
-      0.15,
-    );
-    if (col % 3 === 0) {
-      batch.box(xx, roof + 0.27, z + 0.86, 0.12, 0.47, 0.12, steel, "metal");
-      batch.box(xx, roof + 0.365, z - 0.86, 0.12, 0.67, 0.12, steel, "metal");
-    }
-  },
-  inverter(batch, options) {
-    const { d = { x: 0, z: 0 }, roof = 0 } = options;
-    const { pipe } = tools(batch, options);
-    // The racking spans the full PV array, beyond the cabinet sample.
-    if (!options.sample)
-      for (const x of [d.x - 7.9, d.x + 7.8])
-        for (let row = 0; row < 5; row++)
-          batch.box(
-            x,
-            roof + 0.41,
-            d.z + 1.75 + row * 2.97,
-            12.9,
-            0.1,
-            0.09,
-            steel,
-            "metal",
-          );
-    for (const x of [d.x + 17.35, d.x + 18.46, d.x + 19.57])
-      batch.box(
-        x,
-        roof + 0.68,
-        d.z + 2.8,
-        0.84,
-        1.02,
-        0.51,
-        "#bbc7c3",
-        "metal",
-      );
     pipe(
-      [d.x + 17.25, roof + 0.39, d.z + 3.02],
-      [d.x + 19.98, roof + 0.39, d.z + 3.02],
-      iron,
-      0.11,
+      b,
+      [
+        [-0.75, 0.82, z + 0.3],
+        [-0.75, 0.82, z + 0.5],
+        [-0.75, 2.1, z + 0.5],
+        [-2.9, 2.1, z + 0.5],
+      ],
+      0.17,
+      fire,
     );
-  },
-  welfare(batch, options) {
-    const { fixture, root, places } = tools(batch, options);
-    const welfare = places().welfare;
-    fixture(welfare.x, 1.57, welfare.z, 11.1, 3.14, 5.97, brick, "brick");
-    batch.box(
-      welfare.x,
-      3.31,
-      welfare.z,
-      11.53,
-      0.29,
-      6.45,
-      "#d4cbbb",
-      "concrete",
+    valve(b, [-0.75, 1.5, z + 0.5], 0.15, fire, "#1f2628", "x");
+    pipe(
+      b,
+      [
+        [-0.75, 0.6, z - 0.3],
+        [-0.75, 0.6, z - 0.46],
+        [-2.5, 0.6, z - 0.46],
+      ],
+      0.2,
+      fire,
     );
-    batch.box(
-      welfare.x,
-      2.62,
-      welfare.z - 3.25,
-      10.32,
-      0.14,
-      1.03,
-      steel,
-      "metal",
-    );
-    for (const dx of [-3.66, 3.66]) {
-      batch.box(
-        welfare.x + dx,
-        1.63,
-        welfare.z - 3.01,
-        2.27,
-        1.18,
-        0.11,
-        "#7e9ea0",
-        "metal",
-      );
-      batch.box(
-        welfare.x + dx,
-        1.63,
-        welfare.z - 3.08,
-        0.073,
-        1.21,
+  }
+  pipe(
+    b,
+    [
+      [-2.9, 2.1, -2.6],
+      [-2.9, 2.1, 2.6],
+    ],
+    0.22,
+    fire,
+  );
+  b.cyl(-2.2, 0.75, 2.2, 0.2, 1, 0.2, zinc);
+  b.cyl(-2.2, 1.35, 2.2, 0.22, 0.3, 0.22, "#2f628c");
+  // A controller for each pump on the east wall.
+  for (const z of [-1.5, -0.2, 1.1]) {
+    b.box(3.2, 1.25, z, 0.4, 1.6, 0.8, fire);
+    b.box(2.98, 1.6, z, 0.02, 0.34, 0.5, "#22343d", "glazing");
+    for (let i = 0; i < 3; i++)
+      b.cyl(
+        2.98,
+        1.28,
+        z - 0.16 + i * 0.16,
         0.07,
-        steel,
-        "metal",
+        0.03,
+        0.07,
+        ["#57b06b", "#c9cdc9", "#e0b133"][i],
+        "enamel",
+        0,
+        0,
+        Math.PI / 2,
       );
+  }
+}
+// The first-aid room, a rest room and the counter between them.
+function welfareRooms(b) {
+  for (const x of [-1.9, 1.9])
+    b.box(x, 1.4, 0.3, 0.1, 2.6, 5, "#e3ddcc", "concrete");
+  b.box(-4.2, 0.55, 1.6, 2, 0.12, 0.85, "#e9ece8");
+  b.box(-4.2, 0.66, 1.6, 1.9, 0.12, 0.78, "#7fa9b5");
+  b.box(-5, 0.78, 1.6, 0.34, 0.12, 0.6, "#f3f3ec");
+  for (const x of [-5.1, -3.3])
+    for (const z of [1.25, 1.95]) b.cyl(x, 0.3, z, 0.05, 0.5, 0.05, zinc);
+  b.box(-4.6, 1.1, 2.55, 1.4, 1.9, 0.4, "#dfe4df");
+  b.box(-4.6, 1.5, 2.34, 0.3, 0.1, 0.02, "#b23327");
+  b.box(-4.6, 1.5, 2.34, 0.1, 0.3, 0.02, "#b23327");
+  b.box(-3, 0.75, -1.4, 1.3, 0.05, 0.7, timber, "concrete");
+  for (const x of [-3.55, -2.45])
+    b.box(x, 0.42, -1.4, 0.05, 0.64, 0.6, timber, "concrete");
+  b.box(0, 0.6, 1.2, 2.6, 1, 0.5, plaster);
+  b.box(0, 1.12, 1.2, 2.8, 0.05, 0.65, timber, "concrete");
+  b.cyl(0.9, 1.4, 1.2, 0.3, 0.5, 0.3, "#6fa7bb", "glazing");
+  for (const z of [-0.9, 0.9]) {
+    b.box(4, 0.78, z, 2.6, 0.05, 0.75, "#c6b38d", "concrete");
+    for (const s of [-1, 1]) {
+      b.box(4, 0.45, z + s * 0.62, 2.5, 0.05, 0.3, timber, "concrete");
+      for (const x of [2.95, 5.05])
+        b.box(x, 0.28, z + s * 0.62, 0.05, 0.3, 0.26, iron);
     }
-    batch.box(
-      welfare.x,
-      1.1,
-      welfare.z - 3.02,
-      1.5,
-      2.2,
-      0.13,
-      "#527269",
-      "metal",
-    );
-    sign(
-      root,
-      welfare.x,
-      2.85,
-      welfare.z - 3.05,
-      8.9,
-      0.46,
-      label(welfare.en, welfare.bn, iron, welfare.accent),
-      { ry: Math.PI, width: 720 },
-    );
-  },
-};
+    for (const x of [3, 5]) b.box(x, 0.45, z, 0.06, 0.66, 0.5, iron);
+  }
+}

@@ -59,7 +59,10 @@ await audit(
       await page.waitForFunction(
         () =>
           Boolean(document.querySelector(".lib-viewer-box canvas")) ||
-          Boolean(document.querySelector(".viewer-empty")),
+          // "Loading" wears the same box, with a spinner in it.
+          Boolean(
+            document.querySelector(".viewer-empty:not(:has(.viewer-spinner))"),
+          ),
         null,
         { timeout: 15000 },
       );

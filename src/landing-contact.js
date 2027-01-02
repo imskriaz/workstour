@@ -1,5 +1,6 @@
 // Website contact / feedback form sharing wt_lib_commenter persistence and
 // the compact WhatsApp-style pill composer layout with Library Discussion.
+import { readUpload } from "./read-upload.js";
 import { readSavedCommenter, saveCommenter } from "./commenter-store.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -50,7 +51,7 @@ export function bindWebsiteFeedbackForm() {
   }
 
   if (fbFile) {
-    fbFile.onchange = () => {
+    fbFile.onchange = async () => {
       const file = fbFile.files?.[0];
       if (!file) {
         fbImageData = null;
@@ -61,39 +62,36 @@ export function bindWebsiteFeedbackForm() {
         }
         return;
       }
-      if (file.size > 1_500_000) {
-        fbStatus.textContent = "Image must be 1.5 MB or smaller.";
+      try {
+        fbImageData = await readUpload(file);
+      } catch (error) {
+        fbStatus.textContent = error.message;
         fbStatus.classList.add("err");
         fbFile.value = "";
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        fbImageData = typeof reader.result === "string" ? reader.result : null;
-        clipLbl?.classList.toggle("has-file", Boolean(fbImageData));
-        if (!fbPreview) return;
-        fbPreview.replaceChildren();
-        if (fbImageData) {
-          const img = document.createElement("img");
-          img.src = fbImageData;
-          img.alt = "Attached preview";
-          const label = document.createElement("span");
-          label.textContent = file.name;
-          const rm = document.createElement("button");
-          rm.type = "button";
-          rm.textContent = "Remove";
-          rm.onclick = () => {
-            fbImageData = null;
-            fbFile.value = "";
-            clipLbl?.classList.remove("has-file");
-            fbPreview.hidden = true;
-            fbPreview.replaceChildren();
-          };
-          fbPreview.append(img, label, rm);
-          fbPreview.hidden = false;
-        }
-      };
-      reader.readAsDataURL(file);
+      clipLbl?.classList.toggle("has-file", Boolean(fbImageData));
+      if (!fbPreview) return;
+      fbPreview.replaceChildren();
+      if (fbImageData) {
+        const img = document.createElement("img");
+        img.src = fbImageData;
+        img.alt = "Attached preview";
+        const label = document.createElement("span");
+        label.textContent = file.name;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "Remove";
+        rm.onclick = () => {
+          fbImageData = null;
+          fbFile.value = "";
+          clipLbl?.classList.remove("has-file");
+          fbPreview.hidden = true;
+          fbPreview.replaceChildren();
+        };
+        fbPreview.append(img, label, rm);
+        fbPreview.hidden = false;
+      }
     };
   }
 

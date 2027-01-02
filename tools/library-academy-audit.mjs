@@ -115,12 +115,10 @@ await audit("library-academy", async ({ page, mark }) => {
     await routeLink.click();
     await page.waitForURL(origin + processPath);
     await main.getByRole("heading", { level: 1, name: routeTitle }).waitFor();
+    // The overview links back to the lesson; the content holds the work.
+    await main.locator(`a[href="${lessonPath}"]`).first().waitFor();
     await main.getByRole("tab", { name: "Content", exact: true }).click();
     await content.getByRole("heading", { name: "Working sequence" }).waitFor();
-    await page
-      .locator(`:is(#lib-main, #lib-infobox) a[href="${lessonPath}"]`)
-      .first()
-      .waitFor();
     await page.goBack({ waitUntil: "networkidle" });
     await main.getByRole("tab", { name: "Content", exact: true }).click();
   }

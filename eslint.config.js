@@ -23,6 +23,7 @@ export default [
       "output/",
       "dist-audit/",
       "dist-dev/",
+      "dist-check/",
       "website-dist/",
       "test-results/",
       "docs/",

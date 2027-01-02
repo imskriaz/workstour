@@ -2,6 +2,7 @@
 // editorial cards, starter templates, rich wiki toolbar + live Write/Preview/Split
 // editor, cover upload, group linking, auto-TOC reader, likes, comments and
 // inline moderation.
+import { readUpload, UPLOAD_LIMIT_TEXT } from "./read-upload.js";
 import { el } from "./library-home.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
@@ -43,17 +44,6 @@ const apiJson = async (url, body) => {
   if (!res.ok) throw new Error(json.error || "Request failed.");
   return json;
 };
-
-const readImg = (file) =>
-  new Promise((resolve, reject) => {
-    if (!file) return resolve(null);
-    if (file.size > 1_500_000)
-      return reject(new Error("Cover image must be 1.5 MB or smaller."));
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = () => reject(new Error("Could not read image."));
-    r.readAsDataURL(file);
-  });
 
 const TEMPLATES = [
   {
@@ -180,7 +170,9 @@ function openJournalEditor(
   const coverState = el(
     "small",
     "lib-muted",
-    coverData ? "Cover attached" : "Optional 16:9 image (max 1.5 MB)",
+    coverData
+      ? "Cover attached"
+      : `Optional 16:9 image (max ${UPLOAD_LIMIT_TEXT})`,
   );
   const coverClear = el("button", "lib-btn quiet", "Remove cover");
   coverClear.type = "button";
@@ -193,7 +185,7 @@ function openJournalEditor(
   };
   coverIn.onchange = async () => {
     try {
-      coverData = await readImg(coverIn.files?.[0]);
+      coverData = await readUpload(coverIn.files?.[0]);
       coverState.textContent = coverIn.files?.[0]?.name || "Cover attached";
       coverClear.hidden = !coverData;
     } catch (err) {

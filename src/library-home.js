@@ -1,4 +1,5 @@
 // Polished, ultra-compact Library home dashboard & shared DOM helpers.
+import { createRequestButton } from "./library-request.js";
 import { createShareBar } from "./share-bar.js";
 import { renderProcessTree } from "./library-process-tree.js";
 import { objectStatusLabel } from "./status-object.js";
@@ -15,27 +16,60 @@ export function el(tag, className, text) {
   return n;
 }
 
+export function libraryHero(
+  title,
+  { tags = [], request, link, shareTitle = document.title, home = false } = {},
+) {
+  const hero = el("section", home ? "lib-hero lib-home-hero" : "lib-hero");
+  const top = el("div", "lib-hero-top");
+  top.append(...tags);
+  const titleRow = el("div", "lib-hero-title-row");
+  titleRow.append(el("h1", "", title), top);
+  const row = el("div", "lib-hero-row");
+  const actions = el("div", "lib-cta-row");
+  if (request) actions.append(createRequestButton({ defaultType: request }));
+  if (link) actions.append(link);
+  actions.append(createShareBar({ title: shareTitle }));
+  row.append(actions);
+  hero.append(titleRow, row);
+  return hero;
+}
+
 export function pendingView(message, productsHref) {
   const line = el("p", "lib-viewer-box lib-view-pending");
   if (message) {
     line.textContent = message;
+  } else if (productsHref) {
+    line.append(el("strong", "", "3D view pending"), " ");
+    const link = el("a", "", "Products & models");
+    link.href = productsHref;
+    line.append(link);
   } else {
-    line.append(el("strong", "", "3D view pending"));
-    if (productsHref) {
-      const link = el("a", "", "Products & models");
-      link.href = productsHref;
-      line.append(link);
-    } else line.append(" \u00b7 Installation evidence pending");
+    line.textContent = "3D view and installation evidence pending";
   }
   return line;
 }
 
 export function pctBar(done, total) {
+  if (!done || !total) return null;
   const bar = el("div", "lib-progress");
   const fill = el("i");
-  fill.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+  fill.style.width = `${Math.round((done / total) * 100)}%`;
   bar.append(fill);
   return bar;
+}
+
+export function joinedRow({ href, code, title, meta, done = 0, total = 0 }) {
+  const row = el("a", "lib-joined-row");
+  row.href = href;
+  row.title = [code, title, meta].filter(Boolean).join(" · ");
+  const head = el("span", "lib-joined-head");
+  head.append(el("span", "lib-code-tag", code));
+  if (meta) head.append(el("span", "lib-joined-meta", meta));
+  row.append(head, el("span", "lib-joined-name", title));
+  const bar = pctBar(done, total);
+  if (bar) row.append(bar);
+  return row;
 }
 
 export function kpiStrip(pairs, className = "") {
@@ -83,23 +117,19 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
   } = indexData;
   const sectorClusters = clusterList(indexData);
 
-  const hero = el("section", "lib-hero lib-home-hero");
-  hero.append(el("span", "lib-kicker", "Public registry & teaching library"));
-  const row = el("div", "lib-hero-row");
-  row.append(el("h1", "", "Industrial Cluster Library"), createShareBar());
-  hero.append(row);
-
+  const hero = libraryHero("Industrial Cluster Library", { home: true });
   const clusterGrid = el("div", "lib-cluster-grid");
   for (const sc of sectorClusters) {
     const reviewed = (totals.checked ?? 0) + (totals.accepted ?? 0);
     const totalObj = sc.objectCount ?? totals.objects ?? 0;
     const card = el("article", "lib-cl-card is-live");
     const head = el("div", "lib-card-head");
-    head.append(
+    const titleGroup = el("div", "lib-cl-head-left");
+    titleGroup.append(
       el("span", "lib-code-tag", sc.code),
-      el("span", "lib-status-tag is-live", "Live"),
+      el("h3", "lib-cl-title", sc.title),
     );
-    const title = el("h3", "lib-cl-title", sc.title);
+    head.append(titleGroup, el("span", "lib-status-tag is-live", "Live"));
     const desc = el(
       "p",
       "lib-cl-desc",
@@ -134,7 +164,7 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
     const docs = el("a", "lib-btn quiet", "Docs");
     docs.href = "/docs";
     actions.append(open, procs, teach, prods, tools, docs);
-    card.append(head, title, desc, counts, actions);
+    card.append(head, desc, counts, actions);
     clusterGrid.append(card);
   }
   for (const p of PLANNED) {
@@ -142,20 +172,15 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       continue;
     const card = el("article", "lib-cl-card is-planned");
     const head = el("div", "lib-card-head");
-    head.append(
+    const titleGroup = el("div", "lib-cl-head-left");
+    titleGroup.append(
       el("span", "lib-code-tag", p.code),
-      el("span", "lib-status-tag", "Planned"),
-    );
-    const actions = el("div", "lib-cl-actions");
-    const req = el("a", "lib-btn quiet", "Ask for it");
-    req.href = "/#contact";
-    actions.append(req);
-    card.append(
-      head,
       el("h3", "lib-cl-title", p.title),
-      el("p", "lib-cl-desc", p.description),
-      actions,
     );
+    const req = el("a", "lib-btn quiet lib-cl-ask", "Ask for it");
+    req.href = "/#contact";
+    head.append(titleGroup, req);
+    card.append(head, el("p", "lib-cl-desc", p.description));
     clusterGrid.append(card);
   }
 
@@ -167,7 +192,37 @@ export function renderLibraryHome(indexData, renderCrumbs, main, infobox) {
       `Industrial clusters (${sectorClusters.length} live · ${PLANNED.length} planned)`,
     ),
   );
-  main.replaceChildren(hero, secHead, clusterGrid);
+  const nodes = [hero, secHead, clusterGrid];
+  const clusters = indexData.clusters ?? [];
+  if (clusters.length) {
+    const live = sectorClusters[0];
+    const campHead = el("div", "lib-sec-head-row");
+    campHead.append(
+      el(
+        "h2",
+        "lib-section-title",
+        `Campuses · ${live?.code ?? "CL-01"} (${clusters.length})`,
+      ),
+      Object.assign(el("a", "lib-show-all-link", "Show all →"), {
+        href: "/library/campuses",
+      }),
+    );
+    const campGrid = el("div", "lib-joined-grid");
+    for (const c of clusters) {
+      campGrid.append(
+        joinedRow({
+          href: `/library/campus/${c.slug}`,
+          code: c.code,
+          title: c.title,
+          meta: `${c.buildingCount} bldg · ${c.floorCount} fl`,
+          done: (c.stats?.accepted ?? 0) + (c.stats?.software ?? 0),
+          total: c.stats?.total ?? 0,
+        }),
+      );
+    }
+    nodes.push(campHead, campGrid);
+  }
+  main.replaceChildren(...nodes);
 }
 
 // /library/cluster/<slug> shows everything that belongs to the cluster.
@@ -197,12 +252,13 @@ export function renderClusterHome(
     tools = indexData.tools ?? indexData.curriculumMeta?.tools ?? [],
   } = indexData;
 
-  const hero = el("section", "lib-hero lib-home-hero");
-  hero.append(el("span", "lib-kicker", sc.code + " · Live cluster"));
-  const row = el("div", "lib-hero-row");
-  row.append(el("h1", "", sc.title), createShareBar());
-  hero.append(row);
-
+  const hero = libraryHero(sc.title, {
+    home: true,
+    tags: [
+      el("span", "lib-code-tag", sc.code),
+      el("span", "lib-status-tag is-live", "Live"),
+    ],
+  });
   const stats = kpiStrip(
     [
       [sc.campusCount ?? clusters.length, "Campuses"],
@@ -218,31 +274,18 @@ export function renderClusterHome(
     "lib-home-stats",
   );
 
-  const grid = el("div", "lib-grid lib-campus-grid");
+  const grid = el("div", "lib-joined-grid");
   for (const c of clusters) {
-    const card = el("a", "lib-card lib-campus-card");
-    card.href = `/library/campus/${c.slug}`;
-    card.title = `${c.code} · ${c.title}`;
-    const head = el("div", "lib-card-head");
-    head.append(
-      el("span", "lib-code-tag", c.code),
-      el(
-        "span",
-        "lib-status-tag",
-        `${c.stats.accepted + c.stats.software}/${c.stats.total}`,
-      ),
+    grid.append(
+      joinedRow({
+        href: `/library/campus/${c.slug}`,
+        code: c.code,
+        title: c.title,
+        meta: `${c.buildingCount} bldg · ${c.floorCount} fl`,
+        done: c.stats.accepted + c.stats.software,
+        total: c.stats.total,
+      }),
     );
-    card.append(
-      head,
-      el("h3", "", c.title),
-      el(
-        "p",
-        "",
-        `${c.buildingCount} bldg · ${c.floorCount} flr · ${c.stats.total} obj`,
-      ),
-      pctBar(c.stats.accepted + c.stats.software, c.stats.total),
-    );
-    grid.append(card);
   }
 
   const secHeadRow = (title, href, label = "Show all →") => {

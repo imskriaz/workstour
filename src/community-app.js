@@ -16,7 +16,10 @@ import { renderJournalView } from "./community-journal.js";
 import { makeTreeBranch, makeTreeLeaf } from "./library-tree.js";
 import { bindAuthLinks } from "./auth-modal.js";
 import { SITE_BRAND, mountSharedHeaderNav } from "./site-nav.js";
+import { syncFooterYear } from "./site-footer.js";
+import { gone, openPage } from "./brand-mark.js";
 import { visitPath } from "../core/visit-clusters.js";
+import { watchRelease } from "./live-page.js";
 import { offerInstall } from "./install-app.js";
 
 const main = document.querySelector("#ppl-main");
@@ -28,6 +31,21 @@ const searchInput = document.querySelector("#ppl-search");
 const searchResults = document.querySelector("#ppl-search-results");
 const brandText = document.querySelector("#ppl-brand-text");
 const navEl = document.querySelector(".ppl-nav");
+syncFooterYear();
+
+function markStrips(root) {
+  if (!root) return;
+  for (const node of root.querySelectorAll(
+    ".ppl-tabs, .ppl-settings-tabs, .ppl-filter-pills",
+  ))
+    node.classList.add("wt-strip");
+}
+if (main) {
+  new MutationObserver(() => markStrips(main)).observe(main, {
+    childList: true,
+    subtree: true,
+  });
+}
 
 function setupAvatarMenu(access) {
   if (!avatarBtn || !avatarMenu) return;
@@ -554,4 +572,6 @@ async function boot() {
 }
 
 boot();
+openPage(gone("main > .lib-loading"));
 offerInstall();
+watchRelease("/people");

@@ -48,13 +48,11 @@ export function regionalScene(scene, route, source, destination, range) {
   });
   terrain.flush(false);
   // The river, with a bridge where the route crosses it (request 181).
-  riverSurfaces(
-    root,
-    undefined,
-    roadPieces(centre.points),
-    source.origin.x,
-    source.origin.z,
-  );
+  riverSurfaces(root, {
+    roads: roadPieces(centre.points),
+    dx: source.origin.x,
+    dz: source.origin.z,
+  });
   // The direction signs stand on the verge just outside each campus.
   const signs = [
     [signPlace(centre, 0, centre.length), "Regional road"],
@@ -83,7 +81,15 @@ export function regionalScene(scene, route, source, destination, range) {
     for (let start = Math.ceil(from / 8) * 8; start + 3.2 <= to; start += 8) {
       const p = local(regionalPose(centre, start));
       const next = local(regionalPose(centre, start + 3.2));
-      b.beam([p.x, 0.035, p.z], [next.x, 0.035, next.z], 0.095, "#e7dfbd");
+      b.floorPaint(
+        (p.x + next.x) / 2,
+        0.035,
+        (p.z + next.z) / 2,
+        0.12,
+        3.2,
+        "#e7dfbd",
+        Math.atan2(next.x - p.x, next.z - p.z),
+      );
     }
     for (const plot of roadsidePlots(centre, first, last, index)) {
       const { x, z } = local(plot),

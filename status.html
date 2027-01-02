@@ -9,10 +9,10 @@
     <meta name="theme-color" content="#071317" />
     <meta
       name="description"
-      content="Live delivery status for the Works Tour project, sourced from its project records."
+      content="What is finished, what is in work and what is still open, updated while the work goes on."
     />
     <meta name="robots" content="noindex" />
-    <title>Works Tour — Project status</title>
+    <title>Works Tour project status</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -24,6 +24,9 @@
     <link rel="stylesheet" href="/src/auth-modal.css" />
   </head>
   <body>
+    <div id="opening" class="wt-opening" aria-hidden="true">
+      <img src="/logo-intro.svg" width="112" height="112" alt="" />
+    </div>
     <main class="shell" id="status-app" aria-label="Project status">
       <div class="sr-only">
         <span id="source-state">Loading status…</span>
@@ -33,6 +36,7 @@
         <span class="board-brand" aria-hidden="true">
           <img
             class="board-mark"
+            data-brand
             src="/logo.svg"
             width="28"
             height="28"
@@ -563,7 +567,7 @@
       </p>
     </noscript>
     <footer class="shell park-version">
-      <span>© 2026 Works Tour</span>
+      <span data-copyright>© Works Tour</span>
       <span data-release-version>Works Tour v{{releaseVersion}}</span>
     </footer>
     <script type="module" src="/src/status.js"></script>

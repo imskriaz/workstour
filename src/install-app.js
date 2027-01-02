@@ -29,6 +29,31 @@ function entry() {
   return button;
 }
 
+// The browser's own copy, kept in the background. What a first visit loaded
+// before the copy took over is named to it; later it sees everything itself.
+const SETTLED = 3000;
+async function keepCopies() {
+  const copies = navigator.serviceWorker,
+    first = !copies.controller;
+  const taken =
+    first &&
+    new Promise((done) =>
+      copies.addEventListener("controllerchange", done, { once: true }),
+    );
+  await copies.register("/sw.js");
+  await taken;
+  // Files still on their way at that moment are named only once they arrive.
+  await new Promise((done) => setTimeout(done, SETTLED));
+  copies.controller?.postMessage({
+    type: "keep",
+    loaded: first
+      ? performance.getEntriesByType("resource").map(({ name }) => name)
+      : [],
+    // Someone saving data keeps only what they opened.
+    frames: !navigator.connection?.saveData,
+  });
+}
+
 export function offerInstall() {
   // The development server builds files as they are asked for: nothing to keep.
   if (import.meta.env.DEV) return;
@@ -52,7 +77,7 @@ export function offerInstall() {
   const start = () => {
     if (byHand()) show();
     // After the page itself, so that keeping copies never slows its arrival.
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    keepCopies().catch(() => {});
   };
   if (document.readyState === "complete") start();
   else addEventListener("load", start, { once: true });

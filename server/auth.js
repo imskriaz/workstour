@@ -327,8 +327,10 @@ export function auth(
     // removed, since the park would otherwise bring it back at the next start.
     async remove(username) {
       if (!find(username)) throw Error(`There is no account "${username}".`);
-      if (builtIn(username)) await signups.put({ username, removed: true });
-      else await signups.drop(username);
+      // Keep a tombstone for every removed name.  Dropping a visitor's row
+      // made the name available again while role, payment and social records
+      // still used it as their owner.
+      await signups.put({ username, removed: true });
       await endAll(username);
     },
     // A visitor makes an account of their own, saying who they are: no floors

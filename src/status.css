@@ -1,3 +1,5 @@
+@import "./site-header.css";
+
 /* Works Tour status — rebuilt end to end as a crisp, ultra-compact
    industrial ops console (dark steel, hairline rules, signal accents).
    Keeps >=12px text, >=44px touch targets, forced-colors tab indicator,
@@ -2281,5 +2283,166 @@ dialog.status-detail[data-detail-kind="progress"][open] {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Status Overview Compactness & Phone Table Fixes ---- */
+#overview-root .ov-scope-fold {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+#overview-root .ov-scope-fold > summary {
+  align-items: center;
+  color: var(--muted-strong);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+  list-style: none;
+  min-height: var(--wt-target);
+  padding: 0 10px;
+  text-transform: uppercase;
+}
+#overview-root .ov-scope-fold > summary::-webkit-details-marker {
+  display: none;
+}
+#overview-root .ov-scope-fold > summary::after {
+  border-bottom: 1.5px solid var(--muted-strong);
+  border-right: 1.5px solid var(--muted-strong);
+  content: "";
+  flex: none;
+  height: 6px;
+  rotate: 45deg;
+  transition: rotate 0.14s var(--ease-out);
+  width: 6px;
+}
+#overview-root .ov-scope-fold[open] > summary {
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+#overview-root .ov-scope-fold[open] > summary::after {
+  border-color: var(--accent);
+  rotate: 225deg;
+}
+#overview-root .ov-scope-fold > .ov-scope-note {
+  color: var(--muted-strong);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: break-word;
+  padding: 6px 10px 8px;
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  #overview-root button.ov-now-fact {
+    margin-block: 0;
+    min-height: var(--wt-target);
+  }
+}
+@media (max-width: 960px) and (max-height: 480px) {
+  #overview-root .ov-kpi {
+    align-content: start;
+    border-radius: 4px;
+    gap: 2px;
+    grid-template-rows: auto auto auto;
+    padding: 5px 8px;
+  }
+  #overview-root .ov-kpi-value {
+    font-size: 1.08rem;
+  }
+}
+@media (max-width: 640px) {
+  #overview-root {
+    gap: 4px;
+  }
+  #overview-root .ov-hero {
+    gap: 4px 6px;
+    padding: 5px 8px;
+  }
+  #overview-root .ov-hero-meta {
+    gap: 4px;
+  }
+  #overview-root .ov-chip {
+    padding: 2px 5px;
+  }
+  #overview-root .ov-now {
+    align-items: stretch;
+    border-radius: 4px;
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    padding: 0 8px;
+  }
+  #overview-root .ov-now-fact {
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    justify-content: space-between;
+    line-height: 1.35;
+    margin-block: 0;
+    padding: 4px 0;
+    width: 100%;
+  }
+  #overview-root .ov-now-fact:first-child {
+    border-top: 0;
+  }
+  #overview-root button.ov-now-fact {
+    align-content: center;
+    align-items: center;
+    margin-block: 0;
+    min-height: var(--wt-target);
+    padding: 5px 0;
+  }
+  #overview-root .ov-now-name {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  #overview-root .ov-now-value {
+    flex: 1 1 110px;
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-align: end;
+    word-break: normal;
+  }
+  #overview-root button.ov-now-fact .ov-now-value {
+    flex: 0 1 auto;
+    max-width: 100%;
+    text-align: start;
+  }
+  #overview-root .ov-kpis {
+    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #overview-root .ov-kpi {
+    align-content: start;
+    border-radius: 4px;
+    gap: 1px;
+    grid-template-rows: auto auto auto;
+    min-height: var(--wt-target);
+    padding: 4px 7px;
+  }
+  #overview-root .ov-kpi-top {
+    line-height: 1.1;
+  }
+  #overview-root .ov-kpi-value {
+    font-size: 0.98rem;
+    line-height: 1.05;
+  }
+  #overview-root .ov-bar {
+    height: 3px;
+    margin-block: 1px;
+  }
+  #overview-root .ov-kpi-sub {
+    font-size: 12px;
+    line-height: 1.15;
+    overflow-wrap: break-word;
   }
 }

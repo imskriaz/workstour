@@ -91,9 +91,12 @@ export function drawCurriculumOverview(item, infoCol) {
     infoCol.append(
       el("p", "lib-summary-copy", `Assignment: ${item.assignment}`),
     );
-  const folds = el("div", "lib-ov-folds");
+  const folds = el("div", "lib-ov-folds lib-fold-block");
+  const openFolds = [];
+  const closedFolds = [];
+  const pushFold = (det) => (det.open ? openFolds : closedFolds).push(det);
   if (item.lessons?.length)
-    folds.append(
+    pushFold(
       fold(
         `Lessons (${item.lessons.length})`,
         [
@@ -109,7 +112,7 @@ export function drawCurriculumOverview(item, infoCol) {
       ),
     );
   if (item.formulas?.length)
-    folds.append(
+    pushFold(
       fold(`Formulas (${item.formulas.length})`, [
         chipRow(
           item.formulas,
@@ -177,10 +180,10 @@ export function drawCurriculumOverview(item, infoCol) {
       cDet.append(body);
       list.append(cDet);
     }
-    folds.append(fold(`Source chapters (${item.submodules.length})`, [list]));
+    pushFold(fold(`Source chapters (${item.submodules.length})`, [list]));
   }
   if (item.processes?.length)
-    folds.append(
+    pushFold(
       fold(`Linked processes (${item.processes.length})`, [
         chipRow(
           item.processes,
@@ -191,6 +194,7 @@ export function drawCurriculumOverview(item, infoCol) {
         ),
       ]),
     );
+  folds.append(...openFolds, ...closedFolds);
   infoCol.append(folds);
 }
 
@@ -209,13 +213,16 @@ export function drawLessonOverview(lesson, infoCol) {
       `In: ${lesson.inputs}  →  Out: ${lesson.outputs}`,
     ),
   );
-  const folds = el("div", "lib-ov-folds");
+  const folds = el("div", "lib-ov-folds lib-fold-block");
+  const openFolds = [];
+  const closedFolds = [];
+  const pushFold = (det) => (det.open ? openFolds : closedFolds).push(det);
   const stepList = el("ol", "lib-mat-list");
   for (const s of lesson.steps ?? []) stepList.append(el("li", "", s));
-  folds.append(fold(`Steps (${lesson.steps?.length ?? 0})`, [stepList], true));
+  pushFold(fold(`Steps (${lesson.steps?.length ?? 0})`, [stepList], true));
   const checkList = el("ul", "lib-mat-list");
   for (const c of lesson.checks ?? []) checkList.append(el("li", "", c));
-  folds.append(fold(`Checks (${lesson.checks?.length ?? 0})`, [checkList]));
+  pushFold(fold(`Checks (${lesson.checks?.length ?? 0})`, [checkList]));
   if (lesson.formulas?.length) {
     const fList = el("div", "lib-proc-chips");
     for (const f of lesson.formulas) {
@@ -227,7 +234,7 @@ export function drawLessonOverview(lesson, infoCol) {
       );
       fList.append(a);
     }
-    folds.append(fold(`Formulas (${lesson.formulas.length})`, [fList], true));
+    pushFold(fold(`Formulas (${lesson.formulas.length})`, [fList], true));
   }
   if (lesson.references?.length) {
     const rList = el("ul", "lib-ref-list");
@@ -242,10 +249,10 @@ export function drawLessonOverview(lesson, infoCol) {
       li.append(node);
       rList.append(li);
     }
-    folds.append(fold(`Sources (${lesson.references.length})`, [rList]));
+    pushFold(fold(`Sources (${lesson.references.length})`, [rList]));
   }
   if (lesson.linkedFloors?.length)
-    folds.append(
+    pushFold(
       fold(`Linked floors (${lesson.linkedFloors.length})`, [
         chipRow(
           lesson.linkedFloors,
@@ -257,7 +264,7 @@ export function drawLessonOverview(lesson, infoCol) {
       ]),
     );
   if (lesson.processes?.length)
-    folds.append(
+    pushFold(
       fold(`Process routes (${lesson.processes.length})`, [
         chipRow(
           lesson.processes,
@@ -269,7 +276,7 @@ export function drawLessonOverview(lesson, infoCol) {
       ]),
     );
   if (lesson.linkedObjects?.length)
-    folds.append(
+    pushFold(
       fold(`Linked objects (${lesson.linkedObjects.length})`, [
         chipRow(
           lesson.linkedObjects,
@@ -279,6 +286,7 @@ export function drawLessonOverview(lesson, infoCol) {
         ),
       ]),
     );
+  folds.append(...openFolds, ...closedFolds);
   infoCol.append(folds);
 }
 
@@ -314,7 +322,7 @@ export function drawFormulaOverview(formula, infoCol) {
   const calc = renderFormulaCalculator(formula.id);
   if (calc) box.append(calc);
   infoCol.append(box);
-  const folds = el("div", "lib-ov-folds");
+  const folds = el("div", "lib-ov-folds lib-fold-block");
   if (formula.modules?.length)
     folds.append(
       fold(

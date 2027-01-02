@@ -1,4 +1,5 @@
 // Community Feed, Groups, Journal Articles & Direct/Group Chat views.
+import { readUpload } from "./read-upload.js";
 import { el } from "./library-home.js";
 import { renderArticleBlocks } from "./library-dossier.js";
 import { createShareBar, makeFramedImage } from "./share-bar.js";
@@ -37,17 +38,6 @@ const fmtDate = (iso) => {
       })
     : "";
 };
-
-const readImg = (file) =>
-  new Promise((resolve, reject) => {
-    if (!file) return resolve(null);
-    if (file.size > 1_500_000)
-      return reject(new Error("Max image size is 1.5 MB."));
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = () => reject(new Error("Could not read image."));
-    r.readAsDataURL(file);
-  });
 
 const apiJson = async (url, body) => {
   const res = await fetch(
@@ -127,14 +117,13 @@ export async function renderFeedView(
   let activeKind = "";
   const filterBar = el("div", "ppl-feed-bar");
   const pills = el("div", "ppl-filter-pills");
-  pills.setAttribute("role", "tablist");
+  pills.setAttribute("role", "group");
+  pills.setAttribute("aria-label", "Filter feed");
   for (const [v, l] of [
     ["", "All"],
-    ["post", "Posts"],
+    ["post,group", "Posts"],
     ["article", "Articles"],
-    ["wiki", "Library"],
-    ["status", "Status"],
-    ["group", "Groups"],
+    ["wiki,status", "Updates"],
   ]) {
     const b = el("button", "ppl-pill", l);
     b.type = "button";
@@ -245,7 +234,7 @@ export async function renderFeedView(
           const f = imgIn.files?.[0];
           if (!f) return;
           try {
-            const src = await readImg(f);
+            const src = await readUpload(f);
             previewImg.src = src;
             previewName.textContent = f.name;
             previewWrap.hidden = false;
@@ -287,7 +276,7 @@ export async function renderFeedView(
           ev.preventDefault();
           try {
             postBtn.disabled = true;
-            const imageData = await readImg(imgIn.files?.[0]);
+            const imageData = await readUpload(imgIn.files?.[0]);
             await apiJson("/api/social/posts", {
               text: textIn.value,
               tags: tagsIn.value,
@@ -342,6 +331,7 @@ export async function renderFeedView(
     pulse.append(grid);
     const links = el("div", "ppl-rail-card");
     links.append(el("span", "lib-kicker", "EXPLORE"));
+    const linkList = el("div", "ppl-rail-links");
     for (const [href, lbl] of [
       ["/articles", "Articles →"],
       ["/people#groups", "Groups & Teams →"],
@@ -351,8 +341,9 @@ export async function renderFeedView(
     ]) {
       const a = el("a", "ppl-rail-link", lbl);
       a.href = href;
-      links.append(a);
+      linkList.append(a);
     }
+    links.append(linkList);
     rail.replaceChildren(pulse, links);
   };
   const renderCard = (e) => {
@@ -1538,7 +1529,7 @@ export async function renderMessagesView(main, access) {
     const f = fileIn.files?.[0];
     if (!f) return;
     try {
-      const dataUrl = await readImg(f);
+      const dataUrl = await readUpload(f);
       attachedImg = { name: f.name, dataUrl };
       fileChip.textContent = `${f.name.slice(0, 24)} ×`;
       fileChip.hidden = false;

@@ -165,7 +165,7 @@ export const ROADSIDE = Object.freeze({
 // How often each form of tree stands beside a road, and its height. The
 // spread is a share of the height, as the art draws it.
 export const ROAD_TREES = Object.freeze([
-  Object.freeze({ form: "broadleaf", share: 0.45, h: [6, 9.5], spread: 0.54 }),
+  Object.freeze({ form: "broadleaf", share: 0.45, h: [7, 9.8], spread: 0.54 }),
   Object.freeze({ form: "narrow", share: 0.35, h: [8, 12], spread: 0.27 }),
   Object.freeze({ form: "palm", share: 0.2, h: [8, 11.5], spread: 0.27 }),
 ]);

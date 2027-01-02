@@ -47,6 +47,40 @@ async function geometryPixels(page, frame) {
   }, frame.toString("base64"));
 }
 
+// How much of the picture changed. The browser's own smoothing of the window's
+// round corners differs by a few shades from frame to frame and is not movement.
+async function changedPixels(page, before, after) {
+  return page.evaluate(
+    async (frames) => {
+      const [a, b] = await Promise.all(
+        frames.map(async (base64) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          const sheet = document.createElement("canvas");
+          sheet.width = image.width;
+          sheet.height = image.height;
+          const context = sheet.getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, sheet.width, sheet.height).data;
+        }),
+      );
+      let changed = 0;
+      for (let i = 0; i < a.length; i += 4)
+        if (
+          Math.max(
+            Math.abs(a[i] - b[i]),
+            Math.abs(a[i + 1] - b[i + 1]),
+            Math.abs(a[i + 2] - b[i + 2]),
+          ) > 8
+        )
+          changed++;
+      return changed;
+    },
+    [before.toString("base64"), after.toString("base64")],
+  );
+}
+
 await audit("viewer-bounds", async ({ page, mark, report }) => {
   report.geometry = {};
   page.setDefaultTimeout(12000);
@@ -55,9 +89,9 @@ await audit("viewer-bounds", async ({ page, mark, report }) => {
   for (const surface of ["library", "status"]) {
     const viewer = await openViewer(page, surface);
     const canvas = viewer.locator("canvas");
-    const orbit = viewer.getByRole("button", { name: /auto-orbit/i });
+    const orbit = viewer.getByRole("button", { name: /turn/i });
     const reset = viewer.getByRole("button", { name: "Reset view" });
-    await canvas.waitFor();
+    await viewer.locator("canvas[data-drawn]").waitFor();
     assert.match(
       await canvas.getAttribute("aria-label"),
       new RegExp(title, "i"),
@@ -84,15 +118,20 @@ await audit("viewer-bounds", async ({ page, mark, report }) => {
         `${surface} ${name} lost the register (${samples[name]} book pixels, reset ${samples.reset})`,
       );
     assert.ok(samples.reset >= 150, `${surface} reset is missing the register`);
-    assert.ok(
-      initial.equals(await canvas.screenshot({ animations: "disabled" })),
+    assert.equal(
+      await changedPixels(
+        page,
+        initial,
+        await canvas.screenshot({ animations: "disabled" }),
+      ),
+      0,
       `${surface} moved at rest`,
     );
     await orbit.click();
     assert.equal(await orbit.getAttribute("aria-pressed"), "true");
     await page.waitForTimeout(350);
     assert.ok(
-      !initial.equals(await capture("orbit")),
+      (await changedPixels(page, initial, await capture("orbit"))) > 100,
       `${surface} auto-orbit did not turn the view`,
     );
     visible("orbit");

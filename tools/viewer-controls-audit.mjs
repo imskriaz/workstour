@@ -23,7 +23,7 @@ await audit("viewer-controls", async ({ page, mark }) => {
         view.getByRole("button", { name: label, exact: true });
       const press = async (item) =>
         touch ? item.tap() : item.click({ position: { x: 8, y: 9 } });
-      const orbit = view.getByRole("button", { name: /auto-orbit/i });
+      const orbit = view.getByRole("button", { name: /turn/i });
       const canvas = view.locator("canvas");
       const run = action("Run mechanism");
       const hasRun = (await run.count()) === 1;

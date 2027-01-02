@@ -34,7 +34,9 @@ export function mapRendering(root, svg, { camera, selection, fetchFloor }) {
   toggle.setAttribute("aria-pressed", "true");
   toggle.title = "Switch to Layout";
   const live = () => Boolean(graphics && mode === "3d");
-  function fallback() {
+  function fallback(reason) {
+    // The flat map takes over; the reason is kept for whoever looks.
+    console.warn("The 3D map stopped:", reason);
     unavailable = true;
     graphics?.dispose();
     graphics = undefined;
@@ -89,8 +91,8 @@ export function mapRendering(root, svg, { camera, selection, fetchFloor }) {
         );
         root.dataset.renderer = "webgl";
         showInteriorStatus();
-      } catch {
-        fallback();
+      } catch (reason) {
+        fallback(reason);
       }
     }
     if (moving) queueDraw();

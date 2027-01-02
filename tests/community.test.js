@@ -18,7 +18,7 @@ async function unusedPort() {
   return port;
 }
 
-async function startTestServer() {
+async function startTestServer(env = {}) {
   const kernel = createServer({
     env: {
       PORT: String(await unusedPort()),
@@ -26,6 +26,7 @@ async function startTestServer() {
       PARK_DATABASE_URL: "memory",
       PARK_ADMIN_PASSWORD: ADMIN_PASSWORD,
       PARK_FILES: "dist",
+      ...env,
     },
   });
   await kernel.start();
@@ -33,6 +34,25 @@ async function startTestServer() {
   const base = `http://127.0.0.1:${port}`;
   return { base, stop: () => kernel.stop() };
 }
+
+test("visitors behind the tunnel each have a message limit of their own", async () => {
+  const { base, stop } = await startTestServer({
+    PARK_CLIENT_HEADER: "cf-connecting-ip",
+  });
+  const send = (from) =>
+    fetch(`${base}/api/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": from },
+      body: JSON.stringify({ source: "website", message: "Hello there" }),
+    }).then((answer) => answer.status);
+  try {
+    for (let i = 0; i < 10; i++) assert.equal(await send("203.0.113.5"), 201);
+    assert.equal(await send("203.0.113.5"), 429);
+    assert.equal(await send("203.0.113.6"), 201);
+  } finally {
+    await stop();
+  }
+});
 
 test("community feedback, library wiki, and admin support routes work end to end", async () => {
   const { base, stop } = await startTestServer();
@@ -207,6 +227,7 @@ test("community feedback, library wiki, and admin support routes work end to end
     }).then((r) => r.json());
     assert.ok(configRes.settings.some((s) => s.name === "PARK_RENDER_QUALITY"));
     assert.equal(typeof configRes.platform.aiEndpoint, "string");
+    assert.equal(typeof configRes.platform.aiModel, "string");
     assert.ok(
       configRes.settings.some(
         (s) =>
@@ -342,6 +363,25 @@ test("community feedback, library wiki, and admin support routes work end to end
       },
     );
     assert.equal(procPost.status, 201);
+
+    // Comma-separated feed kinds group updates cleanly without losing items.
+    const updatesFeed = await fetch(
+      `${base}/api/social/feed?kind=wiki,status`,
+    ).then((r) => r.json());
+    assert.ok(updatesFeed.entries.length > 0);
+    assert.ok(
+      updatesFeed.entries.every(
+        (e) => e.eventType === "wiki" || e.eventType === "status",
+      ),
+    );
+    const postsAndGroupsFeed = await fetch(
+      `${base}/api/social/feed?kind=post,group`,
+    ).then((r) => r.json());
+    assert.ok(
+      postsAndGroupsFeed.entries.every(
+        (e) => e.eventType === "post" || e.eventType === "group",
+      ),
+    );
   } finally {
     await stop();
   }

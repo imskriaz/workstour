@@ -39,8 +39,7 @@ const {
 } = await import("./kit.mjs");
 const { juteCamera: aimWithPointer } = await import("./jute-camera.mjs");
 // Every public visit starts at the visitor centre on the river.
-const entrance = siteOf(WORLD.arrival.slug),
-  jute = siteOf("jute-mill");
+const entrance = siteOf(WORLD.arrival.slug);
 
 async function checkPanelEdges(map, selector = ".map-index") {
   const search = await map.locator(".map-search").boundingBox(),
@@ -453,26 +452,11 @@ try {
         assert.equal(await panel.isVisible(), false);
         assert.equal(await search.inputValue(), "");
         assert.match(screen.url(), /campus=jute-mill/);
-        await press(
-          screen.locator('#landing-passes li[data-plan="floor"] button'),
-        );
-        const campus = screen.locator("#buy-campus"),
-          floors = screen.locator("#buy-floor");
+        // Passes are for members; tools/buy-audit.mjs orders one.
         assert.equal(
-          await campus.locator("option").count(),
-          PUBLIC_CAMPUSES.length,
+          await screen.locator("#landing-passes").isVisible(),
+          false,
         );
-        await campus.selectOption(jute.slug);
-        assert.equal(
-          await floors.locator("option").count(),
-          jute.floors.length,
-        );
-        await floors.selectOption(String(jute.floors[1].id));
-        assert.match(
-          await screen.locator("#buy-price").innerText(),
-          new RegExp(jute.floors[1].code),
-        );
-        await press(screen.locator("#buy-close"));
         await logOutFromLanding(screen);
         await press(screen.locator("#open-signin"));
         await screen.locator("#username").fill("visitor");
@@ -518,7 +502,7 @@ try {
         await screen.locator("#map-home").waitFor({ state: "visible" });
         await atlas.and(screen.locator('[data-renderer="webgl"]')).waitFor();
         const zoom = await atlas.locator(".map-zoom-controls").boundingBox(),
-          controls = await atlas.locator("[data-map-mode]").boundingBox();
+          controls = await atlas.locator(".map-mode").boundingBox();
         // One column of buttons at the right: leave, the view, the zoom.
         assert.ok(back.y < controls.y && controls.y < zoom.y);
         for (const box of [controls, zoom])

@@ -88,9 +88,9 @@
       "milestone": "3d",
       "status": "in-progress",
       "kind": "request",
-      "date": "1 January 2027",
-      "detail": "Owner's goal, 1 January 2027: every 3D object in high fidelity, with take-apart and X-ray views that show the real machine's own parts. Three sewing-machine families have this today, out of 1,784 equipment names in the register. The first batch is being built from makers' documents: ring frame, carding machine, air-jet loom and circular knitting machine. Factory acceptance still needs measured site evidence.",
-      "at": "2027-01-01T09:09:28.610Z"
+      "date": "2 January 2027",
+      "detail": "Each object is now completed in one go: shape, real sizes, movement, sound, separate, X-ray, interaction, rendering, people and safety, phone view, writing and sources together, before the next one starts.",
+      "at": "2027-01-02T03:04:56.099Z"
     },
     {
       "id": "all-systems",
@@ -234,13 +234,13 @@
     },
     {
       "id": "ui-compact",
-      "title": "Compact and polish every page on phone, tablet and desktop",
-      "milestone": "interaction",
+      "title": "Tight, compact layout on every page",
+      "milestone": "delivery",
       "status": "in-progress",
       "kind": "request",
-      "date": "1 January 2027",
-      "detail": "All pages pass the layout sweep at three screen sizes: 105 views, no faults. The industry chooser and the Status strip are tidied. Browser checks of every feature are running. Waiting for release.",
-      "at": "2027-01-01T08:26:54.908Z"
+      "date": "2 January 2027",
+      "detail": "Panel, Library object, feed, profile and Status dialogs now have four tabs or sections at most, each a full row, and empty ones are hidden. Short buttons on a phone are now a full finger wide. Final checks are running; not released yet.",
+      "at": "2027-01-02T03:34:31.137Z"
     },
     {
       "id": "features-end-to-end",
@@ -314,11 +314,51 @@
       "id": "outdoor-library",
       "title": "Every outdoor object in the Library for review",
       "milestone": "library",
-      "status": "queued",
+      "status": "in-progress",
       "kind": "plan",
       "date": "1 January 2027",
-      "detail": "Asked on 1 January 2027. Trees, hedges, boats, bridges, roads, fences, lights, vehicles and buildings get a Library page with the same model the park uses, marked Unverified until reviewed.",
-      "at": "2027-01-01T10:42:31.402Z"
+      "detail": "All 82 outdoor objects open in the Library on the new build. The passenger launch and the country boat are rebuilt from photographs of Sadarghat and the Shitalakshya. Trees, palms, bananas, hedges and flower beds are being rebuilt now; roads, buildings, the gate and the yard plant follow. The rebuilt objects are not released yet.",
+      "at": "2027-01-01T13:08:41.281Z"
+    },
+    {
+      "id": "share-tags",
+      "title": "Show the shared page in link previews",
+      "milestone": "delivery",
+      "status": "partly",
+      "kind": "plan",
+      "date": "2 January 2027",
+      "detail": "Every shared link now shows its own title, words and a current photo. Five new English share pictures are taken from the park as it is today. Not released yet.",
+      "at": "2027-01-02T01:43:59.597Z"
+    },
+    {
+      "id": "brand-logo",
+      "title": "New logo, opening and share pictures",
+      "milestone": "delivery",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "1 January 2027",
+      "detail": "The logo is redrawn from one source: a factory whose gold route leads to a map pin. It has a living, a self-building and a solid turning form. It opens the home page and Library, and is being filmed on its way to the header. Share pictures, words and captions are now general and in English only; new photographs are being taken. Not released yet.",
+      "at": "2027-01-01T15:50:07.680Z"
+    },
+    {
+      "id": "server-safety",
+      "title": "Private groups, accounts and uploads",
+      "milestone": "delivery",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "2 January 2027",
+      "detail": "Private groups are closed to outsiders, a removed name cannot be taken again and every attachment follows one 4 MB limit. Tested on this computer; not released yet.",
+      "at": "2027-01-02T02:06:23.128Z"
+    },
+    {
+      "id": "real-sound",
+      "title": "Sound that matches the real place",
+      "milestone": "3d",
+      "status": "in-progress",
+      "kind": "plan",
+      "date": "2 January 2027",
+      "detail": "81 sound profiles cover 220 machine kinds, with a wave button for level in the Library, Status and the park. Levels come from published figures and nobody has compared them by ear yet. Goes out in v1.2.243.",
+      "at": "2027-01-02T03:34:34.131Z"
     }
   ],
   "checks": [

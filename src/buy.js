@@ -93,6 +93,16 @@ export function createBuy({ campus: entrance, api, enter }) {
       : "You will sign in with this username and password. The password is at least 8 characters.";
   }
 
+  // Whoever is signed in buys for their own account and is not asked again.
+  function signedIn() {
+    $("#buy-account").hidden = true;
+    $("#buy-signed").hidden = false;
+    $("#buy-signed").textContent =
+      `Signed in as ${session.username}. The pass is added to this account.`;
+    $("#buy-contact").disabled = true;
+    $("#buy-username").required = $("#buy-password").required = false;
+  }
+
   // Where the payment stands, as the server reports it.
   function report(state) {
     const name = bought.name;
@@ -178,12 +188,7 @@ export function createBuy({ campus: entrance, api, enter }) {
                 email: $("#buy-email").value,
                 phone: $("#buy-phone").value,
               });
-        $("#buy-account").hidden = true;
-        $("#buy-signed").hidden = false;
-        $("#buy-signed").textContent =
-          `Signed in as ${session.username}. The pass is added to this account.`;
-        $("#buy-contact").disabled = true;
-        $("#buy-username").required = $("#buy-password").required = false;
+        signedIn();
       }
       const taken = await api.pay(sent);
       bought = {
@@ -212,6 +217,17 @@ export function createBuy({ campus: entrance, api, enter }) {
       accountMode();
       order();
       view(bought ? "waiting" : "order");
+      if (!session)
+        api.session().then(
+          (found) => {
+            if (!found?.username || session) return;
+            session = found;
+            signedIn();
+          },
+          () => {
+            // Nobody is signed in: the account is made or used here.
+          },
+        );
       if (!dialog.open) dialog.showModal();
     },
     close() {

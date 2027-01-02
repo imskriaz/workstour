@@ -86,7 +86,8 @@ function setUpDarkroom() {
 
 // Only the scene, unless the photo is of a conversation.
 const HIDE =
-  "body > :not(#world), #world > :not(canvas, #crew-radio) { visibility: hidden !important; }";
+  "body > :not(#world), #world > :not(canvas) { visibility: hidden !important; }";
+const HIDE_BUT_TALK = HIDE.replace("canvas", "canvas, #info-panel");
 
 // A visit is resumed from its address, so the sign-in page is never needed.
 async function enter(page, campus) {
@@ -258,9 +259,11 @@ try {
     deviceScaleFactor: scout ? 1 : 2,
   });
   await context.addInitScript(setUpDarkroom);
-  const page = await context.newPage();
-  page.on("pageerror", (error) => console.error("page error", error));
   for (const shot of wanted) {
+    // A page of its own: a second park in the same page starts while the
+    // graphics memory of the first is still held, and may never draw.
+    const page = await context.newPage();
+    page.on("pageerror", (error) => console.error("page error", error));
     const { width, height } = shot.size;
     mkdirSync(folder(shot), { recursive: true });
     await page.setViewportSize(
@@ -270,12 +273,14 @@ try {
     );
     try {
       await enter(page, shot.campus);
-      await page.addStyleTag({ content: HIDE });
+      await page.addStyleTag({ content: shot.talk ? HIDE_BUT_TALK : HIDE });
       await photograph(page, shot);
     } catch (error) {
       console.error(shot.name, String(error.message).split("\n")[0]);
       process.exitCode = 1;
       if (!scout) throw error;
+    } finally {
+      await page.close();
     }
   }
 } finally {

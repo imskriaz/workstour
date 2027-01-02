@@ -16,6 +16,8 @@ data/
 dist-audit/
 # A development build served on another port while dist/ stays in service.
 dist-dev/
+# What npm run check builds, so a check never changes the live pages.
+dist-check/
 # The website, built with its addresses.
 website-dist/
 logs/

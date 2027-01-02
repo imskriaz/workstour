@@ -158,19 +158,23 @@ export function createShareBar({
   const tray = makeEl("div", "wt-share-tray");
   tray.append(wrap);
 
+  // Listens outside only while it is open, so a bar that the page has thrown
+  // away is not kept alive.
+  const outside = (e) => {
+    if (!pop.contains(e.target)) close();
+  };
   const close = () => {
+    document.removeEventListener("click", outside);
     pop.classList.remove("is-open");
     trigger.setAttribute("aria-expanded", "false");
   };
   trigger.onclick = (e) => {
     e.stopPropagation();
-    const open = !pop.classList.contains("is-open");
-    pop.classList.toggle("is-open", open);
-    trigger.setAttribute("aria-expanded", String(open));
+    if (pop.classList.contains("is-open")) return close();
+    pop.classList.add("is-open");
+    trigger.setAttribute("aria-expanded", "true");
+    document.addEventListener("click", outside);
   };
-  document.addEventListener("click", (e) => {
-    if (!pop.contains(e.target)) close();
-  });
   pop.addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
   });

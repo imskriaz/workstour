@@ -16,6 +16,7 @@ import { equipmentPiece } from "./line-equipment.js";
 import { machine } from "./line-machines.js";
 import { inspectMachine } from "./object-inspection.js";
 import { Batch, disposeGroup, solid } from "./render-kit.js";
+import { prepareScene, quietShaders } from "./shader-prep.js";
 import { makeBody } from "./people.js";
 import { cardFor } from "../core/identity.js";
 import { buildRegistrySpecimen } from "./registry-specimen.js";
@@ -25,6 +26,12 @@ import { createLineFloor } from "./line-floor.js";
 import { settled, wheelZoom } from "./zoom-input.js";
 import { WORLD } from "../core/world.js";
 import { cardReader } from "./card-reader.js";
+
+function hasAssemblies(root) {
+  let found = false;
+  root.traverse((node) => (found ||= Boolean(node.userData.explodeDir)));
+  return found;
+}
 
 // Hierarchy floor records used to fall through to the small schematic block
 // in registry-entity-specimen.js. The real campus renderer already has the
@@ -282,7 +289,10 @@ export function showModel(canvas, model, { page = model.page } = {}) {
       throw Error("No model geometry");
     if (!custom) root.position.sub(bounds.getCenter(new T.Vector3()));
     root.traverse((mesh) => {
-      if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
+      if (!mesh.isMesh) return;
+      mesh.receiveShadow = true;
+      // A lone flat surface would only stripe itself with its own shadow.
+      mesh.castShadow = !mesh.userData.flat;
     });
     scene.background = new T.Color(0xdce6e9);
     scene.add(new T.HemisphereLight(0xf6fbff, 0x9aaab0, 1.85));
@@ -332,7 +342,7 @@ export function showModel(canvas, model, { page = model.page } = {}) {
       custom?.near ?? radius / 100,
       radius * 80,
     );
-    renderer = new T.WebGLRenderer({ canvas, antialias: true });
+    renderer = quietShaders(new T.WebGLRenderer({ canvas, antialias: true }));
     const phone =
       page &&
       window.matchMedia("(pointer: coarse), (max-width: 900px)").matches;
@@ -379,12 +389,19 @@ export function showModel(canvas, model, { page = model.page } = {}) {
         .set(0.14, 2.9, 1)
         .applyAxisAngle(new T.Vector3(0, 1, 0), book.turn ?? 0);
     let distance,
+      // How much farther back the camera stands while the parts are apart.
+      spread = 1,
       fittedReach = 1,
       zoomGoal,
       // The visitor has turned or zoomed the model since it was last fitted.
       ownView = false;
     let cameraChanged = true;
-    const render = () => renderer.render(scene, camera);
+    // Nothing is drawn before the graphics card has the scene's materials: a
+    // first frame that has to wait for them stops the whole page for seconds.
+    let prepared = false;
+    const render = () => {
+      if (prepared) renderer.render(scene, camera);
+    };
     const frameView = (eye, target) => {
       orbit.target.copy(target);
       camera.position.copy(eye);
@@ -462,6 +479,24 @@ export function showModel(canvas, model, { page = model.page } = {}) {
     });
     orbit.listenToKeyEvents(canvas);
     canvas.tabIndex = 0;
+    const margin = people.length ? 1.32 : 1.18;
+    let covered = () => 0;
+    // Parts that move outwards take the camera back with them, so that none
+    // leaves the picture; joined again, it returns.
+    function follow(apart) {
+      const needed = Math.max(1, (generic.reach * 1.04) / (radius * margin)),
+        next = 1 + (needed - 1) * apart,
+        change = next / spread;
+      if (change === 1) return;
+      spread = next;
+      distance *= change;
+      orbit.maxDistance *= change;
+      zoomGoal = zoomGoal && zoomGoal * change;
+      camera.position
+        .sub(orbit.target)
+        .multiplyScalar(change)
+        .add(orbit.target);
+    }
     function fit() {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
@@ -470,10 +505,16 @@ export function showModel(canvas, model, { page = model.page } = {}) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      // What lies over the lower edge leaves the model the rest: it is fitted
+      // to that and raised to its middle.
+      const cover = custom ? 0 : Math.min(covered(), h * 0.4);
+      if (cover) camera.setViewOffset(w, h, 0, cover / 2, w, h);
+      else camera.clearViewOffset();
       const half = Math.atan(
-        Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect),
+        Math.tan((camera.fov * Math.PI) / 360) *
+          Math.min(1 - cover / h, camera.aspect),
       );
-      distance = (radius * (people.length ? 1.32 : 1.18)) / Math.sin(half);
+      distance = (radius * margin * spread) / Math.sin(half);
       if (book) {
         const [bw, bh, bd] = book.size;
         const vertical = Math.tan((camera.fov * Math.PI) / 360);
@@ -523,7 +564,9 @@ export function showModel(canvas, model, { page = model.page } = {}) {
       !custom &&
       !inspection &&
       !model.reference &&
-      !model.outdoor &&
+      // Outdoor objects can be separated only where they are drawn as real
+      // assemblies; planting, paving and ground are one piece.
+      (!model.outdoor || hasAssemblies(root)) &&
       !people.length
     )
       generic = createGenericInspector(root, radius, render);
@@ -566,6 +609,7 @@ export function showModel(canvas, model, { page = model.page } = {}) {
         if (tick(dt) !== false) cameraChanged = true;
       }
       const genericMoved = generic?.step(dt) ?? false;
+      if (generic) follow(generic.state().apart);
       if (zoomGoal !== undefined) {
         const from = orbit.getDistance();
         const next = from + (zoomGoal - from) * settled(dt);
@@ -593,12 +637,25 @@ export function showModel(canvas, model, { page = model.page } = {}) {
     }
     last = performance.now();
     frame = requestAnimationFrame(animate);
+    prepareScene(renderer, scene, camera)
+      .catch(() => {})
+      .then(() => {
+        if (events.signal.aborted) return;
+        prepared = true;
+        render();
+        canvas.dataset.drawn = "true";
+      });
 
     return {
       dispose,
       inspection: activeInspector,
       isSchematic: Boolean(model.specimen),
       reset,
+      // `height` tells how much of the picture's lower edge is covered.
+      keepClear(height) {
+        covered = height;
+        fit();
+      },
       zoom(factor) {
         zoomBy(factor);
       },

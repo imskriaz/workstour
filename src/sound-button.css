@@ -1,0 +1,86 @@
+.sound-control {
+  display: inline-flex;
+  flex: none;
+  position: relative;
+}
+.sound-control > .sound-press {
+  min-width: 34px;
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+}
+.sound-wave {
+  align-items: center;
+  display: inline-flex;
+  gap: 1px;
+  height: 18px;
+}
+/* A bar not reached by the level stays as a faint outline of the wave. */
+.sound-wave i {
+  background: currentColor;
+  border-radius: 1px;
+  height: calc(var(--h) * 100%);
+  opacity: 0.4;
+  width: 2px;
+}
+.sound-wave i.is-lit {
+  background: var(--accent, var(--amber, #f2b24a));
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-sounding .sound-wave i.is-lit {
+    animation: sound-pulse 0.72s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.17s);
+  }
+}
+@keyframes sound-pulse {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1.08);
+  }
+}
+.sound-slider {
+  align-items: center;
+  background: rgba(7, 19, 25, 0.94);
+  border: 1px solid rgba(75, 184, 204, 0.34);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.7);
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: 176px;
+  z-index: 6;
+}
+.sound-slider[hidden] {
+  display: none;
+}
+.sound-slider input {
+  accent-color: var(--accent, var(--amber, #f2b24a));
+  flex: 1 1 0;
+  height: 24px;
+  margin: 0;
+  min-width: 0;
+}
+.sound-slider strong {
+  color: var(--ink, #eef6f7);
+  flex: 0 0 4ch;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+@media (pointer: coarse) {
+  .sound-slider {
+    padding-block: 0;
+  }
+  .sound-slider input {
+    height: 44px;
+  }
+  .sound-wave {
+    height: 22px;
+  }
+}

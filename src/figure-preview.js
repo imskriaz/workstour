@@ -11,6 +11,7 @@ import {
 } from "three";
 import { bodyOf } from "../core/identity.js";
 import { makeBody } from "./people.js";
+import { quietShaders } from "./shader-prep.js";
 
 // The stage. Design values: the camera stands back far enough for the tallest
 // figure in a hard hat, and the figure starts a little side-on so the ID card
@@ -38,7 +39,9 @@ export function figurePreview(host, avatar, ribbon) {
     "Your figure. Drag it, or press the left and right arrow keys, to turn it",
   );
   host.append(canvas);
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = quietShaders(
+    new WebGLRenderer({ canvas, antialias: true, alpha: true }),
+  );
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setPixelRatio(

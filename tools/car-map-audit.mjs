@@ -8,6 +8,7 @@ import {
   origin,
   padFinger,
   pressCarMap,
+  sendCar,
   results,
   screenPoint,
   signIn,
@@ -49,6 +50,7 @@ await audit(
       }
     };
     const select = (key) => pressCarMap(page, key, { touch });
+    const travel = (slug) => sendCar(page, "campus/" + slug, { touch });
 
     await signIn(page, undefined, undefined, { touch, url: origin });
     const near = site.carts.pickupPoint(0);
@@ -115,14 +117,14 @@ await audit(
     await select("zoom/park");
     await waitFor(page, (t) => t.shuttle.keys.includes("zoom/campus"));
     await frame("park");
-    await select("campus/commission-dye-house");
+    await travel("commission-dye-house");
     await waitFor(
       page,
       (t) => t.regional?.destination === "commission-dye-house",
     );
     await page.waitForTimeout(500);
     await frame("trip");
-    mark("One press on another campus started the trip to it.");
+    mark("Another campus asked first, and Go started the trip to it.");
 
     // This campus, on the same map, gives the trip up; nobody is put out.
     await select("zoom/park");
@@ -132,7 +134,7 @@ await audit(
     // The same campus can be chosen again.
     await select("zoom/park");
     await waitFor(page, (t) => t.shuttle.keys.includes("zoom/campus"));
-    await select("campus/commission-dye-house");
+    await travel("commission-dye-house");
     await waitFor(
       page,
       (t) => t.regional?.destination === "commission-dye-house",
